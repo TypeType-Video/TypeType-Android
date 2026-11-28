@@ -52,7 +52,7 @@ fun ErrorState(
         StreamErrorKind.ServerUnavailable,
         StreamErrorKind.ServerSlow,
         StreamErrorKind.InstanceUnreachable,
-        -> R.raw.error_cat
+        -> R.raw.error_reaction
     }
     val displayMessage = when (classification.kind) {
         StreamErrorKind.ContentUnavailable -> stringResource(R.string.error_content_unavailable)

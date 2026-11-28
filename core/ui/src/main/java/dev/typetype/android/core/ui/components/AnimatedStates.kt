@@ -66,7 +66,7 @@ fun StreamErrorState(
     title: String,
     message: String,
     modifier: Modifier = Modifier,
-    illustrationRes: Int = R.raw.error_cat,
+    illustrationRes: Int = R.raw.error_reaction,
     countryCode: String? = null,
     requestId: String? = null,
     onRetry: (() -> Unit)? = null,
@@ -168,7 +168,7 @@ fun AnimatedError(
         title = stringResource(R.string.state_something_went_wrong),
         message = message,
         modifier = modifier,
-        illustrationRes = R.raw.error_cat,
+        illustrationRes = R.raw.error_reaction,
         requestId = requestId,
         onRetry = onRetry,
     )
