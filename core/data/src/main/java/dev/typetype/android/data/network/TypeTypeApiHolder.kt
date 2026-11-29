@@ -41,7 +41,6 @@ class TypeTypeApiHolder @Inject constructor(
         )
     }
 
-    // The phone remote follows a TV over an open event stream, so it uses the client made for the live chat.
     suspend fun requireRemote(scope: AccountScope): TypeTypeRemoteApi = create(scope) { baseUrl, token ->
         scopedApiFactory.createLiveChat(
             baseUrl = baseUrl,

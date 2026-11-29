@@ -61,7 +61,6 @@ class RemoteControlRepositoryImpl @Inject constructor(
         val body = response.body() ?: return@flow emit(RemoteTvEvent.Gone)
         body.use {
             coroutineScope {
-                // A blocked socket read only returns when the server writes, so closing the body is what stops it.
                 val closer = launch { closeOnCancel(it) }
                 try {
                     val parser = RemoteSseParser()
@@ -103,7 +102,6 @@ class RemoteControlRepositoryImpl @Inject constructor(
     }
 }
 
-// Network failures, an account that has to sign in again (IllegalStateException) and an unreadable answer.
 private inline fun <T> runCatchingIo(block: () -> T): Result<T> = try {
     Result.success(block())
 } catch (failure: IOException) {
@@ -136,7 +134,6 @@ internal fun RemoteCommand.toBody(): RemoteCommandBody = when (this) {
     is RemoteCommand.Rename -> RemoteCommandBody("rename", name = name)
 }
 
-// Server-sent events: "event:" and "data:" lines, a blank line ends an event, ":" lines are keep-alives.
 internal class RemoteSseParser {
     private var name = "message"
     private val data = StringBuilder()

@@ -51,8 +51,6 @@ private fun VolumeKey(icon: ImageVector, label: Int, onClick: () -> Unit) {
     }
 }
 
-// The phone's own volume buttons turn the TV up and down while its remote shows. Compose only hands key events to a
-// focused node, so the controller holds the focus whenever the search field does not.
 @Composable
 internal fun Modifier.volumeKeys(onKey: (RemoteKey) -> Unit): Modifier {
     val focus = remember { FocusRequester() }

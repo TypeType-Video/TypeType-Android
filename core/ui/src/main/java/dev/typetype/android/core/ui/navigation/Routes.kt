@@ -107,7 +107,6 @@ data object SearchRoute
 @Serializable
 data object NotificationsRoute
 
-// The phone remote; videoUrl is a video to play on the TV chosen there.
 @Serializable
 data class RemoteRoute(val videoUrl: String? = null)
 

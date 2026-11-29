@@ -61,9 +61,15 @@ internal fun LiveChannelRow(channel: TwitchChannel, onOpen: () -> Unit) {
 }
 
 @Composable
-internal fun LiveCategoryChips(categories: List<TwitchCategory>, selected: String?, onSelect: (String?) -> Unit) {
-    if (categories.isEmpty()) return
+internal fun LiveCategoryChips(
+    categories: List<TwitchCategory>,
+    selected: String?,
+    onSelect: (String?) -> Unit,
+    leading: @Composable () -> Unit = {},
+) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        item(key = "languages") { leading() }
+        if (categories.isEmpty()) return@LazyRow
         item(key = "all") {
             FilterChip(selected = selected == null, onClick = { onSelect(null) }, label = { Text(stringResource(R.string.live_category_all)) })
         }

@@ -4,11 +4,11 @@ import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.stream.Chapter
 
 interface TwitchRepository {
-    suspend fun popular(cursor: String? = null): Result<TwitchPage<Video>>
+    suspend fun popular(cursor: String? = null, language: String? = null): Result<TwitchPage<Video>>
 
     suspend fun categories(cursor: String? = null): Result<TwitchPage<TwitchCategory>>
 
-    suspend fun categoryLives(slug: String, cursor: String? = null): Result<TwitchPage<Video>>
+    suspend fun categoryLives(slug: String, cursor: String? = null, language: String? = null): Result<TwitchPage<Video>>
 
     suspend fun channel(login: String): Result<TwitchChannel>
 

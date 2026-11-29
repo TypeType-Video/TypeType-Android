@@ -32,7 +32,11 @@ import retrofit2.http.Query
 
 interface TypeTypeTwitchApi {
     @GET("twitch/streams")
-    suspend fun twitchStreams(@Query("after") after: String? = null, @Query("first") first: Int = TWITCH_PAGE): Response<TwitchPageDto<TwitchStreamDto>>
+    suspend fun twitchStreams(
+        @Query("after") after: String? = null,
+        @Query("first") first: Int = TWITCH_PAGE,
+        @Query("language") language: String? = null,
+    ): Response<TwitchPageDto<TwitchStreamDto>>
 
     @GET("twitch/games")
     suspend fun twitchGames(@Query("after") after: String? = null, @Query("first") first: Int = TWITCH_PAGE): Response<TwitchPageDto<TwitchGameDto>>
@@ -42,6 +46,7 @@ interface TypeTypeTwitchApi {
         @Path("slug") slug: String,
         @Query("after") after: String? = null,
         @Query("first") first: Int = TWITCH_PAGE,
+        @Query("language") language: String? = null,
     ): Response<TwitchGameStreamsDto>
 
     @GET("twitch/tags/{tag}/streams")

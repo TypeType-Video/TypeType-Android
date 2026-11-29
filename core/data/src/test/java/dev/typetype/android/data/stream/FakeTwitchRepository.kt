@@ -18,9 +18,9 @@ internal class FakeTwitchRepository(
     private val clipPlayback: TwitchClipPlayback? = null,
     private val chapterList: List<Chapter> = emptyList(),
 ) : TwitchRepository {
-    override suspend fun popular(cursor: String?): Result<TwitchPage<Video>> = Result.success(TwitchPage(emptyList(), null))
+    override suspend fun popular(cursor: String?, language: String?): Result<TwitchPage<Video>> = Result.success(TwitchPage(emptyList(), null))
     override suspend fun categories(cursor: String?): Result<TwitchPage<TwitchCategory>> = Result.success(TwitchPage(emptyList(), null))
-    override suspend fun categoryLives(slug: String, cursor: String?): Result<TwitchPage<Video>> = Result.success(TwitchPage(emptyList(), null))
+    override suspend fun categoryLives(slug: String, cursor: String?, language: String?): Result<TwitchPage<Video>> = Result.success(TwitchPage(emptyList(), null))
     override suspend fun channel(login: String): Result<TwitchChannel> = Result.failure(UnsupportedOperationException())
     override suspend fun channelVods(login: String, cursor: String?): Result<TwitchPage<Video>> = Result.success(TwitchPage(emptyList(), null))
     override suspend fun channelClips(login: String, cursor: String?): Result<TwitchPage<Video>> = Result.success(TwitchPage(emptyList(), null))

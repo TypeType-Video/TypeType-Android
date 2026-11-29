@@ -38,6 +38,15 @@ class TwitchContractTest {
     }
 
     @Test
+    fun theLanguageFilterIsSentOnlyWhenChosen() = runBlocking {
+        repeat(2) { server.enqueue(json("""{"items":[]}""")) }
+        api.twitchStreams(language = "de,fr")
+        api.twitchStreams()
+        assertEquals("/api/twitch/streams?first=24&language=de%2Cfr", server.takeRequest().path)
+        assertEquals("/api/twitch/streams?first=24", server.takeRequest().path)
+    }
+
+    @Test
     fun channelLivesVodsAndClipsUseTheLoginInThePath() = runBlocking {
         repeat(3) { server.enqueue(json("""{"items":[]}""")) }
         api.twitchChannelVideos("space")

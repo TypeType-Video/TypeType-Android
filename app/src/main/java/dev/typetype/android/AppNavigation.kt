@@ -112,7 +112,6 @@ internal fun AppTopBar(
                 IconButton(onClick = onOpenSearch) {
                     Icon(Icons.Filled.Search, stringResource(R.string.search_submit))
                 }
-                // Signed-in accounts only, like the notifications: a guest has no TVs to reach.
                 if (notificationsAvailable) {
                     IconButton(onClick = onOpenRemote) {
                         Icon(Icons.Outlined.Tv, stringResource(R.string.remote_open))
