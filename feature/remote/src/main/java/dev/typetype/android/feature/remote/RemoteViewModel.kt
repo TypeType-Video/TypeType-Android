@@ -69,7 +69,6 @@ class RemoteViewModel @Inject constructor(
             repository.tvs().fold(
                 onSuccess = { tvs ->
                     _state.update { it.copy(loading = false, tvs = tvs) }
-                    // With a single TV on, there is nothing to choose.
                     if (tvs.size == 1 && _state.value.selected == null) select(tvs.single())
                 },
                 onFailure = { _state.update { it.copy(loading = false, failed = true) } },
@@ -117,7 +116,6 @@ class RemoteViewModel @Inject constructor(
         }
     }
 
-    // Typing sends the whole text after a short pause, so the TV searches once per word, not once per letter.
     private fun search(text: String) {
         searchJob?.cancel()
         searchJob = viewModelScope.launch {

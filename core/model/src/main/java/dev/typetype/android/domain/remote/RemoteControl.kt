@@ -2,7 +2,6 @@ package dev.typetype.android.domain.remote
 
 import kotlinx.coroutines.flow.Flow
 
-// The TVs of the account that keep the TypeType TV app open, as the instance lists them for the phone remote.
 data class RemoteTv(
     val deviceId: String,
     val name: String,
@@ -15,7 +14,6 @@ data class RemoteTv(
 
 data class RemoteTvVideo(val url: String, val title: String, val channel: String, val thumbnailUrl: String?)
 
-// The screen the TV shows: the remote adapts its buttons to it.
 enum class RemoteTvScreen(val wire: String) {
     Home("home"),
     Browse("browse"),
@@ -68,6 +66,5 @@ interface RemoteControlRepository {
 
     suspend fun send(deviceId: String, command: RemoteCommand): RemoteSendResult
 
-    // The TV's state now, then every change, then Gone when it leaves; the flow ends after Gone.
     fun follow(deviceId: String): Flow<RemoteTvEvent>
 }

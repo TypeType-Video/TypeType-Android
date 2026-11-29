@@ -17,7 +17,6 @@ internal fun NavGraphBuilder.remoteDestination(navController: NavHostController)
     }
 }
 
-// Sending a video to the TV stops it on the phone, so the two do not play over each other.
 @Composable
 internal fun rememberPlayOnTv(
     navController: NavHostController,
