@@ -95,6 +95,13 @@
     <string name="live_followed_replays">Past broadcasts of followed channels</string>
     <string name="live_followed_channels">Followed channels</string>
     <string name="live_category_all">All</string>
+    <string name="live_languages_all">All languages</string>
+    <string name="live_languages_title">Languages</string>
+    <string name="live_language_other">Other</string>
+    <plurals name="live_languages_count">
+        <item quantity="one">%d language</item>
+        <item quantity="other">%d languages</item>
+    </plurals>
     <string name="live_followed">Followed channels live</string>
     <string name="twitch_channel_follow">Follow</string>
     <string name="twitch_channel_following">Following</string>

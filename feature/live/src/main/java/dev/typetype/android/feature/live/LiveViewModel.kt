@@ -9,8 +9,11 @@ import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.twitch.TwitchAccountRepository
 import dev.typetype.android.domain.twitch.TwitchCategory
 import dev.typetype.android.domain.twitch.TwitchChannel
+import dev.typetype.android.domain.twitch.TwitchLanguageSettings
 import dev.typetype.android.domain.twitch.TwitchPage
 import dev.typetype.android.domain.twitch.TwitchRepository
+import dev.typetype.android.domain.twitch.toggleTwitchLanguage
+import dev.typetype.android.domain.twitch.twitchLanguageQuery
 import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -34,12 +37,14 @@ data class LiveState(
     val followed: List<Video> = emptyList(),
     val replays: List<Video> = emptyList(),
     val followedChannels: List<TwitchChannel> = emptyList(),
+    val languages: List<String> = emptyList(),
 )
 
 @HiltViewModel
 class LiveViewModel @Inject constructor(
     private val twitch: TwitchRepository,
     private val accounts: TwitchAccountRepository,
+    private val languageSettings: TwitchLanguageSettings,
     private val errorMapper: UserErrorMapper,
 ) : ViewModel() {
     private val _state = MutableStateFlow(LiveState())
@@ -48,7 +53,12 @@ class LiveViewModel @Inject constructor(
     private var searchJob: Job? = null
 
     init {
-        refresh()
+        viewModelScope.launch {
+            languageSettings.languages.collect { languages ->
+                _state.update { it.copy(languages = languages, videos = emptyList(), cursor = null) }
+                refresh()
+            }
+        }
         viewModelScope.launch {
             twitch.categories().onSuccess { page -> _state.update { it.copy(categories = page.items) } }
         }
@@ -88,6 +98,14 @@ class LiveViewModel @Inject constructor(
         refresh()
     }
 
+    fun toggleLanguage(code: String) {
+        viewModelScope.launch { languageSettings.setLanguages(toggleTwitchLanguage(_state.value.languages, code)) }
+    }
+
+    fun clearLanguages() {
+        viewModelScope.launch { languageSettings.setLanguages(emptyList()) }
+    }
+
     fun search(query: String) {
         val text = query.trim()
         searchJob?.cancel()
@@ -120,8 +138,10 @@ class LiveViewModel @Inject constructor(
         }
     }
 
-    private suspend fun lives(category: String?, cursor: String?): Result<TwitchPage<Video>> =
-        if (category == null) twitch.popular(cursor) else twitch.categoryLives(category, cursor)
+    private suspend fun lives(category: String?, cursor: String?): Result<TwitchPage<Video>> {
+        val language = twitchLanguageQuery(_state.value.languages)
+        return if (category == null) twitch.popular(cursor, language) else twitch.categoryLives(category, cursor, language)
+    }
 }
 
 private const val SEARCH_DEBOUNCE_MS = 300L
