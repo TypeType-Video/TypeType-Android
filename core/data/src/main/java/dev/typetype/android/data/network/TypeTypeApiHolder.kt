@@ -41,6 +41,16 @@ class TypeTypeApiHolder @Inject constructor(
         )
     }
 
+    suspend fun requireRemote(scope: AccountScope): TypeTypeRemoteApi = create(scope) { baseUrl, token ->
+        scopedApiFactory.createLiveChat(
+            baseUrl = baseUrl,
+            serverId = scope.serverId,
+            accountId = scope.accountId,
+            token = token,
+            type = TypeTypeRemoteApi::class.java,
+        )
+    }
+
     suspend fun requireSupport(scope: AccountScope): TypeTypeSupportApi = create(scope) { baseUrl, token ->
         scopedApiFactory.create(
             baseUrl = baseUrl,

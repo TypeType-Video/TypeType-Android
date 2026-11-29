@@ -36,6 +36,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import dev.typetype.android.core.ui.components.LocalAppSnackbarHost
+import dev.typetype.android.core.ui.components.LocalPlayOnTv
 import dev.typetype.android.core.ui.navigation.ChannelRoute
 import dev.typetype.android.core.ui.navigation.NotificationsRoute
 import dev.typetype.android.core.ui.navigation.PlaylistRoute
@@ -43,6 +44,7 @@ import dev.typetype.android.core.ui.navigation.PodcastRoute
 import dev.typetype.android.core.ui.navigation.PublicPlaylistRoute
 import dev.typetype.android.core.ui.navigation.SearchRoute
 import dev.typetype.android.core.ui.navigation.ShortsRoute
+import dev.typetype.android.core.ui.navigation.TwitchChannelRoute
 import dev.typetype.android.core.ui.player.PlayerHostController
 import dev.typetype.android.core.ui.player.PlayerHostTarget
 import dev.typetype.android.feature.player.components.LocalMediaController
@@ -70,12 +72,14 @@ fun AppShell(
     modifier: Modifier = Modifier,
     onOpenSearch: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
+    onOpenRemote: () -> Unit = {},
     onOpenProfile: () -> Unit = {},
     notificationsAvailable: Boolean = false,
     unreadNotificationsCount: Int = 0,
     avatarUrl: String? = null,
     avatarFallbackLetter: String? = null,
     showShorts: Boolean = true,
+    showLive: Boolean = false,
     accessiblePlayerControls: Boolean = false,
     onPlayVideo: (videoUrl: String) -> Unit,
     onOpenChannel: (channelUrl: String) -> Unit,
@@ -86,11 +90,12 @@ fun AppShell(
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
     val isShorts = currentDestination.matchesRoute(ShortsRoute)
-    val navigationTabs = visibleTopLevelTabs(showShorts)
+    val navigationTabs = visibleTopLevelTabs(showShorts, showLive)
     val isTopLevel = topLevelTabs.any { currentDestination.matchesRoute(it.route) }
     val showsNavigation = !isShorts && (
         isTopLevel ||
             currentDestination?.hasRoute<ChannelRoute>() == true ||
+            currentDestination?.hasRoute<TwitchChannelRoute>() == true ||
             currentDestination?.hasRoute<PlaylistRoute>() == true ||
             currentDestination?.hasRoute<PublicPlaylistRoute>() == true ||
             currentDestination?.hasRoute<PodcastRoute>() == true ||
@@ -131,6 +136,7 @@ fun AppShell(
     CompositionLocalProvider(
         LocalMediaController provides mediaController,
         LocalAppSnackbarHost provides snackbarHostState,
+        LocalPlayOnTv provides rememberPlayOnTv(navController, notificationsAvailable, playerHostController, mediaController),
     ) {
         BoxWithConstraints(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             val tabletLayout =
@@ -148,6 +154,7 @@ fun AppShell(
                                 AppTopBar(
                                     onOpenSearch = onOpenSearch,
                                     onOpenNotifications = onOpenNotifications,
+                                    onOpenRemote = onOpenRemote,
                                     onOpenSettings = onOpenSettings,
                                     onOpenProfile = onOpenProfile,
                                     notificationsAvailable = notificationsAvailable,
@@ -160,6 +167,7 @@ fun AppShell(
                                 AppTopBar(
                                     onOpenSearch = onOpenSearch,
                                     onOpenNotifications = onOpenNotifications,
+                                    onOpenRemote = onOpenRemote,
                                     onOpenSettings = onOpenSettings,
                                     onOpenProfile = onOpenProfile,
                                     notificationsAvailable = notificationsAvailable,
