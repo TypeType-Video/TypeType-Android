@@ -93,9 +93,7 @@ fun AppNavHost(
     val appPreferences by mainViewModel.preferences.collectAsStateWithLifecycle()
     val navigationTransitionMillis = appPreferences.appearanceMotion.navigationTransitionMillis()
     val notificationBadge by rememberNotificationBadge()
-    val playOnTv: ((String) -> Unit)? = remember(navController, notificationBadge.isAvailable) {
-        if (notificationBadge.isAvailable) { url -> navController.navigate(RemoteRoute(url)) } else null
-    }
+    val playOnTv = rememberPlayOnTv(navController, notificationBadge.isAvailable, playerHostController)
     val deArrowViewModel = hiltViewModel<DeArrowBrandingViewModel>()
     val playerViewModel = hiltViewModel<PlayerViewModel>()
     val deArrowSettings by deArrowViewModel.settings.collectAsStateWithLifecycle()
