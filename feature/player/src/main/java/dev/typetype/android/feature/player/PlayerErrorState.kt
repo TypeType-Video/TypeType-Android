@@ -14,7 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.components.ReactionKind
 import dev.typetype.android.core.ui.components.StreamErrorState
+import dev.typetype.android.core.ui.components.rememberReaction
 import dev.typetype.android.feature.player.error.StreamErrorKind
 import dev.typetype.android.feature.player.error.StreamErrorClass
 
@@ -25,7 +27,7 @@ fun ErrorState(
     onRetry: () -> Unit,
     onOpenAccounts: () -> Unit,
 ) {
-    val illustrationRes = when (classification.kind) {
+    val reaction = when (classification.kind) {
         StreamErrorKind.MemberOnly,
         StreamErrorKind.GeoRestricted,
         StreamErrorKind.PaidContent,
@@ -33,7 +35,7 @@ fun ErrorState(
         StreamErrorKind.PrivateContent,
         StreamErrorKind.AgeRestricted,
         StreamErrorKind.ContentBlocked,
-        -> R.raw.member_only
+        -> ReactionKind.MembersOnly
         StreamErrorKind.Generic,
         StreamErrorKind.AuthenticationExpired,
         StreamErrorKind.ContentUnavailable,
@@ -52,7 +54,7 @@ fun ErrorState(
         StreamErrorKind.ServerUnavailable,
         StreamErrorKind.ServerSlow,
         StreamErrorKind.InstanceUnreachable,
-        -> R.raw.error_cat
+        -> ReactionKind.Error
     }
     val displayMessage = when (classification.kind) {
         StreamErrorKind.ContentUnavailable -> stringResource(R.string.error_content_unavailable)
@@ -107,7 +109,7 @@ fun ErrorState(
         StreamErrorState(
             title = displayTitle,
             message = displayMessage,
-            illustrationRes = illustrationRes,
+            illustrationRes = rememberReaction(reaction),
             countryCode = classification.countryCode,
             requestId = classification.requestId,
             onRetry = if (classification.kind == StreamErrorKind.AuthenticationExpired) {

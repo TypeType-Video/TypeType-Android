@@ -14,6 +14,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.LocalAppSnackbarHost
+import dev.typetype.android.core.ui.components.LocalPlayOnTv
 import dev.typetype.android.core.ui.components.VideoMenuAction
 import dev.typetype.android.core.ui.components.VideoMenuItemState
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
@@ -95,6 +96,7 @@ fun rememberVideoMenuScope(
     val progress: WatchProgressViewModel = hiltViewModel()
     val positions by progress.positions.collectAsStateWithLifecycle()
     val serverBaseUrl = LocalServerBaseUrl.current
+    val playOnTv = LocalPlayOnTv.current
 
     var pickerVideo by remember { mutableStateOf<Video?>(null) }
     var downloadVideo by remember { mutableStateOf<Video?>(null) }
@@ -150,6 +152,7 @@ fun rememberVideoMenuScope(
 
     val onAction: (VideoMenuAction, Video) -> Unit = { action, video ->
         when (action) {
+            VideoMenuAction.PlayOnTv -> playOnTv?.invoke(video.url)
             VideoMenuAction.PlayNext -> viewModel.playNext(video)
             VideoMenuAction.AddToQueue -> viewModel.addToQueue(video)
             VideoMenuAction.ToggleFavorite -> viewModel.toggleFavorite(

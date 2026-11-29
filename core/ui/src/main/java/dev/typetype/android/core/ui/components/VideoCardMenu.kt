@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.WatchLater
+import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 
 sealed interface VideoMenuAction {
+    data object PlayOnTv : VideoMenuAction
     data object PlayNext : VideoMenuAction
     data object AddToQueue : VideoMenuAction
     data object ToggleFavorite : VideoMenuAction
@@ -77,6 +79,13 @@ fun VideoCardMenu(
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+            if (LocalPlayOnTv.current != null) {
+                VideoMenuItem(
+                    icon = Icons.Outlined.Tv,
+                    label = stringResource(R.string.remote_play_on_tv),
+                    onClick = { onAction(VideoMenuAction.PlayOnTv); onDismiss() },
+                )
+            }
             VideoMenuItem(
                 icon = Icons.Filled.SkipNext,
                 label = stringResource(R.string.video_menu_play_next),
