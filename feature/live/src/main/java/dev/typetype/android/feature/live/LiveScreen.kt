@@ -36,6 +36,8 @@ fun LiveRouteScreen(
         onLoadMore = viewModel::loadMore,
         onSearch = viewModel::search,
         onSelectCategory = viewModel::selectCategory,
+        onToggleLanguage = viewModel::toggleLanguage,
+        onClearLanguages = viewModel::clearLanguages,
     )
 }
 
@@ -48,6 +50,8 @@ internal fun LiveContent(
     onLoadMore: () -> Unit,
     onSearch: (String) -> Unit = {},
     onSelectCategory: (String?) -> Unit = {},
+    onToggleLanguage: (String) -> Unit = {},
+    onClearLanguages: () -> Unit = {},
 ) {
     if (state.errorMessage != null && state.videos.isEmpty()) {
         AnimatedError(message = state.errorMessage, requestId = state.errorRequestId, onRetry = onRetry)
@@ -89,7 +93,9 @@ internal fun LiveContent(
             }
         }
         item(key = "live-categories", span = { GridItemSpan(maxLineSpan) }) {
-            LiveCategoryChips(state.categories, state.category, onSelectCategory)
+            LiveCategoryChips(state.categories, state.category, onSelectCategory) {
+                LiveLanguageFilter(state.languages, onToggleLanguage, onClearLanguages)
+            }
         }
         item(key = "live-header", span = { GridItemSpan(maxLineSpan) }) {
             SectionHeader(text = stringResource(R.string.live_popular))

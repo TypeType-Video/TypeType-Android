@@ -44,7 +44,6 @@ import dev.typetype.android.R
 import dev.typetype.android.domain.remote.RemoteKey
 import kotlin.math.abs
 
-// The arrows, OK, Back and Home of a TV remote, plus a pad where a swipe moves the focus and a tap selects.
 @Composable
 internal fun RemotePad(onKey: (RemoteKey) -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
     val haptics = LocalHapticFeedback.current
@@ -89,7 +88,6 @@ private fun PadKey(icon: ImageVector, label: Int, size: Dp, onClick: () -> Unit)
     }
 }
 
-// Each stretch of a swipe sends one arrow, as moving a finger on a TV touchpad remote does.
 @Composable
 private fun Touchpad(onKey: (RemoteKey) -> Unit) {
     val step = with(LocalDensity.current) { SWIPE_STEP.toPx() }

@@ -47,7 +47,6 @@ import dev.typetype.android.domain.remote.RemoteTv
 import dev.typetype.android.domain.remote.RemoteTvScreen
 import java.util.Locale
 
-// The buttons follow what the TV shows: playback in the player, typing in search, the pad everywhere else.
 @Composable
 internal fun RemotePanel(tv: RemoteTv, onCommand: (RemoteCommand) -> Unit, onSearch: (String) -> Unit) {
     val press: (RemoteKey) -> Unit = { onCommand(RemoteCommand.Press(it)) }
@@ -119,7 +118,6 @@ private fun PlayerPanel(tv: RemoteTv, onCommand: (RemoteCommand) -> Unit) {
     }
 }
 
-// The thumb follows the TV until the finger takes it; the seek goes out when it is let go.
 @Composable
 private fun PositionBar(tv: RemoteTv, onCommand: (RemoteCommand) -> Unit) {
     var dragging by remember { mutableStateOf(false) }

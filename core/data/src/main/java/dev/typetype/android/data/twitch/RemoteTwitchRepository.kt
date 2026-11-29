@@ -37,14 +37,14 @@ class RemoteTwitchRepository @Inject constructor(
     @Volatile
     private var globalChatAssets: TwitchChatAssetsDto? = null
 
-    override suspend fun popular(cursor: String?): Result<TwitchPage<Video>> =
-        call { twitchStreams(cursor) }.map { page -> page.map { it.toVideo() } }
+    override suspend fun popular(cursor: String?, language: String?): Result<TwitchPage<Video>> =
+        call { twitchStreams(cursor, language = language) }.map { page -> page.map { it.toVideo() } }
 
     override suspend fun categories(cursor: String?): Result<TwitchPage<TwitchCategory>> =
         call { twitchGames(cursor) }.map { page -> page.map { it.toCategory() } }
 
-    override suspend fun categoryLives(slug: String, cursor: String?): Result<TwitchPage<Video>> =
-        call { twitchGameStreams(segment(slug), cursor) }.map { body -> body.streams.map { it.toVideo() } }
+    override suspend fun categoryLives(slug: String, cursor: String?, language: String?): Result<TwitchPage<Video>> =
+        call { twitchGameStreams(segment(slug), cursor, language = language) }.map { body -> body.streams.map { it.toVideo() } }
 
     override suspend fun channel(login: String): Result<TwitchChannel> =
         call { twitchChannel(segment(login)) }.map { it.toChannel() }
