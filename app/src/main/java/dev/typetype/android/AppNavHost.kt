@@ -1,5 +1,11 @@
 package dev.typetype.android
 
+import dev.typetype.android.core.ui.navigation.LiveRoute
+import dev.typetype.android.core.ui.navigation.TwitchChannelRoute
+import dev.typetype.android.feature.live.TwitchChannelRouteScreen
+import dev.typetype.android.feature.live.TwitchChannelViewModel
+import dev.typetype.android.feature.live.LiveRouteScreen
+import dev.typetype.android.feature.live.LiveViewModel
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
@@ -27,6 +33,7 @@ import dev.typetype.android.core.ui.navigation.HomeRoute
 import dev.typetype.android.core.ui.navigation.LicensesRoute
 import dev.typetype.android.core.ui.navigation.LoginRoute
 import dev.typetype.android.core.ui.navigation.NotificationsRoute
+import dev.typetype.android.core.ui.navigation.RemoteRoute
 import dev.typetype.android.core.ui.navigation.PlayerSettingsRoute
 import dev.typetype.android.core.ui.navigation.PlaylistRoute
 import dev.typetype.android.core.ui.navigation.PrivacySettingsRoute
@@ -114,6 +121,7 @@ fun AppNavHost(
         playerHostController = playerHostController,
         onOpenSearch = { navController.navigate(SearchRoute) },
         onOpenNotifications = { navController.navigate(NotificationsRoute) },
+        onOpenRemote = { navController.navigate(RemoteRoute()) },
         onOpenSettings = { navController.navigate(SettingsRoute) },
         onOpenAccounts = { navController.navigate(AccountsRoute) },
         onOpenProfile = { navController.navigate(ProfileSettingsRoute) },
@@ -122,6 +130,7 @@ fun AppNavHost(
         avatarUrl = avatarUrl,
         avatarFallbackLetter = avatarFallback,
         showShorts = !deArrowSettings.hideShorts,
+        showLive = currentServer?.twitchEnabled == true,
         accessiblePlayerControls = appPreferences.playerAccessibleControlsEnabled,
         onPlayVideo = onPlayVideo,
         onOpenChannel = onOpenChannel,
@@ -171,6 +180,12 @@ fun AppNavHost(
                     onOpenChannel = onOpenChannel,
                 )
             }
+            composable<LiveRoute> {
+                LiveRouteScreen(viewModel = hiltViewModel<LiveViewModel>(), onPlayVideo = onPlayVideo, onOpenChannel = onOpenChannel)
+            }
+            composable<TwitchChannelRoute> {
+                TwitchChannelRouteScreen(viewModel = hiltViewModel<TwitchChannelViewModel>(), onPlayVideo = onPlayVideo)
+            }
             composable<SearchRoute> {
                 SearchRouteScreen(
                     onNavigateBack = { navController.popBackStack() },
@@ -193,6 +208,7 @@ fun AppNavHost(
                 )
             }
             notificationsDestination(navController, onPlayVideo)
+            remoteDestination(navController)
             composable<SubscriptionsRoute> {
                 SubscriptionsRouteScreen(
                     onPlayVideo = onPlayVideo,

@@ -18,10 +18,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Notifications
+import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,6 +53,7 @@ import androidx.navigation.NavDestination.Companion.hasRoute
 import dev.typetype.android.core.ui.navigation.LibraryLandingRoute
 import dev.typetype.android.core.ui.navigation.HomeRoute
 import dev.typetype.android.core.ui.navigation.LibraryRoute
+import dev.typetype.android.core.ui.navigation.LiveRoute
 import dev.typetype.android.core.ui.navigation.ShortsRoute
 import dev.typetype.android.core.ui.navigation.SubscriptionsRoute
 import dev.typetype.android.core.ui.components.ProfileAvatar
@@ -65,17 +68,19 @@ internal val topLevelTabs = listOf(
     TopLevelTab(HomeRoute, R.string.tab_home, R.drawable.ic_home),
     TopLevelTab(ShortsRoute, R.string.tab_shorts, R.drawable.ic_shorts),
     TopLevelTab(SubscriptionsRoute, R.string.tab_subscriptions, R.drawable.ic_subscriptions),
+    TopLevelTab(LiveRoute, R.string.tab_live, R.drawable.ic_live),
     TopLevelTab(LibraryRoute, R.string.tab_library, R.drawable.ic_library),
 )
 
-internal fun visibleTopLevelTabs(showShorts: Boolean): List<TopLevelTab> =
-    topLevelTabs.filter { showShorts || it.route != ShortsRoute }
+internal fun visibleTopLevelTabs(showShorts: Boolean, showLive: Boolean = false): List<TopLevelTab> =
+    topLevelTabs.filter { (showShorts || it.route != ShortsRoute) && (showLive || it.route != LiveRoute) }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AppTopBar(
     onOpenSearch: () -> Unit,
     onOpenNotifications: () -> Unit,
+    onOpenRemote: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenProfile: () -> Unit,
     notificationsAvailable: Boolean,
@@ -108,6 +113,9 @@ internal fun AppTopBar(
                     Icon(Icons.Filled.Search, stringResource(R.string.search_submit))
                 }
                 if (notificationsAvailable) {
+                    IconButton(onClick = onOpenRemote) {
+                        Icon(Icons.Outlined.Tv, stringResource(R.string.remote_open))
+                    }
                     IconButton(onClick = onOpenNotifications) {
                         BadgedBox(
                             badge = {
@@ -168,8 +176,16 @@ internal fun AppBottomBar(
                     onClick = { onTabClick(tab) },
                     icon = { Icon(painterResource(tab.iconRes), contentDescription = null,
                         modifier = Modifier.size(if (expanded) 32.dp else 24.dp)) },
-                    label = { Text(stringResource(tab.labelRes), style = if (expanded)
-                        MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium) },
+                    label = {
+                        val style = if (expanded) MaterialTheme.typography.titleSmall else MaterialTheme.typography.labelMedium
+                        // Five tabs leave little width: a long label shrinks instead of wrapping.
+                        Text(
+                            text = stringResource(tab.labelRes),
+                            style = style,
+                            maxLines = 1,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = style.fontSize),
+                        )
+                    },
                 )
             }
         }
@@ -234,6 +250,7 @@ internal fun NavDestination?.matchesRoute(route: Any): Boolean {
         HomeRoute -> destination.hasRoute<HomeRoute>()
         ShortsRoute -> destination.hasRoute<ShortsRoute>()
         SubscriptionsRoute -> destination.hasRoute<SubscriptionsRoute>()
+        LiveRoute -> destination.hasRoute<LiveRoute>()
         LibraryRoute -> destination.hasRoute<LibraryRoute>() ||
             destination.hasRoute<LibraryLandingRoute>()
         else -> false

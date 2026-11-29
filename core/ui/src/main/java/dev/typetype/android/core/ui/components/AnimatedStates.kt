@@ -41,7 +41,7 @@ fun AnimatedLoader(
     val repeatCount = if (LocalAnimatedStatePlayback.current) Int.MAX_VALUE else 0
     AsyncImage(
         model = ImageRequest.Builder(ctx)
-            .data(R.raw.loader)
+            .data(rememberReaction(ReactionKind.Loading))
             .repeatCount(repeatCount)
             .build(),
         contentDescription = stringResource(R.string.state_loading),
@@ -66,7 +66,7 @@ fun StreamErrorState(
     title: String,
     message: String,
     modifier: Modifier = Modifier,
-    illustrationRes: Int = R.raw.error_cat,
+    illustrationRes: Int = rememberReaction(ReactionKind.Error),
     countryCode: String? = null,
     requestId: String? = null,
     onRetry: (() -> Unit)? = null,
@@ -168,7 +168,6 @@ fun AnimatedError(
         title = stringResource(R.string.state_something_went_wrong),
         message = message,
         modifier = modifier,
-        illustrationRes = R.raw.error_cat,
         requestId = requestId,
         onRetry = onRetry,
     )

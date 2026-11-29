@@ -14,6 +14,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.LocalAppSnackbarHost
+import dev.typetype.android.core.ui.components.LocalPlayOnTv
 import dev.typetype.android.core.ui.components.VideoMenuAction
 import dev.typetype.android.core.ui.components.VideoMenuItemState
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
@@ -21,6 +22,7 @@ import dev.typetype.android.core.ui.share.ShareChooserSheet
 import dev.typetype.android.domain.actions.titleMatchesBlockedKeyword
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.navigation.canonicalVideoIdentity
+import dev.typetype.android.domain.usersettings.UserSettings
 
 @Stable
 class VideoMenuScope(
@@ -61,9 +63,22 @@ class VideoMenuScope(
             visibility.hideMembersOnlyContent && video.requiresMembership
 
     val familyListOnly: Boolean get() = visibility.familyListOnly
+
+    fun isHiddenFromSubscriptions(video: Video): Boolean =
+        isHidden(video) || visibility.hideWatchedSubscriptionVideos && canonicalVideoIdentity(video.url) in watchedUrls
 }
 
-data class ContentVisibility(val hideMembersOnlyContent: Boolean = false, val familyListOnly: Boolean = false)
+data class ContentVisibility(
+    val hideMembersOnlyContent: Boolean = false,
+    val familyListOnly: Boolean = false,
+    val hideWatchedSubscriptionVideos: Boolean = false,
+)
+
+internal fun UserSettings.contentVisibility() = ContentVisibility(
+    hideMembersOnlyContent = hideMembersOnlyContent,
+    familyListOnly = accessMode == "allow_list",
+    hideWatchedSubscriptionVideos = hideWatchedSubscriptionVideos,
+)
 
 @Composable
 fun rememberVideoMenuScope(
@@ -81,6 +96,7 @@ fun rememberVideoMenuScope(
     val progress: WatchProgressViewModel = hiltViewModel()
     val positions by progress.positions.collectAsStateWithLifecycle()
     val serverBaseUrl = LocalServerBaseUrl.current
+    val playOnTv = LocalPlayOnTv.current
 
     var pickerVideo by remember { mutableStateOf<Video?>(null) }
     var downloadVideo by remember { mutableStateOf<Video?>(null) }
@@ -136,6 +152,7 @@ fun rememberVideoMenuScope(
 
     val onAction: (VideoMenuAction, Video) -> Unit = { action, video ->
         when (action) {
+            VideoMenuAction.PlayOnTv -> playOnTv?.invoke(video.url)
             VideoMenuAction.PlayNext -> viewModel.playNext(video)
             VideoMenuAction.AddToQueue -> viewModel.addToQueue(video)
             VideoMenuAction.ToggleFavorite -> viewModel.toggleFavorite(

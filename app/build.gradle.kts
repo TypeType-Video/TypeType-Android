@@ -22,8 +22,8 @@ android {
 
     defaultConfig {
         applicationId = "dev.typetype.android"
-        versionCode = 11120
-        versionName = "1.13.0"
+        versionCode = 11125
+        versionName = "1.14.0"
     }
 
     signingConfigs {
@@ -102,9 +102,11 @@ dependencies {
     implementation(project(":feature:podcast"))
     implementation(project(":feature:publicplaylist"))
     implementation(project(":feature:notifications"))
+    implementation(project(":feature:remote"))
     implementation(project(":feature:setup"))
     implementation(project(":feature:channel"))
     implementation(project(":feature:library"))
+    implementation(project(":feature:live"))
     implementation(project(":feature:subscriptions"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:player"))

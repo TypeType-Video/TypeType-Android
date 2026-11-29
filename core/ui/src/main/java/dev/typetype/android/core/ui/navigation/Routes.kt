@@ -33,6 +33,12 @@ data object SubscriptionsRoute
 data object LibraryRoute
 
 @Serializable
+data object LiveRoute
+
+@Serializable
+data class TwitchChannelRoute(val login: String)
+
+@Serializable
 data class LibraryLandingRoute(val tab: String)
 
 @Serializable
@@ -100,6 +106,9 @@ data object SearchRoute
 
 @Serializable
 data object NotificationsRoute
+
+@Serializable
+data class RemoteRoute(val videoUrl: String? = null)
 
 @Serializable
 data class ChannelRoute(val channelUrl: String)
