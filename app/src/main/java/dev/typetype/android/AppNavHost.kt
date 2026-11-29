@@ -1,5 +1,6 @@
 package dev.typetype.android
 
+import dev.typetype.android.core.ui.components.LocalPlayOnTv
 import dev.typetype.android.core.ui.navigation.LiveRoute
 import dev.typetype.android.core.ui.navigation.TwitchChannelRoute
 import dev.typetype.android.feature.live.TwitchChannelRouteScreen
@@ -33,6 +34,7 @@ import dev.typetype.android.core.ui.navigation.HomeRoute
 import dev.typetype.android.core.ui.navigation.LicensesRoute
 import dev.typetype.android.core.ui.navigation.LoginRoute
 import dev.typetype.android.core.ui.navigation.NotificationsRoute
+import dev.typetype.android.core.ui.navigation.RemoteRoute
 import dev.typetype.android.core.ui.navigation.PlayerSettingsRoute
 import dev.typetype.android.core.ui.navigation.PlaylistRoute
 import dev.typetype.android.core.ui.navigation.PrivacySettingsRoute
@@ -91,6 +93,9 @@ fun AppNavHost(
     val appPreferences by mainViewModel.preferences.collectAsStateWithLifecycle()
     val navigationTransitionMillis = appPreferences.appearanceMotion.navigationTransitionMillis()
     val notificationBadge by rememberNotificationBadge()
+    val playOnTv: ((String) -> Unit)? = remember(navController, notificationBadge.isAvailable) {
+        if (notificationBadge.isAvailable) { url -> navController.navigate(RemoteRoute(url)) } else null
+    }
     val deArrowViewModel = hiltViewModel<DeArrowBrandingViewModel>()
     val playerViewModel = hiltViewModel<PlayerViewModel>()
     val deArrowSettings by deArrowViewModel.settings.collectAsStateWithLifecycle()
@@ -114,12 +119,14 @@ fun AppNavHost(
         LocalPlaybackPrewarm provides playbackPrewarm,
         LocalSettledCardPrefetch provides settledCardPrefetch,
         LocalPlaybackRecovery provides (playbackRecovery ?: LocalPlaybackRecovery.current),
+        LocalPlayOnTv provides playOnTv,
     ) {
     AppShell(
         navController = navController,
         playerHostController = playerHostController,
         onOpenSearch = { navController.navigate(SearchRoute) },
         onOpenNotifications = { navController.navigate(NotificationsRoute) },
+        onOpenRemote = { navController.navigate(RemoteRoute()) },
         onOpenSettings = { navController.navigate(SettingsRoute) },
         onOpenAccounts = { navController.navigate(AccountsRoute) },
         onOpenProfile = { navController.navigate(ProfileSettingsRoute) },
@@ -206,6 +213,7 @@ fun AppNavHost(
                 )
             }
             notificationsDestination(navController, onPlayVideo)
+            remoteDestination(navController)
             composable<SubscriptionsRoute> {
                 SubscriptionsRouteScreen(
                     onPlayVideo = onPlayVideo,

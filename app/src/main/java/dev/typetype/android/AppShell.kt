@@ -71,6 +71,7 @@ fun AppShell(
     modifier: Modifier = Modifier,
     onOpenSearch: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
+    onOpenRemote: () -> Unit = {},
     onOpenProfile: () -> Unit = {},
     notificationsAvailable: Boolean = false,
     unreadNotificationsCount: Int = 0,
@@ -151,6 +152,7 @@ fun AppShell(
                                 AppTopBar(
                                     onOpenSearch = onOpenSearch,
                                     onOpenNotifications = onOpenNotifications,
+                                    onOpenRemote = onOpenRemote,
                                     onOpenSettings = onOpenSettings,
                                     onOpenProfile = onOpenProfile,
                                     notificationsAvailable = notificationsAvailable,
@@ -163,6 +165,7 @@ fun AppShell(
                                 AppTopBar(
                                     onOpenSearch = onOpenSearch,
                                     onOpenNotifications = onOpenNotifications,
+                                    onOpenRemote = onOpenRemote,
                                     onOpenSettings = onOpenSettings,
                                     onOpenProfile = onOpenProfile,
                                     notificationsAvailable = notificationsAvailable,

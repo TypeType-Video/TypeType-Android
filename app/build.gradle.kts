@@ -102,6 +102,7 @@ dependencies {
     implementation(project(":feature:podcast"))
     implementation(project(":feature:publicplaylist"))
     implementation(project(":feature:notifications"))
+    implementation(project(":feature:remote"))
     implementation(project(":feature:setup"))
     implementation(project(":feature:channel"))
     implementation(project(":feature:library"))
