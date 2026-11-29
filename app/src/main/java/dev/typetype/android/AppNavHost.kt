@@ -1,6 +1,5 @@
 package dev.typetype.android
 
-import dev.typetype.android.core.ui.components.LocalPlayOnTv
 import dev.typetype.android.core.ui.navigation.LiveRoute
 import dev.typetype.android.core.ui.navigation.TwitchChannelRoute
 import dev.typetype.android.feature.live.TwitchChannelRouteScreen
@@ -93,7 +92,6 @@ fun AppNavHost(
     val appPreferences by mainViewModel.preferences.collectAsStateWithLifecycle()
     val navigationTransitionMillis = appPreferences.appearanceMotion.navigationTransitionMillis()
     val notificationBadge by rememberNotificationBadge()
-    val playOnTv = rememberPlayOnTv(navController, notificationBadge.isAvailable, playerHostController)
     val deArrowViewModel = hiltViewModel<DeArrowBrandingViewModel>()
     val playerViewModel = hiltViewModel<PlayerViewModel>()
     val deArrowSettings by deArrowViewModel.settings.collectAsStateWithLifecycle()
@@ -117,7 +115,6 @@ fun AppNavHost(
         LocalPlaybackPrewarm provides playbackPrewarm,
         LocalSettledCardPrefetch provides settledCardPrefetch,
         LocalPlaybackRecovery provides (playbackRecovery ?: LocalPlaybackRecovery.current),
-        LocalPlayOnTv provides playOnTv,
     ) {
     AppShell(
         navController = navController,
