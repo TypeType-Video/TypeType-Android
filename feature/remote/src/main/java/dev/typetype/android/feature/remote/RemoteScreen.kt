@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
+import dev.typetype.android.domain.remote.RemoteCommand
 import dev.typetype.android.domain.remote.RemoteTv
 import dev.typetype.android.domain.remote.RemoteTvScreen
 
@@ -124,7 +125,11 @@ private fun TvList(state: RemoteUiState, onAction: (RemoteAction) -> Unit, onRen
 @Composable
 private fun Controller(state: RemoteUiState, tv: RemoteTv, onAction: (RemoteAction) -> Unit, modifier: Modifier) {
     Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+        modifier = modifier
+            .fillMaxSize()
+            .volumeKeys { onAction(RemoteAction.Send(RemoteCommand.Press(it))) }
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -137,6 +142,7 @@ private fun Controller(state: RemoteUiState, tv: RemoteTv, onAction: (RemoteActi
             else -> {
                 if (state.sendFailed) Hint(stringResource(R.string.remote_send_failed))
                 RemotePanel(tv, onCommand = { onAction(RemoteAction.Send(it)) }, onSearch = { onAction(RemoteAction.Search(it)) })
+                if (tv.screen != RemoteTvScreen.Screensaver) VolumeRow(onKey = { onAction(RemoteAction.Send(RemoteCommand.Press(it))) })
             }
         }
     }

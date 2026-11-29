@@ -31,7 +31,18 @@ enum class RemoteTvScreen(val wire: String) {
     }
 }
 
-enum class RemoteKey(val wire: String) { Up("up"), Down("down"), Left("left"), Right("right"), Ok("ok"), Back("back"), Home("home") }
+enum class RemoteKey(val wire: String) {
+    Up("up"),
+    Down("down"),
+    Left("left"),
+    Right("right"),
+    Ok("ok"),
+    Back("back"),
+    Home("home"),
+    VolumeUp("volume_up"),
+    VolumeDown("volume_down"),
+    Mute("mute"),
+}
 
 sealed interface RemoteCommand {
     data object Play : RemoteCommand
