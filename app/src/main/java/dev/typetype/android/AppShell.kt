@@ -36,6 +36,7 @@ import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import dev.typetype.android.core.ui.components.LocalAppSnackbarHost
+import dev.typetype.android.core.ui.components.LocalPlayOnTv
 import dev.typetype.android.core.ui.navigation.ChannelRoute
 import dev.typetype.android.core.ui.navigation.NotificationsRoute
 import dev.typetype.android.core.ui.navigation.PlaylistRoute
@@ -135,6 +136,7 @@ fun AppShell(
     CompositionLocalProvider(
         LocalMediaController provides mediaController,
         LocalAppSnackbarHost provides snackbarHostState,
+        LocalPlayOnTv provides rememberPlayOnTv(navController, notificationsAvailable, playerHostController, mediaController),
     ) {
         BoxWithConstraints(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             val tabletLayout =

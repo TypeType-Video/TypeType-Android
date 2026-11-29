@@ -3,7 +3,6 @@ package dev.typetype.android.feature.remote
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.typetype.android.core.ui.navigation.RemoteRoute
 import dev.typetype.android.domain.remote.RemoteCommand
@@ -44,7 +43,7 @@ class RemoteViewModel @Inject constructor(
     private val repository: RemoteControlRepository,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(RemoteUiState(pendingVideoUrl = savedStateHandle.toRoute<RemoteRoute>().videoUrl))
+    private val _state = MutableStateFlow(RemoteUiState(pendingVideoUrl = savedStateHandle.get<String>(RemoteRoute::videoUrl.name)))
     val state = _state.asStateFlow()
     private var followJob: Job? = null
     private var searchJob: Job? = null

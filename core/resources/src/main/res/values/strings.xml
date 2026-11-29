@@ -1683,6 +1683,9 @@
     <string name="remote_key_ok">Select</string>
     <string name="remote_key_back">Back</string>
     <string name="remote_key_home">Home</string>
+    <string name="remote_volume_up">Volume up</string>
+    <string name="remote_volume_down">Volume down</string>
+    <string name="remote_mute">Mute</string>
     <string name="remote_touchpad">Swipe to move, tap to select</string>
     <string name="remote_play">Play</string>
     <string name="remote_pause">Pause</string>
