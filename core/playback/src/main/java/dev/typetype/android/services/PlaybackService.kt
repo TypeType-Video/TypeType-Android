@@ -74,6 +74,7 @@ class PlaybackService : MediaSessionService() {
     private var activePlaybackReporter: ActivePlaybackReporter? = null
     private var playbackHistoryRecorder: PlaybackHistoryRecorder? = null
     private var playbackPlayer: ExoPlayer? = null
+    private var volumeBoost: PlaybackVolumeBoost? = null
     private lateinit var taskRemovalPolicy: PlaybackTaskRemovalPolicy
 
     override fun onCreate() {
@@ -111,6 +112,8 @@ class PlaybackService : MediaSessionService() {
         playbackHistoryRecorder = PlaybackHistoryRecorder(player, libraryRepository)
         playbackQueueCoordinator.attach(player)
         playbackSleepTimer.attach(player)
+        val boost = PlaybackVolumeBoost(player)
+        volumeBoost = boost
         mediaSession = MediaSession.Builder(this, player)
             .setSessionActivity(buildSessionActivityPendingIntent())
             .setMediaButtonPreferences(buildMediaButtonPreferences())
@@ -120,6 +123,7 @@ class PlaybackService : MediaSessionService() {
                     applicationInfo.uid,
                     playbackBridge,
                     audioOnlyDefaultPolicy,
+                    boost,
                 ),
             )
             .build()
@@ -153,6 +157,8 @@ class PlaybackService : MediaSessionService() {
         activePlaybackReporter = null
         playbackHistoryRecorder?.close()
         playbackHistoryRecorder = null
+        volumeBoost?.close()
+        volumeBoost = null
         playbackPlayer?.let(playbackSleepTimer::detach)
         mediaSession?.player?.let(playbackQueueCoordinator::detach)
         playbackResumeRecorder?.close()
