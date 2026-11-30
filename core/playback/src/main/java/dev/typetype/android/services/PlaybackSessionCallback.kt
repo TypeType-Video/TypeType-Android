@@ -15,6 +15,7 @@ internal class PlaybackSessionCallback(
     private val applicationUid: Int,
     private val playbackBridge: PlaybackAudioOnlyController,
     private val audioOnlyDefaultPolicy: AudioOnlyDefaultPolicy,
+    private val volumeBoost: PlaybackVolumeBoost,
 ) : MediaSession.Callback {
     override fun onConnect(
         session: MediaSession,
@@ -42,6 +43,7 @@ internal class PlaybackSessionCallback(
                     .setAvailableSessionCommands(
                         accepted.availableSessionCommands.buildUpon()
                             .add(PlaybackAudioOnlyCommand.command)
+                            .add(PlaybackVolumeBoostCommand.command)
                             .build(),
                     )
                     .build()
@@ -59,6 +61,13 @@ internal class PlaybackSessionCallback(
         customCommand: SessionCommand,
         args: Bundle,
     ): ListenableFuture<SessionResult> {
+        if (
+            customCommand == PlaybackVolumeBoostCommand.command &&
+            isApplicationPlaybackController(controller.packageName, controller.uid, applicationPackageName, applicationUid)
+        ) {
+            volumeBoost.set(args.getFloat(PlaybackVolumeBoostCommand.EXTRA_GAIN, 1f))
+            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+        }
         if (
             customCommand != PlaybackAudioOnlyCommand.command ||
             !isApplicationPlaybackController(
