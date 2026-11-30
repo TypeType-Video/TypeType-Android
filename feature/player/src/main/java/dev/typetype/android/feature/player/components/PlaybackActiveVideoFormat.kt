@@ -80,7 +80,11 @@ private fun Tracks.selectedVideoFormat(videoSize: VideoSize): PlaybackActiveVide
         ?: formats.maxByOrNull { it.height }
         ?: return null
     return PlaybackActiveVideoFormat(
-        height = if (videoSize.height > 0) videoTier(videoSize.width, videoSize.height) else videoTier(format.width, format.height),
+        height = if (videoSize.height > 0) {
+            videoTier(videoSize.width, videoSize.height)
+        } else {
+            videoTier(format.width, format.height)
+        },
         codec = format.codecs.orEmpty().codecSelectionKey().codecDisplayName(),
         framesPerSecond = format.frameRate.takeIf { it > 0f }?.toInt(),
         hdr = format.colorInfo?.colorTransfer in HDR_TRANSFERS,
