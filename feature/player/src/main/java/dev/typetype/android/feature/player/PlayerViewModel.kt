@@ -15,6 +15,7 @@ import dev.typetype.android.domain.preferences.PreferencesRepository
 import dev.typetype.android.domain.usersettings.UserSettingsRepository
 import dev.typetype.android.feature.player.error.classifyStreamError
 import dev.typetype.android.playback.DevicePlaybackCodecSupport
+import dev.typetype.android.services.PlaybackBandwidthEstimate
 import dev.typetype.android.services.PlaybackQueueCoordinator
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -46,6 +47,7 @@ class PlayerViewModel @Inject constructor(
     val subtitleCueLoader: PlayerSubtitleCueLoader,
     val codecSupport: DevicePlaybackCodecSupport,
     private val networkMonitor: PlaybackNetworkMonitor,
+    bandwidthEstimate: PlaybackBandwidthEstimate,
 ) : ViewModel() {
     private val videoUrlFlow = combine(
         playerHostController.state.map { it.videoUrl },
@@ -71,6 +73,8 @@ class PlayerViewModel @Inject constructor(
         preferencesRepository,
         userSettingsRepository,
         networkMonitor.states,
+        videoUrlFlow,
+        bandwidthEstimate::bitsPerSecond,
         viewModelScope,
     )
     private val navigationController = PlayerNavigationController(playerHostController, playbackQueueCoordinator)

@@ -18,17 +18,21 @@ internal class PlayerPreferenceCoordinator(
     private val local: PreferencesRepository,
     private val server: UserSettingsRepository,
     private val networkStates: StateFlow<PlaybackNetworkState>,
+    videoUrls: Flow<String?>,
+    private val measuredBitsPerSecond: () -> Long?,
     private val scope: CoroutineScope,
 ) {
     val states: Flow<PlayerPreferenceState> = combine(
         local.observe(),
         server.observe(),
         networkStates,
-    ) { preferences, userSettings, network ->
+        videoUrls,
+    ) { preferences, userSettings, network, _ ->
         val automaticQualityCap = effectivePlaybackQualityCap(
             defaultQuality = preferences.playerDefaultQuality,
             mobileDataQuality = preferences.playerMobileDataQuality,
             isMetered = network.isMetered,
+            measuredBitsPerSecond = measuredBitsPerSecond(),
         )
         PlayerPreferenceState(
             gestureConfig = PlayerGestureConfig(
