@@ -26,6 +26,7 @@ class PlaybackQueueItemResolver @Inject constructor(
     private val networkMonitor: PlaybackNetworkMonitor,
     private val sabrPlaybackRepository: SabrPlaybackRepository,
     private val codecSupport: DevicePlaybackCodecSupport,
+    private val bandwidthEstimate: PlaybackBandwidthEstimate,
 ) {
 
     suspend fun resolve(videoUrl: String): Result<MediaItem> = captureQueueResult {
@@ -35,6 +36,7 @@ class PlaybackQueueItemResolver @Inject constructor(
             defaultQuality = preferences.playerDefaultQuality,
             mobileDataQuality = preferences.playerMobileDataQuality,
             isMetered = networkMonitor.snapshot().isMetered,
+            measuredBitsPerSecond = bandwidthEstimate.bitsPerSecond(),
         )
         val stream = streamRepository.loadPlaybackStream(videoUrl).getOrThrow()
         val selectedAudioKey = stream.initialAudioKey(

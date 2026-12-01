@@ -24,6 +24,17 @@ class PlayerLevelGestureTest {
     }
 
     @Test
+    fun `volume keeps rising past the system maximum up to three times`() {
+        assertEquals(1.5f, adjustLevelFraction(1f, -300f, 600f, 3f), 0.001f)
+        assertEquals(3f, adjustLevelFraction(2.8f, -600f, 600f, 3f), 0.001f)
+        assertEquals(2f, adjustVolumeFraction(1f, -300f, 600f), 0.001f)
+        assertEquals(0.5f, adjustVolumeFraction(1f, 300f, 600f), 0.001f)
+        assertEquals(0.75f, adjustVolumeFraction(0.5f, -150f, 600f), 0.001f)
+        assertEquals(1f, volumeBoostOf(0.6f), 0.001f)
+        assertEquals(2.2f, volumeBoostOf(2.2f), 0.001f)
+    }
+
+    @Test
     fun `short drag range cannot divide by zero`() {
         assertEquals(0f, adjustLevelFraction(0.5f, 1f, 0f), 0.001f)
     }

@@ -26,6 +26,7 @@ import dev.typetype.android.R
 import dev.typetype.android.feature.player.state.DragMode
 import dev.typetype.android.feature.player.state.GestureSide
 import dev.typetype.android.feature.player.state.PlayerGestureState
+import dev.typetype.android.services.VolumeBoostGain
 import dev.typetype.android.feature.player.state.ResizeMode
 import kotlin.math.abs
 
@@ -276,6 +277,7 @@ fun PlayerGestureLayer(
             label = stringResource(R.string.player_gesture_volume),
             icon = volumeLevelIcon(state.volumeFraction.floatValue),
             modifier = Modifier.align(Alignment.Center),
+            boostMax = VolumeBoostGain.MAX,
         )
         SpeedBoostBadge(visible = state.longPressBoostActive.value, factor = holdSpeed)
     }
