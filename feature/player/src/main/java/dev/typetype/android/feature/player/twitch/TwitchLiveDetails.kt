@@ -30,7 +30,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.ProfileAvatar
 import dev.typetype.android.domain.stream.Stream
-import java.util.Locale
 import kotlinx.coroutines.delay
 
 // What sits between a Twitch live and its chat: the title, how many watch and for how long, the category, and the
@@ -101,10 +100,10 @@ internal fun TwitchLiveDetails(stream: Stream, login: String, onOpenChannel: (St
 }
 
 private fun compact(count: Long): String = when {
-    count >= 1_000_000 -> "%.1fM".format(Locale.US, count / 1_000_000.0)
-    count >= 1_000 -> "%.1fK".format(Locale.US, count / 1_000.0)
+    count >= 1_000_000 -> "%.1fM".format(count / 1_000_000.0)
+    count >= 1_000 -> "%.1fK".format(count / 1_000.0)
     else -> count.coerceAtLeast(0).toString()
-}.replace(".0", "")
+}
 
 private fun uptime(startedAtMillis: Long, now: Long): String? {
     if (startedAtMillis <= 0) return null
