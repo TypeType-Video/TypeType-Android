@@ -9,6 +9,8 @@ github_repo=TypeType-Video/TypeType-Android
 image=typetype-fdroidserver:beta-patched
 image_context=$repo_dir/image
 image_archive=$state_dir/fdroidserver-beta-patched.tar
+# The webhook writes the id of the prerelease it announced: GitHub's release list can lag behind the event by minutes.
+wanted_file=/run/typetype-fdroid-beta-webhook/release-id
 
 exec 8>"$state_dir/sync.lock"
 flock 8
@@ -50,6 +52,16 @@ for attempt in $(seq 1 30); do
   release_id="$(jq -er '.id' <<<"$release_json")"
   release_tag="$(jq -er '.tag_name' <<<"$release_json")"
   release_notes="$(jq -er '.body // ""' <<<"$release_json")"
+
+  wanted_id="$(cat "$wanted_file" 2>/dev/null || true)"
+  if [ -n "$wanted_id" ] && [ "$release_id" != "$wanted_id" ]; then
+    if [ "$attempt" -eq 30 ]; then
+      echo "Prerelease ${wanted_id} never showed up in the GitHub release list." >&2
+      exit 1
+    fi
+    sleep 30
+    continue
+  fi
 
   if [ -f "${state_dir}/published-beta-release-id" ] && [ "$(<"${state_dir}/published-beta-release-id")" = "$release_id" ]; then
     exit 0
@@ -198,3 +210,4 @@ rsync -a --delete --delay-updates "${repo_dir}/repo/" "${public_dir}/repo/"
 
 printf '%s\n' "$release_id" > "${state_dir}/published-beta-release-id"
 printf '%s\n' "$version_code" > "${state_dir}/published-beta-version-code"
+rm -f "$wanted_file"
