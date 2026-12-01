@@ -12,6 +12,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import dev.typetype.android.data.database.TypeTypeDatabase
 import dev.typetype.android.data.database.TypeTypeDatabaseMigrations
+import dev.typetype.android.data.preferences.KeepQualityOfExistingInstalls
 import dev.typetype.android.data.account.AccountDao
 import dev.typetype.android.data.download.DownloadDao
 import dev.typetype.android.data.feed.FeedVideoDao
@@ -31,7 +32,10 @@ import dev.typetype.android.data.server.ServerDao
 import dev.typetype.android.data.subscriptions.SubscriptionDao
 import javax.inject.Singleton
 
-private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "typetype_prefs")
+private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "typetype_prefs",
+    produceMigrations = { listOf(KeepQualityOfExistingInstalls) },
+)
 
 @Module
 @InstallIn(SingletonComponent::class)
