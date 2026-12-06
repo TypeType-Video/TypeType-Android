@@ -16,6 +16,7 @@ import dev.typetype.android.domain.recommendations.RecommenderFeedbackRepository
 import dev.typetype.android.domain.recommendations.RecommenderSettingsRepository
 import dev.typetype.android.domain.server.Server
 import dev.typetype.android.domain.server.ServerRepository
+import dev.typetype.android.domain.services.PluginServicesRepository
 import dev.typetype.android.domain.usersettings.UserSettingsRepository
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -42,6 +43,7 @@ class HomeViewModel @Inject constructor(
     recommenderSettings: RecommenderSettingsRepository,
     recommenderFeedback: RecommenderFeedbackRepository,
     private val preferencesRepository: PreferencesRepository,
+    private val pluginServicesRepository: PluginServicesRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
@@ -85,11 +87,12 @@ class HomeViewModel @Inject constructor(
         }
         viewModelScope.launch {
             userSettingsRepository.observe().collect { settings ->
+                val service = pluginServicesRepository.effectiveService(settings.defaultService)
                 _state.update {
                     it.copy(
                         hideHomeRecommendations = settings.hideHomeRecommendations,
                         hideContinueWatching = settings.hideContinueWatching,
-                        defaultService = settings.defaultService,
+                        defaultService = service,
                     )
                 }
             }
