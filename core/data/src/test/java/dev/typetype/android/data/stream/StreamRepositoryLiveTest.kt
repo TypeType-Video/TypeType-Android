@@ -53,6 +53,21 @@ class StreamRepositoryLiveTest {
     }
 
     @Test
+    fun `a plugin video plays its signed playlist rather than a server manifest`() = runBlocking {
+        val repository = repository(
+            response(isLive = false, hasLiveManifest = false, hlsUrl = "/plugins/media/v.m3u8?s=1")
+                .copy(thumbnailUrl = "/plugins/media/t.jpg?s=1"),
+        )
+
+        val stream = repository.loadPlaybackStream("https://framatube.org/w/video").getOrThrow()
+
+        assertEquals("${BASE_URL}plugins/media/v.m3u8?s=1", stream.hlsUrl)
+        assertEquals("${BASE_URL}plugins/media/t.jpg?s=1", stream.thumbnailUrl)
+        assertNull(stream.serverHlsManifestUrl)
+        assertNull(stream.serverDashManifestUrl)
+    }
+
+    @Test
     fun `youtube live response without a server manifest is rejected`() = runBlocking {
         val repository = repository(
             response(

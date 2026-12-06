@@ -108,6 +108,7 @@ fun SearchScreen(
         )
         SearchServiceSelector(
             service = state.service,
+            pluginServices = state.pluginServices,
             onServiceSelect = { onAction(SearchAction.OnServiceSelect(it)) },
         )
         if (state.hasSearched) {

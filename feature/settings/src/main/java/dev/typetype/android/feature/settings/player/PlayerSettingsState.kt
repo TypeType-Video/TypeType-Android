@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.player
 
+import dev.typetype.android.domain.services.PluginService
 import dev.typetype.android.domain.usersettings.DEFAULT_HOLD_PLAYBACK_SPEED
 import dev.typetype.android.domain.usersettings.DEFAULT_SPONSOR_BLOCK_CATEGORY_ACTIONS
 import dev.typetype.android.domain.usersettings.CaptionStyles
@@ -29,6 +30,7 @@ data class PlayerSettingsState(
     val mobileDataQuality: String = "1080p",
     val defaultPlaybackSpeed: Double = 1.0,
     val defaultService: Int = 0,
+    val pluginServices: List<PluginService> = emptyList(),
     val subtitlesEnabled: Boolean = false,
     val defaultSubtitleLanguage: String = "",
     val defaultAudioLanguage: String = "",

@@ -53,7 +53,7 @@ class DataStorePreferencesRepository @Inject constructor(
             playerPreferredCodec = prefs[KEY_PLAYER_PREFERRED_CODEC]
                 ?.takeIf(ALLOWED_PLAYER_CODECS::contains) ?: "recommended",
             playerDefaultQuality = normalizePlaybackQuality(
-                prefs[KEY_PLAYER_DEFAULT_QUALITY] ?: "1080p",
+                prefs[KEY_PLAYER_DEFAULT_QUALITY] ?: "auto",
             ),
             playerMobileDataQuality = normalizePlaybackQuality(
                 prefs[KEY_PLAYER_MOBILE_DATA_QUALITY] ?: "1080p",
@@ -219,7 +219,6 @@ class DataStorePreferencesRepository @Inject constructor(
         val KEY_PLAYER_DOUBLE_TAP_SEEK = booleanPreferencesKey("player_double_tap_seek")
         val KEY_PLAYER_DOUBLE_TAP_SEEK_SECONDS = intPreferencesKey("player_double_tap_seek_seconds")
         val KEY_PLAYER_PREFERRED_CODEC = stringPreferencesKey("player_preferred_codec")
-        val KEY_PLAYER_DEFAULT_QUALITY = stringPreferencesKey("player_default_quality")
         val KEY_PLAYER_MOBILE_DATA_QUALITY = stringPreferencesKey("player_mobile_data_quality")
         val KEY_PLAYER_SWIPE_SEEK = booleanPreferencesKey("player_swipe_seek")
         val KEY_PLAYER_SWIPE_BRIGHT_VOL = booleanPreferencesKey("player_swipe_bright_vol")
