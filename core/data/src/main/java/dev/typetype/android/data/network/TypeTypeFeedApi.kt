@@ -40,7 +40,7 @@ interface TypeTypeFeedApi {
     ): Response<HomeRecommendationsResponse>
 
     @GET("trending")
-    suspend fun trending(@Query("service") service: Int = 0): Response<List<VideoItem>>
+    suspend fun trending(@Query("service") service: Int): Response<List<VideoItem>>
 
     @GET("subscriptions/feed")
     suspend fun subscriptionsFeed(

@@ -86,6 +86,7 @@ class HomeViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            var previousService = _state.value.defaultService
             userSettingsRepository.observe().collect { settings ->
                 val service = pluginServicesRepository.effectiveService(settings.defaultService)
                 _state.update {
@@ -95,6 +96,10 @@ class HomeViewModel @Inject constructor(
                         defaultService = service,
                     )
                 }
+                if (shouldRefreshHomeForService(previousService, service, _state.value.currentServer)) {
+                    refreshFeed()
+                }
+                previousService = service
             }
         }
     }
@@ -205,7 +210,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private suspend fun loadTrendingFallback(recommendationsFailure: Throwable?) {
-        feedRepository.loadTrending().fold(
+        feedRepository.loadTrending(_state.value.defaultService).fold(
             onSuccess = { videos ->
                 _state.update {
                     it.copy(
@@ -266,3 +271,6 @@ class HomeViewModel @Inject constructor(
 
 internal fun shouldRefreshHomeForServer(previousServerId: String?, server: Server?): Boolean =
     server != null && server.id != previousServerId
+
+internal fun shouldRefreshHomeForService(previousService: Int, service: Int, server: Server?): Boolean =
+    server != null && service != previousService
