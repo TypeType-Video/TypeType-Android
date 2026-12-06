@@ -21,4 +21,5 @@ interface TypeTypeApi :
     TypeTypeLinkedSessionsApi,
     TypeTypeAllowedChannelsApi,
     TypeTypeDeviceLinkApi,
-    TypeTypeTwitchApi
+    TypeTypeTwitchApi,
+    TypeTypeServicesApi

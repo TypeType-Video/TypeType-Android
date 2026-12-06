@@ -226,6 +226,28 @@ class StreamEndpointLoaderTest {
         assertEquals("/streams?url=${encode(NICONICO_URL)}", server.takeRequest().path)
     }
 
+    @Test
+    fun pluginVideoUsesThePluginRoute() = runBlocking {
+        server.enqueue(jsonResponse(sabr = false))
+
+        val response = api.loadStreamResponse(PLUGIN_URL)
+
+        assertTrue(response.isSuccessful)
+        assertEquals("/streams/plugin?url=${encode(PLUGIN_URL)}", server.takeRequest().path)
+        assertEquals(1, server.requestCount)
+    }
+
+    @Test
+    fun serverWithoutPluginsFallsBackToTheGenericRoute() = runBlocking {
+        server.enqueue(errorResponse(404))
+        server.enqueue(jsonResponse(sabr = false))
+
+        api.loadStreamResponse(PLUGIN_URL)
+
+        assertEquals("/streams/plugin?url=${encode(PLUGIN_URL)}", server.takeRequest().path)
+        assertEquals("/streams?url=${encode(PLUGIN_URL)}", server.takeRequest().path)
+    }
+
     private fun jsonResponse(
         sabr: Boolean,
         hls: Boolean = false,
@@ -298,5 +320,6 @@ class StreamEndpointLoaderTest {
     private companion object {
         const val YOUTUBE_URL = "https://www.youtube.com/watch?v=video"
         const val NICONICO_URL = "https://www.nicovideo.jp/watch/sm9"
+        const val PLUGIN_URL = "https://framatube.org/w/2PcJe5aZqozRvH7MJ8BTmC"
     }
 }

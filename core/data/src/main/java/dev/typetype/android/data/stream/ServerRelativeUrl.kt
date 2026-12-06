@@ -14,6 +14,11 @@ internal fun resolveServerUrl(baseUrl: String, value: String?): String? {
     return resolved.takeIf { it.hasSameOrigin(server) }?.toString()
 }
 
+internal fun resolveInstanceMediaPath(baseUrl: String, path: String): String? =
+    path.takeIf { it.startsWith(PLUGIN_MEDIA_PREFIX) }?.let { resolveServerUrl(baseUrl, it) }
+
+private const val PLUGIN_MEDIA_PREFIX = "/plugins/"
+
 internal fun resolvePlaybackUrl(baseUrl: String, value: String?): String? {
     val source = value?.takeIf { it.isNotBlank() } ?: return null
     return source.toHttpUrlOrNull()?.toString() ?: resolveServerUrl(baseUrl, source)

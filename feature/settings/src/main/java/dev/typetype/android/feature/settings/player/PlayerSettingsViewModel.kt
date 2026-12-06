@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.typetype.android.domain.preferences.PreferencesRepository
+import dev.typetype.android.domain.services.PluginService
+import dev.typetype.android.domain.services.PluginServicesRepository
 import dev.typetype.android.domain.usersettings.DEFAULT_SPONSOR_BLOCK_CATEGORY_ACTIONS
 import dev.typetype.android.domain.usersettings.SponsorBlockMode
 import dev.typetype.android.domain.usersettings.UserSettings
@@ -19,18 +21,22 @@ import kotlinx.coroutines.launch
 class PlayerSettingsViewModel @Inject constructor(
     private val preferencesRepository: PreferencesRepository,
     private val userSettingsRepository: UserSettingsRepository,
+    private val pluginServicesRepository: PluginServicesRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(PlayerSettingsState())
     val state = _state.asStateFlow()
+    private val pluginServices = MutableStateFlow<List<PluginService>>(emptyList())
 
     init {
         viewModelScope.launch {
             combine(
                 preferencesRepository.observe(),
                 userSettingsRepository.observe(),
-            ) { prefs, server ->
+                pluginServices,
+            ) { prefs, server, plugins ->
                 PlayerSettingsState(
+                    pluginServices = plugins,
                     doubleTapSeekEnabled = prefs.playerDoubleTapSeekEnabled,
                     doubleTapSeekSeconds = prefs.playerDoubleTapSeekSeconds,
                     preferredCodec = prefs.playerPreferredCodec,
@@ -53,7 +59,7 @@ class PlayerSettingsViewModel @Inject constructor(
                     defaultQuality = prefs.playerDefaultQuality,
                     mobileDataQuality = prefs.playerMobileDataQuality,
                     defaultPlaybackSpeed = server.defaultPlaybackSpeed,
-                    defaultService = server.defaultService,
+                    defaultService = pluginServicesRepository.effectiveService(server.defaultService),
                     subtitlesEnabled = server.subtitlesEnabled,
                     defaultSubtitleLanguage = server.defaultSubtitleLanguage,
                     defaultAudioLanguage = server.defaultAudioLanguage,
@@ -73,6 +79,9 @@ class PlayerSettingsViewModel @Inject constructor(
             }.collect { merged -> _state.update { merged } }
         }
         viewModelScope.launch { userSettingsRepository.refresh() }
+        viewModelScope.launch {
+            pluginServicesRepository.searchable().onSuccess { pluginServices.value = it }
+        }
     }
 
     fun onAction(action: PlayerSettingsAction) {

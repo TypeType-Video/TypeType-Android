@@ -5,10 +5,12 @@ import dev.typetype.android.domain.search.SearchChannel
 import dev.typetype.android.domain.search.SearchFilterOption
 import dev.typetype.android.domain.search.SearchFilterGroup
 import dev.typetype.android.domain.search.SearchPlaylist
+import dev.typetype.android.domain.services.PluginService
 
 data class SearchState(
     val query: String = "",
     val service: Int = 0,
+    val pluginServices: List<PluginService> = emptyList(),
     val isLoading: Boolean = false,
     val results: List<Video> = emptyList(),
     val channels: List<SearchChannel> = emptyList(),

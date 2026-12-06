@@ -50,7 +50,7 @@ interface HomeFeedRepository {
         limit: Int = 20,
         service: Int = 0,
     ): Result<HomeRecommendationsPage>
-    suspend fun loadTrending(): Result<List<Video>>
+    suspend fun loadTrending(service: Int): Result<List<Video>>
     suspend fun loadSubscriptionsFeed(
         cursor: String? = null,
         limit: Int = 30,
