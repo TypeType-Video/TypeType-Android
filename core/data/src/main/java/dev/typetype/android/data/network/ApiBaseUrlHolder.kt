@@ -1,5 +1,6 @@
 package dev.typetype.android.data.network
 
+import dev.typetype.android.data.stream.resolveInstanceMediaPath
 import dev.typetype.android.domain.server.ServerRepository
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -39,4 +40,6 @@ class ApiBaseUrlHolder @Inject constructor(
         endpointFlow.filterNotNull().first { it.serverId == serverId }
 
     suspend fun awaitCurrent(): CurrentServerEndpoint = endpointFlow.filterNotNull().first()
+
+    fun resolveMediaPath(path: String): String? = currentBaseUrl?.let { resolveInstanceMediaPath(it, path) }
 }

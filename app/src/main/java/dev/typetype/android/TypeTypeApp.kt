@@ -16,6 +16,7 @@ import dagger.hilt.android.HiltAndroidApp
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import dev.typetype.android.data.diagnostics.ApplicationLifecycleDiagnostics
+import dev.typetype.android.data.network.ApiBaseUrlHolder
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -25,6 +26,9 @@ class TypeTypeApp : Application(), SingletonImageLoader.Factory, Configuration.P
 
     @Inject
     lateinit var lifecycleDiagnostics: ApplicationLifecycleDiagnostics
+
+    @Inject
+    lateinit var apiBaseUrlHolder: ApiBaseUrlHolder
 
     override fun onCreate() {
         super.onCreate()
@@ -36,10 +40,14 @@ class TypeTypeApp : Application(), SingletonImageLoader.Factory, Configuration.P
             .setWorkerFactory(workerFactory)
             .build()
 
-    override fun newImageLoader(context: PlatformContext): ImageLoader = createTypeTypeImageLoader(context)
+    override fun newImageLoader(context: PlatformContext): ImageLoader =
+        createTypeTypeImageLoader(context, apiBaseUrlHolder::resolveMediaPath)
 }
 
-internal fun createTypeTypeImageLoader(context: PlatformContext): ImageLoader =
+internal fun createTypeTypeImageLoader(
+    context: PlatformContext,
+    resolveMediaPath: (String) -> String? = { null },
+): ImageLoader =
     ImageLoader.Builder(context)
         .memoryCache {
             MemoryCache.Builder()
@@ -54,6 +62,7 @@ internal fun createTypeTypeImageLoader(context: PlatformContext): ImageLoader =
         }
         .memoryCacheMaxSizePercentWhileInBackground(BACKGROUND_CACHE_RETAINED_PERCENT)
         .components {
+            add(InstanceMediaPathMapper(resolveMediaPath))
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 add(AnimatedImageDecoder.Factory())
             } else {
