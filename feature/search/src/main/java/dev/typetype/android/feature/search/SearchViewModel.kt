@@ -9,6 +9,7 @@ import dev.typetype.android.domain.library.VideoMetaRepository
 import dev.typetype.android.domain.library.cacheVideos
 import dev.typetype.android.domain.search.SearchRepository
 import dev.typetype.android.domain.searchhistory.SearchHistoryRepository
+import dev.typetype.android.domain.services.PluginServicesRepository
 import dev.typetype.android.domain.usersettings.UserSettingsRepository
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -34,6 +35,7 @@ class SearchViewModel @Inject constructor(
     private val videoMetaRepository: VideoMetaRepository,
     private val userSettingsRepository: UserSettingsRepository,
     private val errorMapper: UserErrorMapper,
+    private val pluginServicesRepository: PluginServicesRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SearchState())
@@ -45,6 +47,7 @@ class SearchViewModel @Inject constructor(
     init {
         loadHistory()
         loadFilters()
+        loadPluginServices()
         observeService()
         observeSuggestions()
         viewModelScope.launch { userSettingsRepository.refresh() }
@@ -130,10 +133,18 @@ class SearchViewModel @Inject constructor(
         }
     }
 
+    private fun loadPluginServices() {
+        viewModelScope.launch {
+            pluginServicesRepository.searchable().onSuccess { services ->
+                _state.update { it.copy(pluginServices = services) }
+            }
+        }
+    }
+
     private fun observeService() {
         viewModelScope.launch {
             userSettingsRepository.observe()
-                .map { it.defaultService }
+                .map { pluginServicesRepository.effectiveService(it.defaultService) }
                 .distinctUntilChanged()
                 .collect { service ->
                     if (_state.value.service == service) return@collect
