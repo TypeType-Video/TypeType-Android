@@ -40,6 +40,9 @@ interface TypeTypeMediaApi {
     @GET("streams/bilibili")
     suspend fun biliBiliStreams(@Query("url") videoUrl: String): Response<StreamResponse>
 
+    @GET("streams/plugin")
+    suspend fun pluginStreams(@Query("url") videoUrl: String): Response<StreamResponse>
+
     @GET("streams/audio-only")
     suspend fun audioOnlyStream(
         @Query("url") videoUrl: String,

@@ -117,6 +117,7 @@ internal class StreamRepositoryImpl @Inject constructor(
         provider: StreamProvider,
     ): Stream {
         val serverYoutube = provider == StreamProvider.YouTube
+        val pluginMedia = provider == StreamProvider.Generic
         val serverSabr = serverYoutube && hasPlayableSabrContract(baseUrl)
         val resolvedHlsUrl = resolvePlaybackUrl(baseUrl, hlsUrl).orEmpty()
         return Stream(
@@ -140,12 +141,12 @@ internal class StreamRepositoryImpl @Inject constructor(
             dislikeCount = dislikeCount,
             uploadedAtMillis = uploaded,
             hlsUrl = resolvedHlsUrl.takeIf { !serverSabr && it.isNotBlank() },
-            dashMpdUrl = dashMpdUrl.takeIf { !serverSabr && it.isNotBlank() },
+            dashMpdUrl = resolvePlaybackUrl(baseUrl, dashMpdUrl).takeUnless { serverSabr },
             progressiveUrl = pickBestProgressiveStream(baseUrl, videoStreams).takeUnless { serverSabr },
             // The server manifests only rebuild on-demand videos; a Bilibili or NicoNico live plays its own playlist.
             serverDashManifestUrl = serverManifestUrl(baseUrl, "streams/manifest", videoUrl)
-                .takeUnless { serverSabr || serverYoutube || isLive },
-            serverHlsManifestUrl = hlsUrl.takeIf { !serverSabr && !serverYoutube && !isLive && it.isNotBlank() }
+                .takeUnless { serverSabr || serverYoutube || isLive || pluginMedia },
+            serverHlsManifestUrl = hlsUrl.takeIf { !serverSabr && !serverYoutube && !isLive && !pluginMedia && it.isNotBlank() }
                 ?.let { serverManifestUrl(baseUrl, "streams/hls-manifest", videoUrl) },
             serverSabrManifestUrl = resolveServerUrl(baseUrl, firstSabrManifestUrl()),
             sabrVideoStreams = (videoOnlyStreams + videoStreams)
