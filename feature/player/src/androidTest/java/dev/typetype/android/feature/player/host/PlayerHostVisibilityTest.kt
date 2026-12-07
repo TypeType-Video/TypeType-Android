@@ -44,6 +44,7 @@ class PlayerHostVisibilityTest {
                     mediaController = null,
                     onOpenChannel = {},
                     onOpenAccounts = {},
+                    onOpenLinkedAccounts = {},
                     onClosePlayback = {},
                     content = {},
                 )
@@ -76,6 +77,7 @@ class PlayerHostVisibilityTest {
                 mediaController = null,
                 onOpenChannel = {},
                 onOpenAccounts = {},
+                onOpenLinkedAccounts = {},
                 onClosePlayback = {},
                 content = {},
             )

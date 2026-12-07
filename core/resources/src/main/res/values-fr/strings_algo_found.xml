@@ -64,6 +64,8 @@
     <string name="state_stream_ended">Le stream est terminé.</string>
     <string name="state_something_went_wrong">Une erreur est survenue</string>
     <string name="state_failed_to_load_stream">Impossible de charger le flux.</string>
+    <string name="player_connect_youtube">Connecter YouTube</string>
+    <string name="player_watch_on_youtube">Regarder sur YouTube</string>
     <string name="state_youtube_session_required_message">Cette instance a besoin d\'une session YouTube connectée pour lire cette vidéo.</string>
     <string name="state_sabr_unavailable_message">Cette instance n\'a pas pu préparer de flux SABR pour cette vidéo.</string>
     <string name="state_sabr_invalid_index">Le serveur a reçu un index média inutilisable pour cette vidéo. Réessayez une fois, puis signalez-le si le problème continue.</string>

@@ -27,6 +27,24 @@ class ApiErrorParserTest {
     }
 
     @Test
+    fun `keeps the YouTube page of a blocked video and only a YouTube page`() {
+        val blocked = extractServerError(errorResponse(
+            status = 403,
+            json = """{"error":"x","code":"age_restricted","youtubeUrl":"https://www.youtube.com/watch?v=abc","youtubeLoginAvailable":false}""",
+            requestId = "req",
+        ))
+        val foreign = extractServerError(errorResponse(
+            status = 404,
+            json = """{"error":"x","code":"content_unavailable","youtubeUrl":"https://example.com/watch?v=abc"}""",
+            requestId = "req",
+        ))
+
+        assertEquals("https://www.youtube.com/watch?v=abc", blocked.youtubeUrl)
+        assertEquals(false, blocked.youtubeLoginAvailable)
+        assertNull(foreign.youtubeUrl)
+    }
+
+    @Test
     fun `promotes stable legacy error token to code`() {
         val error = extractServerError(
             errorResponse(409, """{"error":"USERNAME_TAKEN"}"""),
