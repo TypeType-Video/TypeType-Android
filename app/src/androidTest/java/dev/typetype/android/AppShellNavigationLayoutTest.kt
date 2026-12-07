@@ -165,6 +165,7 @@ class AppShellNavigationLayoutTest {
                     onPlayVideo = {},
                     onOpenChannel = {},
                     onOpenAccounts = {},
+                    onOpenLinkedAccounts = {},
                     onClosePlayback = {},
                     showShorts = showShorts.value,
                     modifier = Modifier.requiredWidth(width).requiredHeight(height),

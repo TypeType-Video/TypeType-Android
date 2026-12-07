@@ -20,6 +20,18 @@ class StreamErrorCodesTest {
     }
 
     @Test
+    fun `a video YouTube blocks keeps its YouTube page and asks for a Google account when it can`() {
+        val blocked = ServerResponseException(
+            ServerError("x", "youtube_session_required", 400, "req", "https://www.youtube.com/watch?v=abc", true),
+        )
+        val classified = classifyStreamError(blocked)
+
+        assertEquals(StreamErrorKind.YouTubeSessionRequired, classified.kind)
+        assertEquals("https://www.youtube.com/watch?v=abc", classified.youtubeUrl)
+        assertEquals(StreamErrorKind.GeoRestricted, classifyStreamError(server("geographic_restriction", 403)).kind)
+    }
+
+    @Test
     fun `an offline Twitch channel is a stream that has ended, not a missing video`() {
         assertEquals(StreamErrorKind.StreamEnded, classifyStreamError(server("twitch_offline", 404)).kind)
     }
