@@ -1510,6 +1510,8 @@
     <string name="state_stream_ended">The stream has ended.</string>
     <string name="state_something_went_wrong">Something went wrong</string>
     <string name="state_failed_to_load_stream">Failed to load stream.</string>
+    <string name="player_connect_youtube">Connect YouTube</string>
+    <string name="player_watch_on_youtube">Watch on YouTube</string>
     <string name="state_youtube_session_required_message">This instance needs a connected YouTube session to play this video.</string>
     <string name="state_sabr_unavailable_message">This instance could not prepare a SABR stream for this video.</string>
     <string name="state_sabr_invalid_index">The server received an unusable media index for this video. Retry once, then report it if the problem continues.</string>

@@ -1,6 +1,7 @@
 package dev.typetype.android.feature.player.error
 
 import dev.typetype.android.core.error.CodedFailure
+import dev.typetype.android.core.error.YoutubeBlockedFailure
 import java.io.IOException
 
 private val MEMBER_ONLY_NEEDLES = listOf(
@@ -138,6 +139,8 @@ data class StreamErrorClass(
     val countryCode: String? = null,
     val rawMessage: String?,
     val requestId: String? = null,
+    val youtubeUrl: String? = null,
+    val youtubeLoginAvailable: Boolean? = null,
 )
 
 fun classifyStreamError(message: String?): StreamErrorClass {
@@ -168,8 +171,15 @@ fun classifyStreamError(failure: Throwable, networkAvailable: Boolean = true): S
     val failures = failure.causeChain()
     val coded = failures.filterIsInstance<CodedFailure>().firstOrNull()
     val requestId = coded?.requestId
+    val blocked = failures.filterIsInstance<YoutubeBlockedFailure>().firstOrNull()
     streamErrorKindFor(coded?.failureCode, coded?.statusCode)?.let { kind ->
-        return StreamErrorClass(kind = kind, rawMessage = null, requestId = requestId)
+        return StreamErrorClass(
+            kind = kind,
+            rawMessage = null,
+            requestId = requestId,
+            youtubeUrl = blocked?.youtubeUrl,
+            youtubeLoginAvailable = blocked?.youtubeLoginAvailable,
+        )
     }
     if (failures.any { it is IOException }) {
         return StreamErrorClass(transportErrorKind(failures, networkAvailable), rawMessage = null, requestId = requestId)

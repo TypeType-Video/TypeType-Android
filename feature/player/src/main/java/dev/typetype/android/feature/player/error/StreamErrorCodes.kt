@@ -16,7 +16,9 @@ internal fun streamErrorKindFor(code: String?, status: Int?): StreamErrorKind? =
     "upstream_timeout", "sabr_upstream_timeout" -> StreamErrorKind.ServerSlow
     "rate_limited" -> StreamErrorKind.RateLimited
     "scheduled_premiere", "live_not_started" -> StreamErrorKind.ScheduledPremiere
-    "youtube_session_needs_reconnect", "youtube_session_unavailable" -> StreamErrorKind.YouTubeSessionRequired
+    "youtube_session_required", "youtube_session_needs_reconnect", "youtube_session_unavailable" ->
+        StreamErrorKind.YouTubeSessionRequired
+    "geographic_restriction" -> StreamErrorKind.GeoRestricted
     "android_live_playback_unsupported" -> StreamErrorKind.LiveUnsupported
     "youtube_sabr_preparation_timeout", "android_playback_preparation_timeout" -> StreamErrorKind.SabrPreparationTimedOut
     "android_playback_preparation_failed" -> StreamErrorKind.SabrPreparationFailed
