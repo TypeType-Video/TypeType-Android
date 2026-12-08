@@ -41,6 +41,7 @@ fun PlayerHost(
     mediaController: MediaController?,
     onOpenChannel: (channelUrl: String) -> Unit,
     onOpenAccounts: () -> Unit,
+    onOpenLinkedAccounts: () -> Unit,
     onClosePlayback: () -> Unit,
     modifier: Modifier = Modifier,
     reserveNavigationBarInset: Boolean = true,
@@ -182,6 +183,10 @@ fun PlayerHost(
                         onOpenAccounts = {
                             controller.minimize()
                             onOpenAccounts()
+                        },
+                        onOpenLinkedAccounts = {
+                            controller.minimize()
+                            onOpenLinkedAccounts()
                         },
                         onPlayVideo = { url -> controller.openVideo(url) },
                         onAutoplayVideo = { url -> controller.continueWithVideo(url) },

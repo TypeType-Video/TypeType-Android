@@ -16,6 +16,7 @@ import dev.typetype.android.domain.recommendations.RecommenderFeedbackRepository
 import dev.typetype.android.domain.recommendations.RecommenderSettingsRepository
 import dev.typetype.android.domain.server.Server
 import dev.typetype.android.domain.server.ServerRepository
+import dev.typetype.android.domain.services.PluginServicesRepository
 import dev.typetype.android.domain.usersettings.UserSettingsRepository
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -42,6 +43,7 @@ class HomeViewModel @Inject constructor(
     recommenderSettings: RecommenderSettingsRepository,
     recommenderFeedback: RecommenderFeedbackRepository,
     private val preferencesRepository: PreferencesRepository,
+    private val pluginServicesRepository: PluginServicesRepository,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(HomeState())
@@ -84,14 +86,20 @@ class HomeViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
+            var previousService = _state.value.defaultService
             userSettingsRepository.observe().collect { settings ->
+                val service = pluginServicesRepository.effectiveService(settings.defaultService)
                 _state.update {
                     it.copy(
                         hideHomeRecommendations = settings.hideHomeRecommendations,
                         hideContinueWatching = settings.hideContinueWatching,
-                        defaultService = settings.defaultService,
+                        defaultService = service,
                     )
                 }
+                if (shouldRefreshHomeForService(previousService, service, _state.value.currentServer)) {
+                    refreshFeed()
+                }
+                previousService = service
             }
         }
     }
@@ -202,7 +210,7 @@ class HomeViewModel @Inject constructor(
     }
 
     private suspend fun loadTrendingFallback(recommendationsFailure: Throwable?) {
-        feedRepository.loadTrending().fold(
+        feedRepository.loadTrending(_state.value.defaultService).fold(
             onSuccess = { videos ->
                 _state.update {
                     it.copy(
@@ -263,3 +271,6 @@ class HomeViewModel @Inject constructor(
 
 internal fun shouldRefreshHomeForServer(previousServerId: String?, server: Server?): Boolean =
     server != null && server.id != previousServerId
+
+internal fun shouldRefreshHomeForService(previousService: Int, service: Int, server: Server?): Boolean =
+    server != null && service != previousService

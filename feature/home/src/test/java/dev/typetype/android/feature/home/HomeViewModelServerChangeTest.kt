@@ -17,6 +17,15 @@ class HomeViewModelServerChangeTest {
         assertTrue(shouldRefreshHomeForServer(original.id, server("instance-b")))
     }
 
+    @Test
+    fun refreshesWhenTheDefaultServiceChangesOnAKnownInstance() {
+        val instance = server("instance-a")
+
+        assertTrue(shouldRefreshHomeForService(0, 1000, instance))
+        assertFalse(shouldRefreshHomeForService(1000, 1000, instance))
+        assertFalse(shouldRefreshHomeForService(0, 1000, null))
+    }
+
     private fun server(id: String) = Server(
         id = id,
         baseUrl = "https://example.test/api/",

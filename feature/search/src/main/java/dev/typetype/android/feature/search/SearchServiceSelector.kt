@@ -9,15 +9,19 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.components.PluginServiceMark
+import dev.typetype.android.domain.services.PluginService
 
 @Immutable
 private data class SearchService(
@@ -51,6 +55,7 @@ private val SEARCH_SERVICES = listOf(
 @Composable
 internal fun SearchServiceSelector(
     service: Int,
+    pluginServices: List<PluginService>,
     onServiceSelect: (Int) -> Unit,
 ) {
     Row(
@@ -74,6 +79,19 @@ internal fun SearchServiceSelector(
                     )
                 },
                 label = { Text(label) },
+            )
+        }
+        pluginServices.forEach { candidate ->
+            FilterChip(
+                selected = service == candidate.serviceId,
+                onClick = { onServiceSelect(candidate.serviceId) },
+                leadingIcon = {
+                    PluginServiceMark(
+                        iconUrl = candidate.iconUrl,
+                        modifier = Modifier.size(18.dp).clip(MaterialTheme.shapes.extraSmall),
+                    )
+                },
+                label = { Text(candidate.name) },
             )
         }
     }

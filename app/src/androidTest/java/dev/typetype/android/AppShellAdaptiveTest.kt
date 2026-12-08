@@ -77,6 +77,7 @@ class AppShellAdaptiveTest {
                 onPlayVideo = {},
                 onOpenChannel = {},
                 onOpenAccounts = {},
+                onOpenLinkedAccounts = {},
                 onClosePlayback = {},
             ) { contentModifier ->
                 NavHost(
@@ -121,6 +122,7 @@ class AppShellAdaptiveTest {
                 onPlayVideo = {},
                 onOpenChannel = {},
                 onOpenAccounts = {},
+                onOpenLinkedAccounts = {},
                 onClosePlayback = {},
             ) { contentModifier ->
                 NavHost(
@@ -165,6 +167,7 @@ class AppShellAdaptiveTest {
                 onPlayVideo = {},
                 onOpenChannel = {},
                 onOpenAccounts = {},
+                onOpenLinkedAccounts = {},
                 onClosePlayback = {},
             ) { contentModifier ->
                 NavHost(
@@ -221,6 +224,7 @@ class AppShellAdaptiveTest {
                 onPlayVideo = {},
                 onOpenChannel = {},
                 onOpenAccounts = {},
+                onOpenLinkedAccounts = {},
                 onClosePlayback = {},
             ) { contentModifier ->
                 NavHost(navController, HomeRoute, contentModifier) {

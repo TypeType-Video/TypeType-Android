@@ -40,6 +40,7 @@ fun PlayerRoute(
     onFullscreenChange: (Boolean) -> Unit,
     onNavigateBack: () -> Unit,
     onOpenAccounts: () -> Unit,
+    onOpenLinkedAccounts: () -> Unit,
     onPlayVideo: (videoUrl: String) -> Unit,
     onAutoplayVideo: (videoUrl: String) -> Unit = onPlayVideo,
     onOpenChannel: (channelUrl: String) -> Unit = {},
@@ -69,6 +70,7 @@ fun PlayerRoute(
         onFullscreenChange = onFullscreenChange,
         onNavigateBack = onNavigateBack,
         onOpenAccounts = onOpenAccounts,
+        onOpenLinkedAccounts = onOpenLinkedAccounts,
         onPlayVideo = onPlayVideo,
         onAutoplayVideo = onAutoplayVideo,
         onOpenChannel = onOpenChannel,
@@ -100,6 +102,7 @@ fun PlayerScreen(
     onFullscreenChange: (Boolean) -> Unit = {},
     onNavigateBack: () -> Unit,
     onOpenAccounts: () -> Unit,
+    onOpenLinkedAccounts: () -> Unit,
     onPlayVideo: (videoUrl: String) -> Unit,
     onAutoplayVideo: (videoUrl: String) -> Unit = onPlayVideo,
     onOpenChannel: (channelUrl: String) -> Unit = {},
@@ -178,6 +181,7 @@ fun PlayerScreen(
                             onNavigateBack = onNavigateBack,
                             onRetry = { onAction(PlayerAction.OnRetry) },
                             onOpenAccounts = onOpenAccounts,
+                            onOpenLinkedAccounts = onOpenLinkedAccounts,
                         )
                     }
                     state.stream != null -> LoadedPlayer(

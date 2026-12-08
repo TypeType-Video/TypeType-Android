@@ -10,6 +10,7 @@ from pathlib import Path
 
 SECRET_FILE = Path("/srv/fdroid-beta/secrets/github-webhook-secret")
 TRIGGER_FILE = Path("/run/typetype-fdroid-beta-webhook/sync")
+WANTED_FILE = Path("/run/typetype-fdroid-beta-webhook/release-id")
 MAX_PAYLOAD_SIZE = 1024 * 1024
 RETRY_DELAY_SECONDS = 90
 
@@ -66,6 +67,7 @@ class WebhookHandler(BaseHTTPRequestHandler):
             and not release.get("draft", True)
             and release.get("prerelease", False)
         ):
+            WANTED_FILE.write_text(str(release.get("id", "")))
             TRIGGER_FILE.touch(exist_ok=True)
             threading.Thread(target=retrigger_sync, daemon=True).start()
             self.send_response(202)

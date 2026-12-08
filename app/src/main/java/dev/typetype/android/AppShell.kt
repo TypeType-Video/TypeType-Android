@@ -69,6 +69,7 @@ fun AppShell(
     playerHostController: PlayerHostController,
     onOpenSettings: () -> Unit,
     onOpenAccounts: () -> Unit,
+    onOpenLinkedAccounts: () -> Unit,
     modifier: Modifier = Modifier,
     onOpenSearch: () -> Unit = {},
     onOpenNotifications: () -> Unit = {},
@@ -234,6 +235,7 @@ fun AppShell(
                         onOpenChannel = onOpenChannel,
                         onOpenPlaylist = onOpenPlaylist,
                         onOpenAccounts = onOpenAccounts,
+                        onOpenLinkedAccounts = onOpenLinkedAccounts,
                         onClosePlayback = onClosePlayback,
                         onTransitionProgressChange = { progress ->
                             if (shouldReportPlayerProgress(playerTransitionProgress, progress)) {

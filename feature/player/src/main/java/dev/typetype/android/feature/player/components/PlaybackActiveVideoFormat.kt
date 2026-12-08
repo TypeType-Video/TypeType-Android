@@ -13,6 +13,8 @@ import androidx.media3.common.Player
 import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
 import dev.typetype.android.domain.stream.Stream
+import dev.typetype.android.domain.stream.qualityTier
+import dev.typetype.android.domain.stream.videoTier
 import dev.typetype.android.playback.codecDisplayName
 import dev.typetype.android.playback.codecSelectionKey
 import dev.typetype.android.services.MergedStreamMediaKeys
@@ -78,7 +80,11 @@ private fun Tracks.selectedVideoFormat(videoSize: VideoSize): PlaybackActiveVide
         ?: formats.maxByOrNull { it.height }
         ?: return null
     return PlaybackActiveVideoFormat(
-        height = videoSize.height.takeIf { it > 0 } ?: format.height,
+        height = if (videoSize.height > 0) {
+            videoTier(videoSize.width, videoSize.height)
+        } else {
+            videoTier(format.width, format.height)
+        },
         codec = format.codecs.orEmpty().codecSelectionKey().codecDisplayName(),
         framesPerSecond = format.frameRate.takeIf { it > 0f }?.toInt(),
         hdr = format.colorInfo?.colorTransfer in HDR_TRANSFERS,
@@ -93,7 +99,7 @@ private fun Player.selectedSabrSourceFormat(
         ?.takeIf { it > 0 } ?: return null
     val source = stream?.sabrVideoStreams?.firstOrNull { it.itag == videoItag } ?: return null
     return PlaybackActiveVideoFormat(
-        height = source.height,
+        height = source.qualityTier,
         codec = source.codec.orEmpty().codecSelectionKey().codecDisplayName(),
         framesPerSecond = source.fps.takeIf { it > 0 },
         hdr = false,

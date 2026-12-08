@@ -95,10 +95,10 @@ class HomeFeedRepositoryImpl @Inject constructor(
         )
     }
 
-    override suspend fun loadTrending(): Result<List<Video>> = feedResult {
+    override suspend fun loadTrending(service: Int): Result<List<Video>> = feedResult {
         val scope = activeAccountScope.require()
         val api = apiHolder.require(scope)
-        val response = withContext(Dispatchers.IO) { api.trending() }
+        val response = withContext(Dispatchers.IO) { api.trending(service) }
         response.requireSuccessfulResponse()
         val body = response.body() ?: error("Empty trending body")
         activeAccountScope.verify(scope)
