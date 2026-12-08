@@ -33,6 +33,7 @@ class PlayerErrorStateTest {
                         onNavigateBack = {},
                         onRetry = {},
                         onOpenAccounts = { openedAccounts.set(true) },
+                        onOpenLinkedAccounts = {},
                     )
                 }
             }
@@ -62,6 +63,7 @@ class PlayerErrorStateTest {
                         onNavigateBack = {},
                         onRetry = { retried.set(true) },
                         onOpenAccounts = {},
+                        onOpenLinkedAccounts = {},
                     )
                 }
             }
@@ -74,5 +76,57 @@ class PlayerErrorStateTest {
         composeRule.onNodeWithText("Retry").assertIsDisplayed().performClick()
 
         assertTrue(retried.get())
+    }
+
+    @Test
+    fun videoNeedingAGoogleAccountOpensLinkedAccounts() {
+        val opened = AtomicBoolean(false)
+        composeRule.setContent {
+            CompositionLocalProvider(LocalAnimatedStatePlayback provides false) {
+                TypeTypeTheme {
+                    ErrorState(
+                        classification = StreamErrorClass(
+                            kind = StreamErrorKind.YouTubeSessionRequired,
+                            rawMessage = null,
+                            youtubeUrl = "https://www.youtube.com/watch?v=abc",
+                            youtubeLoginAvailable = true,
+                        ),
+                        onNavigateBack = {},
+                        onRetry = {},
+                        onOpenAccounts = {},
+                        onOpenLinkedAccounts = { opened.set(true) },
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Connect YouTube").assertIsDisplayed().performClick()
+
+        assertTrue(opened.get())
+    }
+
+    @Test
+    fun videoYoutubeBlocksOffersItsYoutubePageInsteadOfRetry() {
+        composeRule.setContent {
+            CompositionLocalProvider(LocalAnimatedStatePlayback provides false) {
+                TypeTypeTheme {
+                    ErrorState(
+                        classification = StreamErrorClass(
+                            kind = StreamErrorKind.AgeRestricted,
+                            rawMessage = null,
+                            youtubeUrl = "https://www.youtube.com/watch?v=abc",
+                            youtubeLoginAvailable = false,
+                        ),
+                        onNavigateBack = {},
+                        onRetry = {},
+                        onOpenAccounts = {},
+                        onOpenLinkedAccounts = {},
+                    )
+                }
+            }
+        }
+
+        composeRule.onNodeWithText("Watch on YouTube").assertIsDisplayed()
+        composeRule.onNodeWithText("Retry").assertDoesNotExist()
     }
 }

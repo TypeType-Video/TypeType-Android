@@ -37,6 +37,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.DropdownRow
+import dev.typetype.android.core.ui.components.PluginServiceRow
 import dev.typetype.android.core.ui.components.ServiceRow
 import dev.typetype.android.core.ui.components.SettingsSectionHeader
 import dev.typetype.android.core.ui.components.SwitchRow
@@ -267,6 +268,19 @@ fun PlayerSettingsScreen(
                         brandColor = svc.brandColor,
                         selected = state.defaultService == svc.id,
                         onClick = { onAction(PlayerSettingsAction.SetDefaultService(svc.id)) },
+                    )
+                }
+                items(
+                    state.pluginServices.size,
+                    key = { i -> "svc-${state.pluginServices[i].serviceId}" },
+                    contentType = { "player-service" },
+                ) { i ->
+                    val plugin = state.pluginServices[i]
+                    PluginServiceRow(
+                        title = plugin.name,
+                        iconUrl = plugin.iconUrl,
+                        selected = state.defaultService == plugin.serviceId,
+                        onClick = { onAction(PlayerSettingsAction.SetDefaultService(plugin.serviceId)) },
                     )
                 }
 

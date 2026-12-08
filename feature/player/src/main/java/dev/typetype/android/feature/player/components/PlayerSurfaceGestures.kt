@@ -32,6 +32,7 @@ internal fun PlayerSurfaceGestureLayer(
     onToggleFullscreen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    ResetVolumeBoostOnNewVideo(player, state)
     if (!isInPip && playbackStatus.acceptsInput && !accessibleControls && gesturesVisible) {
         PlayerGestureLayer(
             player = player,
@@ -48,12 +49,13 @@ internal fun PlayerSurfaceGestureLayer(
             onAdjustVolume = { fraction ->
                 audioManager?.let { manager ->
                     val maxVolume = manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
-                    val target = (fraction * maxVolume).toInt().coerceIn(0, maxVolume)
+                    val target = (fraction.coerceAtMost(1f) * maxVolume).toInt().coerceIn(0, maxVolume)
                     if (target != appliedVolumeLevel) {
                         onAppliedVolumeChange(target)
                         manager.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
                     }
                 }
+                player.applyVolumeBoost(state, fraction)
             },
             onBrightnessGestureStart = {
                 val fraction = activity?.window?.attributes?.screenBrightness
@@ -69,7 +71,8 @@ internal fun PlayerSurfaceGestureLayer(
                 val fraction = audioManager?.let { manager ->
                     val maxVolume = manager.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
                     if (maxVolume > 0) {
-                        manager.getStreamVolume(AudioManager.STREAM_MUSIC) / maxVolume.toFloat()
+                        val system = manager.getStreamVolume(AudioManager.STREAM_MUSIC) / maxVolume.toFloat()
+                        if (system >= 1f) system + state.volumeBoost.floatValue - 1f else system
                     } else {
                         0f
                     }

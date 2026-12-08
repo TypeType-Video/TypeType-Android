@@ -30,6 +30,7 @@ class PlayerGestureState {
     val brightnessFraction = mutableFloatStateOf(0.5f)
     val volumeOverlayActive: MutableState<Boolean> = mutableStateOf(false)
     val volumeFraction = mutableFloatStateOf(0.5f)
+    val volumeBoost = mutableFloatStateOf(1f)
     val resizeMode: MutableState<ResizeMode> = mutableStateOf(ResizeMode.Fit)
     val dragMode: MutableState<DragMode> = mutableStateOf(DragMode.None)
     val seekDragStartMs: MutableLongState = mutableLongStateOf(0L)

@@ -24,6 +24,7 @@ import dev.typetype.android.core.ui.branding.LocalDeArrowBranding
 import dev.typetype.android.core.ui.navigation.AboutRoute
 import dev.typetype.android.core.ui.navigation.AppUpdatesRoute
 import dev.typetype.android.core.ui.navigation.AccountsRoute
+import dev.typetype.android.core.ui.navigation.LinkedAccountsRoute
 import dev.typetype.android.core.ui.navigation.AddServerRoute
 import dev.typetype.android.core.ui.navigation.AppearanceRoute
 import dev.typetype.android.core.ui.navigation.BlockedSettingsRoute
@@ -124,6 +125,7 @@ fun AppNavHost(
         onOpenRemote = { navController.navigate(RemoteRoute()) },
         onOpenSettings = { navController.navigate(SettingsRoute) },
         onOpenAccounts = { navController.navigate(AccountsRoute) },
+        onOpenLinkedAccounts = { navController.navigate(LinkedAccountsRoute) },
         onOpenProfile = { navController.navigate(ProfileSettingsRoute) },
         notificationsAvailable = notificationBadge.isAvailable,
         unreadNotificationsCount = notificationBadge.unreadCount,

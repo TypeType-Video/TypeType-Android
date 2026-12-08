@@ -13,7 +13,7 @@ internal suspend fun TypeTypeMediaApi.loadStreamResponse(videoUrl: String): Resp
         StreamProvider.YouTube -> youtubeSabrStreams(videoUrl)
         StreamProvider.NicoNico -> fallbackToGeneric(nicoNicoStreams(videoUrl), videoUrl)
         StreamProvider.BiliBili -> fallbackToGeneric(biliBiliStreams(videoUrl), videoUrl)
-        StreamProvider.Generic -> streams(videoUrl)
+        StreamProvider.Generic -> fallbackToGeneric(pluginStreams(videoUrl), videoUrl)
     }
     if (provider == StreamProvider.YouTube) {
         response.rejectSabrRedirect("SABR stream discovery attempted to redirect")

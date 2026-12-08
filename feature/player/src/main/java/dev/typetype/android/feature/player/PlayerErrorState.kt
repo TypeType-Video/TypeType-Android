@@ -11,6 +11,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
@@ -19,6 +20,7 @@ import dev.typetype.android.core.ui.components.StreamErrorState
 import dev.typetype.android.core.ui.components.rememberReaction
 import dev.typetype.android.feature.player.error.StreamErrorKind
 import dev.typetype.android.feature.player.error.StreamErrorClass
+import dev.typetype.android.feature.player.error.openOutsideTypeType
 
 @Composable
 fun ErrorState(
@@ -26,7 +28,9 @@ fun ErrorState(
     onNavigateBack: () -> Unit,
     onRetry: () -> Unit,
     onOpenAccounts: () -> Unit,
+    onOpenLinkedAccounts: () -> Unit,
 ) {
+    val context = LocalContext.current
     val reaction = when (classification.kind) {
         StreamErrorKind.MemberOnly,
         StreamErrorKind.GeoRestricted,
@@ -95,6 +99,7 @@ fun ErrorState(
         StreamErrorKind.ScheduledPremiere -> stringResource(R.string.video_scheduled_title)
         else -> stringResource(R.string.state_couldnt_load_video)
     }
+    val youtubeUrl = classification.youtubeUrl
     Box(modifier = Modifier.fillMaxSize()) {
         IconButton(
             onClick = onNavigateBack,
@@ -112,15 +117,19 @@ fun ErrorState(
             illustrationRes = rememberReaction(reaction),
             countryCode = classification.countryCode,
             requestId = classification.requestId,
-            onRetry = if (classification.kind == StreamErrorKind.AuthenticationExpired) {
-                onOpenAccounts
-            } else {
-                onRetry
+            onRetry = when {
+                classification.kind == StreamErrorKind.AuthenticationExpired -> onOpenAccounts
+                classification.kind == StreamErrorKind.YouTubeSessionRequired -> onOpenLinkedAccounts
+                youtubeUrl != null -> { { context.openOutsideTypeType(youtubeUrl) } }
+                else -> onRetry
             },
-            retryLabel = if (classification.kind == StreamErrorKind.AuthenticationExpired) {
-                stringResource(R.string.state_open_accounts)
-            } else {
-                null
+            retryLabel = when {
+                classification.kind == StreamErrorKind.AuthenticationExpired ->
+                    stringResource(R.string.state_open_accounts)
+                classification.kind == StreamErrorKind.YouTubeSessionRequired ->
+                    stringResource(R.string.player_connect_youtube)
+                youtubeUrl != null -> stringResource(R.string.player_watch_on_youtube)
+                else -> null
             },
             onBack = onNavigateBack,
         )

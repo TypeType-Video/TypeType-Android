@@ -6,6 +6,7 @@ import dev.typetype.android.domain.preferences.RECOMMENDED_CODEC_KEY
 import dev.typetype.android.domain.preferences.VP9_CODEC_KEY
 import dev.typetype.android.domain.stream.StreamAudioSource
 import dev.typetype.android.domain.stream.StreamVideoSource
+import dev.typetype.android.domain.stream.qualityTier
 
 internal fun List<StreamVideoSource>.pickVideo(
     quality: String,
@@ -36,11 +37,11 @@ internal fun List<StreamVideoSource>.pickVideo(
     }
     if (targetHeight == null) return codecCandidates.maxWithOrNull(comparator)?.source
     return codecCandidates
-        .filter { it.source.height <= targetHeight }
+        .filter { it.source.qualityTier <= targetHeight }
         .maxWithOrNull(comparator)
         ?.source
         ?: codecCandidates.minWithOrNull(
-            compareBy<VideoCandidate> { it.source.height }
+            compareBy<VideoCandidate> { it.source.qualityTier }
                 .thenByDescending { it.decoder.rank }
                 .thenByDescending { it.source.codecReliability() },
         )?.source
@@ -109,18 +110,18 @@ private data class VideoCandidate(
 )
 
 private val recommendedVideoComparator = compareBy<VideoCandidate> { it.decoder.rank }
-    .thenBy { it.source.height }
+    .thenBy { it.source.qualityTier }
     .thenBy { it.smartCodecPriority() }
     .thenBy { it.source.fps }
     .thenBy { it.source.bitrate ?: 0 }
 
-private val qualityFirstComparator = compareBy<VideoCandidate> { it.source.height }
+private val qualityFirstComparator = compareBy<VideoCandidate> { it.source.qualityTier }
     .thenBy { it.decoder.rank }
     .thenBy { it.source.codecReliability() }
     .thenBy { it.source.fps }
     .thenBy { it.source.bitrate ?: 0 }
 
-private val videoQualityComparator = compareBy<StreamVideoSource> { it.height }
+private val videoQualityComparator = compareBy<StreamVideoSource> { it.qualityTier }
     .thenBy { it.width }
     .thenBy { it.bitrate ?: 0 }
 

@@ -1,44 +1,92 @@
 # For app repos (TypeType-Android, TypeType-IOS, TypeType-TV, TypeType-tvOS).
 # Pre-releases (-beta.N, -rc.N) go to #🧪・releases-rc, stable releases go to #🚀・releases-main,
 # with the release notes. Needs the secrets DISCORD_WEBHOOK_RC and DISCORD_WEBHOOK_MAIN.
+#
+# A release published by hand fires `release`. A release created by a build workflow with GITHUB_TOKEN never fires
+# `release` (GitHub does not start workflows from GITHUB_TOKEN events), so `workflow_run` catches those: when a build
+# that ran a release/publish job succeeds, the releases whose tag points at the commit it built are posted.
+# `workflow_dispatch` posts one tag by hand.
 name: Discord release notify
 
 on:
   release:
     types: [published]
+  workflow_run:
+    workflows: ["iOS", "Android", "Android Beta", "Release"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to post
+        required: true
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   notify:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Post to Discord
+      - name: Find the releases to post
         env:
-          WEBHOOK_RC: ${{ secrets.DISCORD_WEBHOOK_RC }}
-          WEBHOOK_MAIN: ${{ secrets.DISCORD_WEBHOOK_MAIN }}
-          PRERELEASE: ${{ github.event.release.prerelease }}
-          TAG: ${{ github.event.release.tag_name }}
-          RNAME: ${{ github.event.release.name }}
-          URL: ${{ github.event.release.html_url }}
-          BODY: ${{ github.event.release.body }}
+          GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
-          if [ "$PRERELEASE" = "true" ]; then
-            WEBHOOK="$WEBHOOK_RC"; BOT="The Lab TV"; EMOJI="🧪"; COLOR=15105570; INTRO="Beta build, might break, have fun (・ω・)"
-          else
-            WEBHOOK="$WEBHOOK_MAIN"; BOT="Rocket TV"; EMOJI="🚀"; COLOR=5763719; INTRO="New release (｡•̀ᴗ-)✧"
-          fi
-          [ -n "$WEBHOOK" ] || { echo "webhook secret not set"; exit 0; }
-          TITLE="${EMOJI} ${RNAME:-${REPO#*/} ${TAG}}"
-          jq -n \
-            --arg title "$TITLE" \
-            --arg url "$URL" \
-            --arg desc "$(printf '%s\n\n%s' "$INTRO" "${BODY:-}" | cut -c1-3900)" \
-            --argjson color "$COLOR" \
-            --arg bot "$BOT" \
-            '{username: $bot, embeds: [{title: $title, url: $url, description: $desc, color: $color}]}' \
-            > payload.json
-          curl -fsS -H "Content-Type: application/json" -d @payload.json "$WEBHOOK"
+          : > tags.txt
+          case "$EVENT" in
+            release) echo "$RELEASE_TAG" > tags.txt ;;
+            workflow_dispatch) echo "$INPUT_TAG" > tags.txt ;;
+            workflow_run)
+              ran=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs" \
+                --jq '[.jobs[] | select((.name | test("release|publish"; "i")) and .conclusion == "success")] | length')
+              [ "$ran" -gt 0 ] || { echo "no release job ran"; exit 0; }
+              for tag in $(gh api "repos/$REPO/releases?per_page=10" \
+                  --jq '.[] | select(.draft == false and .author.login == "github-actions[bot]") | .tag_name'); do
+                sha=$(gh api "repos/$REPO/commits/$tag" --jq .sha)
+                [ "$sha" = "$HEAD_SHA" ] && echo "$tag" >> tags.txt
+              done
+              ;;
+          esac
+          cat tags.txt
+
+      - name: Post to Discord
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          WEBHOOK_RC: ${{ secrets.DISCORD_WEBHOOK_RC }}
+          WEBHOOK_MAIN: ${{ secrets.DISCORD_WEBHOOK_MAIN }}
+        run: |
+          set -euo pipefail
+          while read -r TAG; do
+            [ -n "$TAG" ] || continue
+            gh api "repos/$REPO/releases/tags/$TAG" > release.json
+            PRERELEASE=$(jq -r .prerelease release.json)
+            RNAME=$(jq -r '.name // ""' release.json)
+            URL=$(jq -r .html_url release.json)
+            BODY=$(jq -r '.body // ""' release.json)
+            if [ "$PRERELEASE" = "true" ]; then
+              WEBHOOK="$WEBHOOK_RC"; BOT="The Lab TV"; EMOJI="🧪"; COLOR=15105570; INTRO="Beta build, might break, have fun (・ω・)"
+            else
+              WEBHOOK="$WEBHOOK_MAIN"; BOT="Rocket TV"; EMOJI="🚀"; COLOR=5763719; INTRO="New release (｡•̀ᴗ-)✧"
+            fi
+            [ -n "$WEBHOOK" ] || { echo "webhook secret not set"; exit 0; }
+            TITLE="${EMOJI} ${RNAME:-${REPO#*/} ${TAG}}"
+            jq -n \
+              --arg title "$TITLE" \
+              --arg url "$URL" \
+              --arg desc "$(printf '%s\n\n%s' "$INTRO" "${BODY:-}" | cut -c1-3900)" \
+              --argjson color "$COLOR" \
+              --arg bot "$BOT" \
+              '{username: $bot, embeds: [{title: $title, url: $url, description: $desc, color: $color}]}' \
+              > payload.json
+            curl -fsS -H "Content-Type: application/json" -d @payload.json "$WEBHOOK"
+            echo "posted $TAG"
+          done < tags.txt
