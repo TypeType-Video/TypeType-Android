@@ -78,7 +78,7 @@ class RemoteActiveSessionRepository @Inject constructor(
         activeAccountScope.verify(scope)
         if (!scope.canReport()) return@suspendRunCatching
         val response = withContext(Dispatchers.IO) {
-            request(apiHolder.requireActiveSession(scope), snapshot.toRequest())
+            request(apiHolder.requireActiveSession(scope), snapshot.toRequest(deviceRequest()))
         }
         response.requireSuccessfulResponse()
         activeAccountScope.verify(scope)
@@ -96,24 +96,6 @@ class RemoteActiveSessionRepository @Inject constructor(
         deviceName = deviceIdentityStore.getDeviceName().trim().ifBlank { DEFAULT_DEVICE_NAME },
         deviceType = DEVICE_TYPE,
     )
-
-    private fun ActivePlaybackSnapshot.toRequest(): SessionPlaybackRequest {
-        val device = deviceRequest()
-        return SessionPlaybackRequest(
-            clientName = device.clientName,
-            clientVersion = device.clientVersion,
-            deviceId = device.deviceId,
-            deviceName = device.deviceName,
-            deviceType = device.deviceType,
-            videoUrl = videoUrl,
-            title = title,
-            thumbnail = thumbnailUrl,
-            channelName = channelName,
-            positionMs = positionMillis.coerceAtLeast(0L),
-            durationMs = durationMillis?.takeIf { it > 0L },
-            paused = isPaused,
-        )
-    }
 
     private companion object {
         const val CLIENT_NAME = "TypeType Android"
