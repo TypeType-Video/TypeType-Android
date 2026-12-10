@@ -37,3 +37,12 @@ data class TwitchChatSendRequest(val message: String)
 
 @Serializable
 data class TwitchPollVoteRequest(val pollId: String, val choiceId: String)
+
+@Serializable
+data class TwitchLiveAlertsDto(
+    val enabled: Boolean = true,
+    val mutedChannels: List<String> = emptyList(),
+)
+
+@Serializable
+data class TwitchLiveAlertsRequest(val enabled: Boolean)
