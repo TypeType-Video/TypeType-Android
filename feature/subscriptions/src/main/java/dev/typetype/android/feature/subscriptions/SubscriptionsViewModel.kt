@@ -37,6 +37,7 @@ class SubscriptionsViewModel @Inject constructor(
 
     private val _state = kotlinx.coroutines.flow.MutableStateFlow(SubscriptionsState(isLoading = true))
     val state = _state.asStateFlow()
+    private val syncStatus = SubscriptionsSyncStatus(subscriptionsRepository, errorMapper, viewModelScope, _state)
 
     private var requestJob: Job? = null
     private var refreshMonitorJob: Job? = null
@@ -48,7 +49,7 @@ class SubscriptionsViewModel @Inject constructor(
     private val feedSelection: SubscriptionFeedSelection get() = _state.value.feedSelection
 
     init {
-        observeSyncState()
+        syncStatus.observe()
         observeChannels()
         observeAccountChanges()
         observeNetworkRecovery()
@@ -58,8 +59,9 @@ class SubscriptionsViewModel @Inject constructor(
     fun onAction(action: SubscriptionsAction) {
         when (action) {
             SubscriptionsAction.OnRefresh -> refresh()
+            SubscriptionsAction.OnGroupsChanged -> reloadFeed()
             SubscriptionsAction.OnLoadMore -> loadMore()
-            SubscriptionsAction.OnRetrySync -> retrySync()
+            SubscriptionsAction.OnRetrySync -> syncStatus.retry()
             is SubscriptionsAction.OnTabSelect -> _state.update { it.copy(selectedTab = action.tab) }
             is SubscriptionsAction.OnSelectFeed -> selectFeed(action.selection)
         }
@@ -74,14 +76,6 @@ class SubscriptionsViewModel @Inject constructor(
     private fun observeChannels() {
         viewModelScope.launch {
             channelsProvider.channels.collect { channels -> _state.update { it.copy(channels = channels) } }
-        }
-    }
-
-    private fun observeSyncState() {
-        viewModelScope.launch {
-            subscriptionsRepository.observeSyncState().collect { sync ->
-                _state.update { it.withSyncState(sync, errorMapper) }
-            }
         }
     }
 
@@ -101,24 +95,23 @@ class SubscriptionsViewModel @Inject constructor(
         }
     }
 
-    private fun retrySync() {
-        viewModelScope.launch {
-            subscriptionsRepository.retryPendingWrites().onFailure { failure ->
-                val details = errorMapper.details(failure, R.string.library_changes_sync_failed)
-                _state.update {
-                    it.copy(syncErrorMessage = details.message, syncRequestId = details.requestId)
-                }
-            }
-        }
+    private fun refresh() {
+        refreshFeed()
+        viewModelScope.launch { channelsProvider.refresh() }
     }
 
-    private fun refresh() {
+    // The first-page merge keeps already loaded videos, which would bring back a channel a group change just hid.
+    private fun reloadFeed() {
+        _state.update { it.copy(videos = emptyList(), hasMore = false) }
+        refreshFeed()
+    }
+
+    private fun refreshFeed() {
         networkRecovery.clear()
         requestJob?.cancel()
         refreshMonitorJob?.cancel()
         continuationVideos = _state.value.videos
         requestJob = viewModelScope.launch { loadFirstPage() }
-        viewModelScope.launch { channelsProvider.refresh() }
     }
 
     private suspend fun loadFirstPage() {

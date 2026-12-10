@@ -21,6 +21,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Subscriptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -51,6 +52,9 @@ fun SubscriptionsRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val groups: SubscriptionGroupsViewModel = hiltViewModel()
     var editedChannel by remember { mutableStateOf<SubscriptionSummary?>(null) }
+    LaunchedEffect(groups) {
+        groups.feedChanges.collect { viewModel.onAction(SubscriptionsAction.OnGroupsChanged) }
+    }
     SubscriptionsScreen(
         state = state,
         onPlayVideo = onPlayVideo,
