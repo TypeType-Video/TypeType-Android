@@ -59,6 +59,7 @@ class SubscriptionsViewModel @Inject constructor(
     fun onAction(action: SubscriptionsAction) {
         when (action) {
             SubscriptionsAction.OnRefresh -> refresh()
+            SubscriptionsAction.OnGroupsChanged -> reloadFeed()
             SubscriptionsAction.OnLoadMore -> loadMore()
             SubscriptionsAction.OnRetrySync -> syncStatus.retry()
             is SubscriptionsAction.OnTabSelect -> _state.update { it.copy(selectedTab = action.tab) }
@@ -95,12 +96,22 @@ class SubscriptionsViewModel @Inject constructor(
     }
 
     private fun refresh() {
+        refreshFeed()
+        viewModelScope.launch { channelsProvider.refresh() }
+    }
+
+    // The first-page merge keeps already loaded videos, which would bring back a channel a group change just hid.
+    private fun reloadFeed() {
+        _state.update { it.copy(videos = emptyList(), hasMore = false) }
+        refreshFeed()
+    }
+
+    private fun refreshFeed() {
         networkRecovery.clear()
         requestJob?.cancel()
         refreshMonitorJob?.cancel()
         continuationVideos = _state.value.videos
         requestJob = viewModelScope.launch { loadFirstPage() }
-        viewModelScope.launch { channelsProvider.refresh() }
     }
 
     private suspend fun loadFirstPage() {
