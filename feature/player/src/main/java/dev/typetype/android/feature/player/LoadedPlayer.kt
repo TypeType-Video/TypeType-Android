@@ -161,7 +161,8 @@ internal fun LoadedPlayer(
     PlayerProgressEffects(
         controller = controller,
         activity = activity,
-        durationMillis = stream.durationSeconds * 1000L,
+        durationMillis = if (stream.holdsStartPosition) 0L else stream.durationSeconds * 1000L,
+        live = PlayerLive(stream.id, stream.liveRecording).takeIf { stream.isLive },
         audioOnlyAvailable = !stream.isLive && !stream.isLiveContent,
         pipSourceRect = pipSourceRect,
         onSaveProgress = { url, position -> onAction(PlayerAction.OnSaveProgress(url, position)) },

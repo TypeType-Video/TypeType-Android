@@ -9,8 +9,11 @@ import dev.typetype.android.domain.subscriptions.SubscriptionGroup
 import dev.typetype.android.domain.subscriptions.SubscriptionGroupsRepository
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -31,6 +34,8 @@ class SubscriptionGroupsViewModel @Inject constructor(
 ) : ViewModel() {
     private val _state = MutableStateFlow(SubscriptionGroupsState())
     val state: StateFlow<SubscriptionGroupsState> = _state.asStateFlow()
+    private val _feedChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val feedChanges: SharedFlow<Unit> = _feedChanges.asSharedFlow()
 
     init {
         reload()
@@ -58,7 +63,11 @@ class SubscriptionGroupsViewModel @Inject constructor(
 
     fun rename(groupId: String, name: String) = write { repository.rename(groupId, name).getOrThrow() }
 
-    fun delete(groupId: String) = write { repository.delete(groupId).getOrThrow() }
+    fun setHiddenFromAll(groupId: String, hidden: Boolean) = write(changesFeed = true) {
+        repository.setHiddenFromAll(groupId, hidden).getOrThrow()
+    }
+
+    fun delete(groupId: String) = write(changesFeed = true) { repository.delete(groupId).getOrThrow() }
 
     fun editChannel(channelUrl: String?) {
         _state.update { it.copy(editedChannelUrl = channelUrl, editedChannelGroupIds = null) }
@@ -75,7 +84,7 @@ class SubscriptionGroupsViewModel @Inject constructor(
 
     fun setMember(groupId: String, member: Boolean) {
         val channelUrl = _state.value.editedChannelUrl ?: return
-        write {
+        write(changesFeed = true) {
             repository.setMember(groupId, channelUrl, member).getOrThrow()
             _state.update { state ->
                 val ids = state.editedChannelGroupIds.orEmpty()
@@ -86,11 +95,13 @@ class SubscriptionGroupsViewModel @Inject constructor(
 
     fun dismissError() = _state.update { it.copy(errorMessage = null) }
 
-    private fun write(block: suspend () -> Unit) {
+    private fun write(changesFeed: Boolean = false, block: suspend () -> Unit) {
         if (_state.value.busy) return
         _state.update { it.copy(busy = true, errorMessage = null) }
         viewModelScope.launch {
-            runCatching { block() }.onFailure(::showFailure)
+            runCatching { block() }
+                .onSuccess { if (changesFeed) _feedChanges.tryEmit(Unit) }
+                .onFailure(::showFailure)
             repository.groups().onSuccess { groups -> _state.update { it.copy(groups = groups, loaded = true) } }
             _state.update { it.copy(busy = false) }
         }

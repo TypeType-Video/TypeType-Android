@@ -15,7 +15,7 @@ import androidx.core.graphics.createBitmap
 import dev.typetype.android.R
 
 internal enum class NotificationPlatform(
-    val serviceId: Int,
+    val serviceId: Int?,
     @param:StringRes val nameRes: Int,
     @param:DrawableRes val iconRes: Int,
     @param:ColorInt val color: Int,
@@ -23,10 +23,11 @@ internal enum class NotificationPlatform(
     YouTube(0, R.string.settings_default_service_youtube, R.drawable.ic_service_youtube, 0xFFFF0000.toInt()),
     BiliBili(5, R.string.settings_default_service_bilibili, R.drawable.ic_service_bilibili, 0xFF00A1D6.toInt()),
     NicoNico(6, R.string.settings_default_service_niconico, R.drawable.ic_service_niconico, 0xFF231815.toInt()),
+    Twitch(null, R.string.service_twitch, R.drawable.ic_service_twitch, 0xFF9146FF.toInt()),
     ;
 
     companion object {
-        fun of(serviceId: Int): NotificationPlatform? = entries.firstOrNull { it.serviceId == serviceId }
+        fun of(serviceId: Int): NotificationPlatform? = entries.firstOrNull { it.serviceId != null && it.serviceId == serviceId }
     }
 }
 

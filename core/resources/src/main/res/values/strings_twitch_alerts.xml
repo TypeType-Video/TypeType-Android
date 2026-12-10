@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="service_twitch" translatable="false">Twitch</string>
+    <string name="notifications_twitch_live">%1$s is live</string>
+    <string name="twitch_live_notification_channel_name">Twitch lives</string>
+    <string name="settings_twitch_lives_title">Twitch lives</string>
+    <string name="settings_twitch_lives_summary">Notify when a channel you follow on Twitch goes live.</string>
+    <string name="settings_twitch_lives_failed">Twitch live notifications could not be changed.</string>
+    <string name="twitch_live_bell_on">Turn on live notifications for this channel</string>
+    <string name="twitch_live_bell_off">Turn off live notifications for this channel</string>
+</resources>

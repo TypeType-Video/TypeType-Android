@@ -22,7 +22,10 @@ data class SessionPlaybackRequest(
     val title: String,
     val thumbnail: String? = null,
     val channelName: String? = null,
+    val channelUrl: String? = null,
     val positionMs: Long,
     val durationMs: Long? = null,
+    val isLive: Boolean = false,
+    val playbackSpeed: Float = 1f,
     val paused: Boolean,
 )

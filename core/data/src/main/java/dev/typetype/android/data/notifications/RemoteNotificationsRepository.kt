@@ -12,6 +12,7 @@ import dev.typetype.android.data.network.requireSuccessfulResponse
 import dev.typetype.android.domain.notifications.NotificationBadge
 import dev.typetype.android.domain.notifications.NotificationsPage
 import dev.typetype.android.domain.notifications.NotificationsRepository
+import dev.typetype.android.domain.notifications.TWITCH_LIVE_NOTIFICATION
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
@@ -38,7 +39,7 @@ class RemoteNotificationsRepository @Inject constructor(
     override suspend fun refreshUnreadCount(): Result<Unit> = suspendRunCatching {
         val scope = eligibleScope() ?: return@suspendRunCatching
         val response = withContext(Dispatchers.IO) {
-            apiHolder.require(scope).unreadNotificationsCount()
+            apiHolder.require(scope).unreadNotificationsCount(TWITCH_LIVE_NOTIFICATION)
         }
         response.requireSuccessfulResponse()
         val body = response.body() ?: error("The instance returned an empty notification count")
@@ -51,7 +52,7 @@ class RemoteNotificationsRepository @Inject constructor(
             "Notifications are unavailable for guest accounts"
         }
         val response = withContext(Dispatchers.IO) {
-            apiHolder.require(scope).notifications(page.coerceAtLeast(0), PAGE_SIZE)
+            apiHolder.require(scope).notifications(page.coerceAtLeast(0), PAGE_SIZE, TWITCH_LIVE_NOTIFICATION)
         }
         response.requireSuccessfulResponse()
         val result = response.body()?.toDomain()
@@ -66,7 +67,7 @@ class RemoteNotificationsRepository @Inject constructor(
             "Notifications are unavailable for guest accounts"
         }
         val response = withContext(Dispatchers.IO) {
-            apiHolder.require(scope).markAllNotificationsRead()
+            apiHolder.require(scope).markAllNotificationsRead(TWITCH_LIVE_NOTIFICATION)
         }
         response.requireSuccessfulResponse()
         val body = response.body() ?: error("The instance returned an empty read state")

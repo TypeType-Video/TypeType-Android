@@ -3,8 +3,10 @@ package dev.typetype.android.feature.notifications
 import android.text.format.DateUtils
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -54,16 +57,30 @@ internal fun NotificationRow(
             .padding(horizontal = 4.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        AsyncImage(
-            model = buildImageUrl(serverBaseUrl, branding.thumbnailUrl),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
+        Box(
             modifier = Modifier
                 .width(120.dp)
                 .aspectRatio(16f / 9f)
                 .clip(RoundedCornerShape(10.dp))
                 .background(MaterialTheme.colorScheme.surfaceVariant),
-        )
+            contentAlignment = Alignment.Center,
+        ) {
+            if (item.isTwitchLive) {
+                AsyncImage(
+                    model = buildImageUrl(serverBaseUrl, item.channelAvatarUrl),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(44.dp).clip(CircleShape).border(2.dp, TwitchPurple, CircleShape),
+                )
+            } else {
+                AsyncImage(
+                    model = buildImageUrl(serverBaseUrl, branding.thumbnailUrl),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
+        }
         Spacer(Modifier.width(12.dp))
         Column(
             modifier = Modifier.weight(1f),
@@ -77,7 +94,7 @@ internal fun NotificationRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = branding.title,
+                text = if (item.isTwitchLive) item.title else branding.title,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -94,7 +111,7 @@ internal fun NotificationRow(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(
-                    text = item.channelName,
+                    text = item.liveCategory ?: item.channelName,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
@@ -113,10 +130,10 @@ internal fun NotificationRow(
 
 @Composable
 private fun notificationLabel(item: NotificationItem): String =
-    if (item.type == "subscription_new_video") {
-        stringResource(R.string.notifications_new_video)
-    } else {
-        item.title
+    when {
+        item.type == "subscription_new_video" -> stringResource(R.string.notifications_new_video)
+        item.isTwitchLive -> stringResource(R.string.notifications_twitch_live, item.channelName)
+        else -> item.title
     }
 
 @Composable
@@ -136,3 +153,5 @@ private fun publishedTime(item: NotificationItem): String {
         DateUtils.FORMAT_ABBREV_RELATIVE,
     ).toString()
 }
+
+private val TwitchPurple = Color(0xFF9146FF)
