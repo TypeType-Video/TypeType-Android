@@ -57,6 +57,9 @@
     <string name="subscription_groups_save">Save</string>
     <string name="subscription_groups_rename">Rename %1$s</string>
     <string name="subscription_groups_delete">Delete %1$s</string>
+    <string name="subscription_groups_hide_from_all">Hide %1$s from All</string>
+    <string name="subscription_groups_show_in_all">Show %1$s in All</string>
+    <string name="subscription_groups_hidden_from_all">Hidden from All</string>
     <string name="subscription_groups_delete_message">The channels stay subscribed; only the group is removed.</string>
     <string name="subscription_groups_delete_confirm">Delete</string>
     <string name="subscription_groups_empty">No groups yet</string>

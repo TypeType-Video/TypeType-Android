@@ -5,6 +5,7 @@ import dev.typetype.android.data.account.ActiveAccountScope
 import dev.typetype.android.data.network.TypeTypeApi
 import dev.typetype.android.data.network.TypeTypeApiHolder
 import dev.typetype.android.data.network.dto.SubscriptionGroupDto
+import dev.typetype.android.data.network.dto.SubscriptionGroupHiddenRequest
 import dev.typetype.android.data.network.dto.SubscriptionGroupMembershipRequest
 import dev.typetype.android.data.network.dto.SubscriptionGroupNameRequest
 import dev.typetype.android.data.network.requireSuccessfulResponse
@@ -35,6 +36,10 @@ class RemoteSubscriptionGroupsRepository @Inject constructor(
 
     override suspend fun rename(groupId: String, name: String): Result<Unit> = call { api ->
         api.renameSubscriptionGroup(groupId, SubscriptionGroupNameRequest(name.trim())).requireSuccessfulResponse()
+    }
+
+    override suspend fun setHiddenFromAll(groupId: String, hidden: Boolean): Result<Unit> = call { api ->
+        api.setSubscriptionGroupHidden(groupId, SubscriptionGroupHiddenRequest(hidden)).requireSuccessfulResponse()
     }
 
     override suspend fun delete(groupId: String): Result<Unit> = call { api ->
@@ -71,4 +76,5 @@ private fun <T> Response<T>.bodyOrFail(message: String): T {
     return body() ?: error(message)
 }
 
-private fun SubscriptionGroupDto.toDomain() = SubscriptionGroup(id = id, name = name, channelCount = channelCount)
+private fun SubscriptionGroupDto.toDomain() =
+    SubscriptionGroup(id = id, name = name, channelCount = channelCount, hiddenFromAll = hiddenFromAll)

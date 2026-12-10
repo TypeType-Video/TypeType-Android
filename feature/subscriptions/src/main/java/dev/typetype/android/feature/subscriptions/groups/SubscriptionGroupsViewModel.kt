@@ -58,6 +58,8 @@ class SubscriptionGroupsViewModel @Inject constructor(
 
     fun rename(groupId: String, name: String) = write { repository.rename(groupId, name).getOrThrow() }
 
+    fun setHiddenFromAll(groupId: String, hidden: Boolean) = write { repository.setHiddenFromAll(groupId, hidden).getOrThrow() }
+
     fun delete(groupId: String) = write { repository.delete(groupId).getOrThrow() }
 
     fun editChannel(channelUrl: String?) {
