@@ -1,7 +1,9 @@
 package dev.typetype.android.data.network.dto
 
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NotificationDtoTest {
@@ -30,6 +32,17 @@ class NotificationDtoTest {
         assertThrows(IllegalArgumentException::class.java) {
             response.toDomain()
         }
+    }
+
+    @Test
+    fun aTwitchLiveOpensItsChannelAndKeepsItsCategory() {
+        val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
+        val item = json.decodeFromString(NotificationsResponseDto.serializer(), TWITCH_PAGE).toDomain().items.single()
+
+        assertTrue(item.isTwitchLive)
+        assertEquals("https://www.twitch.tv/runner", item.watchUrl)
+        assertEquals("Speedrun", item.title)
+        assertEquals("Celeste", item.liveCategory)
     }
 
     @Test
@@ -67,4 +80,14 @@ class NotificationDtoTest {
             uploaderVerified = false,
         ),
     )
+
+    private companion object {
+        const val TWITCH_PAGE = """{"items":[{"id":"x","type":"twitch_live_started","title":"Speedrun","createdAt":2,
+"publishedAt":1,"channelUrl":"https://www.twitch.tv/runner","channelName":"Runner","channelAvatarUrl":"https://a/r.png",
+"serviceId":-1,"serviceName":"Twitch","read":false,"video":{"id":"","title":"","url":"","thumbnailUrl":"","uploaderName":"",
+"uploaderUrl":"","uploaderAvatarUrl":"","duration":0,"viewCount":0,"uploadDate":"","uploaded":0,"streamType":"",
+"isShortFormContent":false,"uploaderVerified":false,"shortDescription":null,"publishedAt":null,"isLive":false,
+"isPostLive":false,"isLiveContent":false,"requiresMembership":false},
+"live":{"streamId":"s1","login":"runner","category":"Celeste"}}],"unreadCount":1}"""
+    }
 }

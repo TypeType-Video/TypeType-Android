@@ -2,6 +2,7 @@ package dev.typetype.android.services.notifications
 
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.notifications.NotificationItem
+import dev.typetype.android.domain.notifications.TWITCH_LIVE_NOTIFICATION
 import dev.typetype.android.domain.push.ChannelNotificationsPreference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -119,6 +120,24 @@ class LocalNotificationDecisionTest {
         )
 
         assertEquals(listOf("posted", "silent"), decision.keysToPersist(setOf("failed")))
+    }
+
+    @Test
+    fun `a Twitch live alerts without a channel bell and only once`() {
+        val live = item(videoId = "", channelUrl = "https://www.twitch.tv/runner")
+            .copy(type = TWITCH_LIVE_NOTIFICATION, title = "Speedrun", publishedAtMillis = NOW)
+        val first = decideLocalNotifications(listOf(live), emptySet(), seeded = true, enabledChannels = emptyList(), nowMillis = NOW)
+        val again = decideLocalNotifications(
+            listOf(live),
+            first.keysToRecord.toSet(),
+            seeded = true,
+            enabledChannels = emptyList(),
+            nowMillis = NOW,
+        )
+
+        assertEquals(listOf(live), first.notified)
+        assertEquals(listOf("twitch:https://www.twitch.tv/runner:$NOW"), first.keysToRecord)
+        assertTrue(again.notified.isEmpty())
     }
 
     private fun item(videoId: String, channelUrl: String) = NotificationItem(
