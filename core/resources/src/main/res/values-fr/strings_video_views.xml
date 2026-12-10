@@ -217,6 +217,9 @@
     <string name="subscription_groups_name">Nom du groupe</string>
     <string name="subscription_groups_save">Enregistrer</string>
     <string name="subscription_groups_rename">Renommer %1$s</string>
+    <string name="subscription_groups_hide_from_all">Masquer %1$s de Toutes</string>
+    <string name="subscription_groups_show_in_all">Afficher %1$s dans Toutes</string>
+    <string name="subscription_groups_hidden_from_all">Masqué de Toutes</string>
     <string name="subscription_groups_delete">Supprimer %1$s</string>
     <string name="subscription_groups_delete_message">Les chaînes restent suivies ; seul le groupe est supprimé.</string>
     <string name="subscription_groups_delete_confirm">Supprimer</string>

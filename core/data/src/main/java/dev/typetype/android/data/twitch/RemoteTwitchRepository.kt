@@ -13,6 +13,7 @@ import dev.typetype.android.data.network.requireSuccessfulResponse
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.stream.Chapter
 import dev.typetype.android.domain.server.ServerRepository
+import dev.typetype.android.domain.twitch.LiveRecording
 import dev.typetype.android.domain.twitch.TwitchCategory
 import dev.typetype.android.domain.twitch.TwitchChannel
 import dev.typetype.android.domain.twitch.TwitchChatHighlights
@@ -67,7 +68,8 @@ class RemoteTwitchRepository @Inject constructor(
             playlistUrl = twitchPlaylistUrl(base, body.hlsUrl) ?: error("Twitch live without a playlist"),
             audioPlaylistUrl = twitchPlaylistUrl(base, body.audioUrl),
             live = true,
-            startOverUrl = body.channel.live?.archive?.id?.takeIf { it.isNotBlank() }?.let(TwitchUrls::vod),
+            liveRecording = body.channel.live?.archive?.takeIf { it.id.isNotBlank() }
+                ?.let { LiveRecording(TwitchUrls.vod(it.id), twitchMillis(it.startedAt)) },
         )
     }
 

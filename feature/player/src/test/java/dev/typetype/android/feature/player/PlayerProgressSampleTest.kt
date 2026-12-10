@@ -2,6 +2,7 @@ package dev.typetype.android.feature.player
 
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
+import dev.typetype.android.domain.twitch.LiveRecording
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -51,6 +52,22 @@ class PlayerProgressSampleTest {
         assertNull(playerProgressSample(next, 2_000L, 600_000L))
         assertNull(playerProgressSample(next, 590_000L, 600_000L))
         assertNull(playerProgressSample(null, 60_000L, 600_000L))
+    }
+
+    @Test
+    fun `a live saves its recording just before what it showed`() {
+        val recording = LiveRecording("https://www.twitch.tv/videos/42", 1_000_000L)
+        assertEquals(
+            PlayerProgressSample(recording.url, 3_585_000L),
+            liveRecordingSample(recording, 1_000_000L + 3_600_000L),
+        )
+        assertEquals(0L, liveRecordingSample(recording, 1_005_000L)?.positionMillis)
+        assertNull(liveRecordingSample(recording.copy(startedAtMillis = 0L), 5_000_000L))
+    }
+
+    @Test
+    fun `a recording still growing has no end to stop at`() {
+        assertEquals(PlayerProgressSample(next.mediaId, 3_590_000L), playerProgressSample(next, 3_590_000L, 0L))
     }
 
     private fun position(item: MediaItem, index: Int, positionMs: Long) = Player.PositionInfo(

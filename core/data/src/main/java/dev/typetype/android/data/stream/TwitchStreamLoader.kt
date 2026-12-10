@@ -20,7 +20,7 @@ internal class TwitchStreamLoader @Inject constructor(
     suspend fun load(target: TwitchTarget): Stream = when (target) {
         is TwitchTarget.Live -> {
             val playback = twitch.live(target.login).getOrThrow() ?: throw TwitchOfflineException()
-            stream(playback.video, hlsUrl = playback.playlistUrl, live = true).copy(startOverUrl = playback.startOverUrl)
+            stream(playback.video, hlsUrl = playback.playlistUrl, live = true).copy(liveRecording = playback.liveRecording)
         }
         is TwitchTarget.Vod -> coroutineScope {
             val chapters = async { twitch.chapters(target.id).getOrNull().orEmpty().takeIf { it.size > 1 }.orEmpty() }

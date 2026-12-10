@@ -181,7 +181,7 @@ class PushNotifier @Inject constructor(
         val title = context.resources.getQuantityString(R.plurals.push_summary_title, items.size, items.size)
         val style = NotificationCompat.InboxStyle().setBigContentTitle(title)
         items.take(SUMMARY_LINES).forEach { item ->
-            style.addLine("${item.channelName.ifBlank { item.video.uploaderName }} · ${item.video.title}")
+            style.addLine("${item.channelName.ifBlank { item.video.uploaderName }} · ${item.video.title.ifBlank { item.title }}")
         }
         if (items.size > SUMMARY_LINES) {
             val more = items.size - SUMMARY_LINES

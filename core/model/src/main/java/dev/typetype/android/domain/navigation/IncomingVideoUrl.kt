@@ -1,5 +1,7 @@
 package dev.typetype.android.domain.navigation
 
+import dev.typetype.android.domain.twitch.TwitchTarget
+import dev.typetype.android.domain.twitch.TwitchUrls
 import java.net.URI
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
@@ -154,8 +156,11 @@ private fun resolveWatchWrapper(uri: URI, depth: Int): String? {
         uri.path.orEmpty().trimEnd('/') == "/watch" -> queryParameter(uri, "v")
         else -> null
     }
-    return target?.let { resolveVideoSource(it, depth + 1) }
+    return target?.let { resolveVideoSource(it, depth + 1) ?: twitchLiveUrl(it) }
 }
+
+private fun twitchLiveUrl(value: String): String? =
+    (TwitchUrls.parse(value) as? TwitchTarget.Live)?.let { live -> TwitchUrls.live(live.login) }
 
 private fun queryParameter(uri: URI, name: String): String? = uri.rawQuery
     ?.split('&')

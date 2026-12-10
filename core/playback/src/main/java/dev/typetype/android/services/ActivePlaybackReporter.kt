@@ -2,6 +2,7 @@ package dev.typetype.android.services
 
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackParameters
 import androidx.media3.common.Player
 import dev.typetype.android.domain.session.ActivePlaybackSnapshot
 import dev.typetype.android.domain.session.ActiveSessionRepository
@@ -31,7 +32,7 @@ internal class ActivePlaybackReporter(
         val next = mediaItem?.playbackIdentity()
         val previous = startedIdentity
         if (previous != null && previous != next) stop(previous)
-        if (next == null || next.isLive) {
+        if (next == null) {
             startJob?.cancel()
             startJob = null
             startedIdentity = null
@@ -50,6 +51,10 @@ internal class ActivePlaybackReporter(
         newPosition: Player.PositionInfo,
         reason: Int,
     ) {
+        reportProgress()
+    }
+
+    override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
         reportProgress()
     }
 
@@ -80,8 +85,7 @@ internal class ActivePlaybackReporter(
     }
 
     private fun startIfNeeded() {
-        val identity = player.currentMediaItem?.playbackIdentity()
-            ?.takeUnless { it.isLive } ?: return
+        val identity = player.currentMediaItem?.playbackIdentity() ?: return
         if (startedIdentity == identity || startJob?.isActive == true) return
         val snapshot = player.snapshot(identity) ?: return
         startJob = scope.launch {
@@ -111,7 +115,7 @@ internal class ActivePlaybackReporter(
     private fun Player.snapshot(identity: PlaybackIdentity): ActivePlaybackSnapshot? {
         val item = currentMediaItem ?: return null
         val title = item.mediaMetadata.title?.toString()?.takeIf(String::isNotBlank) ?: return null
-        val duration = duration.takeIf { it != C.TIME_UNSET && it > 0L }
+        val duration = duration.takeIf { !identity.isLive && it != C.TIME_UNSET && it > 0L }
         return ActivePlaybackSnapshot(
             videoUrl = identity.videoUrl,
             title = title,
@@ -120,6 +124,9 @@ internal class ActivePlaybackReporter(
             positionMillis = currentPosition.coerceAtLeast(0L),
             durationMillis = duration,
             isPaused = !playWhenReady,
+            channelUrl = item.requestMetadata.extras?.getString(MergedStreamMediaKeys.EXTRA_CHANNEL_URL),
+            isLive = identity.isLive,
+            playbackSpeed = playbackParameters.speed,
         )
     }
 

@@ -13,4 +13,5 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.zxing.core)
     implementation(libs.unifiedpush.connector) { exclude(group = "com.google.crypto.tink", module = "tink") }
+    testImplementation(libs.kotlinx.coroutines.test)
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="notifications_twitch_live">%1$s est en direct</string>
+    <string name="twitch_live_notification_channel_name">Lives Twitch</string>
+    <string name="settings_twitch_lives_title">Lives Twitch</string>
+    <string name="settings_twitch_lives_summary">Prévenir quand une chaîne suivie sur Twitch passe en direct.</string>
+    <string name="settings_twitch_lives_failed">Impossible de modifier les notifications de live Twitch.</string>
+    <string name="twitch_live_bell_on">Activer les notifications de live de cette chaîne</string>
+    <string name="twitch_live_bell_off">Couper les notifications de live de cette chaîne</string>
+</resources>
