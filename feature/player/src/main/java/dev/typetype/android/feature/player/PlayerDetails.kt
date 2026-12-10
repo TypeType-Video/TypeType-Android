@@ -84,7 +84,7 @@ internal fun PlayerDetails(
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TwitchLiveChatButton(visible = liveChatAvailable, onClick = { liveChatVisible = true })
                 TwitchLiveChatButton(visible = vodChatAvailable, onClick = { vodChatVisible = true }, replay = true)
-                stream.startOverUrl?.let { url -> TwitchStartOverButton(onClick = { onAction(PlayerAction.OnStartOver(url)) }) }
+                stream.liveRecording?.url?.let { url -> TwitchStartOverButton(onClick = { onAction(PlayerAction.OnStartOver(url)) }) }
             }
         } else PlayerInteractionRow(
             isFavorited = isFavorited,

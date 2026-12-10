@@ -34,8 +34,11 @@ data class TwitchPlayback(
     val playlistUrl: String,
     val audioPlaylistUrl: String?,
     val live: Boolean,
-    val startOverUrl: String? = null,
+    val liveRecording: LiveRecording? = null,
 )
+
+// The past broadcast Twitch records while a channel is live, and when it started.
+data class LiveRecording(val url: String, val startedAtMillis: Long)
 
 data class TwitchClipQuality(val height: Int, val frameRate: Int, val url: String)
 
