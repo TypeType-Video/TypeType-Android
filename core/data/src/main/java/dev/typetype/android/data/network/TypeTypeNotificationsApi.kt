@@ -20,16 +20,21 @@ import retrofit2.http.Query
 
 interface TypeTypeNotificationsApi {
     @GET("notifications/unread-count")
-    suspend fun unreadNotificationsCount(): Response<UnreadNotificationsCountDto>
+    suspend fun unreadNotificationsCount(
+        @Query("include") include: String,
+    ): Response<UnreadNotificationsCountDto>
 
     @GET("notifications")
     suspend fun notifications(
         @Query("page") page: Int,
         @Query("limit") limit: Int,
+        @Query("include") include: String,
     ): Response<NotificationsResponseDto>
 
     @POST("notifications/read-all")
-    suspend fun markAllNotificationsRead(): Response<MarkNotificationsReadResponseDto>
+    suspend fun markAllNotificationsRead(
+        @Query("include") include: String,
+    ): Response<MarkNotificationsReadResponseDto>
 
     @POST("notifications/push/devices")
     suspend fun registerPushDevice(
