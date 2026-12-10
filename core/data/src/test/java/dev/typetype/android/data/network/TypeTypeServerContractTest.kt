@@ -133,18 +133,18 @@ class TypeTypeServerContractTest {
         )
         server.enqueue(jsonResponse("""{"readAt":42,"unreadCount":0}""", 200))
 
-        val count = requireNotNull(api.unreadNotificationsCount().body())
-        val page = requireNotNull(api.notifications(page = 1, limit = 20).body())
-        val read = requireNotNull(api.markAllNotificationsRead().body())
+        val count = requireNotNull(api.unreadNotificationsCount("twitch_live_started").body())
+        val page = requireNotNull(api.notifications(page = 1, limit = 20, include = "twitch_live_started").body())
+        val read = requireNotNull(api.markAllNotificationsRead("twitch_live_started").body())
 
         assertEquals(3, count.unreadCount)
         assertEquals("2", page.nextpage)
         assertEquals(0, read.unreadCount)
-        assertEquals("/notifications/unread-count", server.takeRequest().path)
-        assertEquals("/notifications?page=1&limit=20", server.takeRequest().path)
+        assertEquals("/notifications/unread-count?include=twitch_live_started", server.takeRequest().path)
+        assertEquals("/notifications?page=1&limit=20&include=twitch_live_started", server.takeRequest().path)
         val readRequest = server.takeRequest()
         assertEquals("POST", readRequest.method)
-        assertEquals("/notifications/read-all", readRequest.path)
+        assertEquals("/notifications/read-all?include=twitch_live_started", readRequest.path)
     }
 
     @Test
