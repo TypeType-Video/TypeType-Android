@@ -37,6 +37,7 @@ class SubscriptionsViewModel @Inject constructor(
 
     private val _state = kotlinx.coroutines.flow.MutableStateFlow(SubscriptionsState(isLoading = true))
     val state = _state.asStateFlow()
+    private val syncStatus = SubscriptionsSyncStatus(subscriptionsRepository, errorMapper, viewModelScope, _state)
 
     private var requestJob: Job? = null
     private var refreshMonitorJob: Job? = null
@@ -48,7 +49,7 @@ class SubscriptionsViewModel @Inject constructor(
     private val feedSelection: SubscriptionFeedSelection get() = _state.value.feedSelection
 
     init {
-        observeSyncState()
+        syncStatus.observe()
         observeChannels()
         observeAccountChanges()
         observeNetworkRecovery()
@@ -59,7 +60,7 @@ class SubscriptionsViewModel @Inject constructor(
         when (action) {
             SubscriptionsAction.OnRefresh -> refresh()
             SubscriptionsAction.OnLoadMore -> loadMore()
-            SubscriptionsAction.OnRetrySync -> retrySync()
+            SubscriptionsAction.OnRetrySync -> syncStatus.retry()
             is SubscriptionsAction.OnTabSelect -> _state.update { it.copy(selectedTab = action.tab) }
             is SubscriptionsAction.OnSelectFeed -> selectFeed(action.selection)
         }
@@ -77,14 +78,6 @@ class SubscriptionsViewModel @Inject constructor(
         }
     }
 
-    private fun observeSyncState() {
-        viewModelScope.launch {
-            subscriptionsRepository.observeSyncState().collect { sync ->
-                _state.update { it.withSyncState(sync, errorMapper) }
-            }
-        }
-    }
-
     private fun observeAccountChanges() {
         viewModelScope.launch {
             activeAccountScope.observe().filterNotNull().drop(1).collect {
@@ -97,17 +90,6 @@ class SubscriptionsViewModel @Inject constructor(
                 _state.value = SubscriptionsState(isLoading = true)
                 continuationVideos = emptyList()
                 refresh()
-            }
-        }
-    }
-
-    private fun retrySync() {
-        viewModelScope.launch {
-            subscriptionsRepository.retryPendingWrites().onFailure { failure ->
-                val details = errorMapper.details(failure, R.string.library_changes_sync_failed)
-                _state.update {
-                    it.copy(syncErrorMessage = details.message, syncRequestId = details.requestId)
-                }
             }
         }
     }
