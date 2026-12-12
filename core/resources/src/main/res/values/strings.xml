@@ -199,14 +199,14 @@
     <string name="player_audio_only">Audio only</string>
     <string name="player_audio_only_unavailable">Audio-only playback is unavailable for this video</string>
     <string name="player_subtitles_temporarily_unavailable">Subtitles are temporarily unavailable. Video playback will continue.</string>
-    <string name="player_add_to_favorites">Add to favorites</string>
-    <string name="player_remove_from_favorites">Remove from favorites</string>
+    <string name="video_like">Like</string>
+    <string name="video_unlike">Remove like</string>
+    <string name="video_dislike">Dislike</string>
+    <string name="video_undislike">Remove dislike</string>
     <string name="player_add_to_watch_later">Add to Watch Later</string>
     <string name="player_remove_from_watch_later">Remove from Watch Later</string>
     <string name="player_add_to_playlist">Add to playlist</string>
     <string name="player_download">Download</string>
-    <string name="player_snackbar_favorite_added">Added to favorites</string>
-    <string name="player_snackbar_favorite_removed">Removed from favorites</string>
     <string name="player_snackbar_watch_later_added">Added to Watch Later</string>
     <string name="player_snackbar_watch_later_removed">Removed from Watch Later</string>
     <string name="player_snackbar_added_to_playlist">Added to %1$s</string>
@@ -795,7 +795,7 @@
     <string name="portability_category_history_detail">Previously watched videos.</string>
     <string name="portability_category_playlists_detail">User-created playlists.</string>
     <string name="portability_category_watch_later_detail">Videos saved for later.</string>
-    <string name="portability_category_favorites_detail">Favorite videos.</string>
+    <string name="portability_category_favorites_detail">Videos you liked or disliked.</string>
     <string name="portability_category_progress_detail">Resume positions.</string>
     <string name="portability_category_search_history_detail">Saved search terms.</string>
     <string name="portability_category_saved_playlists_detail">Links to external playlists.</string>
@@ -822,7 +822,7 @@
     <string name="settings_backup_invalid_json">Choose a TypeType backup JSON file</string>
     <string name="settings_backup_unavailable">The selected destination could not be opened</string>
     <string name="settings_backup_watch_later">Watch later</string>
-    <string name="settings_backup_favorites">Favorites</string>
+    <string name="settings_backup_favorites">Liked videos</string>
     <string name="settings_backup_saved_playlists">Saved playlists</string>
     <string name="settings_backup_settings">Settings</string>
     <string name="settings_backup_content_filters">Content filters</string>
@@ -845,7 +845,7 @@
     <string name="settings_import_unavailable">The selected backup could not be opened</string>
     <string name="settings_import_failed">Couldn\'t restore this backup</string>
     <string name="settings_import_youtube_title">Import from YouTube</string>
-    <string name="settings_import_youtube_description">Bring subscriptions, playlists, favorites, Watch Later and history from Google Takeout.</string>
+    <string name="settings_import_youtube_description">Bring subscriptions, playlists, liked videos, Watch Later and history from Google Takeout.</string>
     <string name="settings_import_youtube_open_takeout">Open Google Takeout</string>
     <string name="settings_import_youtube_choose_files">Choose Takeout ZIP files</string>
     <string name="settings_import_youtube_background">Each archive is processed in order and continues when the app is closed or the network returns.</string>
@@ -861,7 +861,7 @@
     <string name="settings_import_youtube_cancel">Cancel</string>
     <string name="settings_import_youtube_remove">Remove</string>
     <string name="settings_import_youtube_preview">Found in archive</string>
-    <string name="settings_import_youtube_favorites">Favorites</string>
+    <string name="settings_import_youtube_favorites">Liked videos</string>
     <string name="settings_import_youtube_watch_later">Watch Later</string>
     <string name="settings_import_youtube_imported">Imported</string>
     <string name="settings_import_youtube_skipped">Skipped</string>
@@ -1154,10 +1154,10 @@
     <string name="algo_data_label">Data it may read</string>
     <string name="algo_cat_history">Video history</string>
     <string name="algo_cat_shorts_history">Shorts history</string>
-    <string name="algo_cat_favorites">Favorites</string>
+    <string name="algo_cat_favorites">Liked videos</string>
     <string name="algo_cat_subscriptions">Subscriptions</string>
     <string name="algo_cat_blocked">Blocked content</string>
-    <string name="algo_cat_not_interested">Not interested</string>
+    <string name="algo_cat_not_interested">Not interested and disliked</string>
     <string name="algo_cat_other">Other data</string>
     <plurals name="algo_interest_full">
         <item quantity="one">%1$d subject added, that is the maximum. Remove one to add another.</item>
@@ -1446,11 +1446,11 @@
     <string name="algo_part_recommended">Recommended</string>
     <string name="home_section_continue_watching">Continue watching</string>
     <string name="library_tab_history">History</string>
-    <string name="library_tab_favorites">Favorites</string>
+    <string name="library_tab_favorites">Liked videos</string>
     <string name="library_tab_watch_later">Watch Later</string>
     <string name="library_tab_playlists">Playlists</string>
     <string name="library_tab_saved_playlists">Saved</string>
-    <string name="library_empty_favorites">No favorites yet</string>
+    <string name="library_empty_favorites">No liked videos yet</string>
     <string name="library_empty_watch_later">Nothing in Watch Later</string>
     <string name="library_empty_history">No watch history yet</string>
     <string name="library_history_today">Today</string>
@@ -1480,8 +1480,6 @@
     <string name="library_playlist_delete">Delete</string>
     <string name="library_playlist_delete_title">Delete playlist?</string>
     <string name="library_playlist_delete_message">Delete “%1$s”? Its videos will stay available elsewhere.</string>
-    <string name="video_menu_add_to_favorites">Add to favorites</string>
-    <string name="video_menu_remove_from_favorites">Remove from favorites</string>
     <string name="video_menu_add_to_watch_later">Add to Watch Later</string>
     <string name="video_menu_remove_from_watch_later">Remove from Watch Later</string>
     <string name="video_menu_add_to_playlist">Add to playlist</string>
@@ -1491,6 +1489,8 @@
     <string name="video_menu_share">Share</string>
     <string name="video_menu_open_channel">Open channel</string>
     <string name="video_menu_block_video">Block video</string>
+    <string name="video_menu_hide_from_continue">Remove from Continue watching</string>
+    <string name="video_menu_hide_from_subscriptions">Hide from subscriptions</string>
     <string name="video_menu_block_channel">Block channel</string>
     <string name="video_menu_share_chooser">Share via</string>
     <string name="video_menu_share_typetype">Share TypeType link</string>
@@ -1552,8 +1552,13 @@
     <string name="state_playback_cleartext_blocked">Android blocked an insecure media connection.</string>
     <string name="state_playback_live_window_moved">This live stream moved ahead. Retry to rejoin it.</string>
     <string name="state_member_only_message">This video is only available for members</string>
-    <string name="snackbar_added_to_favorites">Added to favorites</string>
-    <string name="snackbar_removed_from_favorites">Removed from favorites</string>
+    <string name="snackbar_liked">Added to Liked videos</string>
+    <string name="snackbar_unliked">Removed from Liked videos</string>
+    <string name="snackbar_disliked">You will see less like this</string>
+    <string name="snackbar_undisliked">Dislike removed</string>
+    <string name="snackbar_hidden_from_continue">Removed from Continue watching</string>
+    <string name="snackbar_hidden_from_subscriptions">Hidden from your subscriptions</string>
+    <string name="snackbar_undo">Undo</string>
     <string name="snackbar_added_to_watch_later">Added to Watch Later</string>
     <string name="snackbar_removed_from_watch_later">Removed from Watch Later</string>
     <string name="snackbar_added_to_playlist">Added to %1$s</string>
@@ -1568,7 +1573,7 @@
     <string name="snackbar_channel_blocked">Channel blocked</string>
     <string name="snackbar_action_failed">Action failed</string>
     <string name="snackbar_removed_from_playlist">Removed from %1$s</string>
-    <string name="playlist_action_remove_from_favorites">Remove from Favorites</string>
+    <string name="playlist_action_remove_from_favorites">Remove from Liked videos</string>
     <string name="playlist_action_remove_from_watch_later">Remove from Watch Later</string>
     <string name="playlist_action_remove_from_playlist">Remove from %1$s</string>
     <string name="playlist_action_move_up">Move up</string>
@@ -1873,4 +1878,8 @@
         <item quantity="one">%1$d vote</item>
         <item quantity="other">%1$d votes</item>
     </plurals>
+    <string name="player_add_to_favorites">Add to favorites</string>
+    <string name="player_remove_from_favorites">Remove from favorites</string>
+    <string name="player_snackbar_favorite_added">Added to favorites</string>
+    <string name="player_snackbar_favorite_removed">Removed from favorites</string>
 </resources>

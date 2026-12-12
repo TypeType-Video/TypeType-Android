@@ -10,6 +10,9 @@ import dev.typetype.android.core.error.suspendRunCatching
 import dev.typetype.android.core.ui.error.UserErrorMapper
 import dev.typetype.android.core.ui.player.PlayerHostController
 import dev.typetype.android.domain.actions.VideoActionsRepository
+import dev.typetype.android.domain.actions.VideoMarks
+import dev.typetype.android.domain.actions.VideoMarksRepository
+import dev.typetype.android.domain.actions.VideoReactions
 import dev.typetype.android.domain.download.DownloadProgress
 import dev.typetype.android.domain.download.DownloadRepository
 import dev.typetype.android.domain.download.DownloadSelection
@@ -32,7 +35,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 sealed interface VideoMenuEvent {
-    data class Snackbar(val message: String) : VideoMenuEvent
+    data class Snackbar(val message: String, val onUndo: (() -> Unit)? = null) : VideoMenuEvent
 }
 
 @HiltViewModel
@@ -40,6 +43,8 @@ class VideoMenuHandlerViewModel @Inject constructor(
     @param:ApplicationContext internal val context: Context,
     internal val libraryRepository: LibraryRepository,
     internal val videoActionsRepository: VideoActionsRepository,
+    internal val videoMarksRepository: VideoMarksRepository,
+    internal val reactions: VideoReactions,
     private val downloadRepository: DownloadRepository,
     private val errorMapper: UserErrorMapper,
     private val playbackQueue: PlaybackQueueController,
@@ -50,17 +55,16 @@ class VideoMenuHandlerViewModel @Inject constructor(
         .map { it.contentVisibility() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ContentVisibility())
 
-
     private val playlistState = libraryRepository.observePlaylists()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val playlists = playlistState
 
-    private val favoriteTargets = libraryRepository.observeFavorites()
+    internal val likedTargets = libraryRepository.observeFavorites()
         .map { items -> items.associate { canonicalVideoIdentity(it.videoUrl) to it.videoUrl } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    val favoriteUrls = favoriteTargets
+    val likedUrls = likedTargets
         .map { it.keys }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
@@ -71,6 +75,9 @@ class VideoMenuHandlerViewModel @Inject constructor(
     val watchLaterUrls = watchLaterTargets
         .map { it.keys }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    val marks = videoMarksRepository.observe()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), VideoMarks())
 
     val watchedUrls = libraryRepository.observeWatchedUrls()
         .map { urls -> urls.mapTo(mutableSetOf(), ::canonicalVideoIdentity) }
@@ -89,32 +96,6 @@ class VideoMenuHandlerViewModel @Inject constructor(
 
     private val _events = Channel<VideoMenuEvent>(Channel.BUFFERED)
     val events: Flow<VideoMenuEvent> = _events.receiveAsFlow()
-
-    fun toggleFavorite(video: Video, isCurrentlyFavorite: Boolean) {
-        viewModelScope.launch {
-            val result = if (isCurrentlyFavorite) {
-                val target = favoriteTargets.value[canonicalVideoIdentity(video.url)] ?: video.url
-                libraryRepository.removeFavorite(target)
-            } else {
-                libraryRepository.addFavorite(
-                    videoUrl = video.url,
-                    title = video.title,
-                    thumbnail = video.thumbnailUrl,
-                    duration = video.durationSeconds,
-                    channelName = video.uploaderName,
-                    channelUrl = video.uploaderUrl,
-                    channelAvatarUrl = video.uploaderAvatarUrl,
-                    viewCount = video.viewCount,
-                )
-            }
-            val successRes = if (isCurrentlyFavorite) {
-                R.string.snackbar_removed_from_favorites
-            } else {
-                R.string.snackbar_added_to_favorites
-            }
-            emitResult(result, successRes)
-        }
-    }
 
     fun toggleWatchLater(video: Video, isCurrentlyInWatchLater: Boolean) {
         viewModelScope.launch {
@@ -298,8 +279,8 @@ class VideoMenuHandlerViewModel @Inject constructor(
         )
     }
 
-    internal suspend fun emitMessage(message: String) {
-        _events.send(VideoMenuEvent.Snackbar(message))
+    internal suspend fun emitMessage(message: String, onUndo: (() -> Unit)? = null) {
+        _events.send(VideoMenuEvent.Snackbar(message, onUndo))
     }
 
     private fun updateQueue(entry: PlaybackQueueEntry, playNext: Boolean) {

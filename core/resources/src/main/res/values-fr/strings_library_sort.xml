@@ -109,14 +109,14 @@
     <string name="player_audio_only">Audio uniquement</string>
     <string name="player_audio_only_unavailable">L\'audio seul n\'est pas disponible pour cette vidéo</string>
     <string name="player_subtitles_temporarily_unavailable">Les sous-titres sont momentanément indisponibles. La lecture de la vidéo continue.</string>
-    <string name="player_add_to_favorites">Ajouter aux favoris</string>
-    <string name="player_remove_from_favorites">Retirer des favoris</string>
+    <string name="video_like">J\'aime</string>
+    <string name="video_unlike">Retirer le J\'aime</string>
+    <string name="video_dislike">Je n\'aime pas</string>
+    <string name="video_undislike">Retirer le « Je n\'aime pas »</string>
     <string name="player_add_to_watch_later">Ajouter à « À regarder plus tard »</string>
     <string name="player_remove_from_watch_later">Retirer de « À regarder plus tard »</string>
     <string name="player_add_to_playlist">Ajouter à une playlist</string>
     <string name="player_download">Télécharger</string>
-    <string name="player_snackbar_favorite_added">Ajoutée aux favoris</string>
-    <string name="player_snackbar_favorite_removed">Retirée des favoris</string>
     <string name="player_snackbar_watch_later_added">Ajoutée à « À regarder plus tard »</string>
     <string name="player_snackbar_watch_later_removed">Retirée de « À regarder plus tard »</string>
     <string name="player_snackbar_added_to_playlist">Ajoutée à %1$s</string>
@@ -277,4 +277,8 @@
     <string name="settings_player_swipe_brightness_volume">Glisser pour la luminosité et le volume</string>
     <string name="settings_player_swipe_brightness_volume_subtitle">Un glissement vertical règle la luminosité (à gauche) et le volume (à droite)</string>
     <string name="settings_player_long_press_speed">Appui long pour accélérer</string>
+    <string name="player_add_to_favorites">Ajouter aux favoris</string>
+    <string name="player_remove_from_favorites">Retirer des favoris</string>
+    <string name="player_snackbar_favorite_added">Ajoutée aux favoris</string>
+    <string name="player_snackbar_favorite_removed">Retirée des favoris</string>
 </resources>

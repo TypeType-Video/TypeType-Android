@@ -4,8 +4,6 @@
     <string name="video_watching_short">%1$s spectateurs</string>
     <string name="video_premieres_at">Première %1$s</string>
     <string name="video_views_hidden_by_provider">Vues masquées par le service</string>
-    <string name="video_menu_add_to_favorites">Ajouter aux favoris</string>
-    <string name="video_menu_remove_from_favorites">Retirer des favoris</string>
     <string name="video_menu_add_to_watch_later">Ajouter à « À regarder plus tard »</string>
     <string name="video_menu_remove_from_watch_later">Retirer de « À regarder plus tard »</string>
     <string name="video_menu_add_to_playlist">Ajouter à une playlist</string>
@@ -15,6 +13,8 @@
     <string name="video_menu_share">Partager</string>
     <string name="video_menu_open_channel">Ouvrir la chaîne</string>
     <string name="video_menu_block_video">Bloquer la vidéo</string>
+    <string name="video_menu_hide_from_continue">Retirer de Continuer à regarder</string>
+    <string name="video_menu_hide_from_subscriptions">Masquer des abonnements</string>
     <string name="video_menu_block_channel">Bloquer la chaîne</string>
     <string name="video_menu_share_chooser">Partager via</string>
     <string name="video_menu_share_typetype">Partager le lien TypeType</string>
@@ -237,11 +237,11 @@
     <string name="library_last_synced">Mise à jour %1$s</string>
     <string name="library_changes_sync_failed">Certaines modifications de la bibliothèque n\'ont pas pu être synchronisées.</string>
     <string name="library_tab_history">Historique</string>
-    <string name="library_tab_favorites">Favoris</string>
+    <string name="library_tab_favorites">Vidéos aimées</string>
     <string name="library_tab_watch_later">À regarder plus tard</string>
     <string name="library_tab_playlists">Playlists</string>
     <string name="library_tab_saved_playlists">Enregistrées</string>
-    <string name="library_empty_favorites">Pas encore de favoris</string>
+    <string name="library_empty_favorites">Pas encore de vidéos aimées</string>
     <string name="library_empty_watch_later">Rien dans « À regarder plus tard »</string>
     <string name="library_empty_history">Pas encore d\'historique</string>
     <string name="library_history_today">Aujourd\'hui</string>

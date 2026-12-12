@@ -240,8 +240,10 @@ class ShortsScreenTest {
             onMenuAction = { action, _ -> selectedAction.set(action) },
         )
 
-        composeRule.onNodeWithContentDescription("Add to favorites").performClick()
-        assertEquals(VideoMenuAction.ToggleFavorite, selectedAction.get())
+        composeRule.onNodeWithContentDescription("Like").performClick()
+        assertEquals(VideoMenuAction.ToggleLike, selectedAction.get())
+        composeRule.onNodeWithContentDescription("Dislike").performClick()
+        assertEquals(VideoMenuAction.ToggleDislike, selectedAction.get())
     }
 
     @Test

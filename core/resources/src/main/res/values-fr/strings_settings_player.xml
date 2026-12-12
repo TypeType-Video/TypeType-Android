@@ -182,7 +182,7 @@
     <string name="settings_backup_invalid_json">Choisissez un fichier JSON de sauvegarde TypeType</string>
     <string name="settings_backup_unavailable">La destination choisie n\'a pas pu être ouverte</string>
     <string name="settings_backup_watch_later">À regarder plus tard</string>
-    <string name="settings_backup_favorites">Favoris</string>
+    <string name="settings_backup_favorites">Vidéos aimées</string>
     <string name="settings_backup_saved_playlists">Playlists enregistrées</string>
     <string name="settings_backup_settings">Réglages</string>
     <string name="settings_backup_content_filters">Filtres de contenu</string>
@@ -205,7 +205,7 @@
     <string name="settings_import_unavailable">La sauvegarde choisie n\'a pas pu être ouverte</string>
     <string name="settings_import_failed">Impossible de restaurer cette sauvegarde</string>
     <string name="settings_import_youtube_title">Importer depuis YouTube</string>
-    <string name="settings_import_youtube_description">Récupérer les abonnements, playlists, favoris, « À regarder plus tard » et l\'historique depuis Google Takeout.</string>
+    <string name="settings_import_youtube_description">Récupérer les abonnements, playlists, vidéos aimées, « À regarder plus tard » et l\'historique depuis Google Takeout.</string>
     <string name="settings_import_youtube_open_takeout">Ouvrir Google Takeout</string>
     <string name="settings_import_youtube_choose_files">Choisir les fichiers ZIP Takeout</string>
     <string name="settings_import_youtube_background">Chaque archive est traitée dans l\'ordre et continue quand l\'app est fermée ou que le réseau revient.</string>
@@ -221,7 +221,7 @@
     <string name="settings_import_youtube_cancel">Annuler</string>
     <string name="settings_import_youtube_remove">Supprimer</string>
     <string name="settings_import_youtube_preview">Trouvé dans l\'archive</string>
-    <string name="settings_import_youtube_favorites">Favoris</string>
+    <string name="settings_import_youtube_favorites">Vidéos aimées</string>
     <string name="settings_import_youtube_watch_later">À regarder plus tard</string>
     <string name="settings_import_youtube_imported">Importés</string>
     <string name="settings_import_youtube_skipped">Ignorés</string>

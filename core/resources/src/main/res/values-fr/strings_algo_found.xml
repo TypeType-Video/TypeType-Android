@@ -92,8 +92,13 @@
     <string name="state_playback_cleartext_blocked">Android a bloqué une connexion média non sécurisée.</string>
     <string name="state_playback_live_window_moved">Ce direct a avancé. Réessayez pour le rejoindre.</string>
     <string name="state_member_only_message">Cette vidéo est réservée aux membres</string>
-    <string name="snackbar_added_to_favorites">Ajoutée aux favoris</string>
-    <string name="snackbar_removed_from_favorites">Retirée des favoris</string>
+    <string name="snackbar_liked">Ajoutée aux vidéos aimées</string>
+    <string name="snackbar_unliked">Retirée des vidéos aimées</string>
+    <string name="snackbar_disliked">Vous verrez moins de vidéos de ce genre</string>
+    <string name="snackbar_undisliked">« Je n\'aime pas » retiré</string>
+    <string name="snackbar_hidden_from_continue">Retirée de Continuer à regarder</string>
+    <string name="snackbar_hidden_from_subscriptions">Masquée de vos abonnements</string>
+    <string name="snackbar_undo">Annuler</string>
     <string name="snackbar_added_to_watch_later">Ajoutée à « À regarder plus tard »</string>
     <string name="snackbar_removed_from_watch_later">Retirée de « À regarder plus tard »</string>
     <string name="snackbar_added_to_playlist">Ajoutée à %1$s</string>

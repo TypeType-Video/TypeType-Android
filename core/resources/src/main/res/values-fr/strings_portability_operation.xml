@@ -35,7 +35,7 @@
     <string name="portability_category_history_detail">Vidéos déjà regardées.</string>
     <string name="portability_category_playlists_detail">Playlists créées par l\'utilisateur.</string>
     <string name="portability_category_watch_later_detail">Vidéos gardées pour plus tard.</string>
-    <string name="portability_category_favorites_detail">Vidéos favorites.</string>
+    <string name="portability_category_favorites_detail">Vidéos que vous aimez ou n\'aimez pas.</string>
     <string name="portability_category_progress_detail">Positions de reprise.</string>
     <string name="portability_category_search_history_detail">Recherches enregistrées.</string>
     <string name="portability_category_saved_playlists_detail">Liens vers des playlists externes.</string>
@@ -245,7 +245,7 @@
     <string name="playlist_picker_create_and_add">Créer et ajouter</string>
     <string name="playlist_load_failed">Impossible de charger cette playlist</string>
     <string name="playlist_manage_failed">Impossible de modifier cette playlist</string>
-    <string name="playlist_action_remove_from_favorites">Retirer des favoris</string>
+    <string name="playlist_action_remove_from_favorites">Retirer des vidéos aimées</string>
     <string name="playlist_action_remove_from_watch_later">Retirer de « À regarder plus tard »</string>
     <string name="playlist_action_remove_from_playlist">Retirer de %1$s</string>
     <string name="playlist_action_move_up">Monter</string>

@@ -35,10 +35,10 @@
     <string name="algo_data_label">Données qu\'il peut lire</string>
     <string name="algo_cat_history">Historique des vidéos</string>
     <string name="algo_cat_shorts_history">Historique des Shorts</string>
-    <string name="algo_cat_favorites">Favoris</string>
+    <string name="algo_cat_favorites">Vidéos aimées</string>
     <string name="algo_cat_subscriptions">Abonnements</string>
     <string name="algo_cat_blocked">Contenu bloqué</string>
-    <string name="algo_cat_not_interested">Pas intéressé</string>
+    <string name="algo_cat_not_interested">Pas intéressé et pas aimées</string>
     <string name="algo_cat_other">Autres données</string>
     <string name="algo_adjust">Ajuster</string>
     <string name="algo_ago_hours">il y a %1$d h</string>
