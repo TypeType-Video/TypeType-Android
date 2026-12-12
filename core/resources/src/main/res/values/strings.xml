@@ -180,6 +180,7 @@
     <string name="playback_options_original">Original</string>
     <string name="playback_options_auto_generated">Auto-generated</string>
     <string name="player_up_next">Up next</string>
+    <string name="player_more_videos">More videos</string>
     <string name="player_show_more_recommendations">Show more recommendations</string>
     <string name="player_chapters">Chapters</string>
     <string name="player_resize_mode">Resize</string>

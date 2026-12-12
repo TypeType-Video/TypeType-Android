@@ -133,6 +133,7 @@ internal fun PlayerRecommendations(
     onPlayVideo: (String) -> Unit,
     onOpenChannel: (String) -> Unit,
     onAction: (PlayerAction) -> Unit,
+    inQueue: Boolean,
     modifier: Modifier = Modifier,
 ) {
     if (userSettings.hideRelatedVideos) return
@@ -143,6 +144,7 @@ internal fun PlayerRecommendations(
         onOpenChannel = onOpenChannel,
         autoplayEnabled = userSettings.autoplay,
         onAutoplayChange = { onAction(PlayerAction.OnSetAutoplay(it)) },
+        inQueue = inQueue,
         modifier = modifier.padding(16.dp),
     )
 }
