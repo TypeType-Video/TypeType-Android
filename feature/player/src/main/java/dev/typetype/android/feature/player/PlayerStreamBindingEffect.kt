@@ -26,6 +26,7 @@ internal fun PlayerStreamBindingEffect(
     LaunchedEffect(
         stream.id,
         stream.requestScope,
+        stream.playbackContract,
         controller,
         bindGenerations,
         selections.selectedCodec,

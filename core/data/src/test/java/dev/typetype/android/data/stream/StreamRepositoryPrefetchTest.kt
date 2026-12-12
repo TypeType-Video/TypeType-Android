@@ -27,6 +27,7 @@ class StreamRepositoryPrefetchTest {
             serverRepository = FixedServerRepository,
             networkMonitor = AlwaysAvailablePlaybackNetworkObserver,
             twitch = TwitchStreamLoader(FakeTwitchRepository()),
+            liveSabr = FixedLiveSabrChoice(true),
         )
 
         repository.prefetchPlaybackStream(VIDEO_URL).getOrThrow()

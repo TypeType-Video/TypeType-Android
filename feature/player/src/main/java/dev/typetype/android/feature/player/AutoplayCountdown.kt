@@ -134,7 +134,7 @@ internal fun rememberAutoplayCountdown(
             val next = target ?: continue
             if (handledTargetUrl == next.videoUrl) continue
             if (p.playbackState == Player.STATE_ENDED) continue
-            if (!p.playWhenReady) continue
+            if (!p.playWhenReady || p.isCurrentMediaItemLive) continue
             val duration = p.duration
             if (duration <= 0L) continue
             val position = p.currentPosition
