@@ -26,6 +26,8 @@ fun Video.badgeStatusAt(nowMillis: Long): VideoBadgeStatus? = when {
     isLive -> VideoBadgeStatus.Live
     isPostLive -> VideoBadgeStatus.Replay
     releaseTimeMillis()?.let { it > nowMillis } == true -> VideoBadgeStatus.Premiere
+    // Server marks both an ended live and an announced one as live content; only the ended one has a length.
+    isLiveContent && durationSeconds > 0L -> VideoBadgeStatus.Replay
     isLiveContent -> VideoBadgeStatus.Upcoming
     else -> null
 }

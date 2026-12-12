@@ -18,6 +18,7 @@ import dev.typetype.android.core.ui.branding.rememberVideoBranding
 import dev.typetype.android.domain.navigation.isYouTubeVideoUrl
 import dev.typetype.android.domain.playback.PlaybackQueueState
 import dev.typetype.android.domain.stream.Stream
+import dev.typetype.android.domain.stream.liveBadge
 import dev.typetype.android.domain.twitch.TwitchTarget
 import dev.typetype.android.domain.twitch.TwitchUrls
 import dev.typetype.android.domain.usersettings.UserSettings
@@ -75,6 +76,7 @@ internal fun PlayerDetails(
             description = stream.description,
             videoUrl = videoUrl,
             onTimestampClick = { player?.seekTo(it) },
+            liveBadge = stream.liveBadge(),
         )
         PlaybackQueueControls(playbackQueue)
         PlaybackSleepTimerControls()
