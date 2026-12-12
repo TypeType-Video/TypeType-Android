@@ -13,7 +13,7 @@
     <string name="video_menu_share">Partager</string>
     <string name="video_menu_open_channel">Ouvrir la chaîne</string>
     <string name="video_menu_block_video">Bloquer la vidéo</string>
-    <string name="video_menu_hide_from_continue">Retirer de Continuer à regarder</string>
+    <string name="video_menu_hide_from_continue">Retirer de « Reprendre la lecture »</string>
     <string name="video_menu_hide_from_subscriptions">Masquer des abonnements</string>
     <string name="video_menu_block_channel">Bloquer la chaîne</string>
     <string name="video_menu_share_chooser">Partager via</string>
