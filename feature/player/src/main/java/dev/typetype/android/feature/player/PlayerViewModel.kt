@@ -48,6 +48,7 @@ class PlayerViewModel @Inject constructor(
     val codecSupport: DevicePlaybackCodecSupport,
     private val networkMonitor: PlaybackNetworkMonitor,
     bandwidthEstimate: PlaybackBandwidthEstimate,
+    liveSabrFallback: LiveSabrFallback,
 ) : ViewModel() {
     private val videoUrlFlow = combine(
         playerHostController.state.map { it.videoUrl },
@@ -61,7 +62,11 @@ class PlayerViewModel @Inject constructor(
         onFailure = { stream, failure ->
             val current = _state.value.stream
             if (current?.id == stream.id && current.requestScope == stream.requestScope) {
-                _state.update { it.copy(error = classifyStreamError(failure, networkMonitor.states.value.isAvailable)) }
+                if (liveSabrFallback.take(stream)) {
+                    loadStream(_state.value.videoUrl)
+                } else {
+                    _state.update { it.copy(error = classifyStreamError(failure, networkMonitor.states.value.isAvailable)) }
+                }
             }
         },
     )
@@ -118,6 +123,7 @@ class PlayerViewModel @Inject constructor(
                 navigationController.setRelatedVideoCount(0)
             }
         }
+        liveSabrFallback.observe(viewModelScope, _state::value, ::loadStream)
         observePreferences()
         viewModelScope.launch {
             navigationController.state.collect { navigation ->

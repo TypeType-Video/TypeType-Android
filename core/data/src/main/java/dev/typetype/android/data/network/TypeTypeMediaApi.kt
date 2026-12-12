@@ -31,10 +31,16 @@ interface TypeTypeMediaApi {
     suspend fun streams(@Query("url") videoUrl: String): Response<StreamResponse>
 
     @GET("streams/youtube/sabr")
-    suspend fun youtubeSabrStreams(@Query("url") videoUrl: String): Response<StreamResponse>
+    suspend fun youtubeSabrStreams(
+        @Query("url") videoUrl: String,
+        @Query("liveSabr") liveSabr: Boolean = true,
+    ): Response<StreamResponse>
 
     @GET("streams/youtube/sabr/bootstrap")
-    suspend fun youtubeSabrBootstrap(@Query("url") videoUrl: String): Response<StreamResponse>
+    suspend fun youtubeSabrBootstrap(
+        @Query("url") videoUrl: String,
+        @Query("liveSabr") liveSabr: Boolean = true,
+    ): Response<StreamResponse>
 
     @GET("streams/niconico")
     suspend fun nicoNicoStreams(@Query("url") videoUrl: String): Response<StreamResponse>

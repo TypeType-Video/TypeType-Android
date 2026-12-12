@@ -38,6 +38,7 @@ internal class StreamRepositoryImpl @Inject constructor(
     private val serverRepository: ServerRepository,
     private val networkMonitor: PlaybackNetworkObserver,
     private val twitch: TwitchStreamLoader,
+    private val liveSabr: LiveSabrChoice,
 ) : StreamRepository {
     private val playbackPrefetchCache = PlaybackStreamPrefetchCache()
 
@@ -107,7 +108,13 @@ internal class StreamRepositoryImpl @Inject constructor(
         ) {
             throw SabrContractException()
         }
-        body.toDomain(videoUrl, server.baseUrl, scope, provider)
+        val serverSabr = provider == StreamProvider.YouTube && body.hasPlayableSabrContract(server.baseUrl)
+        val stream = body.toDomain(videoUrl, server.baseUrl, scope, provider, serverSabr)
+        if (serverSabr && body.hasPlayableLiveContract(server.baseUrl) && !liveSabr.prefersSabr(stream)) {
+            body.toDomain(videoUrl, server.baseUrl, scope, provider, serverSabr = false)
+        } else {
+            stream
+        }
     }
 
     private fun StreamResponse.toDomain(
@@ -115,10 +122,10 @@ internal class StreamRepositoryImpl @Inject constructor(
         baseUrl: String,
         scope: dev.typetype.android.data.account.AccountScope,
         provider: StreamProvider,
+        serverSabr: Boolean,
     ): Stream {
         val serverYoutube = provider == StreamProvider.YouTube
         val pluginMedia = provider == StreamProvider.Generic
-        val serverSabr = serverYoutube && hasPlayableSabrContract(baseUrl)
         val resolvedHlsUrl = resolvePlaybackUrl(baseUrl, hlsUrl).orEmpty()
         return Stream(
             playbackContract = if (serverSabr) {
@@ -148,14 +155,18 @@ internal class StreamRepositoryImpl @Inject constructor(
                 .takeUnless { serverSabr || serverYoutube || isLive || pluginMedia },
             serverHlsManifestUrl = hlsUrl.takeIf { !serverSabr && !serverYoutube && !isLive && !pluginMedia && it.isNotBlank() }
                 ?.let { serverManifestUrl(baseUrl, "streams/hls-manifest", videoUrl) },
-            serverSabrManifestUrl = resolveServerUrl(baseUrl, firstSabrManifestUrl()),
+            serverSabrManifestUrl = resolveServerUrl(baseUrl, firstSabrManifestUrl()).takeIf { serverSabr },
             sabrVideoStreams = (videoOnlyStreams + videoStreams)
+                .takeIf { serverSabr }
+                .orEmpty()
                 .filter {
                     it.deliveryMethod == SABR_DELIVERY_METHOD && it.itag > 0 &&
                         isServerSabrVideoFormat(it.codec)
                 }
                 .map { it.toDomainVideoSource(baseUrl) },
             sabrAudioStreams = audioStreams
+                .takeIf { serverSabr }
+                .orEmpty()
                 .filter {
                     it.deliveryMethod == SABR_DELIVERY_METHOD && it.itag > 0 &&
                         isServerSabrAudioFormat(it.mimeType, it.codec)

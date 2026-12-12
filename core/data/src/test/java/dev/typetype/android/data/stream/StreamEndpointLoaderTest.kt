@@ -46,7 +46,7 @@ class StreamEndpointLoaderTest {
         assertTrue(response.isSuccessful)
         assertTrue(response.body()?.hasPlayableSabrContract() == true)
         assertEquals("sabr", response.body()?.videoOnlyStreams?.single()?.deliveryMethod)
-        assertEquals("/streams/youtube/sabr?url=${encode(YOUTUBE_URL)}", server.takeRequest().path)
+        assertEquals("/streams/youtube/sabr?url=${encode(YOUTUBE_URL)}&liveSabr=true", server.takeRequest().path)
         assertEquals(1, server.requestCount)
     }
 
@@ -58,7 +58,7 @@ class StreamEndpointLoaderTest {
 
         assertTrue(response.isSuccessful)
         assertTrue(response.body()?.hasPlayableSabrContract(server.url("/").toString()) == true)
-        assertEquals("/streams/youtube/sabr/bootstrap?url=${encode(YOUTUBE_URL)}", server.takeRequest().path)
+        assertEquals("/streams/youtube/sabr/bootstrap?url=${encode(YOUTUBE_URL)}&liveSabr=true", server.takeRequest().path)
         assertEquals(1, server.requestCount)
     }
 
@@ -126,8 +126,8 @@ class StreamEndpointLoaderTest {
 
         assertTrue(response.isSuccessful)
         assertTrue(body?.hasPlayableLiveContract(server.url("/").toString()) == true)
-        assertEquals("/streams/youtube/sabr/bootstrap?url=${encode(YOUTUBE_URL)}", server.takeRequest().path)
-        assertEquals("/streams/youtube/sabr?url=${encode(YOUTUBE_URL)}", server.takeRequest().path)
+        assertEquals("/streams/youtube/sabr/bootstrap?url=${encode(YOUTUBE_URL)}&liveSabr=true", server.takeRequest().path)
+        assertEquals("/streams/youtube/sabr?url=${encode(YOUTUBE_URL)}&liveSabr=true", server.takeRequest().path)
     }
 
     @Test
@@ -187,7 +187,7 @@ class StreamEndpointLoaderTest {
         val response = api.loadStreamResponse(YOUTUBE_URL)
 
         assertEquals(422, response.code())
-        assertEquals("/streams/youtube/sabr?url=${encode(YOUTUBE_URL)}", server.takeRequest().path)
+        assertEquals("/streams/youtube/sabr?url=${encode(YOUTUBE_URL)}&liveSabr=true", server.takeRequest().path)
         assertEquals(1, server.requestCount)
     }
 

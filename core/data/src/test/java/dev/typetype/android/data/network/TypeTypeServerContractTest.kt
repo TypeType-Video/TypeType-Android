@@ -53,7 +53,7 @@ class TypeTypeServerContractTest {
 
         assertEquals("/health", server.takeRequest().path)
         assertEquals(
-            "/streams/youtube/sabr?url=${encode(VIDEO_URL)}",
+            "/streams/youtube/sabr?url=${encode(VIDEO_URL)}&liveSabr=true",
             server.takeRequest().path,
         )
     }
