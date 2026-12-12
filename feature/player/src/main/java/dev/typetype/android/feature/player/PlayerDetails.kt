@@ -39,7 +39,8 @@ internal fun PlayerDetails(
     player: Player?,
     userSettings: UserSettings,
     playbackQueue: PlaybackQueueState,
-    isFavorited: Boolean,
+    isLiked: Boolean,
+    isDisliked: Boolean,
     isInWatchLater: Boolean,
     isSubscribed: Boolean,
     subscriptionInFlight: Boolean,
@@ -81,7 +82,7 @@ internal fun PlayerDetails(
         PlaybackQueueControls(playbackQueue)
         PlaybackSleepTimerControls()
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-        // Twitch videos live outside the server library: favorites, playlists, comments and downloads do not apply.
+        // Twitch videos live outside the server library: likes, playlists, comments and downloads do not apply.
         if (twitch) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TwitchLiveChatButton(visible = liveChatAvailable, onClick = { liveChatVisible = true })
@@ -89,10 +90,12 @@ internal fun PlayerDetails(
                 stream.liveRecording?.url?.let { url -> TwitchStartOverButton(onClick = { onAction(PlayerAction.OnStartOver(url)) }) }
             }
         } else PlayerInteractionRow(
-            isFavorited = isFavorited,
+            isLiked = isLiked,
+            isDisliked = isDisliked,
             isInWatchLater = isInWatchLater,
             shareUrl = videoUrl,
-            onToggleFavorite = { onAction(PlayerAction.OnToggleFavorite) },
+            onToggleLike = { onAction(PlayerAction.OnToggleLike) },
+            onToggleDislike = { onAction(PlayerAction.OnToggleDislike) },
             onToggleWatchLater = { onAction(PlayerAction.OnToggleWatchLater) },
             onAddToPlaylist = { onAction(PlayerAction.OnOpenPlaylistPicker) },
             onShowComments = onShowComments.takeUnless { userSettings.hideComments },

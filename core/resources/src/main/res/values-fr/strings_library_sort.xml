@@ -277,8 +277,4 @@
     <string name="settings_player_swipe_brightness_volume">Glisser pour la luminosité et le volume</string>
     <string name="settings_player_swipe_brightness_volume_subtitle">Un glissement vertical règle la luminosité (à gauche) et le volume (à droite)</string>
     <string name="settings_player_long_press_speed">Appui long pour accélérer</string>
-    <string name="player_add_to_favorites">Ajouter aux favoris</string>
-    <string name="player_remove_from_favorites">Retirer des favoris</string>
-    <string name="player_snackbar_favorite_added">Ajoutée aux favoris</string>
-    <string name="player_snackbar_favorite_removed">Retirée des favoris</string>
 </resources>

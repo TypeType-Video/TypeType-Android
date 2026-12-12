@@ -4,8 +4,10 @@ import dev.typetype.android.domain.library.Playlist
 import dev.typetype.android.domain.playback.PlaybackQueueState
 import dev.typetype.android.domain.preferences.RECOMMENDED_CODEC_KEY
 import dev.typetype.android.domain.stream.Stream
+import dev.typetype.android.domain.twitch.TwitchUrls
 import dev.typetype.android.domain.usersettings.UserSettings
 import dev.typetype.android.feature.player.components.PlayerGestureConfig
+import dev.typetype.android.feature.player.components.PlayerThumbs
 import dev.typetype.android.feature.player.error.StreamErrorClass
 
 data class PlayerState(
@@ -16,7 +18,8 @@ data class PlayerState(
     val initialPlayWhenReady: Boolean = true,
     val playbackBindGeneration: Long = 0L,
     val error: StreamErrorClass? = null,
-    val isFavorited: Boolean = false,
+    val isLiked: Boolean = false,
+    val isDisliked: Boolean = false,
     val isInWatchLater: Boolean = false,
     val gestureConfig: PlayerGestureConfig = PlayerGestureConfig(),
     val playbackBrightnessPercent: Int? = null,
@@ -38,4 +41,12 @@ internal fun PlayerState.retryPlayback(): PlayerState =
     copy(
         playbackBindGeneration = playbackBindGeneration + 1L,
         error = null,
+    )
+
+internal fun PlayerState.thumbs(onAction: (PlayerAction) -> Unit): PlayerThumbs? =
+    if (videoUrl.isBlank() || TwitchUrls.parse(videoUrl) != null) null else PlayerThumbs(
+        isLiked = isLiked,
+        isDisliked = isDisliked,
+        onToggleLike = { onAction(PlayerAction.OnToggleLike) },
+        onToggleDislike = { onAction(PlayerAction.OnToggleDislike) },
     )

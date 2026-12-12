@@ -59,10 +59,12 @@ class PlayerInteractionRowComposeTest {
             MaterialTheme {
                 Box(Modifier.requiredWidth(width)) {
                     PlayerInteractionRow(
-                        isFavorited = false,
+                        isLiked = false,
+                    isDisliked = false,
                         isInWatchLater = false,
                         shareUrl = "https://www.youtube.com/watch?v=8E-cXrEgz2U",
-                        onToggleFavorite = {},
+                        onToggleLike = {},
+                    onToggleDislike = {},
                         onToggleWatchLater = {},
                         onAddToPlaylist = {},
                         onShowComments = onComments,

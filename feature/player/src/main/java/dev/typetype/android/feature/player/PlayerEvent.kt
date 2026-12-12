@@ -1,8 +1,10 @@
 package dev.typetype.android.feature.player
 
 sealed interface PlayerEvent {
-    data class FavoriteAdded(val title: String) : PlayerEvent
-    data object FavoriteRemoved : PlayerEvent
+    data object Liked : PlayerEvent
+    data object Unliked : PlayerEvent
+    data object Disliked : PlayerEvent
+    data object Undisliked : PlayerEvent
     data class WatchLaterAdded(val title: String) : PlayerEvent
     data object WatchLaterRemoved : PlayerEvent
     data class AddedToPlaylist(val playlistName: String) : PlayerEvent
