@@ -38,7 +38,7 @@ fun RelatedStreamsSection(
     onOpenChannel: (channelUrl: String) -> Unit,
     autoplayEnabled: Boolean,
     onAutoplayChange: (Boolean) -> Unit,
-    inQueue: Boolean,
+    playsNext: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val visibleVideos = videos.filterNot { menuScope.isHidden(it) }
@@ -57,8 +57,7 @@ fun RelatedStreamsSection(
             verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
         ) {
             Text(
-                // A queue never falls through to these videos, so they are not what plays next.
-                text = stringResource(if (inQueue) R.string.player_more_videos else R.string.player_up_next),
+                text = stringResource(if (playsNext) R.string.player_up_next else R.string.player_more_videos),
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f),
