@@ -26,16 +26,19 @@ class PlayerAutoplayEffectTest {
     }
 
     @Test
-    fun `active queue without a next item does not fall through to related`() {
-        val target = selectAutoplayTarget(
-            PlaybackQueueState(
-                entries = listOf(queueEntry("current", "Current video")),
-                currentIndex = 0,
-            ),
-            relatedVideo(),
-        )
+    fun `related target follows the last video of a queue`() {
+        assertEquals("related", selectAutoplayTarget(lastOfQueue(), relatedVideo())?.videoUrl)
+    }
 
-        assertNull(target)
+    @Test
+    fun `related target waits for the end of a queue`() {
+        assertNull(selectAutoplayTarget(queue(), relatedVideo()))
+    }
+
+    @Test
+    fun `a repeated queue never reaches the related videos`() {
+        assertNull(selectAutoplayTarget(lastOfQueue(PlaybackRepeatMode.All), relatedVideo()))
+        assertNull(selectAutoplayTarget(lastOfQueue(PlaybackRepeatMode.One), relatedVideo()))
     }
 
     @Test
@@ -81,6 +84,12 @@ class PlayerAutoplayEffectTest {
 
         assertEquals("first", target?.videoUrl)
     }
+
+    private fun lastOfQueue(repeatMode: PlaybackRepeatMode = PlaybackRepeatMode.Off) = PlaybackQueueState(
+        entries = listOf(queueEntry("current", "Current video")),
+        currentIndex = 0,
+        repeatMode = repeatMode,
+    )
 
     private fun queue() = PlaybackQueueState(
         entries = listOf(

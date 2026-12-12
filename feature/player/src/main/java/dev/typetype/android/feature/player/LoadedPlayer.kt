@@ -268,7 +268,7 @@ internal fun LoadedPlayer(
             },
             recommendations = { recommendationsModifier ->
                 PlayerRecommendations(
-                    stream, userSettings, onPlayVideo, onOpenChannel, onAction, playbackQueue.isActive,
+                    stream, userSettings, onPlayVideo, onOpenChannel, onAction, playbackQueue.continuesWithRelated,
                     recommendationsModifier,
                 )
             },

@@ -20,7 +20,7 @@ internal fun rememberPlayerAutoplayCountdown(
     onToggleQueueAutoplayPause: () -> Unit,
     onPlayVideo: (String) -> Unit,
 ): AutoplayCountdownState? {
-    if (playbackQueue.isActive) {
+    if (!playbackQueue.continuesWithRelated) {
         return queueAutoplayCountdownState(
             playbackQueue = playbackQueue,
             onAdvanceQueue = onAdvanceQueue,
@@ -43,7 +43,7 @@ internal fun selectAutoplayTarget(
     playbackQueue: PlaybackQueueState,
     relatedVideo: Video?,
 ): AutoplayCountdownTarget? =
-    relatedVideo?.takeUnless { playbackQueue.isActive }?.toAutoplayCountdownTarget()
+    relatedVideo?.takeIf { playbackQueue.continuesWithRelated }?.toAutoplayCountdownTarget()
 
 internal fun queueAutoplayCountdownState(
     playbackQueue: PlaybackQueueState,
