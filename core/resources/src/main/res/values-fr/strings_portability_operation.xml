@@ -152,7 +152,6 @@
     <string name="public_playlist_load_failed">Impossible de charger cette playlist</string>
     <string name="public_playlist_loaded_count">%1$s vidéos chargées</string>
     <string name="public_playlist_total_count">%1$s vidéos</string>
-    <string name="public_playlist_play_loaded">Lire les vidéos chargées</string>
     <string name="public_playlist_play_all">Tout lire</string>
     <string name="public_playlist_shuffle">Lecture aléatoire</string>
     <string name="public_playlist_empty">Cette playlist n\'a aucune vidéo disponible.</string>

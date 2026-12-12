@@ -19,6 +19,7 @@ import dev.typetype.android.domain.navigation.canonicalVideoIdentity
 import dev.typetype.android.domain.playback.PlaybackQueueController
 import dev.typetype.android.domain.playback.PlaybackQueueEntry
 import dev.typetype.android.domain.playback.PlaybackQueueMutationResult
+import dev.typetype.android.domain.playback.PlaybackQueueRequest
 import dev.typetype.android.domain.playback.toPlaybackQueueEntry
 import dev.typetype.android.domain.usersettings.UserSettingsRepository
 import javax.inject.Inject
@@ -314,9 +315,7 @@ class VideoMenuHandlerViewModel @Inject constructor(
             PlaybackQueueMutationResult.AlreadyPlaying -> R.string.snackbar_already_playing
             PlaybackQueueMutationResult.NoActivePlayback -> {
                 playerHostController.openQueue(
-                    context.getString(R.string.playback_queue_title),
-                    listOf(entry),
-                    shuffle = false,
+                    PlaybackQueueRequest(context.getString(R.string.playback_queue_title), listOf(entry)),
                 )
                 R.string.snackbar_queue_started
             }

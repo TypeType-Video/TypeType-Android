@@ -41,14 +41,15 @@ import dev.typetype.android.core.ui.components.FullScreenLoader
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
 import dev.typetype.android.core.ui.components.VideoCard
 import dev.typetype.android.domain.feed.Video
+import dev.typetype.android.domain.playback.PlaybackQueueRequest
+import dev.typetype.android.domain.playback.toPlaybackQueueEntry
 import dev.typetype.android.feature.menu.VideoMenuScope
 import dev.typetype.android.feature.menu.rememberVideoMenuScope
 
 @Composable
 fun PublicPlaylistRoute(
     onNavigateBack: () -> Unit,
-    onPlayVideo: (String) -> Unit,
-    onPlayQueue: (String, List<Video>, Boolean) -> Unit,
+    onPlayQueue: (PlaybackQueueRequest) -> Unit,
     onOpenChannel: (String) -> Unit,
     viewModel: PublicPlaylistViewModel = hiltViewModel(),
 ) {
@@ -56,8 +57,10 @@ fun PublicPlaylistRoute(
     PublicPlaylistScreen(
         state = state,
         onNavigateBack = onNavigateBack,
-        onPlayVideo = onPlayVideo,
-        onPlayQueue = onPlayQueue,
+        onPlayQueue = { title, videos, shuffle, startUrl ->
+            val entries = videos.map(Video::toPlaybackQueueEntry)
+            onPlayQueue(PlaybackQueueRequest(title, entries, shuffle, startUrl, viewModel.remainingPages()))
+        },
         onOpenChannel = onOpenChannel,
         onAction = viewModel::onAction,
     )
@@ -68,8 +71,7 @@ fun PublicPlaylistRoute(
 fun PublicPlaylistScreen(
     state: PublicPlaylistState,
     onNavigateBack: () -> Unit,
-    onPlayVideo: (String) -> Unit,
-    onPlayQueue: (String, List<Video>, Boolean) -> Unit,
+    onPlayQueue: (title: String, videos: List<Video>, shuffle: Boolean, startUrl: String?) -> Unit,
     onOpenChannel: (String) -> Unit,
     onAction: (PublicPlaylistAction) -> Unit,
 ) {
@@ -96,8 +98,7 @@ fun PublicPlaylistScreen(
                 )
                 state.playlist != null -> PublicPlaylistContent(
                     state = state,
-                    onPlayVideo = onPlayVideo,
-                    onPlayQueue = onPlayQueue,
+                                onPlayQueue = onPlayQueue,
                     onOpenChannel = onOpenChannel,
                     onLoadMore = { onAction(PublicPlaylistAction.OnLoadMore) },
                     onToggleSaved = { onAction(PublicPlaylistAction.OnToggleSaved) },
@@ -110,15 +111,13 @@ fun PublicPlaylistScreen(
 @Composable
 private fun PublicPlaylistContent(
     state: PublicPlaylistState,
-    onPlayVideo: (String) -> Unit,
-    onPlayQueue: (String, List<Video>, Boolean) -> Unit,
+    onPlayQueue: (title: String, videos: List<Video>, shuffle: Boolean, startUrl: String?) -> Unit,
     onOpenChannel: (String) -> Unit,
     onLoadMore: () -> Unit,
     onToggleSaved: () -> Unit,
 ) {
     PublicPlaylistContentGrid(
         state = state,
-        onPlayVideo = onPlayVideo,
         onPlayQueue = onPlayQueue,
         onOpenChannel = onOpenChannel,
         onLoadMore = onLoadMore,
@@ -130,8 +129,7 @@ private fun PublicPlaylistContent(
 @Composable
 internal fun PublicPlaylistContentGrid(
     state: PublicPlaylistState,
-    onPlayVideo: (String) -> Unit,
-    onPlayQueue: (String, List<Video>, Boolean) -> Unit,
+    onPlayQueue: (title: String, videos: List<Video>, shuffle: Boolean, startUrl: String?) -> Unit,
     onOpenChannel: (String) -> Unit,
     onLoadMore: () -> Unit,
     onToggleSaved: () -> Unit,
@@ -150,8 +148,8 @@ internal fun PublicPlaylistContentGrid(
             isSaved = state.savedItemId != null,
             saveInFlight = state.saveInFlight,
             saveErrorMessage = state.saveErrorMessage,
-            onPlay = { onPlayQueue(playlist.title, videos, false) },
-            onShuffle = { onPlayQueue(playlist.title, videos, true) },
+            onPlay = { onPlayQueue(playlist.title, videos, false, null) },
+            onShuffle = { onPlayQueue(playlist.title, videos, true, null) },
             onToggleSaved = onToggleSaved,
         )
     }
@@ -177,7 +175,7 @@ internal fun PublicPlaylistContentGrid(
                 items(videos, key = { it.url }, contentType = { "public-playlist-video" }) { video ->
                     VideoCard(
                         video = video,
-                        onClick = { onPlayVideo(video.url) },
+                        onClick = { onPlayQueue(playlist.title, videos, false, video.url) },
                         onChannelClick = { onOpenChannel(video.uploaderUrl) },
                         onMenuAction = { action -> menuScope.onAction(action, video) },
                         menuItemState = menuScope.stateFor(video),

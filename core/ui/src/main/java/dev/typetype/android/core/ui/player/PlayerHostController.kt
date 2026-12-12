@@ -2,8 +2,8 @@ package dev.typetype.android.core.ui.player
 
 import javax.inject.Inject
 import javax.inject.Singleton
-import dev.typetype.android.domain.playback.PlaybackQueueEntry
 import dev.typetype.android.domain.playback.PlaybackQueueController
+import dev.typetype.android.domain.playback.PlaybackQueueRequest
 import dev.typetype.android.domain.playback.PlaybackQueueSnapshot
 import dev.typetype.android.domain.usersettings.PlaybackStartPolicy
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -106,8 +106,8 @@ class PlayerHostController @Inject constructor(
         return true
     }
 
-    fun openQueue(title: String, entries: List<PlaybackQueueEntry>, shuffle: Boolean) {
-        playbackQueueCoordinator.start(title, entries, shuffle)
+    fun openQueue(request: PlaybackQueueRequest) {
+        playbackQueueCoordinator.start(request)
         val firstUrl = playbackQueueCoordinator.state.value.current?.videoUrl ?: return
         _state.update {
             it.copy(
