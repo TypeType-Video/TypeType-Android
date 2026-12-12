@@ -78,7 +78,8 @@ internal fun HomeContent(
     onLoadMore: () -> Unit,
     onAction: (HomeAction) -> Unit = {},
 ) {
-    val recommender = state.recommender
+    val keptInContinue = state.videos.filterNot(menuScope::isHiddenFromContinue).mapTo(mutableSetOf()) { it.url }
+    val recommender = state.recommender.withContinueRow(keptInContinue)
     val visibleVideos = state.videos.filterNot(menuScope::isHidden)
     menuScope.TrackProgress(visibleVideos)
     val continueWatching = if (state.hideContinueWatching || recommender.hasContinueRow()) {
@@ -119,6 +120,7 @@ internal fun HomeContent(
                     item(key = "continue-watching", span = { GridItemSpan(maxLineSpan) }) {
                         ContinueWatchingSection(
                             items = continueWatching,
+                            menuScope = menuScope,
                             onPlayVideo = onPlayVideo,
                             onOpenChannel = onOpenChannel,
                         )
