@@ -37,7 +37,7 @@ object NetworkRouteClassifier {
     private val safeSecondSegments = mapOf(
         "auth" to setOf("guest", "login", "logout", "me", "oidc", "refresh", "register"),
         "blocked" to setOf("channels", "videos"),
-        "comments" to setOf("replies"),
+        "comments" to setOf("replies", "translate"),
         "downloader" to setOf("jobs"),
         "profile" to setOf("avatar"),
         "recommendations" to setOf("home"),

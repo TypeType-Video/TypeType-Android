@@ -76,7 +76,7 @@ class HomeLayoutTest {
                             blockedVideoUrls = emptySet(),
                             blockedChannelUrls = emptySet(),
                             blockedKeywords = emptySet(),
-                            favorites = emptySet(),
+                            liked = emptySet(),
                             watchLater = emptySet(),
                             onAction = { _, _ -> },
                         ),

@@ -25,6 +25,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.components.dislikeIcon
+import dev.typetype.android.core.ui.components.dislikeLabel
+import dev.typetype.android.core.ui.components.likeIcon
+import dev.typetype.android.core.ui.components.likeLabel
 import dev.typetype.android.feature.player.state.ResizeMode
 
 @Composable
@@ -106,6 +110,24 @@ private fun TopActions(
         modifier = Modifier.padding(if (compact) 4.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        LocalPlayerThumbs.current?.takeIf { isFullscreen }?.let { thumbs ->
+            OverlayIconButton(thumbs.onToggleLike, compact = compact, expanded = expanded) {
+                Icon(
+                    imageVector = likeIcon(thumbs.isLiked),
+                    contentDescription = likeLabel(thumbs.isLiked),
+                    modifier = Modifier.size(if (expanded) 32.dp else 24.dp),
+                    tint = Color.White,
+                )
+            }
+            OverlayIconButton(thumbs.onToggleDislike, compact = compact, expanded = expanded) {
+                Icon(
+                    imageVector = dislikeIcon(thumbs.isDisliked),
+                    contentDescription = dislikeLabel(thumbs.isDisliked),
+                    modifier = Modifier.size(if (expanded) 32.dp else 24.dp),
+                    tint = Color.White,
+                )
+            }
+        }
         if (isFullscreen) {
             OverlayIconButton(onCycleResizeMode, compact = compact, expanded = expanded) {
                 Icon(

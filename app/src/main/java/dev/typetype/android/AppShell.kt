@@ -134,6 +134,7 @@ fun AppShell(
 
     val mediaController = rememberMediaController().value
     val snackbarHostState = remember { SnackbarHostState() }
+    val miniPlayerHeight = if (playerHostState.target == PlayerHostTarget.Mini) 64.dp else 0.dp
     CompositionLocalProvider(
         LocalMediaController provides mediaController,
         LocalAppSnackbarHost provides snackbarHostState,
@@ -196,20 +197,14 @@ fun AppShell(
                                 )
                             }
                         },
-                        snackbarHost = { SnackbarHost(snackbarHostState) },
+                        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.padding(bottom = miniPlayerHeight)) },
                     ) { padding ->
                         content(
                             Modifier
                                 .fillMaxSize()
                                 .padding(padding)
                                 .consumeWindowInsets(padding)
-                                .padding(
-                                    bottom = if (playerHostState.target == PlayerHostTarget.Mini) {
-                                        64.dp
-                                    } else {
-                                        0.dp
-                                    },
-                                ),
+                                .padding(bottom = miniPlayerHeight),
                         )
                     }
                     PlayerHost(

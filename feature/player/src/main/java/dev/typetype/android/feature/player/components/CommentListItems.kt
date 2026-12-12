@@ -54,6 +54,8 @@ internal fun CommentBody(
     modifier: Modifier = Modifier,
 ) {
     val serverBaseUrl = LocalServerBaseUrl.current
+    val translation = LocalCommentTranslations.current?.stateOf(comment)
+    val text = (translation as? CommentTranslationState.Translated)?.text ?: comment.text
     Row(modifier = modifier.fillMaxWidth()) {
         AsyncImage(
             model = buildImageUrl(serverBaseUrl, comment.authorAvatarUrl),
@@ -93,7 +95,7 @@ internal fun CommentBody(
             Spacer(Modifier.height(4.dp))
             if (comment.text.isNotBlank()) {
                 ExpandableCommentText(
-                    comment = comment,
+                    text = text,
                     onUrlClick = onUrlClick,
                     onTimestampClick = onTimestampClick,
                 )
@@ -102,7 +104,7 @@ internal fun CommentBody(
                 comment = comment,
                 modifier = Modifier.padding(top = if (comment.text.isNotBlank()) 8.dp else 2.dp),
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(2.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -123,6 +125,7 @@ internal fun CommentBody(
                         )
                     }
                 }
+                CommentTranslateButton(comment)
             }
         }
     }
@@ -130,18 +133,18 @@ internal fun CommentBody(
 
 @Composable
 private fun ExpandableCommentText(
-    comment: Comment,
+    text: String,
     onUrlClick: (String) -> Unit,
     onTimestampClick: (Long) -> Unit,
 ) {
-    var expanded by remember(comment.text) { mutableStateOf(false) }
-    val renderedText = remember(comment.text) { richMarkupPlainText(comment.text) }
+    var expanded by remember { mutableStateOf(false) }
+    val renderedText = remember(text) { richMarkupPlainText(text) }
     val needsTruncation = renderedText.length > COMMENT_COLLAPSE_CHARACTER_LIMIT ||
         renderedText.count { it == '\n' } >= COMMENT_COLLAPSE_LINE_LIMIT
 
     Column {
         RichMarkupText(
-            text = comment.text,
+            text = text,
             style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
             linkColor = MaterialTheme.colorScheme.primary,
             onUrlClick = onUrlClick,

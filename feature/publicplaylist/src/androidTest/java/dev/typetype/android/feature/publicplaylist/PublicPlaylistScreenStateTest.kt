@@ -72,8 +72,7 @@ class PublicPlaylistScreenStateTest {
                 Box(Modifier.requiredWidth(width).requiredHeight(650.dp)) {
                 PublicPlaylistContentGrid(
                     state = PublicPlaylistState(isLoading = false, playlist = playlist()),
-                    onPlayVideo = {},
-                    onPlayQueue = { _, _, _ -> },
+                    onPlayQueue = { _, _, _, _ -> },
                     onOpenChannel = {},
                     onLoadMore = {},
                     onToggleSaved = {},
@@ -91,8 +90,7 @@ class PublicPlaylistScreenStateTest {
                     PublicPlaylistScreen(
                         state = state,
                         onNavigateBack = {},
-                        onPlayVideo = {},
-                        onPlayQueue = { _, _, _ -> },
+                        onPlayQueue = { _, _, _, _ -> },
                         onOpenChannel = {},
                         onAction = {},
                     )
@@ -116,7 +114,7 @@ class PublicPlaylistScreenStateTest {
         blockedVideoUrls = emptySet(),
         blockedChannelUrls = emptySet(),
         blockedKeywords = emptySet(),
-        favorites = emptySet(),
+        liked = emptySet(),
         watchLater = emptySet(),
         onAction = { _, _ -> },
     )

@@ -9,6 +9,7 @@ import dev.typetype.android.data.account.ActiveAccountScope
 import dev.typetype.android.data.network.AccessTokenStore
 import dev.typetype.android.data.preferences.StartupLandingStore
 import dev.typetype.android.domain.actions.VideoActionsRepository
+import dev.typetype.android.domain.actions.VideoMarksRepository
 import dev.typetype.android.domain.auth.AuthRepository
 import dev.typetype.android.domain.auth.SessionStatus
 import dev.typetype.android.domain.diagnostics.CrashReport
@@ -60,6 +61,7 @@ class MainViewModel @Inject constructor(
     private val tokenStore: AccessTokenStore,
     private val authRepository: AuthRepository,
     private val videoActionsRepository: VideoActionsRepository,
+    private val videoMarksRepository: VideoMarksRepository,
     private val userSettingsRepository: UserSettingsRepository,
     private val profileRepository: ProfileRepository,
     private val subscriptionsRepository: SubscriptionsRepository,
@@ -182,6 +184,8 @@ class MainViewModel @Inject constructor(
                 playerHostController.openVideo(externalUrl)
             }
             launch { videoActionsRepository.refreshBlocked() }
+            launch { videoMarksRepository.refresh() }
+            launch { libraryRepository.refreshFavorites() }
             if (initialSettings == null) launch { userSettingsRepository.refresh() }
             launch { profileRepository.refresh() }
             launch { subscriptionsRepository.refresh() }
@@ -227,6 +231,8 @@ class MainViewModel @Inject constructor(
         playerHostController.hide()
         viewModelScope.launch {
             launch { videoActionsRepository.refreshBlocked() }
+            launch { videoMarksRepository.refresh() }
+            launch { libraryRepository.refreshFavorites() }
             launch { userSettingsRepository.refresh() }
             launch { profileRepository.refresh() }
             launch { subscriptionsRepository.refresh() }

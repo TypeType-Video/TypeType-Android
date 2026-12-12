@@ -92,3 +92,15 @@ data class BlockedKeywordDto(
     val blockedAt: Long = 0,
     val global: Boolean = false,
 )
+
+@Serializable
+data class HiddenVideoRequest(
+    val url: String,
+    val place: String,
+    val hidden: Boolean,
+)
+
+@Serializable
+data class DislikeDto(
+    val videoUrl: String,
+)

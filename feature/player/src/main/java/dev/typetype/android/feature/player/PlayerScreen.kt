@@ -22,6 +22,7 @@ import androidx.paging.PagingData
 import dev.typetype.android.R
 import dev.typetype.android.domain.comments.Comment
 import dev.typetype.android.feature.player.components.LocalMediaController
+import dev.typetype.android.feature.player.components.LocalPlayerThumbs
 import dev.typetype.android.feature.player.components.LocalSeekbarThumbIcon
 import dev.typetype.android.feature.player.components.seekbarThumbIcon
 import dev.typetype.android.playback.PlaybackCodecSupport
@@ -115,8 +116,11 @@ fun PlayerScreen(
     onAction: (PlayerAction) -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val favoriteAdded = stringResource(R.string.player_snackbar_favorite_added)
-    val favoriteRemoved = stringResource(R.string.player_snackbar_favorite_removed)
+    val thumbs = remember(state.videoUrl, state.isLiked, state.isDisliked, onAction) { state.thumbs(onAction) }
+    val liked = stringResource(R.string.snackbar_liked)
+    val unliked = stringResource(R.string.snackbar_unliked)
+    val disliked = stringResource(R.string.snackbar_disliked)
+    val undisliked = stringResource(R.string.snackbar_undisliked)
     val watchLaterAdded = stringResource(R.string.player_snackbar_watch_later_added)
     val watchLaterRemoved = stringResource(R.string.player_snackbar_watch_later_removed)
     val downloadQueued = stringResource(R.string.player_snackbar_download_queued)
@@ -130,8 +134,10 @@ fun PlayerScreen(
     )
     LaunchedEffect(
         eventsFlow,
-        favoriteAdded,
-        favoriteRemoved,
+        liked,
+        unliked,
+        disliked,
+        undisliked,
         watchLaterAdded,
         watchLaterRemoved,
         downloadQueued,
@@ -143,8 +149,10 @@ fun PlayerScreen(
     ) {
         eventsFlow.collect { event ->
             val message = when (event) {
-                is PlayerEvent.FavoriteAdded -> favoriteAdded
-                PlayerEvent.FavoriteRemoved -> favoriteRemoved
+                PlayerEvent.Liked -> liked
+                PlayerEvent.Unliked -> unliked
+                PlayerEvent.Disliked -> disliked
+                PlayerEvent.Undisliked -> undisliked
                 is PlayerEvent.WatchLaterAdded -> watchLaterAdded
                 PlayerEvent.WatchLaterRemoved -> watchLaterRemoved
                 is PlayerEvent.AddedToPlaylist ->
@@ -170,6 +178,7 @@ fun PlayerScreen(
             CompositionLocalProvider(
                 LocalSeekbarThumbIcon provides state.userSettings.seekbarThumbIcon(),
                 LocalCommentGifsAnimated provides state.commentGifsAnimated,
+                LocalPlayerThumbs provides thumbs,
             ) {
                 when {
                     state.isLoading -> PlayerPlaceholderLayer(hostTransitionProgress) {
@@ -190,7 +199,8 @@ fun PlayerScreen(
                         resumeAtMillis = state.resumeAtMillis,
                         initialPlayWhenReady = state.initialPlayWhenReady,
                         playbackBindGeneration = state.playbackBindGeneration,
-                        isFavorited = state.isFavorited,
+                        isLiked = state.isLiked,
+                        isDisliked = state.isDisliked,
                         isInWatchLater = state.isInWatchLater,
                         gestureConfig = state.gestureConfig,
                         playbackBrightnessPercent = state.playbackBrightnessPercent,

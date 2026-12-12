@@ -7,6 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.typetype.android.core.error.CodedFailure
 import dev.typetype.android.core.error.suspendRunCatching
 import dev.typetype.android.domain.actions.VideoActionsRepository
+import dev.typetype.android.domain.actions.VideoMarksRepository
 import dev.typetype.android.domain.imports.ImportDocument
 import dev.typetype.android.domain.imports.ImportRepository
 import dev.typetype.android.domain.imports.TypeTypeBackupCategory
@@ -30,6 +31,7 @@ class ImportDataViewModel @Inject constructor(
     private val libraryRepository: LibraryRepository,
     private val savedPublicPlaylistRepository: SavedPublicPlaylistRepository,
     private val videoActionsRepository: VideoActionsRepository,
+    private val videoMarksRepository: VideoMarksRepository,
     private val userSettingsRepository: UserSettingsRepository,
 ) : ViewModel() {
     private val _state = MutableStateFlow(ImportDataState())
@@ -193,6 +195,7 @@ class ImportDataViewModel @Inject constructor(
         viewModelScope.launch { libraryRepository.refreshWatchLater() }
         viewModelScope.launch { savedPublicPlaylistRepository.refresh() }
         viewModelScope.launch { videoActionsRepository.refreshBlocked() }
+        viewModelScope.launch { videoMarksRepository.refresh() }
         viewModelScope.launch { userSettingsRepository.refresh() }
     }
 

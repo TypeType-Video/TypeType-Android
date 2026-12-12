@@ -18,6 +18,7 @@ import dev.typetype.android.core.ui.branding.rememberVideoBranding
 import dev.typetype.android.domain.navigation.isYouTubeVideoUrl
 import dev.typetype.android.domain.playback.PlaybackQueueState
 import dev.typetype.android.domain.stream.Stream
+import dev.typetype.android.domain.stream.liveBadge
 import dev.typetype.android.domain.twitch.TwitchTarget
 import dev.typetype.android.domain.twitch.TwitchUrls
 import dev.typetype.android.domain.usersettings.UserSettings
@@ -38,7 +39,8 @@ internal fun PlayerDetails(
     player: Player?,
     userSettings: UserSettings,
     playbackQueue: PlaybackQueueState,
-    isFavorited: Boolean,
+    isLiked: Boolean,
+    isDisliked: Boolean,
     isInWatchLater: Boolean,
     isSubscribed: Boolean,
     subscriptionInFlight: Boolean,
@@ -75,11 +77,12 @@ internal fun PlayerDetails(
             description = stream.description,
             videoUrl = videoUrl,
             onTimestampClick = { player?.seekTo(it) },
+            liveBadge = stream.liveBadge(),
         )
         PlaybackQueueControls(playbackQueue)
         PlaybackSleepTimerControls()
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-        // Twitch videos live outside the server library: favorites, playlists, comments and downloads do not apply.
+        // Twitch videos live outside the server library: likes, playlists, comments and downloads do not apply.
         if (twitch) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TwitchLiveChatButton(visible = liveChatAvailable, onClick = { liveChatVisible = true })
@@ -87,10 +90,12 @@ internal fun PlayerDetails(
                 stream.liveRecording?.url?.let { url -> TwitchStartOverButton(onClick = { onAction(PlayerAction.OnStartOver(url)) }) }
             }
         } else PlayerInteractionRow(
-            isFavorited = isFavorited,
+            isLiked = isLiked,
+            isDisliked = isDisliked,
             isInWatchLater = isInWatchLater,
             shareUrl = videoUrl,
-            onToggleFavorite = { onAction(PlayerAction.OnToggleFavorite) },
+            onToggleLike = { onAction(PlayerAction.OnToggleLike) },
+            onToggleDislike = { onAction(PlayerAction.OnToggleDislike) },
             onToggleWatchLater = { onAction(PlayerAction.OnToggleWatchLater) },
             onAddToPlaylist = { onAction(PlayerAction.OnOpenPlaylistPicker) },
             onShowComments = onShowComments.takeUnless { userSettings.hideComments },
@@ -131,6 +136,7 @@ internal fun PlayerRecommendations(
     onPlayVideo: (String) -> Unit,
     onOpenChannel: (String) -> Unit,
     onAction: (PlayerAction) -> Unit,
+    inQueue: Boolean,
     modifier: Modifier = Modifier,
 ) {
     if (userSettings.hideRelatedVideos) return
@@ -141,6 +147,7 @@ internal fun PlayerRecommendations(
         onOpenChannel = onOpenChannel,
         autoplayEnabled = userSettings.autoplay,
         onAutoplayChange = { onAction(PlayerAction.OnSetAutoplay(it)) },
+        inQueue = inQueue,
         modifier = modifier.padding(16.dp),
     )
 }

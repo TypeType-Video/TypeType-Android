@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
@@ -30,6 +28,10 @@ import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.VideoCardMenu
 import dev.typetype.android.core.ui.components.VideoMenuAction
 import dev.typetype.android.core.ui.components.VideoMenuItemState
+import dev.typetype.android.core.ui.components.dislikeIcon
+import dev.typetype.android.core.ui.components.dislikeLabel
+import dev.typetype.android.core.ui.components.likeIcon
+import dev.typetype.android.core.ui.components.likeLabel
 import dev.typetype.android.domain.feed.Video
 
 @Composable
@@ -49,12 +51,14 @@ internal fun ShortsActionRail(
             onClick = onOpenPlayer,
         )
         ShortsActionButton(
-            icon = if (state.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-            contentDescription = stringResource(
-                if (state.isFavorite) R.string.player_remove_from_favorites
-                else R.string.player_add_to_favorites,
-            ),
-            onClick = { onAction(VideoMenuAction.ToggleFavorite) },
+            icon = likeIcon(state.isLiked),
+            contentDescription = likeLabel(state.isLiked),
+            onClick = { onAction(VideoMenuAction.ToggleLike) },
+        )
+        ShortsActionButton(
+            icon = dislikeIcon(state.isDisliked),
+            contentDescription = dislikeLabel(state.isDisliked),
+            onClick = { onAction(VideoMenuAction.ToggleDislike) },
         )
         ShortsActionButton(
             icon = if (state.isInWatchLater) Icons.Filled.WatchLater else Icons.Outlined.WatchLater,

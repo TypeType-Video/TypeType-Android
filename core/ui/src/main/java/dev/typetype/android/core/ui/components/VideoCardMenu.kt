@@ -17,12 +17,11 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.WatchLater
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,28 +39,33 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
+import dev.typetype.android.domain.actions.HiddenPlace
 
 sealed interface VideoMenuAction {
     data object PlayOnTv : VideoMenuAction
     data object PlayNext : VideoMenuAction
     data object AddToQueue : VideoMenuAction
-    data object ToggleFavorite : VideoMenuAction
+    data object ToggleLike : VideoMenuAction
+    data object ToggleDislike : VideoMenuAction
     data object ToggleWatchLater : VideoMenuAction
     data object AddToPlaylist : VideoMenuAction
     data object ToggleWatched : VideoMenuAction
     data object Download : VideoMenuAction
     data object Share : VideoMenuAction
     data object OpenChannel : VideoMenuAction
+    data class HideFrom(val place: HiddenPlace) : VideoMenuAction
     data object BlockVideo : VideoMenuAction
     data object BlockChannel : VideoMenuAction
 }
 
 @Immutable
 data class VideoMenuItemState(
-    val isFavorite: Boolean = false,
+    val isLiked: Boolean = false,
+    val isDisliked: Boolean = false,
     val isInWatchLater: Boolean = false,
     val isWatched: Boolean = false,
     val progressFraction: Float = 0f,
+    val listedIn: HiddenPlace? = null,
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -98,12 +102,14 @@ fun VideoCardMenu(
             )
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
             VideoMenuItem(
-                icon = if (state.isFavorite) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-                label = stringResource(
-                    if (state.isFavorite) R.string.video_menu_remove_from_favorites
-                    else R.string.video_menu_add_to_favorites,
-                ),
-                onClick = { onAction(VideoMenuAction.ToggleFavorite); onDismiss() },
+                icon = likeIcon(state.isLiked),
+                label = likeLabel(state.isLiked),
+                onClick = { onAction(VideoMenuAction.ToggleLike); onDismiss() },
+            )
+            VideoMenuItem(
+                icon = dislikeIcon(state.isDisliked),
+                label = dislikeLabel(state.isDisliked),
+                onClick = { onAction(VideoMenuAction.ToggleDislike); onDismiss() },
             )
             VideoMenuItem(
                 icon = Icons.Filled.WatchLater,
@@ -144,6 +150,18 @@ fun VideoCardMenu(
                 )
             }
             HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            state.listedIn?.let { place ->
+                VideoMenuItem(
+                    icon = Icons.Filled.VisibilityOff,
+                    label = stringResource(
+                        when (place) {
+                            HiddenPlace.Continue -> R.string.video_menu_hide_from_continue
+                            HiddenPlace.Subscriptions -> R.string.video_menu_hide_from_subscriptions
+                        },
+                    ),
+                    onClick = { onAction(VideoMenuAction.HideFrom(place)); onDismiss() },
+                )
+            }
             VideoMenuItem(
                 icon = Icons.Filled.Block,
                 label = stringResource(R.string.video_menu_block_video),

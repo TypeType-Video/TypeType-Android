@@ -14,6 +14,7 @@ data class HistoryItemDto(
     val duration: Long,
     val progress: Long,
     val watchedAt: Long,
+    val hiddenFromContinue: Boolean = false,
 )
 
 @Serializable

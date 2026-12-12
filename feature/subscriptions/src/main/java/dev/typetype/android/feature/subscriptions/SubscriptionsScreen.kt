@@ -34,7 +34,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.core.ui.components.AnimatedError
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
+import dev.typetype.android.core.ui.components.StayAtTop
 import dev.typetype.android.core.ui.components.VideoCard
+import dev.typetype.android.domain.actions.HiddenPlace
 import dev.typetype.android.domain.subscriptions.SubscriptionSummary
 import dev.typetype.android.feature.menu.rememberVideoMenuScope
 import dev.typetype.android.feature.library.LibrarySyncStatusBar
@@ -172,6 +174,7 @@ internal fun SubscriptionsContent(
         visibleVideos.isEmpty() && !state.isLoading -> SubscriptionsEmptyState()
         else -> {
             val gridState = rememberLazyGridState()
+            gridState.StayAtTop(visibleVideos.firstOrNull()?.id)
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 320.dp),
                 state = gridState,
@@ -184,7 +187,7 @@ internal fun SubscriptionsContent(
                         onClick = { onPlayVideo(video.url) },
                         onChannelClick = { onOpenChannel(video.uploaderUrl) },
                         onMenuAction = { action -> menuScope.onAction(action, video) },
-                        menuItemState = menuScope.stateFor(video),
+                        menuItemState = menuScope.stateFor(video, listedIn = HiddenPlace.Subscriptions),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
                     )
                 }

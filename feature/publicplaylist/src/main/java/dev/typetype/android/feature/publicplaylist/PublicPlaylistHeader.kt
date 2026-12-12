@@ -108,12 +108,7 @@ fun PublicPlaylistHeader(
             ) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text(
-                    stringResource(
-                        if (hasMore) R.string.public_playlist_play_loaded
-                        else R.string.public_playlist_play_all,
-                    ),
-                )
+                Text(stringResource(R.string.public_playlist_play_all))
             }
             FilledTonalButton(
                 onClick = onShuffle,

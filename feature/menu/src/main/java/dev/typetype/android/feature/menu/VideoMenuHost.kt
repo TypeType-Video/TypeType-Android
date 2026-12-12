@@ -2,6 +2,7 @@ package dev.typetype.android.feature.menu
 
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -19,6 +20,8 @@ import dev.typetype.android.core.ui.components.VideoMenuAction
 import dev.typetype.android.core.ui.components.VideoMenuItemState
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
 import dev.typetype.android.core.ui.share.ShareChooserSheet
+import dev.typetype.android.domain.actions.HiddenPlace
+import dev.typetype.android.domain.actions.VideoMarks
 import dev.typetype.android.domain.actions.titleMatchesBlockedKeyword
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.navigation.canonicalVideoIdentity
@@ -33,15 +36,18 @@ class VideoMenuScope(
     private val visibility: ContentVisibility = ContentVisibility(),
     private val positions: Map<String, Long> = emptyMap(),
     private val onNeedProgress: (List<String>) -> Unit = {},
-    private val favorites: Set<String>,
+    private val liked: Set<String>,
+    private val marks: VideoMarks = VideoMarks(),
     private val watchLater: Set<String>,
     val onAction: (VideoMenuAction, Video) -> Unit,
 ) {
-    fun stateFor(video: Video): VideoMenuItemState = VideoMenuItemState(
-        isFavorite = canonicalVideoIdentity(video.url) in favorites,
+    fun stateFor(video: Video, listedIn: HiddenPlace? = null): VideoMenuItemState = VideoMenuItemState(
+        isLiked = canonicalVideoIdentity(video.url) in liked,
+        isDisliked = canonicalVideoIdentity(video.url) in marks.disliked,
         isInWatchLater = canonicalVideoIdentity(video.url) in watchLater,
         isWatched = canonicalVideoIdentity(video.url) in watchedUrls,
         progressFraction = progressFraction(video),
+        listedIn = listedIn,
     )
 
     @Composable
@@ -65,7 +71,12 @@ class VideoMenuScope(
     val familyListOnly: Boolean get() = visibility.familyListOnly
 
     fun isHiddenFromSubscriptions(video: Video): Boolean =
-        isHidden(video) || visibility.hideWatchedSubscriptionVideos && canonicalVideoIdentity(video.url) in watchedUrls
+        isHidden(video) ||
+            canonicalVideoIdentity(video.url) in marks.hiddenFrom(HiddenPlace.Subscriptions) ||
+            visibility.hideWatchedSubscriptionVideos && canonicalVideoIdentity(video.url) in watchedUrls
+
+    fun isHiddenFromContinue(video: Video): Boolean =
+        canonicalVideoIdentity(video.url) in marks.hiddenFrom(HiddenPlace.Continue)
 }
 
 data class ContentVisibility(
@@ -86,8 +97,9 @@ fun rememberVideoMenuScope(
 ): VideoMenuScope {
     val viewModel: VideoMenuHandlerViewModel = hiltViewModel()
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
-    val favorites by viewModel.favoriteUrls.collectAsStateWithLifecycle()
+    val liked by viewModel.likedUrls.collectAsStateWithLifecycle()
     val watchLater by viewModel.watchLaterUrls.collectAsStateWithLifecycle()
+    val marks by viewModel.marks.collectAsStateWithLifecycle()
     val watched by viewModel.watchedUrls.collectAsStateWithLifecycle()
     val blockedVideos by viewModel.blockedVideoUrls.collectAsStateWithLifecycle()
     val blockedChannels by viewModel.blockedChannelUrls.collectAsStateWithLifecycle()
@@ -104,13 +116,18 @@ fun rememberVideoMenuScope(
 
     val effectiveHost: SnackbarHostState =
         LocalAppSnackbarHost.current ?: remember { SnackbarHostState() }
-    LaunchedEffect(viewModel, effectiveHost) {
+    val undoLabel = stringResource(R.string.snackbar_undo)
+    LaunchedEffect(viewModel, effectiveHost, undoLabel) {
         viewModel.events.collect { event ->
             when (event) {
-                is VideoMenuEvent.Snackbar -> effectiveHost.showSnackbar(
-                    event.message,
-                    duration = SnackbarDuration.Short,
-                )
+                is VideoMenuEvent.Snackbar -> {
+                    val answer = effectiveHost.showSnackbar(
+                        message = event.message,
+                        actionLabel = undoLabel.takeIf { event.onUndo != null },
+                        duration = if (event.onUndo != null) SnackbarDuration.Long else SnackbarDuration.Short,
+                    )
+                    if (answer == SnackbarResult.ActionPerformed) event.onUndo?.invoke()
+                }
             }
         }
     }
@@ -155,10 +172,9 @@ fun rememberVideoMenuScope(
             VideoMenuAction.PlayOnTv -> playOnTv?.invoke(video.url)
             VideoMenuAction.PlayNext -> viewModel.playNext(video)
             VideoMenuAction.AddToQueue -> viewModel.addToQueue(video)
-            VideoMenuAction.ToggleFavorite -> viewModel.toggleFavorite(
-                video,
-                canonicalVideoIdentity(video.url) in favorites,
-            )
+            VideoMenuAction.ToggleLike -> viewModel.toggleLike(video)
+            VideoMenuAction.ToggleDislike -> viewModel.toggleDislike(video)
+            is VideoMenuAction.HideFrom -> viewModel.hide(video, action.place)
             VideoMenuAction.ToggleWatchLater -> viewModel.toggleWatchLater(
                 video,
                 canonicalVideoIdentity(video.url) in watchLater,
@@ -177,7 +193,8 @@ fun rememberVideoMenuScope(
     }
 
     return remember(
-        favorites,
+        liked,
+        marks,
         watchLater,
         watched,
         blockedVideos,
@@ -194,7 +211,8 @@ fun rememberVideoMenuScope(
             visibility = visibility,
             positions = positions,
             onNeedProgress = progress::load,
-            favorites = favorites,
+            liked = liked,
+            marks = marks,
             watchLater = watchLater,
             onAction = onAction,
         )

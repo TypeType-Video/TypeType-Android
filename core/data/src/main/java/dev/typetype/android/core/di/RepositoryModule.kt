@@ -5,6 +5,7 @@ import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dev.typetype.android.data.actions.VideoActionsRepositoryImpl
+import dev.typetype.android.data.actions.VideoMarksRepositoryImpl
 import dev.typetype.android.data.account.RoomAccountRepository
 import dev.typetype.android.data.account.AccountScopeProvider
 import dev.typetype.android.data.account.ActiveAccountScope
@@ -55,6 +56,7 @@ import dev.typetype.android.data.version.RemoteComponentVersionsRepository
 import dev.typetype.android.data.youtubesession.RemoteYoutubeSessionRepository
 import dev.typetype.android.data.youtubesession.OkHttpYoutubeRemoteBrowserConnector
 import dev.typetype.android.domain.actions.VideoActionsRepository
+import dev.typetype.android.domain.actions.VideoMarksRepository
 import dev.typetype.android.domain.account.AccountRepository
 import dev.typetype.android.domain.auth.AuthRepository
 import dev.typetype.android.domain.branding.DeArrowRepository
@@ -238,6 +240,10 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindVideoActionsRepository(impl: VideoActionsRepositoryImpl): VideoActionsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindVideoMarksRepository(impl: VideoMarksRepositoryImpl): VideoMarksRepository
 
     @Binds
     @Singleton

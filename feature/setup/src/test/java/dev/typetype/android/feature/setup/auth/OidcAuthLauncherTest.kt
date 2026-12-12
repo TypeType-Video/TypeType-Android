@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.setup.auth
 
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -61,7 +62,7 @@ class OidcAuthLauncherTest {
     fun `keeps the transaction when a callback arrives after browser return`() = runBlocking {
         var callbackReceived = false
         var cancelled = false
-        launch {
+        launch(start = CoroutineStart.UNDISPATCHED) {
             delay(5)
             callbackReceived = true
         }

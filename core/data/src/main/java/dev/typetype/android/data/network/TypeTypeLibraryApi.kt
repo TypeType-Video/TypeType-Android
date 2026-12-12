@@ -4,12 +4,14 @@ import dev.typetype.android.data.network.dto.AddHistoryRequest
 import dev.typetype.android.data.network.dto.AddPlaylistVideoRequest
 import dev.typetype.android.data.network.dto.AddWatchLaterRequest
 import dev.typetype.android.data.network.dto.BlockChannelRequest
-import dev.typetype.android.data.network.dto.BlockedKeywordDto
-import dev.typetype.android.data.network.dto.BlockedKeywordRequest
 import dev.typetype.android.data.network.dto.BlockVideoRequest
 import dev.typetype.android.data.network.dto.BlockedItemDto
+import dev.typetype.android.data.network.dto.BlockedKeywordDto
+import dev.typetype.android.data.network.dto.BlockedKeywordRequest
 import dev.typetype.android.data.network.dto.CreatePlaylistRequest
+import dev.typetype.android.data.network.dto.DislikeDto
 import dev.typetype.android.data.network.dto.FavoriteItemDto
+import dev.typetype.android.data.network.dto.HiddenVideoRequest
 import dev.typetype.android.data.network.dto.HistoryItemDto
 import dev.typetype.android.data.network.dto.PlaylistDto
 import dev.typetype.android.data.network.dto.PlaylistReorderRequest
@@ -66,6 +68,18 @@ interface TypeTypeLibraryApi {
 
     @DELETE("favorites/{videoUrl}")
     suspend fun removeFavorite(@Path("videoUrl") videoUrl: String): Response<Unit>
+
+    @GET("dislikes")
+    suspend fun dislikes(): Response<List<DislikeDto>>
+
+    @POST("dislikes/{videoUrl}")
+    suspend fun addDislike(@Path("videoUrl") videoUrl: String): Response<Unit>
+
+    @DELETE("dislikes/{videoUrl}")
+    suspend fun removeDislike(@Path("videoUrl") videoUrl: String): Response<Unit>
+
+    @PUT("hidden-videos")
+    suspend fun setHiddenVideo(@Body body: HiddenVideoRequest): Response<Unit>
 
     @POST("watch-later")
     suspend fun addWatchLater(@Body body: AddWatchLaterRequest): Response<Unit>
