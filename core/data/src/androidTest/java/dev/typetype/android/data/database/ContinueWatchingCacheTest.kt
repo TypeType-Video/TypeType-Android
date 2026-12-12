@@ -66,6 +66,21 @@ class ContinueWatchingCacheTest {
         )
     }
 
+    @Test
+    fun hiddenVideoComesBackOnceItIsPlayedAgain() = runBlocking {
+        val dao = database.historyDao()
+        dao.upsert(history(id = "kept", duration = 120, progress = 30, watchedAt = 2))
+        dao.upsert(history(id = "hidden", duration = 120, progress = 30, watchedAt = 3))
+        suspend fun shown() = dao.observeContinueWatching(SERVER_ID, ACCOUNT_ID, limit = 5, threshold = 0).first().map { it.id }
+
+        dao.setHiddenFromContinue(SERVER_ID, ACCOUNT_ID, "https://video.example/hidden", hidden = true)
+        assertEquals(listOf("kept"), shown())
+        assertEquals(2, dao.observeCount(SERVER_ID, ACCOUNT_ID).first())
+
+        dao.updateProgress(SERVER_ID, ACCOUNT_ID, "https://video.example/hidden", seconds = 40, watchedAtMillis = 4)
+        assertEquals(listOf("hidden", "kept"), shown())
+    }
+
     private fun history(
         id: String,
         duration: Long,

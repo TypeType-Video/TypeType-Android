@@ -3,10 +3,12 @@ package dev.typetype.android.data.library
 import androidx.paging.PagingData
 import dev.typetype.android.core.error.suspendRunCatching
 import dev.typetype.android.data.account.ActiveAccountScope
+import dev.typetype.android.data.actions.VideoMarksStore
 import dev.typetype.android.data.library.local.HistoryDao
 import dev.typetype.android.data.library.local.PlaylistEntity
 import dev.typetype.android.data.library.local.PlaylistsDao
 import dev.typetype.android.data.library.sync.LibrarySyncTracker
+import dev.typetype.android.domain.actions.HiddenPlace
 import dev.typetype.android.domain.library.FavoriteItem
 import dev.typetype.android.domain.library.HistoryItem
 import dev.typetype.android.domain.library.HistoryQuery
@@ -36,6 +38,7 @@ class OfflineLibraryRepository @Inject constructor(
     private val syncTracker: LibrarySyncTracker,
     private val mutations: LibraryOptimisticMutations,
     private val userSettingsRepository: UserSettingsRepository,
+    private val marks: VideoMarksStore,
 ) : LibraryRepository {
 
     override fun observeHistory(query: HistoryQuery): Flow<PagingData<HistoryItem>> =
@@ -109,6 +112,7 @@ class OfflineLibraryRepository @Inject constructor(
             ),
             desiredPresent = true,
         )
+        marks.setDisliked(activeAccountScope.require(), videoUrl, disliked = false)
     }
 
     override suspend fun removeFavorite(videoUrl: String): Result<Unit> = suspendRunCatching {
@@ -169,6 +173,7 @@ class OfflineLibraryRepository @Inject constructor(
             channelAvatarUrl,
         )
         if (confirmed != null) {
+            marks.setHidden(scope, videoUrl, HiddenPlace.Continue, hidden = false)
             historyDao.deleteByUrl(scope.serverId, scope.accountId, videoUrl)
             historyDao.upsert(confirmed.copy(progressSeconds = maxOf(progress, confirmed.progressSeconds)))
             refreshCoordinator.recordHistoryAdded(scope)
@@ -195,6 +200,7 @@ class OfflineLibraryRepository @Inject constructor(
             return@captureLibraryResult
         }
         val scope = activeAccountScope.require()
+        marks.setHidden(scope, videoUrl, HiddenPlace.Continue, hidden = false)
         progressSync.save(scope, videoUrl, positionMillis)
     }
 

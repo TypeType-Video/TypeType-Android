@@ -30,4 +30,5 @@ internal fun HistoryItemDto.toHistoryEntity(scope: AccountScope) = HistoryEntity
     durationSeconds = duration,
     progressSeconds = progress,
     watchedAtMillis = watchedAt,
+    hiddenFromContinue = hiddenFromContinue,
 )
