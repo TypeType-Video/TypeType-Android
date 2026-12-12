@@ -5,6 +5,7 @@ import dev.typetype.android.data.account.ActiveAccountScope
 import dev.typetype.android.data.network.TypeTypeApiHolder
 import dev.typetype.android.data.network.dto.CommentImageDto
 import dev.typetype.android.data.network.dto.CommentItem
+import dev.typetype.android.data.network.dto.CommentTranslationRequest
 import dev.typetype.android.data.network.dto.CommentVoiceReplyDto
 import dev.typetype.android.data.network.requireSuccessfulResponse
 import dev.typetype.android.domain.comments.Comment
@@ -77,6 +78,18 @@ class CommentsRepositoryImpl @Inject constructor(
             scannedPages = body.scannedPages,
             commentsDisabled = body.commentsDisabled,
         )
+    }
+
+    override suspend fun translate(text: String, language: String): Result<String> = suspendRunCatching {
+        val scope = activeAccountScope.require()
+        val api = apiHolder.require(scope)
+        val response = withContext(Dispatchers.IO) {
+            api.translateComment(CommentTranslationRequest(text = text, language = language))
+        }
+        response.requireSuccessfulResponse()
+        val body = response.body() ?: error("Empty comment translation body")
+        activeAccountScope.verify(scope)
+        body.text
     }
 
     override suspend fun loadVoiceReplyAudio(voiceReplyUrl: String): Result<ByteArray> =

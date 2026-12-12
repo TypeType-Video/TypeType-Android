@@ -2,6 +2,8 @@ package dev.typetype.android.data.network
 
 import dev.typetype.android.data.network.dto.BulletCommentsPageResponse
 import dev.typetype.android.data.network.dto.CommentSearchResponse
+import dev.typetype.android.data.network.dto.CommentTranslationRequest
+import dev.typetype.android.data.network.dto.CommentTranslationResponse
 import dev.typetype.android.data.network.dto.CommentsPageResponse
 import dev.typetype.android.data.network.dto.AudioOnlyStreamResponse
 import dev.typetype.android.data.network.dto.InstanceResponse
@@ -108,6 +110,9 @@ interface TypeTypeMediaApi {
         @Query("q") query: String,
         @Query("cursor") cursor: String? = null,
     ): Response<CommentSearchResponse>
+
+    @POST("comments/translate")
+    suspend fun translateComment(@Body body: CommentTranslationRequest): Response<CommentTranslationResponse>
 
     @GET("comments/voice")
     suspend fun commentVoiceAudio(@Query("url") voiceReplyUrl: String): Response<ResponseBody>

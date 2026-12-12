@@ -54,6 +54,11 @@
     <string name="comments_load_more_replies">Charger plus de réponses</string>
     <string name="comments_image">Image dans le commentaire</string>
     <string name="comments_gif">GIF dans le commentaire</string>
+    <string name="comments_see_original">Voir l\'original (traduit par Google)</string>
+    <string name="comments_translate">Traduire</string>
+    <string name="comments_translate_failed">Traduction impossible, réessayer</string>
+    <string name="comments_translate_same">Déjà dans votre langue</string>
+    <string name="comments_translating">Traduction…</string>
     <string name="comments_voice_reply">Réponse vocale</string>
     <string name="comments_voice_reply_play">Lire la réponse vocale</string>
     <string name="comments_voice_reply_pause">Mettre en pause la réponse vocale</string>
