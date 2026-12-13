@@ -17,7 +17,7 @@ You want to know the current position of TypeType about AI ? Go check [this](htt
 
 <div align="center">
 
-<a href="https://typetype.video/fdroid/"><img src="assets/badges/fdroid.svg" alt="Install TypeType with F-Droid" width="30%"></a> <a href="https://github.com/TypeType-Video/TypeType-Android/releases/latest"><img src="assets/badges/signed-apk.svg" alt="Download the latest signed TypeType APK" width="30%"></a>
+<a href="https://typetype.video/fdroid/"><img src="assets/badges/fdroid.svg" alt="Install TypeType with F-Droid" width="30%"></a> <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/TypeType-Video/TypeType-Android"><img src="assets/badges/obtainium.svg" alt="Add TypeType to Obtainium" width="30%"></a> <a href="https://github.com/TypeType-Video/TypeType-Android/releases/latest"><img src="assets/badges/signed-apk.svg" alt="Download the latest signed TypeType APK" width="30%"></a>
 
 [User guide](https://typetype-video.github.io/Docs-TypeType/guide/) · [Report a problem](https://github.com/TypeType-Video/TypeType-Android/issues)
 
@@ -76,8 +76,10 @@ repositories to receive Beta updates. Choose a channel from the
 [Obtainium](https://github.com/ImranR98/Obtainium) installs TypeType from GitHub
 Releases and checks for new versions.
 
-1. In Obtainium, open **Add app**.
-2. Paste `https://github.com/TypeType-Video/TypeType-Android` and tap **Add**.
+1. Open [Add to Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/TypeType-Video/TypeType-Android)
+   on your Android device. You can also open **Add app** in Obtainium and paste
+   `https://github.com/TypeType-Video/TypeType-Android`.
+2. Tap **Add**.
 3. Install TypeType. Turn on **Include prereleases** only if you want Beta
    builds.
 
