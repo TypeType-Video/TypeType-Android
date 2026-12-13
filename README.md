@@ -71,6 +71,16 @@ repositories to receive Beta updates. Choose a channel from the
 2. Tap **Open in F-Droid**, add the repository, and refresh the catalog.
 3. Search for **TypeType** and install it.
 
+### Obtainium
+
+[Obtainium](https://github.com/ImranR98/Obtainium) installs TypeType from GitHub
+Releases and checks for new versions.
+
+1. In Obtainium, open **Add app**.
+2. Paste `https://github.com/TypeType-Video/TypeType-Android` and tap **Add**.
+3. Install TypeType. Turn on **Include prereleases** only if you want Beta
+   builds.
+
 ### Signed APK
 
 1. Download the signed APK from the
