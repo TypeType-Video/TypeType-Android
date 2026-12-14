@@ -7,6 +7,9 @@ import dev.typetype.android.R
 import dev.typetype.android.core.ui.error.UserErrorMapper
 import dev.typetype.android.domain.library.VideoMetaRepository
 import dev.typetype.android.domain.library.cacheVideos
+import dev.typetype.android.domain.navigation.LinkResolver
+import dev.typetype.android.domain.navigation.LinkTarget
+import dev.typetype.android.domain.navigation.PastedLinks
 import dev.typetype.android.domain.search.SearchRepository
 import dev.typetype.android.domain.searchhistory.SearchHistoryRepository
 import dev.typetype.android.domain.services.PluginServicesRepository
@@ -15,6 +18,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
@@ -22,6 +26,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -36,10 +41,14 @@ class SearchViewModel @Inject constructor(
     private val userSettingsRepository: UserSettingsRepository,
     private val errorMapper: UserErrorMapper,
     private val pluginServicesRepository: PluginServicesRepository,
+    private val linkResolver: LinkResolver,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SearchState())
     val state = _state.asStateFlow()
+
+    private val linksChannel = Channel<LinkTarget>(Channel.BUFFERED)
+    val links = linksChannel.receiveAsFlow()
 
     private var searchJob: Job? = null
     private var filtersJob: Job? = null
@@ -68,10 +77,10 @@ class SearchViewModel @Inject constructor(
                     )
                 }
             }
-            is SearchAction.OnSearch -> performSearch(_state.value.query)
+            is SearchAction.OnSearch -> submit(_state.value.query)
             is SearchAction.OnSuggestionClick -> {
                 _state.update { it.copy(query = action.query) }
-                performSearch(action.query)
+                submit(action.query)
             }
             is SearchAction.OnClearQuery -> _state.update {
                 it.copy(
@@ -97,7 +106,7 @@ class SearchViewModel @Inject constructor(
             SearchAction.OnClearHistory -> clearHistory()
             is SearchAction.OnHistoryEntryClick -> {
                 _state.update { it.copy(query = action.query) }
-                performSearch(action.query)
+                submit(action.query)
             }
         }
     }
@@ -187,6 +196,15 @@ class SearchViewModel @Inject constructor(
                 },
             )
             if (searchAfter) performSearch(_state.value.query)
+        }
+    }
+
+    private fun submit(rawQuery: String) {
+        if (PastedLinks.resolve(rawQuery) == null) return performSearch(rawQuery)
+        searchJob?.cancel()
+        searchJob = viewModelScope.launch {
+            val target = linkResolver.resolve(rawQuery)
+            if (target == null) performSearch(rawQuery) else linksChannel.send(target)
         }
     }
 
