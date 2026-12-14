@@ -82,22 +82,7 @@ class SearchViewModel @Inject constructor(
                 _state.update { it.copy(query = action.query) }
                 submit(action.query)
             }
-            is SearchAction.OnClearQuery -> _state.update {
-                it.copy(
-                    query = "",
-                    results = emptyList(),
-                    channels = emptyList(),
-                    playlists = emptyList(),
-                    suggestions = emptyList(),
-                    hasSearched = false,
-                    errorMessage = null,
-                    errorRequestId = null,
-                    searchSuggestion = null,
-                    isCorrectedSearch = false,
-                    nextPage = null,
-                    loadMoreError = false,
-                )
-            }
+            is SearchAction.OnClearQuery -> _state.update { it.withoutSearch() }
             is SearchAction.OnServiceSelect -> selectService(action.service)
             is SearchAction.OnContentFilterSelect -> selectContentFilter(action.value)
             is SearchAction.OnFilterToggle -> toggleFilter(action.groupKey, action.optionValue)
