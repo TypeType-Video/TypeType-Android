@@ -106,7 +106,9 @@ class AddServerViewModel @Inject constructor(
             else -> null
         }
         if (inputError != null) {
-            _state.update { it.copy(errorMessage = context.getString(inputError), errorRequestId = null) }
+            _state.update {
+                it.copy(isConnecting = false, errorMessage = context.getString(inputError), errorRequestId = null)
+            }
             return
         }
         _state.update {
