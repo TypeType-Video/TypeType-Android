@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -96,6 +97,8 @@ fun rememberVideoMenuScope(
     onOpenChannel: (channelUrl: String) -> Unit,
 ): VideoMenuScope {
     val viewModel: VideoMenuHandlerViewModel = hiltViewModel()
+    val tvQueue: TvQueueViewModel = hiltViewModel()
+    val tvChoice by tvQueue.choice.collectAsStateWithLifecycle()
     val playlists by viewModel.playlists.collectAsStateWithLifecycle()
     val liked by viewModel.likedUrls.collectAsStateWithLifecycle()
     val watchLater by viewModel.watchLaterUrls.collectAsStateWithLifecycle()
@@ -130,6 +133,17 @@ fun rememberVideoMenuScope(
                 }
             }
         }
+    }
+
+    val resources = LocalResources.current
+    LaunchedEffect(tvQueue, effectiveHost) {
+        tvQueue.messages.collect { message ->
+            effectiveHost.showSnackbar(message.tv?.let { resources.getString(message.text, it) } ?: resources.getString(message.text))
+        }
+    }
+
+    tvChoice?.let { choice ->
+        TvPickerSheet(tvs = choice.tvs, onChoose = tvQueue::choose, onDismiss = tvQueue::dismiss)
     }
 
     shareVideoUrl?.let { videoUrl ->
@@ -170,6 +184,8 @@ fun rememberVideoMenuScope(
     val onAction: (VideoMenuAction, Video) -> Unit = { action, video ->
         when (action) {
             VideoMenuAction.PlayOnTv -> playOnTv?.invoke(video.url)
+            VideoMenuAction.PlayNextOnTv -> tvQueue.queue(video, next = true)
+            VideoMenuAction.AddToTvQueue -> tvQueue.queue(video, next = false)
             VideoMenuAction.PlayNext -> viewModel.playNext(video)
             VideoMenuAction.AddToQueue -> viewModel.addToQueue(video)
             VideoMenuAction.ToggleLike -> viewModel.toggleLike(video)

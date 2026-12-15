@@ -23,6 +23,8 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.WatchLater
+import androidx.compose.material.icons.outlined.AddToQueue
+import androidx.compose.material.icons.outlined.QueuePlayNext
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -43,6 +45,8 @@ import dev.typetype.android.domain.actions.HiddenPlace
 
 sealed interface VideoMenuAction {
     data object PlayOnTv : VideoMenuAction
+    data object PlayNextOnTv : VideoMenuAction
+    data object AddToTvQueue : VideoMenuAction
     data object PlayNext : VideoMenuAction
     data object AddToQueue : VideoMenuAction
     data object ToggleLike : VideoMenuAction
@@ -88,6 +92,16 @@ fun VideoCardMenu(
                     icon = Icons.Outlined.Tv,
                     label = stringResource(R.string.remote_play_on_tv),
                     onClick = { onAction(VideoMenuAction.PlayOnTv); onDismiss() },
+                )
+                VideoMenuItem(
+                    icon = Icons.Outlined.QueuePlayNext,
+                    label = stringResource(R.string.remote_play_next_on_tv),
+                    onClick = { onAction(VideoMenuAction.PlayNextOnTv); onDismiss() },
+                )
+                VideoMenuItem(
+                    icon = Icons.Outlined.AddToQueue,
+                    label = stringResource(R.string.remote_add_to_tv_queue),
+                    onClick = { onAction(VideoMenuAction.AddToTvQueue); onDismiss() },
                 )
             }
             VideoMenuItem(
