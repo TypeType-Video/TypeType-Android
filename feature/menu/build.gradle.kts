@@ -5,3 +5,7 @@ plugins {
 android {
     namespace = "dev.typetype.android.feature.menu"
 }
+
+dependencies {
+    testImplementation(libs.kotlinx.coroutines.test)
+}
