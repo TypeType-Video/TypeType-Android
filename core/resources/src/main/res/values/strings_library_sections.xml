@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sections_title">Edit Library sections</string>
+    <string name="library_sections_done">Done</string>
+    <string name="library_sections_reset">Reset to default</string>
+    <string name="library_sections_show">Show %1$s</string>
+    <string name="library_sections_move_up">Move %1$s up</string>
+    <string name="library_sections_move_down">Move %1$s down</string>
+</resources>
