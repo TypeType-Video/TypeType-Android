@@ -80,7 +80,7 @@ fun VideoCardMenu(
     state: VideoMenuItemState = VideoMenuItemState(),
     showOpenChannel: Boolean = true,
 ) {
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
