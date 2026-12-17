@@ -22,4 +22,5 @@ interface TypeTypeApi :
     TypeTypeAllowedChannelsApi,
     TypeTypeDeviceLinkApi,
     TypeTypeTwitchApi,
-    TypeTypeServicesApi
+    TypeTypeServicesApi,
+    TypeTypeLayoutsApi
