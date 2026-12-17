@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_sections_title">Modifier les sections de la bibliothèque</string>
+    <string name="library_sections_done">Terminé</string>
+    <string name="library_sections_reset">Ordre par défaut</string>
+    <string name="library_sections_show">Afficher %1$s</string>
+    <string name="library_sections_move_up">Monter %1$s</string>
+    <string name="library_sections_move_down">Descendre %1$s</string>
+</resources>
