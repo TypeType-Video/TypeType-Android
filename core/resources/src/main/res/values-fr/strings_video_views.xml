@@ -207,6 +207,19 @@
         <item quantity="other">%1$d nouvelles vidéos</item>
     </plurals>
     <string name="subscriptions_preparing">Préparation des abonnements</string>
+    <plurals name="subscriptions_wait_title">
+        <item quantity="one">On va chercher les vidéos de votre %1$d chaîne</item>
+        <item quantity="many">On va chercher les vidéos de vos %1$d chaînes</item>
+        <item quantity="other">On va chercher les vidéos de vos %1$d chaînes</item>
+    </plurals>
+    <plurals name="subscriptions_wait_seconds">
+        <item quantity="one">Encore %1$d seconde environ. Vous pouvez quitter cette page, ça continue.</item>
+        <item quantity="many">Encore %1$d secondes environ. Vous pouvez quitter cette page, ça continue.</item>
+        <item quantity="other">Encore %1$d secondes environ. Vous pouvez quitter cette page, ça continue.</item>
+    </plurals>
+    <string name="subscriptions_wait_almost">On y est presque.</string>
+    <string name="subscriptions_wait_refused_title">YouTube nous fait patienter</string>
+    <string name="subscriptions_wait_refused">On réessaie tout seul. Vous pouvez quitter cette page, vos vidéos seront ici.</string>
     <string name="subscriptions_empty_title">Vos abonnements apparaîtront ici</string>
     <string name="subscriptions_empty_description">Abonnez-vous à des chaînes pour avoir un fil de leurs dernières vidéos.</string>
     <string name="subscriptions_title">Abonnements</string>

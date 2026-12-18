@@ -45,6 +45,17 @@
         <item quantity="other">%1$d new videos</item>
     </plurals>
     <string name="subscriptions_preparing">Preparing subscriptions</string>
+    <plurals name="subscriptions_wait_title">
+        <item quantity="one">Fetching videos from your %1$d channel</item>
+        <item quantity="other">Fetching videos from your %1$d channels</item>
+    </plurals>
+    <plurals name="subscriptions_wait_seconds">
+        <item quantity="one">About %1$d more second. You can leave this page, it keeps going.</item>
+        <item quantity="other">About %1$d more seconds. You can leave this page, it keeps going.</item>
+    </plurals>
+    <string name="subscriptions_wait_almost">Almost there.</string>
+    <string name="subscriptions_wait_refused_title">YouTube is making things wait</string>
+    <string name="subscriptions_wait_refused">TypeType keeps trying by itself. You can leave this page, your videos will be here.</string>
     <string name="subscriptions_empty_title">Your subscriptions will appear here</string>
     <string name="subscriptions_empty_description">Subscribe to channels to build a personal feed of their latest videos.</string>
     <string name="subscriptions_title">Subscriptions</string>

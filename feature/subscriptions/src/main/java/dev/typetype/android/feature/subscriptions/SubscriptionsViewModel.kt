@@ -52,6 +52,7 @@ class SubscriptionsViewModel @Inject constructor(
     init {
         syncStatus.observe()
         observeChannels()
+        observeWait()
         observeAccountChanges()
         observeNetworkRecovery()
         refresh()
@@ -77,6 +78,12 @@ class SubscriptionsViewModel @Inject constructor(
     private fun observeChannels() {
         viewModelScope.launch {
             channelsProvider.channels.collect { channels -> _state.update { it.copy(channels = channels) } }
+        }
+    }
+
+    private fun observeWait() {
+        viewModelScope.launch {
+            feedRepository.subscriptionsWait.collect { wait -> _state.update { it.copy(wait = wait) } }
         }
     }
 

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.subscriptions
 
+import dev.typetype.android.domain.feed.FeedWait
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.subscriptions.SubscriptionFeedSelection
 import dev.typetype.android.domain.subscriptions.SubscriptionSummary
@@ -9,6 +10,7 @@ enum class SubscriptionsTab { Videos, Channels }
 data class SubscriptionsState(
     val isLoading: Boolean = false,
     val isLoadingMore: Boolean = false,
+    val wait: FeedWait? = null,
     val videos: List<Video> = emptyList(),
     val channels: List<SubscriptionSummary> = emptyList(),
     val selectedTab: SubscriptionsTab = SubscriptionsTab.Videos,

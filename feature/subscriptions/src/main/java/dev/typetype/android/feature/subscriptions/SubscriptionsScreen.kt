@@ -170,7 +170,10 @@ internal fun SubscriptionsContent(
     menuScope: dev.typetype.android.feature.menu.VideoMenuScope,
 ) {
     when {
-        state.isLoading && state.videos.isEmpty() -> SubscriptionsLoadingGrid()
+        state.isLoading && state.videos.isEmpty() -> {
+            val wait = state.wait?.takeIf { it.isLong }
+            if (wait != null) SubscriptionsWaiting(wait, state.channels) else SubscriptionsLoadingGrid()
+        }
         state.errorMessage != null && state.videos.isEmpty() ->
             AnimatedError(
                 message = state.errorMessage,
