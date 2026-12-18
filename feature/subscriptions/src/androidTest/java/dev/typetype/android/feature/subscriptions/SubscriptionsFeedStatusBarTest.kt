@@ -21,7 +21,6 @@ class SubscriptionsFeedStatusBarTest {
             TypeTypeTheme {
                 SubscriptionsFeedStatusBar(
                     isRefreshing = false,
-                    isServerRefreshing = false,
                     errorMessage = "Subscriptions are temporarily unavailable",
                     requestId = "request-refresh",
                     hasContent = true,

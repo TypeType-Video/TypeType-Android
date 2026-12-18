@@ -40,7 +40,10 @@
     <string name="search_failed">Couldn\'t complete this search</string>
     <string name="subscriptions_failed">Couldn\'t load subscriptions</string>
     <string name="subscriptions_checking_updates">Checking for new videos</string>
-    <string name="subscriptions_rebuilding">Updating subscriptions in the background</string>
+    <plurals name="subscriptions_new_videos">
+        <item quantity="one">%1$d new video</item>
+        <item quantity="other">%1$d new videos</item>
+    </plurals>
     <string name="subscriptions_preparing">Preparing subscriptions</string>
     <string name="subscriptions_empty_title">Your subscriptions will appear here</string>
     <string name="subscriptions_empty_description">Subscribe to channels to build a personal feed of their latest videos.</string>

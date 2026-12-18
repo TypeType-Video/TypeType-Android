@@ -31,7 +31,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import dev.typetype.android.core.ui.components.AnimatedError
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
 import dev.typetype.android.core.ui.components.StayAtTop
@@ -54,6 +57,10 @@ fun SubscriptionsRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val groups: SubscriptionGroupsViewModel = hiltViewModel()
     var editedChannel by remember { mutableStateOf<SubscriptionSummary?>(null) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(viewModel, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { viewModel.watchForNewVideos() }
+    }
     LaunchedEffect(groups) {
         groups.feedChanges.collect { viewModel.onAction(SubscriptionsAction.OnGroupsChanged) }
     }
@@ -112,7 +119,6 @@ fun SubscriptionsScreen(
         )
         SubscriptionsFeedStatusBar(
             isRefreshing = state.isLoading,
-            isServerRefreshing = state.isServerRefreshing,
             errorMessage = state.errorMessage,
             requestId = state.errorRequestId,
             hasContent = state.videos.isNotEmpty(),
@@ -174,7 +180,8 @@ internal fun SubscriptionsContent(
         visibleVideos.isEmpty() && !state.isLoading -> SubscriptionsEmptyState()
         else -> {
             val gridState = rememberLazyGridState()
-            gridState.StayAtTop(visibleVideos.firstOrNull()?.id)
+            if (state.showsNewVideosAtTop) gridState.StayAtTop(visibleVideos.firstOrNull()?.id)
+            NewVideosAbove(gridState, visibleVideos)
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 320.dp),
                 state = gridState,
