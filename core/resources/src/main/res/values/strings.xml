@@ -951,10 +951,6 @@
         <item quantity="one">%1$d minute left</item>
         <item quantity="other">%1$d minutes left</item>
     </plurals>
-    <string name="updates_download_size">%1$s to download</string>
-    <string name="updates_show_more">Show more</string>
-    <string name="updates_show_less">Show less</string>
-    <string name="updates_download">Download</string>
     <string name="updates_verified_note">Every download is checked against its checksum and signing certificate before Android installs it.</string>
     <string name="about_license">License</string>
     <string name="about_license_value">GPL v3</string>

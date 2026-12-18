@@ -171,10 +171,6 @@
         <item quantity="many">encore %1$d minutes</item>
         <item quantity="other">encore %1$d minutes</item>
     </plurals>
-    <string name="updates_download_size">%1$s à télécharger</string>
-    <string name="updates_show_more">Afficher plus</string>
-    <string name="updates_show_less">Afficher moins</string>
-    <string name="updates_download">Télécharger</string>
     <string name="updates_verified_note">Chaque téléchargement est vérifié avec sa somme de contrôle et son certificat de signature avant qu\'Android l\'installe.</string>
     <string name="public_playlist_title">Playlist</string>
     <string name="public_playlist_load_failed">Impossible de charger cette playlist</string>
