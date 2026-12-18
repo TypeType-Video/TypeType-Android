@@ -61,6 +61,7 @@ import dev.typetype.android.feature.player.components.LocalPlaybackRecovery
 import dev.typetype.android.feature.search.SearchRoute as SearchRouteScreen
 import dev.typetype.android.feature.settings.about.AboutScreen
 import dev.typetype.android.feature.settings.updates.AppUpdatesScreen
+import dev.typetype.android.feature.settings.updates.AppUpdatesViewModel
 import dev.typetype.android.feature.settings.accounts.AccountSettingsRoute as AccountSettingsRouteScreen
 import dev.typetype.android.feature.settings.appearance.AppearanceRoute as AppearanceRouteScreen
 import dev.typetype.android.feature.settings.blocked.BlockedSettingsRoute as BlockedSettingsRouteScreen
@@ -96,6 +97,7 @@ fun AppNavHost(
     val notificationBadge by rememberNotificationBadge()
     val deArrowViewModel = hiltViewModel<DeArrowBrandingViewModel>()
     val playerViewModel = hiltViewModel<PlayerViewModel>()
+    val updatesViewModel = hiltViewModel<AppUpdatesViewModel>()
     val deArrowSettings by deArrowViewModel.settings.collectAsStateWithLifecycle()
     val deArrowEnvironment = rememberDeArrowEnvironment(deArrowViewModel, deArrowSettings)
     val onPlayVideo: (String) -> Unit = { videoUrl ->
@@ -103,6 +105,7 @@ fun AppNavHost(
     }
 
     MainNavigationEffect(mainViewModel, navController, playerHostController)
+    AppUpdatePrompt(updatesViewModel, playerHostController)
 
     val onOpenChannel: (String) -> Unit = { channelUrl ->
         navController.navigateToChannel(channelUrl)
@@ -301,7 +304,7 @@ fun AppNavHost(
                 )
             }
             composable<AppUpdatesRoute> {
-                AppUpdatesScreen(onNavigateBack = { navController.popBackStack() })
+                AppUpdatesScreen(onNavigateBack = { navController.popBackStack() }, viewModel = updatesViewModel)
             }
             composable<AboutRoute> {
                 AboutScreen(

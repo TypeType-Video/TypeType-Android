@@ -12,7 +12,12 @@ import java.io.IOException
 import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Named
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -45,8 +50,16 @@ class AppUpdateDownloader @Inject constructor(
                     if (currentSize > 0) header("Range", "bytes=$currentSize-")
                 }
                 .build()
+            val call = client.newCall(request)
+            val stopWithDownload = launch(start = CoroutineStart.UNDISPATCHED) {
+                try {
+                    awaitCancellation()
+                } finally {
+                    call.cancel()
+                }
+            }
             try {
-                client.newCall(request).execute().use { response ->
+                call.execute().use { response ->
                     if (response.code == 416) {
                         if (currentSize == release.apkSizeBytes && hasExpectedDigest(part, release.sha256)) {
                             if (!part.renameTo(target)) throw IOException("Could not stage the APK")
@@ -111,9 +124,12 @@ class AppUpdateDownloader @Inject constructor(
             } catch (failure: AppUpdateFailure) {
                 throw failure
             } catch (failure: IOException) {
+                ensureActive()
                 lastFailure = failure
+            } finally {
+                stopWithDownload.cancel()
             }
-            if (attempt + 1 < MAX_ATTEMPTS) Thread.sleep(RETRY_DELAY_MILLIS * (attempt + 1))
+            if (attempt + 1 < MAX_ATTEMPTS) delay(RETRY_DELAY_MILLIS * (attempt + 1))
         }
         throw AppUpdateFailure(AppUpdateFailureReason.NETWORK, lastFailure)
     }

@@ -16,12 +16,10 @@ import dev.typetype.android.domain.subscriptions.SubscriptionFeedSelection
 import dev.typetype.android.domain.subscriptions.SubscriptionsRepository
 import javax.inject.Inject
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 @HiltViewModel
@@ -40,7 +38,10 @@ class SubscriptionsViewModel @Inject constructor(
     private val syncStatus = SubscriptionsSyncStatus(subscriptionsRepository, errorMapper, viewModelScope, _state)
 
     private var requestJob: Job? = null
-    private var refreshMonitorJob: Job? = null
+    private val watch = SubscriptionsWatch {
+        feedRepository.loadSubscriptionsFeed(null, SUBSCRIPTIONS_PAGE_SIZE, selection = feedSelection)
+    }
+    private var openedAtMillis = 0L
     private var nextCursor: String? = null
     private var generation: Long? = null
     private var persistCurrentGeneration = true
@@ -83,7 +84,6 @@ class SubscriptionsViewModel @Inject constructor(
         viewModelScope.launch {
             activeAccountScope.observe().filterNotNull().drop(1).collect {
                 requestJob?.cancel()
-                refreshMonitorJob?.cancel()
                 nextCursor = null
                 generation = null
                 persistCurrentGeneration = true
@@ -109,7 +109,7 @@ class SubscriptionsViewModel @Inject constructor(
     private fun refreshFeed() {
         networkRecovery.clear()
         requestJob?.cancel()
-        refreshMonitorJob?.cancel()
+        openedAtMillis = System.currentTimeMillis()
         continuationVideos = _state.value.videos
         requestJob = viewModelScope.launch { loadFirstPage() }
     }
@@ -126,7 +126,6 @@ class SubscriptionsViewModel @Inject constructor(
             it.copy(
                 isLoading = true,
                 isLoadingMore = false,
-                isServerRefreshing = false,
                 errorMessage = null,
                 errorRequestId = null,
                 loadMoreError = false,
@@ -158,8 +157,8 @@ class SubscriptionsViewModel @Inject constructor(
                 isLoadingMore = isPersisting,
                 videos = videos,
                 hasMore = page.hasMore || preservesContinuation,
-                isServerRefreshing = page.refreshing,
                 generatedAtMillis = page.generatedAtMillis,
+                showsNewVideosAtTop = System.currentTimeMillis() - openedAtMillis < JUST_OPENED_MILLIS,
                 errorMessage = null,
                 errorRequestId = null,
                 loadMoreError = false,
@@ -167,7 +166,7 @@ class SubscriptionsViewModel @Inject constructor(
         }
         if (isPersisting) persistPage(videos, append = false)
         _state.update { it.copy(isLoadingMore = false) }
-        if (page.refreshing) monitorServerRefresh(page.generation)
+        watch.answered(page.refreshing)
     }
 
     private fun loadMore() {
@@ -194,7 +193,6 @@ class SubscriptionsViewModel @Inject constructor(
                 onSuccess = { page -> acceptContinuation(page) },
                 onFailure = { failure ->
                     if (failure.requiresSubscriptionsPaginationRestart()) {
-                        refreshMonitorJob?.cancel()
                         requestJob = viewModelScope.launch { loadFirstPage() }
                     } else {
                         networkRecovery.schedule(failure, SubscriptionsRecoveryRequest.Pagination)
@@ -222,7 +220,6 @@ class SubscriptionsViewModel @Inject constructor(
                 isLoadingMore = isPersisting,
                 videos = (it.videos + page.videos).distinctBy { video -> video.url },
                 hasMore = page.hasMore,
-                isServerRefreshing = it.isServerRefreshing || page.refreshing,
                 loadMoreError = false,
                 errorMessage = null,
                 errorRequestId = null,
@@ -230,42 +227,13 @@ class SubscriptionsViewModel @Inject constructor(
         }
         if (isPersisting) persistPage(page.videos, append = true)
         _state.update { it.copy(isLoadingMore = false) }
-        if (page.refreshing && refreshMonitorJob?.isActive != true) {
-            monitorServerRefresh(page.generation)
-        }
     }
 
-    private fun monitorServerRefresh(observedGeneration: Long) {
-        refreshMonitorJob?.cancel()
-        refreshMonitorJob = viewModelScope.launch {
-            var expectedGeneration = observedGeneration
-            while (isActive) {
-                delay(SERVER_REFRESH_POLL_MS)
-                val result = feedRepository.loadSubscriptionsFeed(
-                    cursor = null,
-                    limit = SUBSCRIPTIONS_PAGE_SIZE,
-                    selection = feedSelection,
-                )
-                val page = result.getOrElse { failure ->
-                    showRefreshFailure(failure)
-                    return@launch
-                }
-                when (subscriptionsGenerationAction(generation, expectedGeneration, page.generation)) {
-                    SubscriptionsGenerationAction.Stop -> return@launch
-                    SubscriptionsGenerationAction.Replace -> {
-                        viewModelScope.launch { acceptFirstPage(page, hadCachedContent = true) }
-                        return@launch
-                    }
-                    SubscriptionsGenerationAction.Continue -> _state.update {
-                        it.copy(
-                            isServerRefreshing = page.refreshing,
-                            generatedAtMillis = page.generatedAtMillis,
-                        )
-                    }
-                }
-                if (!page.refreshing) return@launch
-            }
-        }
+    suspend fun watchForNewVideos() = watch.run { page ->
+        val current = _state.value
+        val busy = current.isLoading || current.isLoadingMore
+        if (!busy && page.generation != generation) acceptFirstPage(page, hadCachedContent = true)
+        !busy
     }
 
     private suspend fun persistPage(videos: List<Video>, append: Boolean) {
@@ -291,7 +259,6 @@ class SubscriptionsViewModel @Inject constructor(
             it.copy(
                 isLoading = false,
                 isLoadingMore = false,
-                isServerRefreshing = false,
                 errorMessage = details.message,
                 errorRequestId = details.requestId,
             )
@@ -317,7 +284,7 @@ class SubscriptionsViewModel @Inject constructor(
     )
 
     private companion object {
-        const val SERVER_REFRESH_POLL_MS = 2_000L
         const val SUBSCRIPTIONS_PAGE_SIZE = 30
+        const val JUST_OPENED_MILLIS = 15_000L
     }
 }

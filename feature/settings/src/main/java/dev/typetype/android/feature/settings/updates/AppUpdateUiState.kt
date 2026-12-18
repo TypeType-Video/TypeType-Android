@@ -12,10 +12,10 @@ enum class AppUpdateUiStatus {
     UP_TO_DATE,
     AVAILABLE,
     NEWER_BUILD_INSTALLED,
+    PERMISSION_REQUESTED,
     DOWNLOADING,
     READY_TO_INSTALL,
     INSTALLER_OPENED,
-    PERMISSION_REQUESTED,
     FAILED,
 }
 
@@ -24,8 +24,13 @@ data class AppUpdateUiState(
     val status: AppUpdateUiStatus = AppUpdateUiStatus.IDLE,
     val release: AppUpdateRelease? = null,
     val downloadedFile: File? = null,
-    val progress: Float = 0f,
-    val downloadedBytes: Long = 0,
-    val totalBytes: Long = 0,
+    val download: AppUpdateDownload? = null,
     val failureReason: AppUpdateFailureReason? = null,
+    val sheetOpen: Boolean = false,
 )
+
+internal fun AppUpdateUiStatus.isDownloading(): Boolean =
+    this == AppUpdateUiStatus.DOWNLOADING || this == AppUpdateUiStatus.READY_TO_INSTALL
+
+internal fun AppUpdateUiStatus.isChecking(): Boolean =
+    this == AppUpdateUiStatus.IDLE || this == AppUpdateUiStatus.CHECKING

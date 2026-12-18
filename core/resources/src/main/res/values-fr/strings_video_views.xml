@@ -201,7 +201,11 @@
     <string name="search_submit">Rechercher</string>
     <string name="subscriptions_failed">Impossible de charger les abonnements</string>
     <string name="subscriptions_checking_updates">Recherche de nouvelles vidéos</string>
-    <string name="subscriptions_rebuilding">Mise à jour des abonnements en arrière-plan</string>
+    <plurals name="subscriptions_new_videos">
+        <item quantity="one">%1$d nouvelle vidéo</item>
+        <item quantity="many">%1$d nouvelles vidéos</item>
+        <item quantity="other">%1$d nouvelles vidéos</item>
+    </plurals>
     <string name="subscriptions_preparing">Préparation des abonnements</string>
     <string name="subscriptions_empty_title">Vos abonnements apparaîtront ici</string>
     <string name="subscriptions_empty_description">Abonnez-vous à des chaînes pour avoir un fil de leurs dernières vidéos.</string>

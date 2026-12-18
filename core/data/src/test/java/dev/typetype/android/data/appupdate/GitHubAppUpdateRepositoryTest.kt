@@ -87,10 +87,22 @@ class GitHubAppUpdateRepositoryTest {
         val request = server.takeRequest()
         val release = (result as AppUpdateCheck.Available).release
 
-        assertEquals("/repos/TypeType-Video/TypeType-Android/releases?per_page=100", request.path)
+        assertEquals("/repos/TypeType-Video/TypeType-Android/releases?per_page=10", request.path)
         assertEquals("v1.10.0-beta.4", release.tagName)
         assertEquals(11004L, release.versionCode)
         assertEquals(AppUpdateChannel.GITHUB_BETA, release.channel)
+    }
+
+    @Test
+    fun betaCheckReadsTheWholeListWhenTheNewestReleasesHoldNoBeta() = runBlocking {
+        server.enqueue(MockResponse().setBody("[" + stableRelease() + "]"))
+        server.enqueue(MockResponse().setBody("[" + betaRelease("1.10.0-beta.4", 11004, "2026-10-21T10:00:00Z") + "]"))
+
+        val result = repository.check(AppUpdateChannel.GITHUB_BETA, "1.10.0", 11002)
+
+        assertEquals("v1.10.0-beta.4", (result as AppUpdateCheck.Available).release.tagName)
+        server.takeRequest()
+        assertTrue(server.takeRequest().path.orEmpty().endsWith("per_page=100"))
     }
 
     @Test

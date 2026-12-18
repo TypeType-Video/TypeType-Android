@@ -60,6 +60,14 @@ class HomeScreenStateTest {
     }
 
     @Test
+    fun aPageBeingBuiltShowsPlaceholdersInsteadOfAnEmptyHome() {
+        show(HomeState(recommender = HomeRecommenderState(preparing = true)))
+
+        composeRule.onNodeWithText("RECOMMENDED").assertIsDisplayed()
+        composeRule.onNodeWithText("Nothing here yet").assertDoesNotExist()
+    }
+
+    @Test
     fun videoCardsExposeAStableActionLabel() {
         show(HomeState(videos = listOf(video())))
 

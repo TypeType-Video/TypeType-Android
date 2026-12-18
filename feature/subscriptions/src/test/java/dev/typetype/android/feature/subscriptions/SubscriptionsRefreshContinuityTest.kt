@@ -15,6 +15,15 @@ class SubscriptionsRefreshContinuityTest {
         assertEquals(listOf("new", "kept-one", "kept-two"), visibleVideos.map { it.id })
     }
 
+    @Test
+    fun onlyVideosAboveTheOneThatLedTheFeedAreNew() {
+        val videos = listOf(video("new-one"), video("new-two"), video("leader"), video("old"))
+
+        assertEquals(2, newVideosAbove(videos, "leader"))
+        assertEquals(0, newVideosAbove(videos, "new-one"))
+        assertEquals(0, newVideosAbove(videos, "hidden since"))
+    }
+
     private fun video(id: String) = Video(
         id = id,
         url = "https://video.example/$id",
