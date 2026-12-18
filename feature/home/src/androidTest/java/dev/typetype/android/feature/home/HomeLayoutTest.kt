@@ -49,10 +49,28 @@ class HomeLayoutTest {
         assertEquals(HomeAction.SetLayout(HomeLayout.Grid), chosen.get())
     }
 
-    private fun show(layout: HomeLayout, onAction: (HomeAction) -> Unit = {}) {
+    @Test
+    fun hidingContinueWatchingAlsoHidesTheRecommendedRow() {
+        show(HomeLayout.Rows, hideContinue = true)
+
+        composeRule.onNodeWithText("Space row").assertIsDisplayed()
+        composeRule.onNodeWithText("Finish these").assertDoesNotExist()
+        composeRule.onNodeWithText("Half watched").assertDoesNotExist()
+    }
+
+    @Test
+    fun hidingContinueWatchingAlsoTakesItsVideosOutOfTheGrid() {
+        show(HomeLayout.Grid, hideContinue = true)
+
+        composeRule.onNodeWithText("First video").assertIsDisplayed()
+        composeRule.onNodeWithText("Half watched").assertDoesNotExist()
+    }
+
+    private fun show(layout: HomeLayout, hideContinue: Boolean = false, onAction: (HomeAction) -> Unit = {}) {
         val state = HomeState(
-            videos = listOf(video("first", "First video")),
+            videos = listOf(video("first", "First video"), video("half", "Half watched")),
             layout = layout,
+            hideContinueWatching = hideContinue,
             recommender = HomeRecommenderState(
                 algorithm = "typetype",
                 rows = listOf(
@@ -62,6 +80,13 @@ class HomeLayoutTest {
                         reason = "topic",
                         reasonRef = null,
                         videoUrls = listOf("https://video.example/first"),
+                    ),
+                    HomeRecommendationRow(
+                        id = "again",
+                        title = "Finish these",
+                        reason = "continue",
+                        reasonRef = null,
+                        videoUrls = listOf("https://video.example/half"),
                     ),
                 ),
             ),
