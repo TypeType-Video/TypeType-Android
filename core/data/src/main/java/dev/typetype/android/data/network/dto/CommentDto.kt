@@ -52,3 +52,9 @@ data class CommentSearchResponse(
     val scannedPages: Int = 0,
     val commentsDisabled: Boolean = false,
 )
+
+@Serializable
+data class CommentTranslationRequest(val text: String, val language: String)
+
+@Serializable
+data class CommentTranslationResponse(val text: String)

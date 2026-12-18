@@ -9,11 +9,13 @@ import dev.typetype.android.data.network.dto.SearchHistoryItemDto
 import dev.typetype.android.data.network.dto.SearchFiltersResponse
 import dev.typetype.android.data.network.dto.PublicPlaylistResponseDto
 import dev.typetype.android.data.network.dto.SearchResponse
+import dev.typetype.android.data.network.dto.ShortLinkResponse
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface TypeTypeSearchApi {
@@ -59,6 +61,9 @@ interface TypeTypeSearchApi {
         @Query("query") query: String,
         @Query("service") service: Int = 0,
     ): Response<List<String>>
+
+    @GET("links/b23/{code}")
+    suspend fun shortLink(@Path("code") code: String): Response<ShortLinkResponse>
 
     @GET("search-history")
     suspend fun searchHistory(): Response<List<SearchHistoryItemDto>>

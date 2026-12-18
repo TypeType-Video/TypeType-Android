@@ -1,10 +1,13 @@
 package dev.typetype.android.data.remote
 
+import dev.typetype.android.data.network.dto.RemoteCommandBody
 import dev.typetype.android.data.network.dto.RemoteTvDto
 import dev.typetype.android.data.network.dto.RemoteVideoDto
 import dev.typetype.android.domain.remote.RemoteCommand
 import dev.typetype.android.domain.remote.RemoteKey
+import dev.typetype.android.domain.remote.RemoteQueuedVideo
 import dev.typetype.android.domain.remote.RemoteTvScreen
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -28,6 +31,18 @@ class RemoteControlMappingTest {
         assertEquals("Chambre", RemoteCommand.Rename("Chambre").toBody().name)
         assertEquals("https://www.youtube.com/watch?v=x", RemoteCommand.Open("https://www.youtube.com/watch?v=x").toBody().url)
         assertEquals("wake", RemoteCommand.Wake.toBody().kind)
+    }
+
+    @Test
+    fun aQueuedVideoGoesOutAsTheServerReadsIt() {
+        val json = Json { explicitNulls = false; encodeDefaults = true }
+        val video = RemoteQueuedVideo("https://www.youtube.com/watch?v=x", "Long video", "Someone", "https://i.ytimg.com/vi/x/hq.jpg", 5400)
+        assertEquals(
+            """{"kind":"queue_next","video":{"url":"https://www.youtube.com/watch?v=x","title":"Long video","channel":"Someone",""" +
+                """"thumbnail":"https://i.ytimg.com/vi/x/hq.jpg","durationSeconds":5400}}""",
+            json.encodeToString(RemoteCommandBody.serializer(), RemoteCommand.Queue(video, next = true).toBody()),
+        )
+        assertEquals("queue", RemoteCommand.Queue(video, next = false).toBody().kind)
     }
 
     @Test

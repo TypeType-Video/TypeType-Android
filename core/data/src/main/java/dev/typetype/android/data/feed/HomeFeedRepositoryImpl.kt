@@ -9,6 +9,7 @@ import dev.typetype.android.data.account.AccountScope
 import dev.typetype.android.data.network.TypeTypeApiHolder
 import dev.typetype.android.data.network.dto.toDomainVideo
 import dev.typetype.android.data.network.requireSuccessfulResponse
+import dev.typetype.android.domain.feed.FeedWait
 import dev.typetype.android.domain.feed.HomeFeedRepository
 import dev.typetype.android.domain.feed.HomeRecommendationsPage
 import dev.typetype.android.domain.feed.SubscriptionsPage
@@ -22,6 +23,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.withContext
 
 @Singleton
@@ -34,6 +37,8 @@ class HomeFeedRepositoryImpl @Inject constructor(
     private val subscriptionFeedDiagnostics: SubscriptionFeedDiagnostics,
 ) : HomeFeedRepository {
     private val subscriptionFeedClient = SubscriptionFeedClient()
+    private val _subscriptionsWait = MutableStateFlow<FeedWait?>(null)
+    override val subscriptionsWait = _subscriptionsWait.asStateFlow()
 
     override suspend fun loadCachedHomeFeed(): List<Video> = loadCachedFeed(HOME_FEED_KEY)
 
@@ -114,14 +119,19 @@ class HomeFeedRepositoryImpl @Inject constructor(
         val result = feedResult {
             val scope = activeAccountScope.require()
             val api = apiHolder.require(scope)
-            subscriptionFeedClient.load(
-                api = api,
-                cursor = cursor,
-                limit = limit,
-                expectedGeneration = expectedGeneration,
-                selection = selection,
-                verifyOwner = { activeAccountScope.verify(scope) },
-            )
+            try {
+                subscriptionFeedClient.load(
+                    api = api,
+                    cursor = cursor,
+                    limit = limit,
+                    expectedGeneration = expectedGeneration,
+                    selection = selection,
+                    verifyOwner = { activeAccountScope.verify(scope) },
+                    onWait = { _subscriptionsWait.value = it },
+                )
+            } finally {
+                _subscriptionsWait.value = null
+            }
         }
         result.onSuccess { subscriptionFeedDiagnostics.recordReady() }
         result.onFailure { subscriptionFeedDiagnostics.recordFailure(it, cursor != null) }

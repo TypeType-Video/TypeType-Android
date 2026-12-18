@@ -4,6 +4,7 @@ import dev.typetype.android.core.error.CodedFailure
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.stream.Chapter
 import dev.typetype.android.domain.stream.StreamPlaybackContract
+import dev.typetype.android.domain.twitch.LiveRecording
 import dev.typetype.android.domain.twitch.TwitchClipPlayback
 import dev.typetype.android.domain.twitch.TwitchClipQuality
 import dev.typetype.android.domain.twitch.TwitchPlayback
@@ -30,8 +31,9 @@ class TwitchStreamLoaderTest {
     @Test
     fun aLiveOffersItsRecordingWhichOpensFromWhereItWasAsked() = runBlocking {
         val recording = "https://www.twitch.tv/videos/9"
-        val live = TwitchPlayback(video("https://www.twitch.tv/space"), PLAYLIST, null, live = true, startOverUrl = recording)
-        assertEquals(recording, TwitchStreamLoader(FakeTwitchRepository(livePlayback = live)).load(TwitchTarget.Live("space")).startOverUrl)
+        val started = LiveRecording(recording, 1_000L)
+        val live = TwitchPlayback(video("https://www.twitch.tv/space"), PLAYLIST, null, live = true, liveRecording = started)
+        assertEquals(started, TwitchStreamLoader(FakeTwitchRepository(livePlayback = live)).load(TwitchTarget.Live("space")).liveRecording)
 
         val growing = TwitchPlayback(video(recording, 3_600), PLAYLIST, null, live = true)
         val stream = TwitchStreamLoader(FakeTwitchRepository(vodPlayback = growing)).load(TwitchTarget.Vod("9"))

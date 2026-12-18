@@ -40,6 +40,9 @@ data class PlaybackQueueState(
         } else {
             null
         }
+
+    val continuesWithRelated: Boolean
+        get() = !isActive || next == null && repeatMode == PlaybackRepeatMode.Off
 }
 
 data class PlaybackQueueAutoplayCountdown(

@@ -50,6 +50,7 @@ import dev.typetype.android.core.ui.prewarm.LocalSettledCardPrefetch
 import dev.typetype.android.core.ui.prewarm.PlaybackPrewarm
 import dev.typetype.android.core.ui.prewarm.SettledCardPrefetch
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
+import dev.typetype.android.domain.playback.PlaybackQueueRequest
 import dev.typetype.android.domain.playback.toPlaybackQueueEntry
 import dev.typetype.android.feature.home.HomeRoute as HomeRouteScreen
 import dev.typetype.android.feature.home.HomeViewModel
@@ -60,6 +61,7 @@ import dev.typetype.android.feature.player.components.LocalPlaybackRecovery
 import dev.typetype.android.feature.search.SearchRoute as SearchRouteScreen
 import dev.typetype.android.feature.settings.about.AboutScreen
 import dev.typetype.android.feature.settings.updates.AppUpdatesScreen
+import dev.typetype.android.feature.settings.updates.AppUpdatesViewModel
 import dev.typetype.android.feature.settings.accounts.AccountSettingsRoute as AccountSettingsRouteScreen
 import dev.typetype.android.feature.settings.appearance.AppearanceRoute as AppearanceRouteScreen
 import dev.typetype.android.feature.settings.blocked.BlockedSettingsRoute as BlockedSettingsRouteScreen
@@ -95,6 +97,7 @@ fun AppNavHost(
     val notificationBadge by rememberNotificationBadge()
     val deArrowViewModel = hiltViewModel<DeArrowBrandingViewModel>()
     val playerViewModel = hiltViewModel<PlayerViewModel>()
+    val updatesViewModel = hiltViewModel<AppUpdatesViewModel>()
     val deArrowSettings by deArrowViewModel.settings.collectAsStateWithLifecycle()
     val deArrowEnvironment = rememberDeArrowEnvironment(deArrowViewModel, deArrowSettings)
     val onPlayVideo: (String) -> Unit = { videoUrl ->
@@ -102,6 +105,7 @@ fun AppNavHost(
     }
 
     MainNavigationEffect(mainViewModel, navController, playerHostController)
+    AppUpdatePrompt(updatesViewModel, playerHostController)
 
     val onOpenChannel: (String) -> Unit = { channelUrl ->
         navController.navigateToChannel(channelUrl)
@@ -225,13 +229,9 @@ fun AppNavHost(
             composable<PlaylistRoute> {
                 PlaylistRouteScreen(
                     onNavigateBack = { navController.popBackStack() },
-                    onPlayVideo = onPlayVideo,
-                    onPlayQueue = { title, videos, shuffle ->
-                        playerHostController.openQueue(
-                            title = title,
-                            entries = videos.map { it.toPlaybackQueueEntry() },
-                            shuffle = shuffle,
-                        )
+                    onPlayQueue = { title, videos, shuffle, startUrl ->
+                        val entries = videos.map { it.toPlaybackQueueEntry() }
+                        playerHostController.openQueue(PlaybackQueueRequest(title, entries, shuffle, startUrl))
                     },
                     onOpenChannel = onOpenChannel,
                 )
@@ -239,7 +239,6 @@ fun AppNavHost(
             publicPlaylistDestination(
                 navController = navController,
                 playerHostController = playerHostController,
-                onPlayVideo = onPlayVideo,
                 onOpenChannel = onOpenChannel,
             )
             settingsDestinations(
@@ -305,7 +304,7 @@ fun AppNavHost(
                 )
             }
             composable<AppUpdatesRoute> {
-                AppUpdatesScreen(onNavigateBack = { navController.popBackStack() })
+                AppUpdatesScreen(onNavigateBack = { navController.popBackStack() }, viewModel = updatesViewModel)
             }
             composable<AboutRoute> {
                 AboutScreen(

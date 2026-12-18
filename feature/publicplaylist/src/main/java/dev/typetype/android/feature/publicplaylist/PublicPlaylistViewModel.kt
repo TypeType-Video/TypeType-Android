@@ -9,8 +9,10 @@ import dev.typetype.android.R
 import dev.typetype.android.core.ui.error.UserErrorMapper
 import dev.typetype.android.core.ui.navigation.PublicPlaylistRoute
 import dev.typetype.android.domain.library.VideoMetaRepository
+import dev.typetype.android.domain.playback.PlaybackQueuePageSource
 import dev.typetype.android.domain.library.cacheVideos
 import dev.typetype.android.domain.publicplaylist.PublicPlaylistRepository
+import dev.typetype.android.domain.publicplaylist.queuePages
 import dev.typetype.android.domain.publicplaylist.SavedPublicPlaylist
 import dev.typetype.android.domain.publicplaylist.SavedPublicPlaylistRepository
 import javax.inject.Inject
@@ -122,6 +124,8 @@ class PublicPlaylistViewModel @Inject constructor(
             )
         }
     }
+
+    fun remainingPages(): PlaybackQueuePageSource? = repository.queuePages(playlistUrl, state.value.nextPage)
 
     private fun loadMore() {
         val snapshot = _state.value

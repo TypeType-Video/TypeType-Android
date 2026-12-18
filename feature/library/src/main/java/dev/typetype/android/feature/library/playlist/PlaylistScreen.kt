@@ -44,8 +44,7 @@ import dev.typetype.android.feature.menu.toggleWatchedUrl
 @Composable
 fun PlaylistRoute(
     onNavigateBack: () -> Unit,
-    onPlayVideo: (videoUrl: String) -> Unit,
-    onPlayQueue: (title: String, videos: List<PlaylistVideo>, shuffle: Boolean) -> Unit,
+    onPlayQueue: (title: String, videos: List<PlaylistVideo>, shuffle: Boolean, startUrl: String?) -> Unit,
     onOpenChannel: (channelUrl: String) -> Unit = {},
     viewModel: PlaylistViewModel = hiltViewModel(),
 ) {
@@ -66,7 +65,6 @@ fun PlaylistRoute(
         errorMessage = state.errorMessage,
         errorRequestId = state.errorRequestId,
         onNavigateBack = onNavigateBack,
-        onPlayVideo = onPlayVideo,
         onPlayQueue = onPlayQueue,
         onOpenChannel = onOpenChannel,
         onRetry = viewModel::retry,
@@ -88,8 +86,7 @@ internal fun PlaylistScreen(
     errorMessage: String?,
     errorRequestId: String?,
     onNavigateBack: () -> Unit,
-    onPlayVideo: (String) -> Unit,
-    onPlayQueue: (title: String, videos: List<PlaylistVideo>, shuffle: Boolean) -> Unit,
+    onPlayQueue: (title: String, videos: List<PlaylistVideo>, shuffle: Boolean, startUrl: String?) -> Unit,
     onOpenChannel: (String) -> Unit,
     onRetry: () -> Unit,
     onMoveVideo: (videoUrl: String, direction: Int) -> Unit,
@@ -137,8 +134,8 @@ internal fun PlaylistScreen(
         if (videos.isNotEmpty()) {
             PlaylistPlaybackActions(
                 enabled = !isLoading && !isRefreshing && !isReordering && !isMutationInFlight,
-                onPlayAll = { onPlayQueue(title, videos.sortedBy { it.position }, false) },
-                onShuffle = { onPlayQueue(title, videos, true) },
+                onPlayAll = { onPlayQueue(title, videos.sortedBy { it.position }, false, null) },
+                onShuffle = { onPlayQueue(title, videos, true, null) },
             )
         }
 
@@ -208,7 +205,7 @@ internal fun PlaylistScreen(
             items(visible, key = { it.id }) { video ->
                 PlaylistVideoCard(
                     video = video,
-                    onClick = { onPlayVideo(video.url) },
+                    onClick = { onPlayQueue(title, visible, false, video.url) },
                     onLongPress = { pendingMenu = video },
                     isWatched = video.url in watchedUrls,
                     meta = metas[video.url],

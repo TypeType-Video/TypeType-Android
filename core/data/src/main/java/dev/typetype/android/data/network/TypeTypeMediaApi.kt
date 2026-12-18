@@ -2,6 +2,8 @@ package dev.typetype.android.data.network
 
 import dev.typetype.android.data.network.dto.BulletCommentsPageResponse
 import dev.typetype.android.data.network.dto.CommentSearchResponse
+import dev.typetype.android.data.network.dto.CommentTranslationRequest
+import dev.typetype.android.data.network.dto.CommentTranslationResponse
 import dev.typetype.android.data.network.dto.CommentsPageResponse
 import dev.typetype.android.data.network.dto.AudioOnlyStreamResponse
 import dev.typetype.android.data.network.dto.InstanceResponse
@@ -29,10 +31,16 @@ interface TypeTypeMediaApi {
     suspend fun streams(@Query("url") videoUrl: String): Response<StreamResponse>
 
     @GET("streams/youtube/sabr")
-    suspend fun youtubeSabrStreams(@Query("url") videoUrl: String): Response<StreamResponse>
+    suspend fun youtubeSabrStreams(
+        @Query("url") videoUrl: String,
+        @Query("liveSabr") liveSabr: Boolean = true,
+    ): Response<StreamResponse>
 
     @GET("streams/youtube/sabr/bootstrap")
-    suspend fun youtubeSabrBootstrap(@Query("url") videoUrl: String): Response<StreamResponse>
+    suspend fun youtubeSabrBootstrap(
+        @Query("url") videoUrl: String,
+        @Query("liveSabr") liveSabr: Boolean = true,
+    ): Response<StreamResponse>
 
     @GET("streams/niconico")
     suspend fun nicoNicoStreams(@Query("url") videoUrl: String): Response<StreamResponse>
@@ -108,6 +116,9 @@ interface TypeTypeMediaApi {
         @Query("q") query: String,
         @Query("cursor") cursor: String? = null,
     ): Response<CommentSearchResponse>
+
+    @POST("comments/translate")
+    suspend fun translateComment(@Body body: CommentTranslationRequest): Response<CommentTranslationResponse>
 
     @GET("comments/voice")
     suspend fun commentVoiceAudio(@Query("url") voiceReplyUrl: String): Response<ResponseBody>

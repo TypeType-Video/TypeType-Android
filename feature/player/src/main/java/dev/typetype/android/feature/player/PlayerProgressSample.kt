@@ -4,6 +4,7 @@ import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import dev.typetype.android.domain.twitch.LiveRecording
 
 internal data class PlayerProgressSample(val videoUrl: String, val positionMillis: Long)
 
@@ -34,5 +35,12 @@ internal fun discontinuityProgressSample(
     else -> null
 }
 
+// The live plays a few seconds behind the broadcaster and the recording starts a few seconds after the stream:
+// saving a little earlier resumes the recording just before what was seen, never after, as the web does.
+internal fun liveRecordingSample(recording: LiveRecording, nowMillis: Long): PlayerProgressSample? =
+    recording.startedAtMillis.takeIf { it > 0L }
+        ?.let { PlayerProgressSample(recording.url, (nowMillis - it - LIVE_BEHIND_MILLIS).coerceAtLeast(0L)) }
+
+private const val LIVE_BEHIND_MILLIS = 15_000L
 private const val MIN_PROGRESS_MILLIS = 5_000L
 private const val MAX_PROGRESS_FRACTION = 0.95

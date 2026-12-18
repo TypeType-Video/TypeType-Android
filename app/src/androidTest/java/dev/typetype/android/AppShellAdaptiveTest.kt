@@ -52,6 +52,7 @@ import dev.typetype.android.core.ui.player.PlayerHostController
 import dev.typetype.android.domain.playback.PlaybackQueueController
 import dev.typetype.android.domain.playback.PlaybackQueueEntry
 import dev.typetype.android.domain.playback.PlaybackQueueMutationResult
+import dev.typetype.android.domain.playback.PlaybackQueueRequest
 import dev.typetype.android.domain.playback.PlaybackQueueSnapshot
 import dev.typetype.android.domain.playback.PlaybackQueueState
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -259,7 +260,7 @@ private const val SEARCH_FIELD_TAG = "search_field"
 
 private class FakePlaybackQueueController : PlaybackQueueController {
     override val state: StateFlow<PlaybackQueueState> = MutableStateFlow(PlaybackQueueState())
-    override fun start(title: String, entries: List<PlaybackQueueEntry>, shuffle: Boolean) = Unit
+    override fun start(request: PlaybackQueueRequest) = Unit
     override fun restore(snapshot: PlaybackQueueSnapshot) = Unit
     override fun clear() = Unit
     override fun enqueue(entry: PlaybackQueueEntry, playNext: Boolean) =

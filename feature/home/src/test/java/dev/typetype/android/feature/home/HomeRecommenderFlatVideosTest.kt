@@ -17,10 +17,22 @@ class HomeRecommenderFlatVideosTest {
         assertEquals(listOf("a", "b", "c"), state.flatVideos(videos).map { it.url })
     }
 
-    private fun row(id: String, vararg urls: String) = HomeRecommendationRow(
+    @Test
+    fun `a video hidden from continue watching stays in the other rows`() {
+        val state = HomeRecommenderState(
+            algorithm = "signals",
+            rows = listOf(row("again", "a", "b", reason = "continue"), row("topic", "b", "c")),
+        )
+
+        val rows = state.withContinueRow(keptUrls = setOf("a", "c")).rows
+
+        assertEquals(listOf(listOf("a"), listOf("b", "c")), rows.map { it.videoUrls })
+    }
+
+    private fun row(id: String, vararg urls: String, reason: String = "topic") = HomeRecommendationRow(
         id = id,
         title = id,
-        reason = "topic",
+        reason = reason,
         reasonRef = null,
         videoUrls = urls.toList(),
     )

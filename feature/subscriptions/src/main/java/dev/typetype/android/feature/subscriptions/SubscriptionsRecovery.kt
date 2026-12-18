@@ -9,9 +9,6 @@ import dev.typetype.android.domain.feed.Video
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 
-internal const val SUBSCRIPTIONS_PAGE_SIZE = 12
-internal const val SERVER_REFRESH_POLL_MS = 1_000L
-
 internal enum class SubscriptionsRecoveryRequest { Refresh, Pagination }
 
 internal class SubscriptionsRecovery {

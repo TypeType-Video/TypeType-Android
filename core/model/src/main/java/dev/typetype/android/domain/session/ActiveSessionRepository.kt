@@ -11,6 +11,9 @@ data class ActivePlaybackSnapshot(
     val positionMillis: Long,
     val durationMillis: Long?,
     val isPaused: Boolean,
+    val channelUrl: String? = null,
+    val isLive: Boolean = false,
+    val playbackSpeed: Float = 1f,
 )
 
 interface ActiveSessionRepository {

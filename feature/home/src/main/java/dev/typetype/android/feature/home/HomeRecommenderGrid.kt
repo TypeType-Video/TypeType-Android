@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.core.ui.components.VideoCard
+import dev.typetype.android.domain.actions.HiddenPlace
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.feature.menu.VideoMenuScope
 
@@ -39,6 +40,7 @@ internal fun LazyGridScope.recommendedRows(
                             onOpenChannel = onOpenChannel,
                             onAction = onAction,
                             modifier = Modifier.width(ROW_CARD_WIDTH),
+                            listedIn = HiddenPlace.Continue.takeIf { row.reason == CONTINUE_REASON },
                         )
                     }
                 }
@@ -55,6 +57,7 @@ internal fun LazyGridScope.recommendedGrid(
     onOpenChannel: (String) -> Unit,
     onAction: (HomeAction) -> Unit,
 ) {
+    val continued = recommender.rows.filter { it.reason == CONTINUE_REASON }.flatMapTo(mutableSetOf()) { it.videoUrls }
     gridItems(recommender.flatVideos(videos), key = { "grid-${it.url}" }, contentType = { "grid-video" }) { video ->
         RecommendedVideo(
             video = video,
@@ -63,6 +66,7 @@ internal fun LazyGridScope.recommendedGrid(
             onPlayVideo = onPlayVideo,
             onOpenChannel = onOpenChannel,
             onAction = onAction,
+            listedIn = HiddenPlace.Continue.takeIf { video.url in continued },
         )
     }
 }
@@ -76,6 +80,7 @@ private fun RecommendedVideo(
     onOpenChannel: (String) -> Unit,
     onAction: (HomeAction) -> Unit,
     modifier: Modifier = Modifier,
+    listedIn: HiddenPlace? = null,
 ) {
     Column(modifier = modifier) {
         if (refusal != null) {
@@ -90,7 +95,7 @@ private fun RecommendedVideo(
                 onClick = { onPlayVideo(video.url) },
                 onChannelClick = { onOpenChannel(video.uploaderUrl) },
                 onMenuAction = { action -> menuScope.onAction(action, video) },
-                menuItemState = menuScope.stateFor(video),
+                menuItemState = menuScope.stateFor(video, listedIn),
             )
             NotForMeButton(onClick = { onAction(HomeAction.NotForMe(video)) })
         }
@@ -103,6 +108,16 @@ internal fun HomeRecommenderState.flatVideos(videos: List<Video>): List<Video> {
 }
 
 internal fun HomeRecommenderState.hasContinueRow(): Boolean =
-    personalized && rows.any { it.reason == "continue" }
+    personalized && rows.any { it.reason == CONTINUE_REASON }
+
+/** Leaves in the Continue watching row only the videos of [keptUrls]; the other rows are untouched. */
+internal fun HomeRecommenderState.withContinueRow(keptUrls: Set<String>): HomeRecommenderState =
+    if (!hasContinueRow()) this else copy(
+        rows = rows.map { row ->
+            if (row.reason == CONTINUE_REASON) row.copy(videoUrls = row.videoUrls.filter { it in keptUrls }) else row
+        },
+    )
+
+private const val CONTINUE_REASON = "continue"
 
 private val ROW_CARD_WIDTH = 280.dp

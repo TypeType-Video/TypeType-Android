@@ -142,6 +142,13 @@ class SabrPlaybackContractTest {
         assertTrue(failure?.message.orEmpty().contains("format tuple"))
     }
 
+    @Test
+    fun activeLiveTargetWaitsForItsMetadataWhileItPrepares() {
+        val pending = control().copy(ready = false, status = "preparing", retryAfterMs = 250L)
+
+        assertEquals(null, pending.requireControlResponse(target(isLive = true)).live)
+    }
+
     private fun window(secondSegmentStartMs: Long) = SabrPlaybackWindowResponseDto(
         sessionId = SESSION_ID,
         generation = 0,

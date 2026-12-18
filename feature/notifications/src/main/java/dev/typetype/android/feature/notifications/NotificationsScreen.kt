@@ -147,12 +147,12 @@ private fun NotificationList(
         }
         itemsIndexed(
             items = state.items,
-            key = { _, item -> "${item.type}:${item.video.id}:${item.createdAtMillis}" },
+            key = { _, item -> "${item.type}:${item.watchUrl}:${item.video.id}:${item.createdAtMillis}" },
             contentType = { _, _ -> "notification" },
         ) { index, item ->
             NotificationRow(
                 item = item,
-                onOpenVideo = { onPlayVideo(item.video.url) },
+                onOpenVideo = { onPlayVideo(item.watchUrl) },
                 modifier = Modifier.fillMaxWidth(),
             )
             if (index < state.items.lastIndex) {

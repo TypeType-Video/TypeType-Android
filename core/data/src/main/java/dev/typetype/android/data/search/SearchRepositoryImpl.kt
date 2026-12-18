@@ -72,6 +72,15 @@ class SearchRepositoryImpl @Inject constructor(
         )
     }
 
+    override suspend fun followShortLink(code: String): Result<String> = catching {
+        val scope = activeAccountScope.require()
+        val api = apiHolder.require(scope)
+        val response = withContext(Dispatchers.IO) { api.shortLink(code) }
+        response.requireSuccessfulResponse()
+        activeAccountScope.verify(scope)
+        response.body()?.url ?: error("Empty short link body")
+    }
+
     override suspend fun suggestions(query: String, service: Int): Result<List<String>> = catching {
         val scope = activeAccountScope.require()
         val api = apiHolder.require(scope)

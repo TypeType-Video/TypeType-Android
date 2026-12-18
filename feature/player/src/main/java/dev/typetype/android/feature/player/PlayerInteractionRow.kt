@@ -17,8 +17,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.GraphicEq
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Share
@@ -43,16 +41,22 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.components.dislikeIcon
+import dev.typetype.android.core.ui.components.dislikeLabel
+import dev.typetype.android.core.ui.components.likeIcon
+import dev.typetype.android.core.ui.components.likeLabel
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
 import dev.typetype.android.core.ui.share.ShareChooserSheet
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
 fun PlayerInteractionRow(
-    isFavorited: Boolean,
+    isLiked: Boolean,
+    isDisliked: Boolean,
     isInWatchLater: Boolean,
     shareUrl: String,
-    onToggleFavorite: () -> Unit,
+    onToggleLike: () -> Unit,
+    onToggleDislike: () -> Unit,
     onToggleWatchLater: () -> Unit,
     onAddToPlaylist: () -> Unit,
     onShowComments: (() -> Unit)?,
@@ -69,13 +73,17 @@ fun PlayerInteractionRow(
     val actions: @Composable (Boolean) -> Unit = { expanded ->
         PlayerActionButton(
             expanded = expanded,
-            icon = if (isFavorited) Icons.Filled.Favorite else Icons.Filled.FavoriteBorder,
-            contentDescription = stringResource(
-                if (isFavorited) R.string.player_remove_from_favorites
-                else R.string.player_add_to_favorites,
-            ),
-            selected = isFavorited,
-            onClick = onToggleFavorite,
+            icon = likeIcon(isLiked),
+            contentDescription = likeLabel(isLiked),
+            selected = isLiked,
+            onClick = onToggleLike,
+        )
+        PlayerActionButton(
+            expanded = expanded,
+            icon = dislikeIcon(isDisliked),
+            contentDescription = dislikeLabel(isDisliked),
+            selected = isDisliked,
+            onClick = onToggleDislike,
         )
         PlayerActionButton(
             expanded = expanded,

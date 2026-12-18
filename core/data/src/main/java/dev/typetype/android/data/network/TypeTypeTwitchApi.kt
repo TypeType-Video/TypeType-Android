@@ -13,6 +13,8 @@ import dev.typetype.android.data.network.dto.TwitchDevicePollRequest
 import dev.typetype.android.data.network.dto.TwitchFollowStateDto
 import dev.typetype.android.data.network.dto.TwitchGameDto
 import dev.typetype.android.data.network.dto.TwitchGameStreamsDto
+import dev.typetype.android.data.network.dto.TwitchLiveAlertsDto
+import dev.typetype.android.data.network.dto.TwitchLiveAlertsRequest
 import dev.typetype.android.data.network.dto.TwitchLiveDto
 import dev.typetype.android.data.network.dto.TwitchPageDto
 import dev.typetype.android.data.network.dto.TwitchPollVoteRequest
@@ -125,6 +127,18 @@ interface TypeTypeTwitchApi {
 
     @DELETE("twitch/account")
     suspend fun twitchUnlink(): Response<Unit>
+
+    @GET("notifications/twitch-live")
+    suspend fun twitchLiveAlerts(): Response<TwitchLiveAlertsDto>
+
+    @PUT("notifications/twitch-live")
+    suspend fun setTwitchLiveAlerts(@Body body: TwitchLiveAlertsRequest): Response<Unit>
+
+    @PUT("notifications/twitch-live/channels/{login}")
+    suspend fun setTwitchLiveChannelAlerts(
+        @Path("login") login: String,
+        @Body body: TwitchLiveAlertsRequest,
+    ): Response<Unit>
 
     @GET("twitch/me/live")
     suspend fun twitchFollowedLives(@Query("after") after: String? = null): Response<TwitchPageDto<TwitchStreamDto>>

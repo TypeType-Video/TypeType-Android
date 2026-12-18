@@ -3,6 +3,7 @@ package dev.typetype.android.data.remote
 import dev.typetype.android.data.account.ActiveAccountScope
 import dev.typetype.android.data.network.TypeTypeApiHolder
 import dev.typetype.android.data.network.dto.RemoteCommandBody
+import dev.typetype.android.data.network.dto.RemoteQueuedVideoBody
 import dev.typetype.android.data.network.dto.RemoteTvDto
 import dev.typetype.android.domain.remote.RemoteCommand
 import dev.typetype.android.domain.remote.RemoteControlRepository
@@ -132,6 +133,10 @@ internal fun RemoteCommand.toBody(): RemoteCommandBody = when (this) {
     is RemoteCommand.Press -> RemoteCommandBody("key", key = key.wire)
     is RemoteCommand.Type -> RemoteCommandBody("text", text = text)
     is RemoteCommand.Rename -> RemoteCommandBody("rename", name = name)
+    is RemoteCommand.Queue -> RemoteCommandBody(
+        if (next) "queue_next" else "queue",
+        video = RemoteQueuedVideoBody(video.url, video.title, video.channel, video.thumbnailUrl, video.durationSeconds),
+    )
 }
 
 internal class RemoteSseParser {

@@ -16,6 +16,14 @@ data class NotificationItemDto(
     val channelAvatarUrl: String,
     val video: VideoItem,
     val serviceId: Int = UNKNOWN_SERVICE_ID,
+    val live: TwitchLiveNoticeDto? = null,
+)
+
+@Serializable
+data class TwitchLiveNoticeDto(
+    val streamId: String = "",
+    val login: String = "",
+    val category: String = "",
 )
 
 @Serializable
@@ -56,4 +64,5 @@ private fun NotificationItemDto.toDomain(): NotificationItem = NotificationItem(
     channelAvatarUrl = channelAvatarUrl,
     video = video.toDomainVideo(),
     serviceId = serviceId,
+    liveCategory = live?.category?.ifBlank { null },
 )

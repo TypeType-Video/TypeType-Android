@@ -19,6 +19,13 @@ class PushMessageClassificationTest {
     }
 
     @Test
+    fun `accepts a Twitch live`() {
+        val result = classifyPushMessage("server-id:account-id", payload("twitch_live_started").toByteArray())
+
+        assertTrue(result is PushMessageClassification.Accepted)
+    }
+
+    @Test
     fun `rejects malformed payload without losing instance scope`() {
         val result = classifyPushMessage("server-id:account-id", "not-json".toByteArray())
 

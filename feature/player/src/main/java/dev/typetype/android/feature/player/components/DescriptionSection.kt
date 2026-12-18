@@ -39,8 +39,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.net.toUri
 import dev.typetype.android.core.ui.components.ExternalLinkDialog
+import dev.typetype.android.core.ui.components.VideoStatusBadge
 import dev.typetype.android.core.ui.richtext.LinkedText
 import dev.typetype.android.core.ui.util.knownCountOrNull
+import dev.typetype.android.domain.feed.VideoBadgeStatus
 import dev.typetype.android.domain.navigation.sameVideoTimestampMillis
 import java.text.DateFormat
 import java.util.Date
@@ -55,6 +57,7 @@ fun DescriptionSection(
     videoUrl: String,
     onTimestampClick: (Long) -> Unit,
     modifier: Modifier = Modifier,
+    liveBadge: VideoBadgeStatus? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
     var pendingUrl by remember { mutableStateOf<String?>(null) }
@@ -91,6 +94,7 @@ fun DescriptionSection(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
             ) {
+                liveBadge?.let { VideoStatusBadge(status = it) }
                 val knownViews = viewCount.knownCountOrNull()
                 val formattedViews = knownViews?.let(::formatCompact)
                     ?: stringResource(dev.typetype.android.R.string.video_views_hidden_by_provider)

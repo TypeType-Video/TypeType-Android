@@ -11,6 +11,7 @@ import dev.typetype.android.core.ui.navigation.TwitchChannelRoute
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.twitch.TwitchAccountRepository
 import dev.typetype.android.domain.twitch.TwitchChannel
+import dev.typetype.android.domain.twitch.TwitchLiveAlertsRepository
 import dev.typetype.android.domain.twitch.TwitchRepository
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -32,6 +33,7 @@ data class TwitchChannelState(
     val errorMessage: String? = null,
     val followable: Boolean = false,
     val following: Boolean = false,
+    val liveAlerts: Boolean? = null,
 )
 
 @HiltViewModel
@@ -39,6 +41,7 @@ class TwitchChannelViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val twitch: TwitchRepository,
     private val accounts: TwitchAccountRepository,
+    private val liveAlerts: TwitchLiveAlertsRepository,
     private val errorMapper: UserErrorMapper,
 ) : ViewModel() {
     private val login = savedStateHandle.toRoute<TwitchChannelRoute>().login
@@ -59,6 +62,18 @@ class TwitchChannelViewModel @Inject constructor(
     private suspend fun loadFollow() {
         if (accounts.status().getOrNull()?.linked != true) return
         accounts.isFollowing(login).onSuccess { following -> _state.update { it.copy(followable = true, following = following) } }
+        liveAlerts.settings().onSuccess { alerts ->
+            if (alerts.enabled) _state.update { it.copy(liveAlerts = alerts.alertsFor(login)) }
+        }
+    }
+
+    // Lives are only watched for followed channels, so the bell sits next to the follow button while it is on.
+    fun toggleLiveAlerts() {
+        val current = _state.value.liveAlerts ?: return
+        _state.update { it.copy(liveAlerts = !current) }
+        viewModelScope.launch {
+            liveAlerts.setChannel(login, !current).onFailure { _state.update { it.copy(liveAlerts = current) } }
+        }
     }
 
     fun toggleFollow() {

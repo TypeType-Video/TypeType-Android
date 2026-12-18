@@ -8,4 +8,6 @@ android {
 
 dependencies {
     implementation(project(":feature:menu"))
+
+    testImplementation(libs.kotlinx.coroutines.test)
 }

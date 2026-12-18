@@ -57,7 +57,7 @@ interface HistoryDao {
 
     @Query(
         "SELECT * FROM history WHERE serverId = :serverId AND accountId = :accountId " +
-            "AND progressSeconds > 0 AND durationSeconds > 0 AND NOT $WATCHED " +
+            "AND progressSeconds > 0 AND durationSeconds > 0 AND NOT $WATCHED AND hiddenFromContinue = 0 " +
             "ORDER BY watchedAtMillis DESC, id DESC LIMIT :limit",
     )
     fun observeContinueWatching(
@@ -86,7 +86,7 @@ interface HistoryDao {
     suspend fun upsertAll(items: List<HistoryEntity>)
 
     @Query(
-        "UPDATE history SET progressSeconds = :seconds, watchedAtMillis = :watchedAtMillis " +
+        "UPDATE history SET progressSeconds = :seconds, watchedAtMillis = :watchedAtMillis, hiddenFromContinue = 0 " +
             "WHERE serverId = :serverId AND accountId = :accountId AND url = :url",
     )
     suspend fun updateProgress(
@@ -96,6 +96,12 @@ interface HistoryDao {
         seconds: Long,
         watchedAtMillis: Long,
     )
+
+    @Query(
+        "UPDATE history SET hiddenFromContinue = :hidden " +
+            "WHERE serverId = :serverId AND accountId = :accountId AND url = :url",
+    )
+    suspend fun setHiddenFromContinue(serverId: String, accountId: String, url: String, hidden: Boolean)
 
     @Query("DELETE FROM history WHERE serverId = :serverId AND accountId = :accountId")
     suspend fun deleteAll(serverId: String, accountId: String)

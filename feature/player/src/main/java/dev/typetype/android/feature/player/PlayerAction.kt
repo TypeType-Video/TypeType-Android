@@ -3,7 +3,8 @@ package dev.typetype.android.feature.player
 import dev.typetype.android.domain.download.DownloadSelection
 
 sealed interface PlayerAction {
-    data object OnToggleFavorite : PlayerAction
+    data object OnToggleLike : PlayerAction
+    data object OnToggleDislike : PlayerAction
     data object OnToggleWatchLater : PlayerAction
     data object OnRetry : PlayerAction
     data object OnAdvanceQueue : PlayerAction

@@ -27,7 +27,7 @@ internal fun SabrPlaybackResponse.requireControlResponse(
         expectedSessionId?.let { sessionId != it } == true ||
         previousGeneration?.let { generation <= it } == true ||
         (!validPending && !validReady) ||
-        (target.isLive != (live != null))
+        (live == null && target.isLive && ready || live != null && !target.isLive)
     ) {
         sabrContractMismatch("SABR returned a different session or format tuple")
     }

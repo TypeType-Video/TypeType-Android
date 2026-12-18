@@ -69,6 +69,16 @@ class IncomingVideoUrlTest {
     }
 
     @Test
+    fun customSchemeOpensATwitchLiveButNotARawTwitchLink() {
+        assertEquals(
+            "https://www.twitch.tv/runner",
+            resolveIncomingVideoUrl("typetype://watch?v=https%3A%2F%2Fwww.twitch.tv%2FRunner"),
+        )
+        assertNull(resolveIncomingVideoUrl("typetype://watch?v=https://www.twitch.tv/directory"))
+        assertNull(resolveIncomingVideoUrl("https://www.twitch.tv/runner"))
+    }
+
+    @Test
     fun sharedTextFindsTheFirstUsableUrl() {
         assertEquals(
             "https://www.youtube.com/watch?v=dQw4w9WgXcQ",

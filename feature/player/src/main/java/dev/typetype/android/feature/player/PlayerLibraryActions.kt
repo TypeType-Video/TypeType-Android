@@ -1,11 +1,14 @@
 package dev.typetype.android.feature.player
 
+import dev.typetype.android.domain.actions.VideoReactions
 import dev.typetype.android.domain.library.LibraryRepository
 import dev.typetype.android.domain.stream.Stream
 import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
 
 class PlayerLibraryActions @Inject constructor(
     private val libraryRepository: LibraryRepository,
+    private val reactions: VideoReactions,
 ) {
     suspend fun addToPlaylist(playlistId: String, videoUrl: String, stream: Stream): Result<Unit> =
         libraryRepository.addVideoToPlaylist(
@@ -25,9 +28,11 @@ class PlayerLibraryActions @Inject constructor(
             addToPlaylist(playlistId, videoUrl, stream).getOrThrow()
         }
 
-    suspend fun toggleFavorite(videoUrl: String, stream: Stream?, isFavorite: Boolean): Result<Unit> =
-        if (isFavorite) {
-            libraryRepository.removeFavorite(videoUrl)
+    fun observeIsDisliked(videoUrl: String): Flow<Boolean> = reactions.observeIsDisliked(videoUrl)
+
+    suspend fun toggleLike(videoUrl: String, stream: Stream?, isLiked: Boolean): Result<PlayerEvent> =
+        if (isLiked) {
+            libraryRepository.removeFavorite(videoUrl).map { PlayerEvent.Unliked }
         } else {
             libraryRepository.addFavorite(
                 videoUrl = videoUrl,
@@ -38,7 +43,14 @@ class PlayerLibraryActions @Inject constructor(
                 channelUrl = stream?.uploaderUrl.orEmpty(),
                 channelAvatarUrl = stream?.uploaderAvatarUrl.orEmpty(),
                 viewCount = stream?.viewCount ?: 0L,
-            )
+            ).map { PlayerEvent.Liked }
+        }
+
+    suspend fun toggleDislike(videoUrl: String, isLiked: Boolean, isDisliked: Boolean): Result<PlayerEvent> =
+        if (isDisliked) {
+            reactions.removeDislike(videoUrl).map { PlayerEvent.Undisliked }
+        } else {
+            reactions.dislike(videoUrl, videoUrl.takeIf { isLiked }).map { PlayerEvent.Disliked }
         }
 
     suspend fun toggleWatchLater(videoUrl: String, stream: Stream, isInWatchLater: Boolean): Result<Unit> =

@@ -21,6 +21,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Subscriptions
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,10 +31,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import dev.typetype.android.core.ui.components.AnimatedError
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
+import dev.typetype.android.core.ui.components.StayAtTop
 import dev.typetype.android.core.ui.components.VideoCard
+import dev.typetype.android.domain.actions.HiddenPlace
 import dev.typetype.android.domain.subscriptions.SubscriptionSummary
 import dev.typetype.android.feature.menu.rememberVideoMenuScope
 import dev.typetype.android.feature.library.LibrarySyncStatusBar
@@ -51,6 +57,13 @@ fun SubscriptionsRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val groups: SubscriptionGroupsViewModel = hiltViewModel()
     var editedChannel by remember { mutableStateOf<SubscriptionSummary?>(null) }
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(viewModel, lifecycle) {
+        lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { viewModel.watchForNewVideos() }
+    }
+    LaunchedEffect(groups) {
+        groups.feedChanges.collect { viewModel.onAction(SubscriptionsAction.OnGroupsChanged) }
+    }
     SubscriptionsScreen(
         state = state,
         onPlayVideo = onPlayVideo,
@@ -106,7 +119,6 @@ fun SubscriptionsScreen(
         )
         SubscriptionsFeedStatusBar(
             isRefreshing = state.isLoading,
-            isServerRefreshing = state.isServerRefreshing,
             errorMessage = state.errorMessage,
             requestId = state.errorRequestId,
             hasContent = state.videos.isNotEmpty(),
@@ -158,7 +170,10 @@ internal fun SubscriptionsContent(
     menuScope: dev.typetype.android.feature.menu.VideoMenuScope,
 ) {
     when {
-        state.isLoading && state.videos.isEmpty() -> SubscriptionsLoadingGrid()
+        state.isLoading && state.videos.isEmpty() -> {
+            val wait = state.wait?.takeIf { it.isLong }
+            if (wait != null) SubscriptionsWaiting(wait, state.channels) else SubscriptionsLoadingGrid()
+        }
         state.errorMessage != null && state.videos.isEmpty() ->
             AnimatedError(
                 message = state.errorMessage,
@@ -168,6 +183,8 @@ internal fun SubscriptionsContent(
         visibleVideos.isEmpty() && !state.isLoading -> SubscriptionsEmptyState()
         else -> {
             val gridState = rememberLazyGridState()
+            if (state.showsNewVideosAtTop) gridState.StayAtTop(visibleVideos.firstOrNull()?.id)
+            NewVideosAbove(gridState, visibleVideos)
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = 320.dp),
                 state = gridState,
@@ -180,7 +197,7 @@ internal fun SubscriptionsContent(
                         onClick = { onPlayVideo(video.url) },
                         onChannelClick = { onOpenChannel(video.uploaderUrl) },
                         onMenuAction = { action -> menuScope.onAction(action, video) },
-                        menuItemState = menuScope.stateFor(video),
+                        menuItemState = menuScope.stateFor(video, listedIn = HiddenPlace.Subscriptions),
                         modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
                     )
                 }

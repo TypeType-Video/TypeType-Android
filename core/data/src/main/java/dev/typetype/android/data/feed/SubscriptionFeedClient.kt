@@ -5,6 +5,7 @@ import dev.typetype.android.data.network.TypeTypeFeedApi
 import dev.typetype.android.data.network.dto.SubscriptionFeedResponse
 import dev.typetype.android.data.network.serverResponseException
 import dev.typetype.android.data.network.dto.toDomainVideo
+import dev.typetype.android.domain.feed.FeedWait
 import dev.typetype.android.domain.feed.SubscriptionsPage
 import dev.typetype.android.domain.subscriptions.SubscriptionFeedSelection
 import kotlinx.coroutines.delay
@@ -20,6 +21,7 @@ internal class SubscriptionFeedClient(
         limit: Int,
         expectedGeneration: Long?,
         selection: SubscriptionFeedSelection = SubscriptionFeedSelection.All,
+        onWait: (FeedWait?) -> Unit = {},
         verifyOwner: suspend () -> Unit,
     ): SubscriptionsPage {
         require(limit in 1..100) { "Subscription feed page size is outside the server contract" }
@@ -44,6 +46,7 @@ internal class SubscriptionFeedClient(
                             PREPARATION_TIMEOUT_CODE,
                         )
                     }
+                    onWait(response.body()?.progress?.let { FeedWait(it.channels, it.elapsedMs, it.remainingMs, it.held) })
                     pause(response.preparationDelay())
                     verifyOwner()
                 }

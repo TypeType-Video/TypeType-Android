@@ -5,6 +5,7 @@ import dev.typetype.android.data.account.AccountScope
 import dev.typetype.android.data.diagnostics.PushDiagnosticEvent
 import dev.typetype.android.data.diagnostics.PushDiagnosticRecorder
 import dev.typetype.android.data.push.scopeFromInstanceName
+import dev.typetype.android.domain.notifications.TWITCH_LIVE_NOTIFICATION
 import dev.typetype.android.domain.push.PushPayload
 import javax.inject.Inject
 import org.unifiedpush.android.connector.FailedReason
@@ -17,6 +18,8 @@ class TypeTypePushService : PushService() {
     @Inject lateinit var registrationManager: PushRegistrationManager
 
     @Inject lateinit var notifier: PushNotifier
+
+    @Inject lateinit var twitchLiveNotifier: TwitchLiveNotifier
 
     @Inject lateinit var pushDiagnostics: PushDiagnosticRecorder
 
@@ -67,7 +70,11 @@ class TypeTypePushService : PushService() {
         pushDiagnostics.record(scope, PushDiagnosticEvent.MessageReceived)
         val traceId = pushDiagnostics.traceId(payload.eventId)
         val result = try {
-            notifier.notify(scope, payload)
+            if (payload.eventType == TWITCH_LIVE_NOTIFICATION) {
+                twitchLiveNotifier.notify(scope, LiveAlert.of(payload), fromPush = true)
+            } else {
+                notifier.notify(scope, payload)
+            }
         } catch (_: Exception) {
             NotificationPostResult.Failed
         }

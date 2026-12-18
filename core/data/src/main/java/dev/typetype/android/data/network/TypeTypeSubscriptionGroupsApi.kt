@@ -1,6 +1,7 @@
 package dev.typetype.android.data.network
 
 import dev.typetype.android.data.network.dto.SubscriptionGroupDto
+import dev.typetype.android.data.network.dto.SubscriptionGroupHiddenRequest
 import dev.typetype.android.data.network.dto.SubscriptionGroupMembershipDto
 import dev.typetype.android.data.network.dto.SubscriptionGroupMembershipRequest
 import dev.typetype.android.data.network.dto.SubscriptionGroupNameRequest
@@ -24,6 +25,12 @@ interface TypeTypeSubscriptionGroupsApi {
     suspend fun renameSubscriptionGroup(
         @Path("groupId") groupId: String,
         @Body body: SubscriptionGroupNameRequest,
+    ): Response<Unit>
+
+    @PUT("subscriptions/groups/{groupId}")
+    suspend fun setSubscriptionGroupHidden(
+        @Path("groupId") groupId: String,
+        @Body body: SubscriptionGroupHiddenRequest,
     ): Response<Unit>
 
     @DELETE("subscriptions/groups/{groupId}")

@@ -1,6 +1,5 @@
 package dev.typetype.android.feature.settings.updates
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,13 +12,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
@@ -29,34 +23,24 @@ import dev.typetype.android.R
 import dev.typetype.android.domain.appupdate.AppUpdateRelease
 
 @Composable
-internal fun ReleaseNotesCard(release: AppUpdateRelease) {
+internal fun ReleaseNotes(release: AppUpdateRelease) {
     val blocks = remember(release.releaseNotes, release.versionName) {
         parseReleaseNotes(release.releaseNotes).dropRepeatedTitle(release.versionName)
     }
-    var expanded by rememberSaveable(release.tagName) { mutableStateOf(false) }
-    val collapsible = blocks.size > COLLAPSED_BLOCKS
-    val visible = if (expanded || !collapsible) blocks else blocks.take(COLLAPSED_BLOCKS)
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            stringResource(R.string.updates_whats_new, release.versionName),
+            stringResource(R.string.updates_whats_new),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
         Surface(
             shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(
-                modifier = Modifier.animateContentSize().padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 6.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                visible.forEachIndexed { index, block -> NotesBlock(block, first = index == 0) }
-                if (collapsible) {
-                    TextButton(onClick = { expanded = !expanded }) {
-                        Text(stringResource(if (expanded) R.string.updates_show_less else R.string.updates_show_more))
-                    }
-                }
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                blocks.forEachIndexed { index, block -> NotesBlock(block, first = index == 0) }
             }
         }
     }
@@ -88,5 +72,3 @@ private fun NotesBlock(block: ReleaseNotesBlock, first: Boolean) {
         )
     }
 }
-
-private const val COLLAPSED_BLOCKS = 8

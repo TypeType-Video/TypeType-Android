@@ -22,6 +22,15 @@ internal fun VideoStatusBadge(
     compact: Boolean = false,
 ) {
     val status = video.badgeStatusAt(System.currentTimeMillis()) ?: return
+    VideoStatusBadge(status = status, modifier = modifier, compact = compact)
+}
+
+@Composable
+fun VideoStatusBadge(
+    status: VideoBadgeStatus,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false,
+) {
     Text(
         text = when (status) {
             VideoBadgeStatus.Live -> stringResource(R.string.video_live_badge)

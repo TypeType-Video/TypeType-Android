@@ -12,4 +12,6 @@ interface SearchRepository {
     suspend fun filters(service: Int = 0, contentFilter: String? = null): Result<SearchFilters>
 
     suspend fun suggestions(query: String, service: Int = 0): Result<List<String>>
+
+    suspend fun followShortLink(code: String): Result<String>
 }

@@ -19,10 +19,12 @@ class PlayerInteractionRowTest {
         composeRule.setContent {
             TypeTypeTheme {
                 PlayerInteractionRow(
-                    isFavorited = false,
+                    isLiked = false,
+                    isDisliked = false,
                     isInWatchLater = false,
                     shareUrl = "/watch?v=test",
-                    onToggleFavorite = {},
+                    onToggleLike = {},
+                    onToggleDislike = {},
                     onToggleWatchLater = {},
                     onAddToPlaylist = {},
                     onShowComments = { opened.set(true) },
@@ -41,10 +43,12 @@ class PlayerInteractionRowTest {
         composeRule.setContent {
             TypeTypeTheme {
                 PlayerInteractionRow(
-                    isFavorited = false,
+                    isLiked = false,
+                    isDisliked = false,
                     isInWatchLater = false,
                     shareUrl = "/watch?v=test",
-                    onToggleFavorite = {},
+                    onToggleLike = {},
+                    onToggleDislike = {},
                     onToggleWatchLater = {},
                     onAddToPlaylist = {},
                     onShowComments = null,
@@ -62,10 +66,12 @@ class PlayerInteractionRowTest {
         composeRule.setContent {
             TypeTypeTheme {
                 PlayerInteractionRow(
-                    isFavorited = false,
+                    isLiked = false,
+                    isDisliked = false,
                     isInWatchLater = false,
                     shareUrl = "/watch?v=test",
-                    onToggleFavorite = {},
+                    onToggleLike = {},
+                    onToggleDislike = {},
                     onToggleWatchLater = {},
                     onAddToPlaylist = {},
                     onShowComments = {},

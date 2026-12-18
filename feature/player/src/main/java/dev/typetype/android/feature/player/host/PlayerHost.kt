@@ -131,6 +131,13 @@ fun PlayerHost(
                 requestFullscreen(false)
             }
         }
+        // The picture-in-picture window is too short for the mini and expanded anchors to differ, so the motion layout
+        // could settle on either; the window must hold the expanded player alone, never the app around a mini player.
+        LaunchedEffect(isInPip) {
+            if (isInPip && state.videoUrl != null && state.target == PlayerHostTarget.Mini) {
+                controller.expand()
+            }
+        }
 
         content()
 
@@ -146,7 +153,7 @@ fun PlayerHost(
                 dragEnabled = !isInPip && !accessibleControls && !isFullscreen,
                 miniContentEnabled = !isInPip,
                 onTargetSettled = { target ->
-                    when (target) {
+                    if (!isInPip) when (target) {
                         PlayerHostTarget.Expanded -> {
                             if (controller.state.value.target != target) controller.expand()
                         }

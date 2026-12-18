@@ -23,7 +23,6 @@ import dev.typetype.android.core.ui.components.RequestIdRow
 @Composable
 internal fun SubscriptionsFeedStatusBar(
     isRefreshing: Boolean,
-    isServerRefreshing: Boolean,
     errorMessage: String?,
     requestId: String?,
     hasContent: Boolean,
@@ -32,7 +31,6 @@ internal fun SubscriptionsFeedStatusBar(
     when {
         errorMessage != null && hasContent -> FailureStatus(errorMessage, requestId, onRetry)
         isRefreshing && hasContent -> ProgressStatus(R.string.subscriptions_checking_updates)
-        isServerRefreshing && hasContent -> ProgressStatus(R.string.subscriptions_rebuilding)
     }
 }
 

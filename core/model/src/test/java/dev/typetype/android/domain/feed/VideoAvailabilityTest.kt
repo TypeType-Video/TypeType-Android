@@ -38,8 +38,17 @@ class VideoAvailabilityTest {
         )
         assertEquals(
             VideoBadgeStatus.Upcoming,
-            video(null, isLiveContent = true).badgeStatusAt(NOW),
+            video(null, isLiveContent = true, durationSeconds = -1L).badgeStatusAt(NOW),
         )
+    }
+
+    @Test
+    fun `an ended live with its length is a replay`() {
+        assertEquals(
+            VideoBadgeStatus.Replay,
+            video(NOW - 60_000L, isLiveContent = true, durationSeconds = 2_902L).badgeStatusAt(NOW),
+        )
+        assertEquals(null, video(NOW - 60_000L).badgeStatusAt(NOW))
     }
 
     private fun video(
@@ -48,6 +57,7 @@ class VideoAvailabilityTest {
         isLive: Boolean = false,
         isPostLive: Boolean = false,
         isLiveContent: Boolean = false,
+        durationSeconds: Long = 60L,
     ) = Video(
         id = "video",
         url = "https://www.youtube.com/watch?v=video",
@@ -57,7 +67,7 @@ class VideoAvailabilityTest {
         uploaderUrl = "",
         uploaderAvatarUrl = "",
         uploaderVerified = false,
-        durationSeconds = 60L,
+        durationSeconds = durationSeconds,
         isLive = isLive,
         viewCount = 1L,
         uploadedAtMillis = publishedAtMillis ?: -1L,

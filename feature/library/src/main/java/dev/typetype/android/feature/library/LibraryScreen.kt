@@ -36,10 +36,32 @@ fun LibraryRoute(
     onOpenPublicPlaylist: (playlistUrl: String) -> Unit = {},
     onOpenChannel: (channelUrl: String) -> Unit = {},
     viewModel: LibraryViewModel = hiltViewModel(),
+    sectionsViewModel: LibrarySectionsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val sections by sectionsViewModel.sections.collectAsStateWithLifecycle()
+    var openedOnFirstSection by rememberSaveable { mutableStateOf(false) }
+    var editingSections by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(initialTab) {
         initialTab?.let { viewModel.onAction(LibraryAction.OnTabSelect(it)) }
+    }
+    LaunchedEffect(sections) {
+        val visible = sections?.visibleTabs() ?: return@LaunchedEffect
+        val target = if (openedOnFirstSection || initialTab != null) viewModel.state.value.selectedTab else visible.first()
+        openedOnFirstSection = true
+        viewModel.onAction(LibraryAction.OnTabSelect(target.takeIf { it in visible } ?: visible.first()))
+    }
+    if (editingSections) {
+        sections?.let { current ->
+            LibrarySectionsDialog(
+                sections = current,
+                onDismiss = { editingSections = false },
+                onSave = {
+                    sectionsViewModel.save(it)
+                    editingSections = false
+                },
+            )
+        }
     }
     LibraryScreen(
         state = state,
@@ -50,6 +72,8 @@ fun LibraryRoute(
         onOpenChannel = onOpenChannel,
         onAction = viewModel::onAction,
         onHistoryQueryChange = viewModel::updateHistoryQuery,
+        tabs = sections?.visibleTabs() ?: LibraryTab.entries,
+        onEditTabs = { editingSections = true },
     )
 }
 
@@ -63,6 +87,8 @@ fun LibraryScreen(
     onOpenChannel: (channelUrl: String) -> Unit,
     onAction: (LibraryAction) -> Unit,
     onHistoryQueryChange: (String, LibrarySortMode, HistoryDateRange?) -> Unit,
+    tabs: List<LibraryTab> = LibraryTab.entries,
+    onEditTabs: (() -> Unit)? = null,
 ) {
     var filter by rememberSaveable(state.selectedTab) { mutableStateOf("") }
     var sort by rememberSaveable(state.selectedTab) {
@@ -84,6 +110,8 @@ fun LibraryScreen(
         LibraryTabs(
             selectedTab = state.selectedTab,
             onTabSelect = { onAction(LibraryAction.OnTabSelect(it)) },
+            tabs = tabs,
+            onEditTabs = onEditTabs,
         )
 
         if (state.shouldShowInitialLoader()) {

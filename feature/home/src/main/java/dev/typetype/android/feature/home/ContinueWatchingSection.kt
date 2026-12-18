@@ -1,7 +1,9 @@
 package dev.typetype.android.feature.home
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +21,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -35,15 +41,21 @@ import coil3.compose.AsyncImage
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.branding.rememberVideoBranding
 import dev.typetype.android.core.ui.components.SectionHeader
+import dev.typetype.android.core.ui.components.VideoCardMenu
 import dev.typetype.android.core.ui.components.VideoDurationBadge
 import dev.typetype.android.core.ui.components.SkeletonImage
+import dev.typetype.android.core.ui.components.VideoMoreActionsButton
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
 import dev.typetype.android.core.url.buildImageUrl
+import dev.typetype.android.domain.actions.HiddenPlace
+import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.library.HistoryItem
+import dev.typetype.android.feature.menu.VideoMenuScope
 
 @Composable
 internal fun ContinueWatchingSection(
     items: List<HistoryItem>,
+    menuScope: VideoMenuScope,
     onPlayVideo: (String) -> Unit,
     onOpenChannel: (String) -> Unit,
     modifier: Modifier = Modifier,
@@ -66,6 +78,7 @@ internal fun ContinueWatchingSection(
                 ContinueWatchingCard(
                     item = item,
                     serverBaseUrl = serverBaseUrl,
+                    menuScope = menuScope,
                     onClick = { onPlayVideo(item.url) },
                     onOpenChannel = onOpenChannel,
                 )
@@ -74,10 +87,12 @@ internal fun ContinueWatchingSection(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ContinueWatchingCard(
     item: HistoryItem,
     serverBaseUrl: String?,
+    menuScope: VideoMenuScope,
     onClick: () -> Unit,
     onOpenChannel: (String) -> Unit,
 ) {
@@ -87,10 +102,11 @@ private fun ContinueWatchingCard(
         thumbnailUrl = item.thumbnailUrl,
         durationSeconds = item.durationSeconds,
     )
+    var menuVisible by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier
             .width(224.dp)
-            .clickable(onClick = onClick, role = Role.Button),
+            .combinedClickable(onClick = onClick, onLongClick = { menuVisible = true }, role = Role.Button),
     ) {
         Box(
             modifier = Modifier
@@ -115,13 +131,17 @@ private fun ContinueWatchingCard(
             )
         }
         Spacer(Modifier.height(8.dp))
-        Text(
-            text = branding.title,
-            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-            color = MaterialTheme.colorScheme.onSurface,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Row(verticalAlignment = Alignment.Top) {
+            Text(
+                text = branding.title,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            VideoMoreActionsButton(onClick = { menuVisible = true })
+        }
         Spacer(Modifier.height(5.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (item.channelAvatarUrl.isNotBlank()) {
@@ -159,6 +179,15 @@ private fun ContinueWatchingCard(
             )
         }
     }
+    if (menuVisible) {
+        val video = remember(item) { item.asVideo() }
+        VideoCardMenu(
+            onAction = { action -> menuScope.onAction(action, video) },
+            onDismiss = { menuVisible = false },
+            state = menuScope.stateFor(video, listedIn = HiddenPlace.Continue),
+            showOpenChannel = item.channelUrl.isNotBlank(),
+        )
+    }
 }
 
 @Composable
@@ -189,3 +218,20 @@ private fun WatchProgressBar(
         )
     }
 }
+
+private fun HistoryItem.asVideo() = Video(
+    id = id,
+    url = url,
+    title = title,
+    thumbnailUrl = thumbnailUrl,
+    uploaderName = channelName,
+    uploaderUrl = channelUrl,
+    uploaderAvatarUrl = channelAvatarUrl,
+    uploaderVerified = false,
+    durationSeconds = durationSeconds,
+    isLive = false,
+    viewCount = 0L,
+    uploadedAtMillis = 0L,
+    isShortFormContent = false,
+    shortDescription = null,
+)
