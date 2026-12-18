@@ -33,6 +33,22 @@ internal fun List<LibrarySection>.visibleTabs(): List<LibraryTab> = filter { it.
 internal fun List<LibrarySection>.toSettings(): List<LibrarySectionSetting> =
     map { LibrarySectionSetting(it.tab.layoutId, it.visible) }
 
+/** Puts back the saved sections this app does not have, such as the iOS downloads, each after the one it followed. */
+internal fun List<LibrarySectionSetting>.withSectionsOfOtherApps(
+    saved: List<LibrarySectionSetting>,
+): List<LibrarySectionSetting> {
+    val own = LibraryTab.entries.mapTo(HashSet()) { it.layoutId }
+    val merged = toMutableList()
+    val previous = saved.distinctBy { it.id }
+    previous.forEachIndexed { index, setting ->
+        if (setting.id !in own) {
+            val before = previous.getOrNull(index - 1)?.id
+            merged.add(merged.indexOfFirst { it.id == before } + 1, setting)
+        }
+    }
+    return merged
+}
+
 internal fun List<LibrarySection>.moved(from: Int, to: Int): List<LibrarySection> {
     if (to !in indices || from == to) return this
     return toMutableList().apply { add(to, removeAt(from)) }
