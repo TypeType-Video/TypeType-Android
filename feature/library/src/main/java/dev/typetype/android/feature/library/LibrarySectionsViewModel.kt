@@ -7,6 +7,7 @@ import dev.typetype.android.domain.library.LibraryLayoutRepository
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -24,6 +25,8 @@ class LibrarySectionsViewModel @Inject constructor(
     }
 
     fun save(sections: List<LibrarySection>) {
-        viewModelScope.launch { repository.save(sections.toSettings()) }
+        viewModelScope.launch {
+            repository.save(sections.toSettings().withSectionsOfOtherApps(repository.observe().first()))
+        }
     }
 }
