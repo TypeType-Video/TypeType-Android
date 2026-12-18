@@ -37,6 +37,7 @@ data class HistoryEntity(
     val durationSeconds: Long,
     val progressSeconds: Long,
     val watchedAtMillis: Long,
+    @ColumnInfo(defaultValue = "0") val hiddenFromContinue: Boolean = false,
 ) {
     fun toDomain(): HistoryItem = HistoryItem(
         id = id,

@@ -97,6 +97,7 @@ internal fun PushNotificationsScreen(
                 },
             )
             ChannelsRow(onClick = onOpenChannels)
+            TwitchLiveAlertsSection()
             StatusRow(label = stringResource(statusLabel(state.status)))
             var hasDistributor by remember { mutableStateOf(UnifiedPush.getDistributors(context).isNotEmpty()) }
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {

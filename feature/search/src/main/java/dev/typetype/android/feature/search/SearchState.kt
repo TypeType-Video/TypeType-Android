@@ -30,3 +30,18 @@ data class SearchState(
     val isLoadingMore: Boolean = false,
     val loadMoreError: Boolean = false,
 )
+
+internal fun SearchState.withoutSearch(): SearchState = copy(
+    query = "",
+    results = emptyList(),
+    channels = emptyList(),
+    playlists = emptyList(),
+    suggestions = emptyList(),
+    hasSearched = false,
+    errorMessage = null,
+    errorRequestId = null,
+    searchSuggestion = null,
+    isCorrectedSearch = false,
+    nextPage = null,
+    loadMoreError = false,
+)

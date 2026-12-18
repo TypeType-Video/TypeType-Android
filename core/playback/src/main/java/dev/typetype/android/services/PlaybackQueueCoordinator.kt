@@ -7,6 +7,7 @@ import dev.typetype.android.data.account.ActiveAccountScope
 import dev.typetype.android.domain.playback.PlaybackQueueEntry
 import dev.typetype.android.domain.playback.PlaybackQueueController
 import dev.typetype.android.domain.playback.PlaybackQueueMutationResult
+import dev.typetype.android.domain.playback.PlaybackQueueRequest
 import dev.typetype.android.domain.playback.PlaybackQueueSnapshot
 import dev.typetype.android.domain.playback.PlaybackQueueState
 import dev.typetype.android.domain.playback.PlaybackRepeatMode
@@ -14,6 +15,7 @@ import dev.typetype.android.domain.playback.enqueueEntry
 import dev.typetype.android.domain.playback.moveEntryNext
 import dev.typetype.android.domain.playback.removeEntry
 import dev.typetype.android.domain.playback.shuffleUpcoming
+import dev.typetype.android.domain.playback.toQueueState
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
@@ -57,6 +59,7 @@ class PlaybackQueueCoordinator @Inject internal constructor(
         resolvedAtMillis = { resolvedNextAtMillis },
         prepareNext = ::prepareNext,
     )
+    private val pager = PlaybackQueuePager(scope, state, ::editQueue)
 
     init {
         scope.launch {
@@ -88,20 +91,15 @@ class PlaybackQueueCoordinator @Inject internal constructor(
         autoplayController.updatePlaybackContext(Player.STATE_IDLE, false, null, null)
     }
 
-    override fun start(title: String, entries: List<PlaybackQueueEntry>, shuffle: Boolean) {
-        val distinct = entries.filter { it.videoUrl.isNotBlank() }.distinctBy { it.videoUrl }
-        val ordered = if (shuffle) distinct.shuffled() else distinct
-        if (ordered.isEmpty()) return
+    override fun start(request: PlaybackQueueRequest) {
+        val started = request.toQueueState() ?: return
         invalidatePreparation()
         player?.run {
             stop()
             clearMediaItems()
         }
-        mutableState.value = PlaybackQueueState(
-            title = title,
-            entries = ordered,
-            currentIndex = 0,
-        )
+        pager.reset(request.more, request.shuffle)
+        mutableState.value = started
         player?.applyQueueRepeatMode(mutableState.value)
         autoplayController.updateFrom(player, mutableState.value)
         captureOwnerAndPersist(generation)
@@ -109,6 +107,7 @@ class PlaybackQueueCoordinator @Inject internal constructor(
 
     override fun restore(snapshot: PlaybackQueueSnapshot) {
         invalidatePreparation()
+        pager.reset(null, shuffle = false)
         ownerStore.restore(snapshot)
         mutableState.value = snapshot.toState()
         player?.applyQueueRepeatMode(mutableState.value)

@@ -59,26 +59,20 @@ class GitHubAppUpdateRepository @Inject constructor(
         onProgress: (downloadedBytes: Long, totalBytes: Long) -> Unit,
     ): File = downloader.download(release, onProgress)
 
-    private suspend fun fetchRelease(channel: AppUpdateChannel): GitHubReleaseDto {
-        val path = when (channel) {
-            AppUpdateChannel.F_DROID -> throw AppUpdateFailure(AppUpdateFailureReason.INVALID_RELEASE)
-            AppUpdateChannel.GITHUB_STABLE -> "/releases/latest"
-            AppUpdateChannel.GITHUB_BETA -> "/releases?per_page=100"
-        }
-        val responseText = fetchText("$apiBaseUrl$path", MAX_RELEASE_RESPONSE_BYTES)
-        return try {
-            val releases = if (channel == AppUpdateChannel.GITHUB_STABLE) {
-                listOf(json.decodeFromString<GitHubReleaseDto>(responseText))
-            } else {
-                json.decodeFromString<List<GitHubReleaseDto>>(responseText)
-            }
+    private suspend fun fetchRelease(channel: AppUpdateChannel): GitHubReleaseDto = when (channel) {
+        AppUpdateChannel.F_DROID -> throw AppUpdateFailure(AppUpdateFailureReason.INVALID_RELEASE)
+        AppUpdateChannel.GITHUB_STABLE ->
+            GitHubReleaseParser.selectRelease(channel, listOf(decodeJson(fetchReleases("/releases/latest"))))
+        AppUpdateChannel.GITHUB_BETA -> {
+            val newest = decodeJson<List<GitHubReleaseDto>>(fetchReleases("/releases?per_page=$NEWEST_RELEASES"))
+            val releases = newest.takeIf { page -> page.any { it.prerelease && !it.draft } }
+                ?: decodeJson(fetchReleases("/releases?per_page=$ALL_RELEASES"))
             GitHubReleaseParser.selectRelease(channel, releases)
-        } catch (failure: AppUpdateFailure) {
-            throw failure
-        } catch (failure: SerializationException) {
-            throw AppUpdateFailure(AppUpdateFailureReason.INVALID_RELEASE, failure)
         }
     }
+
+    private suspend fun fetchReleases(path: String): String =
+        fetchText("$apiBaseUrl$path", MAX_RELEASE_RESPONSE_BYTES)
 
     private suspend fun fetchChecksum(url: String, apkName: String): String {
         val checksumText = fetchText(url, MAX_CHECKSUM_BYTES).trim()
@@ -145,6 +139,9 @@ class GitHubAppUpdateRepository @Inject constructor(
     private companion object {
         const val API_BASE = "https://api.github.com/repos/TypeType-Video/TypeType-Android"
         const val GITHUB_API_VERSION = "2022-11-28"
+        // The whole list weighs eight times more than its newest entries.
+        const val NEWEST_RELEASES = 10
+        const val ALL_RELEASES = 100
         const val MAX_RELEASE_RESPONSE_BYTES = 2L * 1024 * 1024
         const val MAX_MANIFEST_BYTES = 32L * 1024
         const val MAX_CHECKSUM_BYTES = 4L * 1024

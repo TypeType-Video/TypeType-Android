@@ -11,22 +11,23 @@ import androidx.core.net.toUri
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.typetype.android.domain.appupdate.AppUpdateFailure
 import dev.typetype.android.domain.appupdate.AppUpdateFailureReason
+import dev.typetype.android.domain.appupdate.AppUpdateInstaller
 import dev.typetype.android.domain.appupdate.AppUpdateRelease
 import java.io.File
 import java.security.MessageDigest
 import javax.inject.Inject
 import javax.inject.Singleton
-
-sealed interface AppUpdateInstallLaunch {
-    data object InstallerOpened : AppUpdateInstallLaunch
-    data object PermissionRequested : AppUpdateInstallLaunch
-}
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Singleton
 class AndroidAppUpdateInstaller @Inject constructor(
     @ApplicationContext private val context: Context,
-) {
-    fun validate(file: File, release: AppUpdateRelease) {
+) : AppUpdateInstaller {
+    override val canReplaceThisApp: Boolean
+        get() = context.packageName == EXPECTED_PACKAGE_NAME
+
+    override suspend fun validate(file: File, release: AppUpdateRelease) = withContext(Dispatchers.IO) {
         if (!file.isFile || file.length() != release.apkSizeBytes || file.length() < APK_HEADER_SIZE) {
             throw AppUpdateFailure(AppUpdateFailureReason.INVALID_PACKAGE)
         }
@@ -53,14 +54,18 @@ class AndroidAppUpdateInstaller @Inject constructor(
         }
     }
 
-    fun launch(file: File): AppUpdateInstallLaunch {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && !context.packageManager.canRequestPackageInstalls()) {
-            context.startActivity(
-                Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-            )
-            return AppUpdateInstallLaunch.PermissionRequested
-        }
+    override fun isAllowed(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls()
+
+    override fun askPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        context.startActivity(
+            Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, "package:${context.packageName}".toUri())
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+
+    override fun open(file: File) {
         val apkUri = FileProvider.getUriForFile(
             context,
             context.packageName + ".updates",
@@ -70,7 +75,6 @@ class AndroidAppUpdateInstaller @Inject constructor(
             .setDataAndType(apkUri, APK_MIME_TYPE)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
-        return AppUpdateInstallLaunch.InstallerOpened
     }
 
     private fun packageInfoFlags(): Int =

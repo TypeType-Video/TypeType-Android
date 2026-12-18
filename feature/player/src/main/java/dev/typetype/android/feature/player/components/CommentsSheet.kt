@@ -42,6 +42,7 @@ fun CommentsSheet(
     val replies = rememberCommentRepliesController(videoUrl, commentsRepository::loadReplies)
     val search = rememberCommentSearchController(videoUrl, commentsRepository::searchComments)
     val voiceReplyPlayback = rememberVoiceReplyPlayback(commentsRepository::loadVoiceReplyAudio)
+    val translations = rememberCommentTranslations(videoUrl, commentsRepository::translate)
     val onUrlClick: (String) -> Unit = { url ->
         val timestamp = sameVideoTimestampMillis(url, videoUrl)
         if (timestamp != null) onTimestampClick(timestamp) else pendingUrl = url
@@ -52,7 +53,10 @@ fun CommentsSheet(
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        CompositionLocalProvider(LocalVoiceReplyPlayback provides voiceReplyPlayback) {
+        CompositionLocalProvider(
+            LocalVoiceReplyPlayback provides voiceReplyPlayback,
+            LocalCommentTranslations provides translations,
+        ) {
             Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.7f)) {
                 CommentsHeader(search = search)
                 if (search.state.query.isEmpty()) {

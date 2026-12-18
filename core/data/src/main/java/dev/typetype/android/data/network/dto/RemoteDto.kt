@@ -25,4 +25,14 @@ data class RemoteCommandBody(
     val key: String? = null,
     val text: String? = null,
     val name: String? = null,
+    val video: RemoteQueuedVideoBody? = null,
+)
+
+@Serializable
+data class RemoteQueuedVideoBody(
+    val url: String,
+    val title: String,
+    val channel: String,
+    val thumbnail: String,
+    val durationSeconds: Long,
 )

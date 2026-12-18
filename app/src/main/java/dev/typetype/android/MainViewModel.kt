@@ -9,11 +9,14 @@ import dev.typetype.android.data.account.ActiveAccountScope
 import dev.typetype.android.data.network.AccessTokenStore
 import dev.typetype.android.data.preferences.StartupLandingStore
 import dev.typetype.android.domain.actions.VideoActionsRepository
+import dev.typetype.android.domain.actions.VideoMarksRepository
 import dev.typetype.android.domain.auth.AuthRepository
 import dev.typetype.android.domain.auth.SessionStatus
 import dev.typetype.android.domain.diagnostics.CrashReport
 import dev.typetype.android.domain.diagnostics.CrashReportRepository
 import dev.typetype.android.domain.library.LibraryRepository
+import dev.typetype.android.domain.navigation.LinkResolver
+import dev.typetype.android.domain.navigation.LinkTarget
 import dev.typetype.android.domain.navigation.PendingVideoRequest
 import dev.typetype.android.domain.playback.PlaybackQueueRepository
 import dev.typetype.android.domain.playback.PlaybackQueueSnapshot
@@ -52,6 +55,8 @@ data class MainState(
 sealed interface MainEvent {
     data object NavigateToWelcome : MainEvent
     data class NavigateToLogin(val serverId: String) : MainEvent
+    data class OpenChannel(val url: String) : MainEvent
+    data class OpenPlaylist(val url: String) : MainEvent
 }
 
 @HiltViewModel
@@ -60,6 +65,7 @@ class MainViewModel @Inject constructor(
     private val tokenStore: AccessTokenStore,
     private val authRepository: AuthRepository,
     private val videoActionsRepository: VideoActionsRepository,
+    private val videoMarksRepository: VideoMarksRepository,
     private val userSettingsRepository: UserSettingsRepository,
     private val profileRepository: ProfileRepository,
     private val subscriptionsRepository: SubscriptionsRepository,
@@ -71,6 +77,7 @@ class MainViewModel @Inject constructor(
     private val playbackResumeRepository: PlaybackResumeRepository,
     private val playbackQueueRepository: PlaybackQueueRepository,
     private val crashReportRepository: CrashReportRepository,
+    private val linkResolver: LinkResolver,
     val playerHostController: PlayerHostController,
     preferencesRepository: PreferencesRepository,
 ) : ViewModel() {
@@ -179,9 +186,11 @@ class MainViewModel @Inject constructor(
             if (externalUrl == null) {
                 playbackRestore?.let(::applyPlaybackRestore)
             } else {
-                playerHostController.openVideo(externalUrl)
+                openLink(externalUrl)
             }
             launch { videoActionsRepository.refreshBlocked() }
+            launch { videoMarksRepository.refresh() }
+            launch { libraryRepository.refreshFavorites() }
             if (initialSettings == null) launch { userSettingsRepository.refresh() }
             launch { profileRepository.refresh() }
             launch { subscriptionsRepository.refresh() }
@@ -227,6 +236,8 @@ class MainViewModel @Inject constructor(
         playerHostController.hide()
         viewModelScope.launch {
             launch { videoActionsRepository.refreshBlocked() }
+            launch { videoMarksRepository.refresh() }
+            launch { libraryRepository.refreshFavorites() }
             launch { userSettingsRepository.refresh() }
             launch { profileRepository.refresh() }
             launch { subscriptionsRepository.refresh() }
@@ -238,8 +249,19 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun openExternalVideo(url: String) {
-        pendingVideoRequest.submit(url)?.let(playerHostController::openVideo)
+    fun openExternalLink(link: String) {
+        pendingVideoRequest.submit(link)?.let(::openLink)
+    }
+
+    private fun openLink(link: String) {
+        viewModelScope.launch {
+            when (val target = linkResolver.resolve(link)) {
+                is LinkTarget.Channel -> eventsChannel.send(MainEvent.OpenChannel(target.url))
+                is LinkTarget.Playlist -> eventsChannel.send(MainEvent.OpenPlaylist(target.url))
+                is LinkTarget.Video -> playerHostController.openVideo(target.url)
+                else -> playerHostController.openVideo(link)
+            }
+        }
     }
 
     fun closePlayback() {
@@ -257,7 +279,7 @@ class MainViewModel @Inject constructor(
         val playbackRestore = settings?.let { loadPlaybackRestore(it) }
         val externalUrl = pendingVideoRequest.setReady(true)
         when {
-            externalUrl != null -> playerHostController.openVideo(externalUrl)
+            externalUrl != null -> openLink(externalUrl)
             pendingVideoRequest.isCurrent(restoreRevision) -> {
                 playbackRestore?.let(::applyPlaybackRestore)
             }

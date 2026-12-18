@@ -8,7 +8,9 @@ import dev.typetype.android.data.diagnostics.PushDiagnosticRecorder
 import dev.typetype.android.domain.notifications.NotificationsRepository
 import dev.typetype.android.domain.push.PushRepository
 import dev.typetype.android.services.push.NotificationPostResult
+import dev.typetype.android.services.push.LiveAlert
 import dev.typetype.android.services.push.PushNotifier
+import dev.typetype.android.services.push.TwitchLiveNotifier
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
@@ -23,6 +25,7 @@ class LocalNotificationPoller @Inject constructor(
     private val pushRepository: PushRepository,
     private val seenStore: LocalNotificationSeenStore,
     private val notifier: PushNotifier,
+    private val twitchLiveNotifier: TwitchLiveNotifier,
     private val pushDiagnostics: PushDiagnosticRecorder,
 ) {
     suspend fun poll(): Result<Int> = try {
@@ -53,14 +56,16 @@ class LocalNotificationPoller @Inject constructor(
         val prepared = if (decision.notified.size > MAX_SEPARATE_ALERTS) {
             null
         } else {
-            decision.notified.map { item -> notifier.prepareSubscription(scope, item) }
+            decision.notified.filterNot { it.isTwitchLive }.map { item -> notifier.prepareSubscription(scope, item) }
         }
         return withContext(NonCancellable) {
             val outcomes = if (prepared == null) {
                 val result = notifier.notifySummary(decision.notified)
                 decision.notified.map { item -> item to result }
             } else {
-                prepared.map { alert -> alert.item to notifier.postSubscription(alert) }
+                decision.notified.filter { it.isTwitchLive }.map { item ->
+                    item to twitchLiveNotifier.notify(scope, LiveAlert.of(item), fromPush = false)
+                } + prepared.map { alert -> alert.item to notifier.postSubscription(alert) }
             }
             val unpostedKeys = outcomes
                 .filter { (_, result) -> result != NotificationPostResult.Posted }

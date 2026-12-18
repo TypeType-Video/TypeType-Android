@@ -78,7 +78,12 @@ internal fun HomeContent(
     onLoadMore: () -> Unit,
     onAction: (HomeAction) -> Unit = {},
 ) {
-    val recommender = state.recommender
+    val keptInContinue = if (state.hideContinueWatching) {
+        emptySet()
+    } else {
+        state.videos.filterNot(menuScope::isHiddenFromContinue).mapTo(mutableSetOf()) { it.url }
+    }
+    val recommender = state.recommender.withContinueRow(keptInContinue)
     val visibleVideos = state.videos.filterNot(menuScope::isHidden)
     menuScope.TrackProgress(visibleVideos)
     val continueWatching = if (state.hideContinueWatching || recommender.hasContinueRow()) {
@@ -87,6 +92,7 @@ internal fun HomeContent(
         state.continueWatching
     }
     val showRecommendations = !state.hideHomeRecommendations
+    val preparing = showRecommendations && recommender.preparing
     when {
         state.isLoading && state.videos.isEmpty() && continueWatching.isEmpty() -> VideoGridSkeleton()
         state.errorMessage != null && state.videos.isEmpty() && continueWatching.isEmpty() -> AnimatedError(
@@ -94,7 +100,7 @@ internal fun HomeContent(
             requestId = state.errorRequestId,
             onRetry = onRetry,
         )
-        continueWatching.isEmpty() && (!showRecommendations || visibleVideos.isEmpty()) -> HomeEmptyState(menuScope.familyListOnly)
+        continueWatching.isEmpty() && !preparing && (!showRecommendations || visibleVideos.isEmpty()) -> HomeEmptyState(menuScope.familyListOnly)
         else -> PullToRefreshBox(
             isRefreshing = state.isLoading,
             onRefresh = onRetry,
@@ -119,12 +125,13 @@ internal fun HomeContent(
                     item(key = "continue-watching", span = { GridItemSpan(maxLineSpan) }) {
                         ContinueWatchingSection(
                             items = continueWatching,
+                            menuScope = menuScope,
                             onPlayVideo = onPlayVideo,
                             onOpenChannel = onOpenChannel,
                         )
                     }
                 }
-                if (showRecommendations && recommender.preparing) {
+                if (preparing) {
                     item(key = "home-preparing", span = { GridItemSpan(maxLineSpan) }) { HomePreparingBanner() }
                 }
                 if (showRecommendations && recommender.personalized && state.feedKind == HomeFeedKind.Recommended) {
@@ -165,7 +172,7 @@ internal fun HomeContent(
                             modifier = Modifier.padding(horizontal = 4.dp),
                         )
                     }
-                    if (state.isLoading && visibleVideos.isEmpty()) {
+                    if ((state.isLoading || preparing) && visibleVideos.isEmpty()) {
                         items(HOME_SKELETON_SLOTS, key = { "home-skeleton-$it" }) {
                             VideoCardSkeleton()
                         }

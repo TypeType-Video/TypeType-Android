@@ -4,8 +4,6 @@
     <string name="video_watching_short">%1$s spectateurs</string>
     <string name="video_premieres_at">Première %1$s</string>
     <string name="video_views_hidden_by_provider">Vues masquées par le service</string>
-    <string name="video_menu_add_to_favorites">Ajouter aux favoris</string>
-    <string name="video_menu_remove_from_favorites">Retirer des favoris</string>
     <string name="video_menu_add_to_watch_later">Ajouter à « À regarder plus tard »</string>
     <string name="video_menu_remove_from_watch_later">Retirer de « À regarder plus tard »</string>
     <string name="video_menu_add_to_playlist">Ajouter à une playlist</string>
@@ -15,6 +13,8 @@
     <string name="video_menu_share">Partager</string>
     <string name="video_menu_open_channel">Ouvrir la chaîne</string>
     <string name="video_menu_block_video">Bloquer la vidéo</string>
+    <string name="video_menu_hide_from_continue">Retirer de « Reprendre la lecture »</string>
+    <string name="video_menu_hide_from_subscriptions">Masquer des abonnements</string>
     <string name="video_menu_block_channel">Bloquer la chaîne</string>
     <string name="video_menu_share_chooser">Partager via</string>
     <string name="video_menu_share_typetype">Partager le lien TypeType</string>
@@ -54,6 +54,11 @@
     <string name="comments_load_more_replies">Charger plus de réponses</string>
     <string name="comments_image">Image dans le commentaire</string>
     <string name="comments_gif">GIF dans le commentaire</string>
+    <string name="comments_see_original">Voir l\'original (traduit par Google)</string>
+    <string name="comments_translate">Traduire</string>
+    <string name="comments_translate_failed">Traduction impossible, réessayer</string>
+    <string name="comments_translate_same">Déjà dans votre langue</string>
+    <string name="comments_translating">Traduction…</string>
     <string name="comments_voice_reply">Réponse vocale</string>
     <string name="comments_voice_reply_play">Lire la réponse vocale</string>
     <string name="comments_voice_reply_pause">Mettre en pause la réponse vocale</string>
@@ -196,8 +201,25 @@
     <string name="search_submit">Rechercher</string>
     <string name="subscriptions_failed">Impossible de charger les abonnements</string>
     <string name="subscriptions_checking_updates">Recherche de nouvelles vidéos</string>
-    <string name="subscriptions_rebuilding">Mise à jour des abonnements en arrière-plan</string>
+    <plurals name="subscriptions_new_videos">
+        <item quantity="one">%1$d nouvelle vidéo</item>
+        <item quantity="many">%1$d nouvelles vidéos</item>
+        <item quantity="other">%1$d nouvelles vidéos</item>
+    </plurals>
     <string name="subscriptions_preparing">Préparation des abonnements</string>
+    <plurals name="subscriptions_wait_title">
+        <item quantity="one">On va chercher les vidéos de votre %1$d chaîne</item>
+        <item quantity="many">On va chercher les vidéos de vos %1$d chaînes</item>
+        <item quantity="other">On va chercher les vidéos de vos %1$d chaînes</item>
+    </plurals>
+    <plurals name="subscriptions_wait_seconds">
+        <item quantity="one">Encore %1$d seconde environ. Vous pouvez quitter cette page, ça continue.</item>
+        <item quantity="many">Encore %1$d secondes environ. Vous pouvez quitter cette page, ça continue.</item>
+        <item quantity="other">Encore %1$d secondes environ. Vous pouvez quitter cette page, ça continue.</item>
+    </plurals>
+    <string name="subscriptions_wait_almost">On y est presque.</string>
+    <string name="subscriptions_wait_refused_title">YouTube nous fait patienter</string>
+    <string name="subscriptions_wait_refused">On réessaie tout seul. Vous pouvez quitter cette page, vos vidéos seront ici.</string>
     <string name="subscriptions_empty_title">Vos abonnements apparaîtront ici</string>
     <string name="subscriptions_empty_description">Abonnez-vous à des chaînes pour avoir un fil de leurs dernières vidéos.</string>
     <string name="subscriptions_title">Abonnements</string>
@@ -217,6 +239,9 @@
     <string name="subscription_groups_name">Nom du groupe</string>
     <string name="subscription_groups_save">Enregistrer</string>
     <string name="subscription_groups_rename">Renommer %1$s</string>
+    <string name="subscription_groups_hide_from_all">Masquer %1$s de Toutes</string>
+    <string name="subscription_groups_show_in_all">Afficher %1$s dans Toutes</string>
+    <string name="subscription_groups_hidden_from_all">Masqué de Toutes</string>
     <string name="subscription_groups_delete">Supprimer %1$s</string>
     <string name="subscription_groups_delete_message">Les chaînes restent suivies ; seul le groupe est supprimé.</string>
     <string name="subscription_groups_delete_confirm">Supprimer</string>
@@ -234,11 +259,11 @@
     <string name="library_last_synced">Mise à jour %1$s</string>
     <string name="library_changes_sync_failed">Certaines modifications de la bibliothèque n\'ont pas pu être synchronisées.</string>
     <string name="library_tab_history">Historique</string>
-    <string name="library_tab_favorites">Favoris</string>
+    <string name="library_tab_favorites">Vidéos aimées</string>
     <string name="library_tab_watch_later">À regarder plus tard</string>
     <string name="library_tab_playlists">Playlists</string>
     <string name="library_tab_saved_playlists">Enregistrées</string>
-    <string name="library_empty_favorites">Pas encore de favoris</string>
+    <string name="library_empty_favorites">Pas encore de vidéos aimées</string>
     <string name="library_empty_watch_later">Rien dans « À regarder plus tard »</string>
     <string name="library_empty_history">Pas encore d\'historique</string>
     <string name="library_history_today">Aujourd\'hui</string>

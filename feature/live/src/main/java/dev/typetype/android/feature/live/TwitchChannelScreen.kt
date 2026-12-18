@@ -12,7 +12,12 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.NotificationsActive
+import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.SecondaryTabRow
@@ -38,7 +43,15 @@ import dev.typetype.android.domain.twitch.TwitchChannel
 @Composable
 fun TwitchChannelRouteScreen(viewModel: TwitchChannelViewModel, onPlayVideo: (String) -> Unit) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    TwitchChannelContent(state, onPlayVideo, viewModel::select, viewModel::retry, viewModel::loadMore, viewModel::toggleFollow)
+    TwitchChannelContent(
+        state,
+        onPlayVideo,
+        viewModel::select,
+        viewModel::retry,
+        viewModel::loadMore,
+        viewModel::toggleFollow,
+        viewModel::toggleLiveAlerts,
+    )
 }
 
 @Composable
@@ -49,6 +62,7 @@ internal fun TwitchChannelContent(
     onRetry: () -> Unit,
     onLoadMore: () -> Unit,
     onToggleFollow: () -> Unit = {},
+    onToggleLiveAlerts: () -> Unit = {},
 ) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 280.dp),
@@ -59,7 +73,7 @@ internal fun TwitchChannelContent(
     ) {
         // Always present, so the header arriving after the videos does not push the grid out of view.
         item(key = "channel-header", span = { GridItemSpan(maxLineSpan) }) {
-            state.channel?.let { ChannelHeader(it, state, onToggleFollow) } ?: Spacer(Modifier.height(HEADER_HEIGHT))
+            state.channel?.let { ChannelHeader(it, state, onToggleFollow, onToggleLiveAlerts) } ?: Spacer(Modifier.height(HEADER_HEIGHT))
         }
         item(key = "channel-tabs", span = { GridItemSpan(maxLineSpan) }) {
             SecondaryTabRow(selectedTabIndex = state.tab.ordinal) {
@@ -88,7 +102,12 @@ internal fun TwitchChannelContent(
 }
 
 @Composable
-private fun ChannelHeader(channel: TwitchChannel, state: TwitchChannelState, onToggleFollow: () -> Unit) {
+private fun ChannelHeader(
+    channel: TwitchChannel,
+    state: TwitchChannelState,
+    onToggleFollow: () -> Unit,
+    onToggleLiveAlerts: () -> Unit,
+) {
     Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
         ProfileAvatar(imageUrl = channel.avatarUrl, fallbackLetter = channel.displayName.take(1), contentDescription = null, modifier = Modifier.size(64.dp))
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -102,10 +121,24 @@ private fun ChannelHeader(channel: TwitchChannel, state: TwitchChannelState, onT
                 Text(channel.description, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
             if (state.followable) {
-                val label = stringResource(if (state.following) R.string.twitch_channel_following else R.string.twitch_channel_follow)
-                if (state.following) OutlinedButton(onClick = onToggleFollow) { Text(label) } else Button(onClick = onToggleFollow) { Text(label) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    val label = stringResource(if (state.following) R.string.twitch_channel_following else R.string.twitch_channel_follow)
+                    if (state.following) OutlinedButton(onClick = onToggleFollow) { Text(label) } else Button(onClick = onToggleFollow) { Text(label) }
+                    val alerts = state.liveAlerts
+                    if (state.following && alerts != null) LiveAlertsBell(alerts, onToggleLiveAlerts)
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun LiveAlertsBell(on: Boolean, onToggle: () -> Unit) {
+    IconButton(onClick = onToggle) {
+        Icon(
+            imageVector = if (on) Icons.Filled.NotificationsActive else Icons.Filled.NotificationsOff,
+            contentDescription = stringResource(if (on) R.string.twitch_live_bell_off else R.string.twitch_live_bell_on),
+        )
     }
 }
 

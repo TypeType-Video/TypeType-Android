@@ -32,7 +32,7 @@ fun VideoMenuHandlerViewModel.removeFavoriteUrl(videoUrl: String) {
     viewModelScope.launch {
         emitResult(
             libraryRepository.removeFavorite(videoUrl),
-            R.string.snackbar_removed_from_favorites,
+            R.string.snackbar_unliked,
         )
     }
 }

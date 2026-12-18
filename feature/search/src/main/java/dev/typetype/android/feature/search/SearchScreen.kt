@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AnimatedError
 import dev.typetype.android.core.ui.components.VideoGridSkeleton
+import dev.typetype.android.domain.navigation.LinkTarget
 
 @Composable
 fun SearchRoute(
@@ -62,6 +63,16 @@ fun SearchRoute(
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) {
+        viewModel.links.collect { target ->
+            when (target) {
+                is LinkTarget.Video -> onPlayVideo(target.url)
+                is LinkTarget.Channel -> onOpenChannel(target.url)
+                is LinkTarget.Playlist -> onOpenPlaylist(target.url)
+                is LinkTarget.ShortLink -> Unit
+            }
+        }
+    }
     SearchScreen(
         state = state,
         onNavigateBack = onNavigateBack,

@@ -34,7 +34,7 @@ class VideoMenuScopeProgressTest {
         blockedChannelUrls = emptySet(),
         blockedKeywords = emptySet(),
         positions = positions,
-        favorites = emptySet(),
+        liked = emptySet(),
         watchLater = emptySet(),
         onAction = { _, _ -> },
     )

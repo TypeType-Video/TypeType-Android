@@ -4,10 +4,12 @@ import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import dev.typetype.android.data.appupdate.AndroidAppUpdateInstaller
 import dev.typetype.android.data.appupdate.AppUpdateDownloader
 import dev.typetype.android.data.appupdate.DataStoreAppUpdateSettingsRepository
 import dev.typetype.android.data.appupdate.GitHubAppUpdateRepository
 import dev.typetype.android.domain.appupdate.AppUpdateFileDownloader
+import dev.typetype.android.domain.appupdate.AppUpdateInstaller
 import dev.typetype.android.domain.appupdate.AppUpdateRepository
 import dev.typetype.android.domain.appupdate.AppUpdateSettingsRepository
 import javax.inject.Singleton
@@ -18,6 +20,10 @@ abstract class AppUpdateModule {
     @Binds
     @Singleton
     abstract fun bindAppUpdateFileDownloader(impl: AppUpdateDownloader): AppUpdateFileDownloader
+
+    @Binds
+    @Singleton
+    abstract fun bindAppUpdateInstaller(impl: AndroidAppUpdateInstaller): AppUpdateInstaller
 
     @Binds
     @Singleton

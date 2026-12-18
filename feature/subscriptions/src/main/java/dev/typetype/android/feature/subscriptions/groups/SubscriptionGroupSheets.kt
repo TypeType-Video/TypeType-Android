@@ -10,6 +10,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Visibility
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
@@ -54,13 +56,25 @@ internal fun ManageGroupsSheet(viewModel: SubscriptionGroupsViewModel, onDismiss
                     Column(modifier = Modifier.weight(1f)) {
                         Text(group.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
                         Text(
-                            text = pluralStringResource(
-                                R.plurals.subscription_groups_channel_count,
-                                group.channelCount,
-                                group.channelCount,
-                            ),
+                            text = listOfNotNull(
+                                pluralStringResource(
+                                    R.plurals.subscription_groups_channel_count,
+                                    group.channelCount,
+                                    group.channelCount,
+                                ),
+                                stringResource(R.string.subscription_groups_hidden_from_all).takeIf { group.hiddenFromAll },
+                            ).joinToString(" · "),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    IconButton(onClick = { viewModel.setHiddenFromAll(group.id, !group.hiddenFromAll) }, enabled = !state.busy) {
+                        Icon(
+                            if (group.hiddenFromAll) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility,
+                            stringResource(
+                                if (group.hiddenFromAll) R.string.subscription_groups_show_in_all else R.string.subscription_groups_hide_from_all,
+                                group.name,
+                            ),
                         )
                     }
                     IconButton(onClick = { renaming = group }, enabled = !state.busy) {

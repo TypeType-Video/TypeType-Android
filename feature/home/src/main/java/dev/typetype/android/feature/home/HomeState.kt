@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.home
 
+import dev.typetype.android.domain.feed.HomeRecommendationsPage
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.library.HistoryItem
 import dev.typetype.android.domain.preferences.HomeLayout
@@ -23,4 +24,25 @@ data class HomeState(
     val defaultService: Int = 0,
     val recommender: HomeRecommenderState = HomeRecommenderState(),
     val layout: HomeLayout = HomeLayout.Rows,
+)
+
+internal fun HomeState.showing(page: HomeRecommendationsPage): HomeState = copy(
+    isLoading = false,
+    feedKind = HomeFeedKind.Recommended,
+    videos = page.videos.distinctBy { video -> video.url },
+    nextCursor = page.nextCursor,
+    recommender = recommender.copy(rows = page.rows, algorithm = page.algorithm, preparing = false),
+)
+
+/** The page already on screen stays there until the new one is ready. */
+internal fun HomeState.awaitingPreparedPage(): HomeState = copy(
+    isLoading = false,
+    feedKind = HomeFeedKind.Recommended,
+    recommender = recommender.copy(preparing = true),
+)
+
+internal fun HomeState.withoutFeed(): HomeState = copy(
+    videos = emptyList(),
+    nextCursor = null,
+    recommender = recommender.copy(rows = emptyList(), algorithm = null, preparing = false),
 )

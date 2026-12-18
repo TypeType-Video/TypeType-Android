@@ -53,7 +53,8 @@ internal fun LoadedPlayer(
     resumeAtMillis: Long,
     initialPlayWhenReady: Boolean,
     playbackBindGeneration: Long,
-    isFavorited: Boolean,
+    isLiked: Boolean,
+    isDisliked: Boolean,
     isInWatchLater: Boolean,
     gestureConfig: PlayerGestureConfig,
     playbackBrightnessPercent: Int?,
@@ -161,7 +162,8 @@ internal fun LoadedPlayer(
     PlayerProgressEffects(
         controller = controller,
         activity = activity,
-        durationMillis = stream.durationSeconds * 1000L,
+        durationMillis = if (stream.holdsStartPosition) 0L else stream.durationSeconds * 1000L,
+        live = PlayerLive(stream.id, stream.liveRecording).takeIf { stream.isLive },
         audioOnlyAvailable = !stream.isLive && !stream.isLiveContent,
         pipSourceRect = pipSourceRect,
         onSaveProgress = { url, position -> onAction(PlayerAction.OnSaveProgress(url, position)) },
@@ -266,7 +268,7 @@ internal fun LoadedPlayer(
             },
             recommendations = { recommendationsModifier ->
                 PlayerRecommendations(
-                    stream, userSettings, onPlayVideo, onOpenChannel, onAction,
+                    stream, userSettings, onPlayVideo, onOpenChannel, onAction, playbackQueue.continuesWithRelated,
                     recommendationsModifier,
                 )
             },
@@ -279,7 +281,8 @@ internal fun LoadedPlayer(
                     player = controller,
                     userSettings = userSettings,
                     playbackQueue = playbackQueue,
-                    isFavorited = isFavorited,
+                    isLiked = isLiked,
+                    isDisliked = isDisliked,
                     isInWatchLater = isInWatchLater,
                     isSubscribed = isSubscribed,
                     subscriptionInFlight = subscriptionInFlight,

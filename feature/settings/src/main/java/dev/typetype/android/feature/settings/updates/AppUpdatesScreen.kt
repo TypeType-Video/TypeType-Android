@@ -10,11 +10,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.feature.settings.SettingsDetailTopBar
@@ -22,8 +22,9 @@ import dev.typetype.android.feature.settings.SettingsDetailTopBar
 @Composable
 fun AppUpdatesScreen(
     onNavigateBack: () -> Unit,
-    viewModel: AppUpdatesViewModel = hiltViewModel(),
+    viewModel: AppUpdatesViewModel,
 ) {
+    LaunchedEffect(viewModel) { viewModel.refresh() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize()) {
@@ -37,20 +38,16 @@ fun AppUpdatesScreen(
                         versionName = viewModel.versionName,
                         state = state,
                         onCheck = viewModel::check,
-                        onDownload = viewModel::download,
+                        onOpen = viewModel::openSheet,
                         onInstall = viewModel::install,
                     )
                 }
                 item(key = "channel") {
                     AppUpdateChannelGroup(
                         selected = state.channel,
-                        enabled = state.status != AppUpdateUiStatus.DOWNLOADING,
+                        enabled = !state.status.isDownloading(),
                         onSelect = viewModel::selectChannel,
                     )
-                }
-                val release = state.release
-                if (release != null && state.status.showsReleaseNotes() && release.releaseNotes.isNotBlank()) {
-                    item(key = "notes") { ReleaseNotesCard(release) }
                 }
                 item(key = "note") {
                     Text(
@@ -64,6 +61,3 @@ fun AppUpdatesScreen(
         }
     }
 }
-
-private fun AppUpdateUiStatus.showsReleaseNotes(): Boolean =
-    this != AppUpdateUiStatus.NEWER_BUILD_INSTALLED && this != AppUpdateUiStatus.UP_TO_DATE

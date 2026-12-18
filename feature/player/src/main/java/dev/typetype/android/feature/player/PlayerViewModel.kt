@@ -48,6 +48,7 @@ class PlayerViewModel @Inject constructor(
     val codecSupport: DevicePlaybackCodecSupport,
     private val networkMonitor: PlaybackNetworkMonitor,
     bandwidthEstimate: PlaybackBandwidthEstimate,
+    liveSabrFallback: LiveSabrFallback,
 ) : ViewModel() {
     private val videoUrlFlow = combine(
         playerHostController.state.map { it.videoUrl },
@@ -61,7 +62,11 @@ class PlayerViewModel @Inject constructor(
         onFailure = { stream, failure ->
             val current = _state.value.stream
             if (current?.id == stream.id && current.requestScope == stream.requestScope) {
-                _state.update { it.copy(error = classifyStreamError(failure, networkMonitor.states.value.isAvailable)) }
+                if (liveSabrFallback.take(stream)) {
+                    loadStream(_state.value.videoUrl)
+                } else {
+                    _state.update { it.copy(error = classifyStreamError(failure, networkMonitor.states.value.isAvailable)) }
+                }
             }
         },
     )
@@ -80,9 +85,11 @@ class PlayerViewModel @Inject constructor(
     private val navigationController = PlayerNavigationController(playerHostController, playbackQueueCoordinator)
     private val libraryStatusObserver = PlayerLibraryStatusObserver(
         repository = libraryRepository,
+        observeIsDisliked = playerLibraryActions::observeIsDisliked,
         scope = viewModelScope,
         currentUrl = ::currentUrl,
-        onFavoriteChanged = { value -> _state.update { it.copy(isFavorited = value) } },
+        onLikedChanged = { value -> _state.update { it.copy(isLiked = value) } },
+        onDislikedChanged = { value -> _state.update { it.copy(isDisliked = value) } },
         onWatchLaterChanged = { value -> _state.update { it.copy(isInWatchLater = value) } },
     )
     init {
@@ -100,7 +107,8 @@ class PlayerViewModel @Inject constructor(
                         initialPlayWhenReady = hostState.initialPlayWhenReady,
                         isLoading = !url.isNullOrBlank(),
                         error = null,
-                        isFavorited = false,
+                        isLiked = false,
+                        isDisliked = false,
                         isInWatchLater = false,
                         downloadInFlight = false,
                     )
@@ -115,6 +123,7 @@ class PlayerViewModel @Inject constructor(
                 navigationController.setRelatedVideoCount(0)
             }
         }
+        liveSabrFallback.observe(viewModelScope, _state::value, ::loadStream)
         observePreferences()
         viewModelScope.launch {
             navigationController.state.collect { navigation ->
@@ -143,7 +152,8 @@ class PlayerViewModel @Inject constructor(
     }
     fun onAction(action: PlayerAction) {
         when (action) {
-            PlayerAction.OnToggleFavorite -> toggleFavorite()
+            PlayerAction.OnToggleLike -> react { url, now -> toggleLike(url, now.stream, now.isLiked) }
+            PlayerAction.OnToggleDislike -> react { url, now -> toggleDislike(url, now.isLiked, now.isDisliked) }
             PlayerAction.OnToggleWatchLater -> toggleWatchLater()
             PlayerAction.OnRetry -> if (_state.value.stream == null) currentUrl()?.let(::loadStream) else _state.update(PlayerState::retryPlayback)
             PlayerAction.OnAdvanceQueue -> playbackQueueCoordinator.playAutoplayNow()
@@ -292,20 +302,10 @@ class PlayerViewModel @Inject constructor(
         }
     }
 
-    private fun toggleFavorite() {
+    private fun react(toggle: suspend PlayerLibraryActions.(String, PlayerState) -> Result<PlayerEvent>) {
         val url = currentUrl() ?: return
-        val favorited = _state.value.isFavorited
-        val stream = _state.value.stream
-        val title = stream?.title.orEmpty()
-        viewModelScope.launch {
-            val result = playerLibraryActions.toggleFavorite(url, stream, favorited)
-            result.fold(
-                onSuccess = {
-                    _events.send(if (favorited) PlayerEvent.FavoriteRemoved else PlayerEvent.FavoriteAdded(title))
-                },
-                onFailure = { _events.send(PlayerEvent.ActionFailed) },
-            )
-        }
+        val now = _state.value
+        viewModelScope.launch { _events.send(playerLibraryActions.toggle(url, now).getOrDefault(PlayerEvent.ActionFailed)) }
     }
 
     private fun toggleWatchLater() {

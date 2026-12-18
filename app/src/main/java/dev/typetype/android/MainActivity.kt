@@ -33,6 +33,7 @@ import dev.typetype.android.core.ui.prewarm.PlaybackPrewarm
 import dev.typetype.android.core.ui.theme.TypeTypeTheme
 import dev.typetype.android.domain.auth.OidcCallbackRelay
 import dev.typetype.android.domain.auth.OidcRedirect
+import dev.typetype.android.domain.navigation.PastedLinks
 import dev.typetype.android.domain.navigation.resolveIncomingVideoUrl
 import dev.typetype.android.domain.navigation.resolveSharedVideoUrl
 import dev.typetype.android.domain.session.ActiveSessionRepository
@@ -182,14 +183,14 @@ class MainActivity : ComponentActivity(), PictureInPictureActionStateOwner {
     }
 
     private fun receiveExternalVideo(intent: Intent) {
-        val videoUrl = when (intent.action) {
+        val link = when (intent.action) {
             Intent.ACTION_VIEW -> resolveIncomingVideoUrl(intent.dataString)
             Intent.ACTION_SEND -> intent.takeIf { it.type?.startsWith("text/") == true }
                 ?.getStringExtra(Intent.EXTRA_TEXT)
-                ?.let(::resolveSharedVideoUrl)
+                ?.let { text -> resolveSharedVideoUrl(text) ?: text.takeIf { PastedLinks.resolve(it) != null } }
             else -> null
         } ?: return
-        viewModel.openExternalVideo(videoUrl)
+        viewModel.openExternalLink(link)
         setIntent(
             Intent(this, MainActivity::class.java).apply {
                 action = Intent.ACTION_MAIN

@@ -52,7 +52,16 @@ sealed interface RemoteCommand {
     data class Press(val key: RemoteKey) : RemoteCommand
     data class Type(val text: String) : RemoteCommand
     data class Rename(val name: String) : RemoteCommand
+    data class Queue(val video: RemoteQueuedVideo, val next: Boolean) : RemoteCommand
 }
+
+data class RemoteQueuedVideo(
+    val url: String,
+    val title: String,
+    val channel: String,
+    val thumbnailUrl: String,
+    val durationSeconds: Long,
+)
 
 sealed interface RemoteTvEvent {
     data class State(val tv: RemoteTv) : RemoteTvEvent

@@ -1,6 +1,5 @@
 package dev.typetype.android.feature.settings.updates
 
-import android.text.format.Formatter
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -9,7 +8,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -31,10 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.lerp
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -48,7 +42,7 @@ internal fun AppUpdateStatusCard(
     versionName: String,
     state: AppUpdateUiState,
     onCheck: () -> Unit,
-    onDownload: () -> Unit,
+    onOpen: () -> Unit,
     onInstall: () -> Unit,
 ) {
     val highlighted = state.status.isActionable()
@@ -73,29 +67,8 @@ internal fun AppUpdateStatusCard(
                     StatusLine(state)
                 }
             }
-            if (state.status == AppUpdateUiStatus.DOWNLOADING) DownloadProgress(state)
-            state.release?.takeIf { state.status == AppUpdateUiStatus.AVAILABLE && it.apkSizeBytes > 0 }?.let {
-                Text(
-                    stringResource(R.string.updates_download_size, Formatter.formatShortFileSize(LocalContext.current, it.apkSizeBytes)),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            PrimaryAction(state, onCheck, onDownload, onInstall)
+            PrimaryAction(state, onCheck, onOpen, onInstall)
         }
-    }
-}
-
-@Composable
-private fun AppMark() {
-    Box(
-        modifier = Modifier
-            .size(52.dp)
-            .clip(MaterialTheme.shapes.large)
-            .background(MaterialTheme.colorScheme.errorContainer),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(painterResource(R.drawable.ic_launcher_monochrome), contentDescription = null, modifier = Modifier.size(36.dp))
     }
 }
 
@@ -128,49 +101,22 @@ private fun StatusLine(state: AppUpdateUiState) {
 }
 
 @Composable
-private fun DownloadProgress(state: AppUpdateUiState) {
-    val progress by animateFloatAsState(state.progress, label = "update-progress")
-    val context = LocalContext.current
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        LinearProgressIndicator(
-            progress = { progress },
-            strokeCap = StrokeCap.Round,
-            gapSize = 0.dp,
-            drawStopIndicator = {},
-            modifier = Modifier.fillMaxWidth().height(6.dp),
-        )
-        if (state.totalBytes > 0) {
-            Text(
-                stringResource(
-                    R.string.updates_progress,
-                    Formatter.formatShortFileSize(context, state.downloadedBytes),
-                    Formatter.formatShortFileSize(context, state.totalBytes),
-                ),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
-}
-
-@Composable
 private fun PrimaryAction(
     state: AppUpdateUiState,
     onCheck: () -> Unit,
-    onDownload: () -> Unit,
+    onOpen: () -> Unit,
     onInstall: () -> Unit,
 ) {
     val wide = Modifier.fillMaxWidth().height(48.dp)
     when (state.status) {
-        AppUpdateUiStatus.AVAILABLE -> Button(onClick = onDownload, modifier = wide) {
-            Text(stringResource(R.string.updates_download))
-        }
-        AppUpdateUiStatus.READY_TO_INSTALL,
+        AppUpdateUiStatus.AVAILABLE,
         AppUpdateUiStatus.PERMISSION_REQUESTED,
+        -> Button(onClick = onOpen, modifier = wide) { Text(stringResource(R.string.updates_see)) }
+        AppUpdateUiStatus.READY_TO_INSTALL,
         AppUpdateUiStatus.INSTALLER_OPENED,
         -> Button(onClick = onInstall, modifier = wide) { Text(stringResource(R.string.updates_install)) }
         AppUpdateUiStatus.FAILED -> FilledTonalButton(
-            onClick = if (state.release != null) onDownload else onCheck,
+            onClick = if (state.release != null) onOpen else onCheck,
             modifier = wide,
         ) { Text(stringResource(R.string.updates_retry)) }
         AppUpdateUiStatus.IDLE,

@@ -2,6 +2,7 @@ package dev.typetype.android.services.push
 
 import dev.typetype.android.data.account.AccountScope
 import dev.typetype.android.data.push.scopeFromInstanceName
+import dev.typetype.android.domain.notifications.TWITCH_LIVE_NOTIFICATION
 import dev.typetype.android.domain.push.PushPayload
 import dev.typetype.android.domain.push.parsePushPayload
 
@@ -19,7 +20,7 @@ internal fun classifyPushMessage(instance: String, content: ByteArray): PushMess
     if (payload.version != SUPPORTED_PAYLOAD_VERSION) {
         return PushMessageClassification.Rejected(scope, "unsupported_payload_version")
     }
-    if (payload.eventType != NEW_VIDEO_EVENT) {
+    if (payload.eventType != NEW_VIDEO_EVENT && payload.eventType != TWITCH_LIVE_NOTIFICATION) {
         return PushMessageClassification.Rejected(scope, "unsupported_event_type")
     }
     if (payload.accountId != scope.accountId) {

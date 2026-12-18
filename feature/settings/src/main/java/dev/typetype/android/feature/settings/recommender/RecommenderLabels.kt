@@ -5,7 +5,6 @@ import androidx.compose.material.icons.automirrored.outlined.ViewList
 import androidx.compose.material.icons.outlined.Block
 import androidx.compose.material.icons.outlined.Casino
 import androidx.compose.material.icons.outlined.Explore
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material.icons.outlined.Inbox
 import androidx.compose.material.icons.outlined.Movie
@@ -13,6 +12,7 @@ import androidx.compose.material.icons.outlined.NotificationsNone
 import androidx.compose.material.icons.outlined.Scale
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.ThumbDown
+import androidx.compose.material.icons.outlined.ThumbUp
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.runtime.Composable
@@ -42,7 +42,7 @@ internal fun dataLabel(id: String): String = when (id) {
 internal fun dataIcon(id: String): ImageVector = when (id) {
     "history" -> Icons.Outlined.Tv
     "shorts_history" -> Icons.Outlined.Movie
-    "favorites" -> Icons.Outlined.FavoriteBorder
+    "favorites" -> Icons.Outlined.ThumbUp
     "subscriptions" -> Icons.Outlined.NotificationsNone
     "blocked" -> Icons.Outlined.Block
     "not_interested" -> Icons.Outlined.ThumbDown

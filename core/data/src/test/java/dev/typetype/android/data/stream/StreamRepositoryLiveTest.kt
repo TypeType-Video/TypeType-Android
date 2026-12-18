@@ -109,12 +109,37 @@ class StreamRepositoryLiveTest {
         assertEquals("$BASE_URL${SABR_MANIFEST_PATH.substringAfter('/')}", stream.serverSabrManifestUrl)
     }
 
-    private fun repository(response: StreamResponse) = StreamRepositoryImpl(
+    @Test
+    fun `a youtube live with sabr formats keeps them when the device plays more than its playlist`() = runBlocking {
+        val live = response(isLive = true, hasLiveManifest = true, hlsUrl = LIVE_HLS_URL, sabrFormats = true)
+
+        val stream = repository(live).loadPlaybackStream(VIDEO_URL).getOrThrow()
+
+        assertEquals(StreamPlaybackContract.ServerSabr, stream.playbackContract)
+        assertTrue(stream.isLive)
+        assertEquals(1, stream.sabrVideoStreams.size)
+        assertNull(stream.hlsUrl)
+    }
+
+    @Test
+    fun `a youtube live with sabr formats plays its playlist when sabr is not worth it`() = runBlocking {
+        val live = response(isLive = true, hasLiveManifest = true, hlsUrl = LIVE_HLS_URL, sabrFormats = true)
+
+        val stream = repository(live, prefersLiveSabr = false).loadPlaybackStream(VIDEO_URL).getOrThrow()
+
+        assertEquals(StreamPlaybackContract.ProviderMedia, stream.playbackContract)
+        assertEquals("$BASE_URL$LIVE_HLS_PATH", stream.hlsUrl)
+        assertTrue(stream.sabrVideoStreams.isEmpty() && stream.sabrAudioStreams.isEmpty())
+        assertNull(stream.serverSabrManifestUrl)
+    }
+
+    private fun repository(response: StreamResponse, prefersLiveSabr: Boolean = true) = StreamRepositoryImpl(
         remoteSource = FixedStreamRemoteSource(response),
         activeAccountScope = FixedAccountScope,
         serverRepository = FixedServerRepository,
         networkMonitor = AlwaysAvailablePlaybackNetworkObserver,
         twitch = TwitchStreamLoader(FakeTwitchRepository()),
+        liveSabr = FixedLiveSabrChoice(prefersLiveSabr),
     )
 
     private class FixedStreamRemoteSource(

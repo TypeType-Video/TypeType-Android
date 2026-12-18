@@ -81,6 +81,7 @@ class StreamRepositoryProviderMediaTest {
         serverRepository = FixedServerRepository,
         networkMonitor = AlwaysAvailablePlaybackNetworkObserver,
         twitch = TwitchStreamLoader(FakeTwitchRepository()),
+        liveSabr = FixedLiveSabrChoice(true),
     )
 
     private class FixedStreamRemoteSource(
