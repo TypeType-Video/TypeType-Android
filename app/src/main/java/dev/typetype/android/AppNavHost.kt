@@ -105,6 +105,7 @@ fun AppNavHost(
     }
 
     MainNavigationEffect(mainViewModel, navController, playerHostController)
+    AppUpdatePrompt(updatesViewModel, playerHostController)
 
     val onOpenChannel: (String) -> Unit = { channelUrl ->
         navController.navigateToChannel(channelUrl)
