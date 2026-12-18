@@ -54,4 +54,13 @@ data class SubscriptionFeedResponse(
     val refreshing: Boolean? = null,
     val code: String? = null,
     val retryAfterMs: Long? = null,
+    val progress: SubscriptionFeedProgress? = null,
+)
+
+@Serializable
+data class SubscriptionFeedProgress(
+    val channels: Int = 0,
+    val elapsedMs: Long = 0,
+    val remainingMs: Long = 0,
+    val held: Boolean = false,
 )

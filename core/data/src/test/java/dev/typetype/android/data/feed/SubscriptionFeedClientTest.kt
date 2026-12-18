@@ -3,6 +3,7 @@ package dev.typetype.android.data.feed
 import dev.typetype.android.data.network.RetrofitFactory
 import dev.typetype.android.data.network.ServerResponseException
 import dev.typetype.android.data.network.TypeTypeFeedApi
+import dev.typetype.android.domain.feed.FeedWait
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
@@ -62,6 +63,24 @@ class SubscriptionFeedClientTest {
                 server.takeRequest(1, TimeUnit.SECONDS)?.path,
             )
         }
+    }
+
+    @Test
+    fun preparationTellsHowFarTheServerIs() = runBlocking {
+        server.enqueue(
+            jsonResponse(
+                202,
+                """{"code":"subscription_feed_preparing","retryAfterMs":500,
+                "progress":{"channels":187,"left":120,"elapsedMs":4000,"remainingMs":15000,"held":true}}""",
+            ),
+        )
+        server.enqueue(jsonResponse(202, """{"code":"subscription_feed_preparing","retryAfterMs":500}"""))
+        server.enqueue(readyResponse(generation = 7, nextpage = null))
+        val waits = mutableListOf<FeedWait?>()
+
+        SubscriptionFeedClient(pause = {}).load(api, null, 12, null, onWait = waits::add, verifyOwner = {})
+
+        assertEquals(listOf(FeedWait(187, 4_000, 15_000, true), null), waits)
     }
 
     @Test

@@ -1,6 +1,8 @@
 package dev.typetype.android.domain.feed
 
 import dev.typetype.android.domain.subscriptions.SubscriptionFeedSelection
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 data class SubscriptionsPage(
     val videos: List<Video>,
@@ -40,7 +42,12 @@ data class ShortsPage(
     val continuation: ShortsContinuation?,
 )
 
+private val NoFeedWait = MutableStateFlow<FeedWait?>(null)
+
 interface HomeFeedRepository {
+    /** Set while the subscription feed is asked for and the server is still building it. */
+    val subscriptionsWait: StateFlow<FeedWait?> get() = NoFeedWait
+
     suspend fun loadCachedHomeFeed(): List<Video>
     suspend fun loadCachedSubscriptionsFeed(): List<Video>
     suspend fun cacheHomeFeed(videos: List<Video>, append: Boolean)
