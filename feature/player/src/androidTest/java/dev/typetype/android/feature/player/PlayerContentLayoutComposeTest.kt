@@ -54,6 +54,19 @@ class PlayerContentLayoutComposeTest {
     }
 
     @Test
+    fun smallLandscapeTabletKeepsTheVideoInsideTheScreen() {
+        setLayout(width = 1007.dp, height = 450.dp, smallestScreenWidthDp = 601)
+
+        val viewport = bounds(VIEWPORT_TAG)
+        val recommendations = bounds(RECOMMENDATIONS_TAG)
+
+        assertTrue(viewport.height < composeRule.density.run { 450.dp.toPx() })
+        assertTrue(viewport.right <= recommendations.left)
+        assertNodeCount(PLAYER_TWO_PANE_LAYOUT_TAG, 1)
+        assertNodeCount(PLAYER_SINGLE_COLUMN_LAYOUT_TAG, 0)
+    }
+
+    @Test
     fun detailsTrackTheVideoBottomDuringPullDownTransition() {
         assertDetailsTrackVideoBottom(width = 400.dp, height = 600.dp)
     }
@@ -143,12 +156,13 @@ class PlayerContentLayoutComposeTest {
         assertNodeCount(DETAILS_TAG, 0)
     }
 
-    private fun setLayout(width: Dp, height: Dp) {
+    private fun setLayout(width: Dp, height: Dp, smallestScreenWidthDp: Int = minOf(width, height).value.toInt()) {
         composeRule.setContent {
             MaterialTheme {
                 Box(Modifier.requiredWidth(width).requiredHeight(height)) {
                     PlayerContentLayout(
                         isFullscreen = false,
+                        smallestScreenWidthDp = smallestScreenWidthDp,
                         modifier = Modifier.fillMaxSize(),
                         viewport = { Box(it.testTag(VIEWPORT_TAG)) },
                         details = { detailsModifier ->
