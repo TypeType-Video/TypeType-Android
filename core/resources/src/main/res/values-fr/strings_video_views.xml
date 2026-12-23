@@ -101,6 +101,8 @@
     <string name="home_empty">Rien ici pour le moment</string>
     <string name="home_section_trending">Tendances</string>
     <string name="home_layout_label">Mise en page de l\'accueil</string>
+    <string name="home_layout_switch">Mise en page de l\'accueil : passer à « %1$s »</string>
+    <string name="home_service_change">Changer de service</string>
     <string name="home_layout_grid">Comme d\'habitude</string>
     <string name="home_layout_rows">Par catégorie</string>
     <string name="home_section_recommended">Recommandé</string>
@@ -129,6 +131,10 @@
     <string name="home_algo_send">Envoyer</string>
     <string name="home_algo_thanks">Merci, votre avis a été enregistré.</string>
     <string name="home_section_continue_watching">Reprendre la lecture</string>
+    <string name="home_resume">Reprendre</string>
+    <string name="home_resume_almost_done">Presque fini</string>
+    <string name="home_resume_minutes">Encore %1$d min</string>
+    <string name="home_resume_hours">Encore %1$d h %2$02d</string>
     <string name="channel_load_failed">Impossible de charger cette chaîne</string>
     <string name="channel_playlists_load_failed">Impossible de charger les playlists de cette chaîne</string>
     <string name="channel_courses_load_failed">Impossible de charger les cours de cette chaîne</string>

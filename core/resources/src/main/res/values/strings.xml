@@ -1155,6 +1155,8 @@
     <string name="family_list_no_results">No family-list results. Try a channel you already trust.</string>
     <string name="home_section_trending">Trending</string>
     <string name="home_layout_label">Home page layout</string>
+    <string name="home_layout_switch">Home layout: switch to “%1$s”</string>
+    <string name="home_service_change">Change service</string>
     <string name="home_layout_grid">As usual</string>
     <string name="home_layout_rows">By category</string>
     <string name="home_section_recommended">Recommended</string>
@@ -1489,6 +1491,10 @@
     <string name="algo_part_trending">Trending</string>
     <string name="algo_part_recommended">Recommended</string>
     <string name="home_section_continue_watching">Continue watching</string>
+    <string name="home_resume">Resume</string>
+    <string name="home_resume_almost_done">Almost done</string>
+    <string name="home_resume_minutes">%1$d min left</string>
+    <string name="home_resume_hours">%1$d h %2$02d left</string>
     <string name="library_tab_history">History</string>
     <string name="library_tab_favorites">Liked videos</string>
     <string name="library_tab_watch_later">Watch Later</string>
