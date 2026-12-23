@@ -46,6 +46,7 @@
     <string name="comments_open">Ouvrir</string>
     <string name="comments_title">Commentaires</string>
     <string name="comments_empty">Aucun commentaire</string>
+    <string name="comments_closed">Les commentaires sont fermés sur cette vidéo.</string>
     <string name="comments_read_more">Lire la suite</string>
     <string name="comments_show_less">Afficher moins</string>
     <string name="comments_like_count">J\'aime : %1$s</string>

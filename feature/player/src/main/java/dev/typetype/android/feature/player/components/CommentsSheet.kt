@@ -67,7 +67,7 @@ fun CommentsSheet(
             LocalCommentTranslations provides translations,
         ) {
             Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(tallSheetFraction())) {
-                CommentsHeader(search = search)
+                CommentsHeader(search = search, searchable = items.itemCount > 0)
                 if (search.state.query.isEmpty()) {
                     CommentsList(
                         items = items,

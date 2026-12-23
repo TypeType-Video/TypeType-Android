@@ -46,7 +46,11 @@ import dev.typetype.android.R
 import dev.typetype.android.core.ui.error.rememberUserErrorMapper
 
 @Composable
-internal fun CommentsHeader(search: CommentSearchController, modifier: Modifier = Modifier) {
+internal fun CommentsHeader(
+    search: CommentSearchController,
+    modifier: Modifier = Modifier,
+    searchable: Boolean = true,
+) {
     var searching by rememberSaveable { mutableStateOf(false) }
     Row(
         modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
@@ -64,8 +68,13 @@ internal fun CommentsHeader(search: CommentSearchController, modifier: Modifier 
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = { searching = true }) {
-                Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.comments_search_open))
+            // Nothing to search in an empty list: the title keeps the height of the row on its own.
+            if (searchable) {
+                IconButton(onClick = { searching = true }) {
+                    Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.comments_search_open))
+                }
+            } else {
+                Spacer(Modifier.height(48.dp))
             }
         }
     }

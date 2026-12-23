@@ -38,6 +38,9 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import coil3.compose.AsyncImage
 import dev.typetype.android.R
+import dev.typetype.android.domain.comments.CommentsClosedException
+import androidx.compose.ui.text.style.TextAlign
+import androidx.annotation.StringRes
 import dev.typetype.android.core.ui.error.rememberUserErrorMapper
 import dev.typetype.android.core.ui.richtext.RichMarkupText
 import dev.typetype.android.core.ui.richtext.richMarkupPlainText
@@ -172,16 +175,9 @@ private fun ExpandableCommentText(
 internal fun FooterState(items: LazyPagingItems<Comment>) {
     val state = items.loadState
     when {
-        state.append.endOfPaginationReached && items.itemCount == 0 -> Box(
-            modifier = Modifier.fillMaxWidth().padding(24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(R.string.comments_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        state.append.endOfPaginationReached && items.itemCount == 0 -> EmptyComments(R.string.comments_empty)
+        (state.refresh as? LoadState.Error)?.error is CommentsClosedException ->
+            EmptyComments(R.string.comments_closed)
         state.refresh is LoadState.Loading -> CommentSkeletons(count = 4)
         state.append is LoadState.Loading -> CommentSkeletons(count = 2)
         state.refresh is LoadState.Error || state.append is LoadState.Error -> Column(
@@ -198,6 +194,21 @@ internal fun FooterState(items: LazyPagingItems<Comment>) {
                 Text(stringResource(R.string.state_retry))
             }
         }
+    }
+}
+
+@Composable
+private fun EmptyComments(@StringRes sentence: Int) {
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(sentence),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

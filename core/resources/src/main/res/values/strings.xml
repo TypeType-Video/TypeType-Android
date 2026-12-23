@@ -683,6 +683,7 @@
     <string name="live_chat_failed">The live chat is unavailable</string>
     <string name="comments_title">Comments</string>
     <string name="comments_empty">No comments</string>
+    <string name="comments_closed">Comments are turned off for this video.</string>
     <string name="comments_read_more">Read more</string>
     <string name="comments_show_less">Show less</string>
     <string name="comments_like_count">Likes: %1$s</string>
