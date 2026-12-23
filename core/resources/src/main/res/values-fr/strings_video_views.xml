@@ -100,7 +100,6 @@
     <string name="home_feed_failed">Impossible d\'actualiser le fil</string>
     <string name="home_empty">Rien ici pour le moment</string>
     <string name="home_section_trending">Tendances</string>
-    <string name="home_layout_label">Mise en page de l\'accueil</string>
     <string name="home_layout_switch">Mise en page de l\'accueil : passer à « %1$s »</string>
     <string name="home_service_change">Changer de service</string>
     <string name="home_layout_grid">Comme d\'habitude</string>
@@ -130,7 +129,6 @@
     <string name="home_algo_comment">Un commentaire, si vous voulez</string>
     <string name="home_algo_send">Envoyer</string>
     <string name="home_algo_thanks">Merci, votre avis a été enregistré.</string>
-    <string name="home_section_continue_watching">Reprendre la lecture</string>
     <string name="home_resume">Reprendre</string>
     <string name="home_resume_almost_done">Presque fini</string>
     <string name="home_resume_minutes">Encore %1$d min</string>
