@@ -55,3 +55,7 @@ internal fun typographyFor(font: AppearanceFont, manga: Boolean): Typography {
         labelSmall = note.copy(fontWeight = FontWeight.Medium),
     )
 }
+
+// The wide letter is the app speaking. A creator's title on its own page keeps the reading letter, at section size.
+val Typography.contentTitle: TextStyle
+    get() = titleMedium.copy(fontSize = titleLarge.fontSize, lineHeight = titleLarge.lineHeight)

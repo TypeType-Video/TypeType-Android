@@ -2,7 +2,6 @@ package dev.typetype.android.feature.player.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,6 +15,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.core.ui.components.TypeTypeSkeleton
+import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.theme.contentTitle
 import dev.typetype.android.core.ui.components.TypeTypeSkeletonCircle
 import dev.typetype.android.core.ui.components.TypeTypeSkeletonLine
 import dev.typetype.android.core.ui.components.skeletonPulseAlpha
@@ -26,15 +27,15 @@ internal fun PlayerDetailsSkeleton(modifier: Modifier = Modifier, title: String?
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(start = Space.edge, end = Space.edge, top = Space.lg, bottom = Space.lg),
+        verticalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
         if (title == null) {
             TitleSkeleton(alpha)
         } else {
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.contentTitle,
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -78,13 +79,9 @@ private fun UploaderSkeleton(alpha: Float) {
 
 @Composable
 private fun ActionRowSkeleton(alpha: Float) {
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
         repeat(PLAYER_ACTION_PLACEHOLDERS) {
-            TypeTypeSkeletonCircle(size = 48.dp, alpha = alpha)
+            TypeTypeSkeleton(modifier = Modifier.weight(1f).height(48.dp), alpha = alpha)
         }
     }
 }
@@ -98,4 +95,4 @@ private fun DescriptionSkeleton(alpha: Float) {
     }
 }
 
-private const val PLAYER_ACTION_PLACEHOLDERS = 6
+private const val PLAYER_ACTION_PLACEHOLDERS = 5
