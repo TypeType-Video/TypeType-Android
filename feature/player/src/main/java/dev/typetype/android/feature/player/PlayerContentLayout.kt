@@ -119,8 +119,9 @@ fun PlayerContentLayout(
                 else -> Modifier.testTag(PLAYER_VIEWPORT_TAG)
             }
             val videoWidthPx = with(density) { maxWidth.toPx() } * mode.videoWidthFraction()
-            // A video narrower than 16:9 gets a place of its own shape on a phone, up to half the screen: in a wide
-            // place a 4:3 film kept black sides and a tall video was a thin strip.
+            // A video narrower than 16:9 gets a place of its own shape on a phone: in a wide place a 4:3 film kept
+            // black sides and a tall video was a thin strip. Its height is capped so that what comes next still shows
+            // on a small phone.
             val ownShape = videoAspectRatio < VIDEO_ASPECT_RATIO - SHAPE_TOLERANCE &&
                 mode != PlayerContentLayoutMode.TwoPane
             val targetAspect = if (uprightFullscreen) {
@@ -267,7 +268,7 @@ private fun Modifier.playerDetailsTransition(
 }
 
 private const val VIDEO_ASPECT_RATIO = 16f / 9f
-private const val TALL_VIDEO_SCREEN_SHARE = 0.5f
+private const val TALL_VIDEO_SCREEN_SHARE = 0.42f
 private const val FILLED_TOLERANCE = 0.005f
 private const val SHAPE_TOLERANCE = 0.02f
 private const val TWO_PANE_MIN_WIDTH_DP = 840f
