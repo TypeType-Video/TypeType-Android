@@ -4,9 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -19,7 +19,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -28,10 +27,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.domain.stream.Chapter
 import dev.typetype.android.domain.stream.SponsorBlockSegment
 import dev.typetype.android.domain.stream.StreamStoryboard
 import dev.typetype.android.feature.player.PlayerNavigationControls
-import dev.typetype.android.feature.player.state.ResizeMode
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -45,11 +45,9 @@ internal fun PlayerControls(
     onOpenChapters: () -> Unit = {},
     onEnterPip: () -> Unit = {},
     onToggleFullscreen: () -> Unit = {},
-    onCycleResizeMode: () -> Unit = {},
-    resizeMode: ResizeMode = ResizeMode.Fit,
     isFullscreen: Boolean = false,
     isPipAvailable: Boolean = false,
-    chaptersAvailable: Boolean = false,
+    chapters: List<Chapter> = emptyList(),
     sponsorBlockSegments: List<SponsorBlockSegment> = emptyList(),
     seekPreviewPositionMs: Long? = null,
     timelineScrubbing: Boolean = false,
@@ -61,29 +59,16 @@ internal fun PlayerControls(
         val expandedControls = useExpandedPlayerControls(
             LocalConfiguration.current.smallestScreenWidthDp, maxWidth.value, maxHeight.value,
         )
-        if (!timelineScrubbing) {
-            TopScrim(
-                compact = compactControls,
-                modifier = Modifier.align(Alignment.TopCenter),
-            )
-        }
-        BottomScrim(
-            compact = compactControls,
-            isFullscreen = isFullscreen,
-            modifier = Modifier.align(Alignment.BottomCenter),
-        )
+        // One even veil instead of a dark disc behind every button: the picture stays whole and every icon reads.
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = CONTROLS_VEIL)))
         if (!timelineScrubbing) {
             PlayerTopBar(
                 title = title,
                 onNavigateBack = onNavigateBack,
-                onOpenChapters = onOpenChapters,
                 onOpenOptions = onOpenOptions,
                 onEnterPip = onEnterPip,
-                onCycleResizeMode = onCycleResizeMode,
-                resizeMode = resizeMode,
                 isFullscreen = isFullscreen,
                 isPipAvailable = isPipAvailable,
-                chaptersAvailable = chaptersAvailable,
                 compact = compactControls,
                 expanded = expandedControls,
                 modifier = Modifier
@@ -115,6 +100,8 @@ internal fun PlayerControls(
             player = player,
             storyboard = storyboard,
             sponsorBlockSegments = sponsorBlockSegments,
+            chapters = chapters,
+            onOpenChapters = onOpenChapters,
             seekPreviewPositionMs = seekPreviewPositionMs,
             timelineScrubbing = timelineScrubbing,
             onTimelineScrubbingChange = onTimelineScrubbingChange,
@@ -126,51 +113,9 @@ internal fun PlayerControls(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .testTag(PLAYER_BOTTOM_CONTROLS_TAG)
-                .padding(
-                    start = if (isFullscreen) 12.dp else 4.dp,
-                    end = if (isFullscreen) 8.dp else 4.dp,
-                    bottom = if (isFullscreen) 6.dp else 0.dp,
-                ),
+                .padding(horizontal = if (isFullscreen) Space.md else 0.dp, vertical = if (isFullscreen) Space.sm else 0.dp),
         )
     }
-}
-
-@Composable
-private fun TopScrim(compact: Boolean, modifier: Modifier = Modifier) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(if (compact) 72.dp else 112.dp)
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(Color.Black.copy(alpha = 0.68f), Color.Transparent),
-                ),
-            ),
-    )
-}
-
-@Composable
-private fun BottomScrim(
-    compact: Boolean,
-    isFullscreen: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    Box(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(
-                when {
-                    isFullscreen -> 116.dp
-                    compact -> 88.dp
-                    else -> 152.dp
-                },
-            )
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f)),
-                ),
-            ),
-    )
 }
 
 @Composable
@@ -178,6 +123,8 @@ private fun BottomBar(
     player: Player,
     storyboard: StreamStoryboard?,
     sponsorBlockSegments: List<SponsorBlockSegment>,
+    chapters: List<Chapter>,
+    onOpenChapters: () -> Unit,
     seekPreviewPositionMs: Long?,
     timelineScrubbing: Boolean,
     onTimelineScrubbingChange: (Boolean) -> Unit,
@@ -187,41 +134,29 @@ private fun BottomBar(
     onToggleFullscreen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Row(
-        modifier = modifier
-            .height(
-                when {
-                    expanded -> 72.dp
-                    isFullscreen -> 52.dp
-                    compact -> 36.dp
-                    else -> 40.dp
-                },
-            )
-            .padding(start = if (isFullscreen) 8.dp else 2.dp, end = 2.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    val buttonSize = when {
+        expanded -> 64.dp
+        isFullscreen -> 48.dp
+        compact -> 32.dp
+        else -> 40.dp
+    }
+    PlayerTimeBar(
+        player = player,
+        storyboard = storyboard,
+        segments = sponsorBlockSegments,
+        chapters = chapters,
+        previewPositionMs = seekPreviewPositionMs,
+        compact = compact,
+        expanded = expanded,
+        fullscreen = isFullscreen,
+        onScrubbingChange = onTimelineScrubbingChange,
+        onOpenChapters = onOpenChapters,
+        modifier = modifier,
     ) {
-        PlayerTimeBar(
-            player = player,
-            storyboard = storyboard,
-            segments = sponsorBlockSegments,
-            previewPositionMs = seekPreviewPositionMs,
-            compact = !isFullscreen && !expanded,
-            expanded = expanded,
-            onScrubbingChange = onTimelineScrubbingChange,
-            modifier = Modifier.weight(1f),
-        )
-        if (!timelineScrubbing) {
-            IconButton(
-                onClick = onToggleFullscreen,
-                modifier = Modifier.size(
-                    when {
-                        expanded -> 64.dp
-                        isFullscreen -> 48.dp
-                        compact -> 36.dp
-                        else -> 40.dp
-                    },
-                ),
-            ) {
+        if (timelineScrubbing) {
+            Spacer(Modifier.size(buttonSize))
+        } else {
+            IconButton(onClick = onToggleFullscreen, modifier = Modifier.size(buttonSize)) {
                 Icon(
                     painter = painterResource(
                         if (isFullscreen) R.drawable.ic_fullscreen_exit else R.drawable.ic_fullscreen,
@@ -240,3 +175,4 @@ internal const val PLAYER_CENTER_CONTROLS_TAG = "player_center_controls"
 internal const val PLAYER_BOTTOM_CONTROLS_TAG = "player_bottom_controls"
 internal const val PLAYER_CONTROLS_VIEWPORT_TAG = "player_controls_viewport"
 private val COMPACT_CONTROLS_HEIGHT = 180.dp
+private const val CONTROLS_VEIL = 0.42f

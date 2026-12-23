@@ -3,6 +3,7 @@ package dev.typetype.android.feature.player.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
@@ -34,6 +35,8 @@ private val SCRUBBING_TRACK_HEIGHT = 6.dp
 private val SCRUBBING_THUMB_SIZE = 22.dp
 private val ICON_SIZE = 24.dp
 private val COMPACT_ICON_SIZE = 18.dp
+private val CHAPTER_GAP = 3.dp
+private val SEGMENT_STRIPE = 2.dp
 private val SCRUBBING_ICON_SIZE = 30.dp
 
 @Composable
@@ -46,6 +49,7 @@ internal fun TimelineTrack(
     emphasized: Boolean = false,
     expanded: Boolean = false,
     interactive: Boolean = true,
+    chapterStartsMs: List<Long> = emptyList(),
     onScrub: (Long) -> Unit,
     onScrubFinished: (Long) -> Unit,
     onScrubCancelled: () -> Unit,
@@ -53,7 +57,7 @@ internal fun TimelineTrack(
     accessibilityStateDescription: String,
 ) {
     val activeColor = MaterialTheme.colorScheme.primary
-    val inactiveColor = if (expanded) Color.White.copy(alpha = 0.3f) else Color.Black.copy(alpha = 0.38f)
+    val inactiveColor = Color.White.copy(alpha = 0.3f)
     val timelineModifier = if (interactive) {
         modifier
             .semantics {
@@ -70,6 +74,8 @@ internal fun TimelineTrack(
                     true
                 }
             }
+            // The bar reaches both edges of the screen: without this, grabbing its ends is read as the system back swipe.
+            .systemGestureExclusion()
             .pointerInput(durationMs) {
                 detectTapGestures { offset ->
                     val targetMs = offset.x.toPositionMs(size.width.toFloat(), durationMs)
@@ -119,18 +125,23 @@ internal fun TimelineTrack(
             val trackRadius = trackHeight / 2f
             val progress = if (durationMs > 0) positionMs.toFloat() / durationMs.toFloat() else 0f
             val progressX = progress.coerceIn(0f, 1f) * size.width
-            drawRoundRect(
-                color = inactiveColor,
-                topLeft = Offset(0f, trackTop),
-                size = Size(size.width, trackHeight),
-                cornerRadius = CornerRadius(trackRadius, trackRadius),
-            )
-            drawRoundRect(
-                color = activeColor,
-                topLeft = Offset(0f, trackTop),
-                size = Size(progressX, trackHeight),
-                cornerRadius = CornerRadius(trackRadius, trackRadius),
-            )
+            // One piece per chapter, a hair apart: the bar shows how the video is cut before anyone opens a list.
+            val gap = if (chapterStartsMs.isEmpty()) 0f else CHAPTER_GAP.toPx()
+            val cuts = chapterStartsMs
+                .filter { durationMs > 0 && it in 1 until durationMs }
+                .map { it.toFloat() / durationMs * size.width }
+            (listOf(0f) + cuts).zip(cuts + size.width).forEach { (from, to) ->
+                val start = if (from == 0f) 0f else from + gap / 2f
+                val end = if (to == size.width) to else to - gap / 2f
+                if (end <= start) return@forEach
+                drawRoundRect(inactiveColor, Offset(start, trackTop), Size(end - start, trackHeight), CornerRadius(trackRadius))
+                val played = progressX.coerceAtMost(end) - start
+                if (played > 0f) {
+                    drawRoundRect(activeColor, Offset(start, trackTop), Size(played, trackHeight), CornerRadius(trackRadius))
+                }
+            }
+            // SponsorBlock keeps its own colours, as a fine line under the bar: on the bar, its blue fought the accent.
+            val stripeHeight = SEGMENT_STRIPE.toPx()
             if (durationMs > 0) segments.forEach { segment ->
                 val startFraction = (segment.startMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
                 val endFraction = (segment.endMs.toFloat() / durationMs.toFloat()).coerceIn(startFraction, 1f)
@@ -138,9 +149,9 @@ internal fun TimelineTrack(
                 val xEnd = endFraction * size.width
                 drawRoundRect(
                     color = sponsorBlockColorForCategory(segment.category),
-                    topLeft = Offset(xStart, trackTop),
-                    size = Size((xEnd - xStart).coerceAtLeast(3f), trackHeight),
-                    cornerRadius = CornerRadius(trackRadius, trackRadius),
+                    topLeft = Offset(xStart, trackTop + trackHeight + stripeHeight),
+                    size = Size((xEnd - xStart).coerceAtLeast(3f), stripeHeight),
+                    cornerRadius = CornerRadius(stripeHeight / 2f),
                 )
             }
             if (thumbIcon == SeekbarThumbIcon.Plain) drawRoundRect(

@@ -30,6 +30,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.ViewCompat
 import androidx.core.graphics.Insets
 import dev.typetype.android.R
+import dev.typetype.android.domain.stream.Chapter
 import dev.typetype.android.domain.stream.StreamStoryboard
 import dev.typetype.android.feature.player.PlayerNavigationAvailability
 import dev.typetype.android.feature.player.PlayerNavigationControls
@@ -219,7 +220,7 @@ class PlayerControlsLayoutTest {
                         onNavigateBack = {},
                         isPipAvailable = true,
                         isFullscreen = fullscreen,
-                        chaptersAvailable = true,
+                        chapters = listOf(Chapter("Opening", 0L, null), Chapter("Middle", 30_000L, null)),
                         modifier = Modifier.matchParentSize(),
                     )
                 }

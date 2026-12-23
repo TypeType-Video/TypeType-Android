@@ -17,10 +17,10 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaController
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.util.Formats
+import dev.typetype.android.domain.stream.Chapter
 import dev.typetype.android.domain.stream.SponsorBlockSegment
 import dev.typetype.android.domain.stream.Stream
 import dev.typetype.android.feature.player.PlayerNavigationControls
-import dev.typetype.android.feature.player.state.ResizeMode
 
 @Composable
 internal fun PlayerSurfaceChrome(
@@ -45,10 +45,8 @@ internal fun PlayerSurfaceChrome(
     onOpenChapters: () -> Unit,
     onEnterPip: () -> Unit,
     onToggleFullscreen: () -> Unit,
-    onCycleResizeMode: () -> Unit,
-    resizeMode: ResizeMode,
     isPipAvailable: Boolean,
-    chaptersAvailable: Boolean,
+    chapters: List<Chapter>,
     navigation: PlayerNavigationControls,
     modifier: Modifier = Modifier,
 ) {
@@ -70,12 +68,14 @@ internal fun PlayerSurfaceChrome(
                     } else {
                         Formats.durationOfMillis(seekDragPositionMs)
                     },
+                    scene = chapters.lastOrNull { it.startMs <= seekDragPositionMs }?.title,
                 )
                 PlayerSeekScrubOverlay(
                     player = player,
                     positionMs = seekDragPositionMs,
                     segments = sponsorBlockSegments,
                     isFullscreen = isFullscreen,
+                    chapters = chapters,
                     modifier = Modifier
                         .fillMaxWidth()
                         .then(
@@ -105,11 +105,9 @@ internal fun PlayerSurfaceChrome(
                 onOpenChapters = onOpenChapters,
                 onEnterPip = onEnterPip,
                 onToggleFullscreen = onToggleFullscreen,
-                onCycleResizeMode = onCycleResizeMode,
-                resizeMode = resizeMode,
                 isFullscreen = isFullscreen,
                 isPipAvailable = isPipAvailable,
-                chaptersAvailable = chaptersAvailable,
+                chapters = chapters,
                 sponsorBlockSegments = sponsorBlockSegments,
                 seekPreviewPositionMs = seekPreviewPositionMs,
                 onTimelineScrubbingChange = onTimelineScrubbingChange,

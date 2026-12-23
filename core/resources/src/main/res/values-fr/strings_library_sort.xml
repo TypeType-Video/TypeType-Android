@@ -101,7 +101,6 @@
     <string name="player_more_videos">Plus de vidéos</string>
     <string name="player_show_more_recommendations">Plus de recommandations</string>
     <string name="player_chapters">Chapitres</string>
-    <string name="player_resize_mode">Redimensionner</string>
     <string name="player_resize_fit">Original</string>
     <string name="player_resize_crop">Agrandir</string>
     <string name="player_resize_stretch">Étirer</string>

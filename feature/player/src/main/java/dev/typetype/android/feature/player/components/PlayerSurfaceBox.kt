@@ -35,7 +35,6 @@ import dev.typetype.android.feature.player.PlayerNavigationControls
 import dev.typetype.android.feature.player.SponsorBlockPlaybackPolicy
 import dev.typetype.android.feature.player.state.DragMode
 import dev.typetype.android.feature.player.state.PlayerGestureState
-import dev.typetype.android.feature.player.state.next
 import dev.typetype.android.playback.PlaybackCodecSupport
 import dev.typetype.android.playback.key
 
@@ -257,12 +256,8 @@ internal fun PlayerSurfaceBox(
                 )
             },
             onToggleFullscreen = onToggleFullscreen,
-            onCycleResizeMode = {
-                gestureState.resizeMode.value = gestureState.resizeMode.value.next()
-            },
-            resizeMode = gestureState.resizeMode.value,
             isPipAvailable = isPipAvailable,
-            chaptersAvailable = chapters.isNotEmpty(),
+            chapters = chapters,
             navigation = navigation,
             modifier = chromeModifier,
         )

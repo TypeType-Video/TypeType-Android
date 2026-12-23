@@ -1,16 +1,23 @@
 package dev.typetype.android.feature.player.components
 
 import androidx.annotation.OptIn
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,29 +27,38 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.core.ui.util.Formats
+import dev.typetype.android.domain.stream.Chapter
 import dev.typetype.android.domain.stream.SponsorBlockSegment
 import dev.typetype.android.domain.stream.StreamStoryboard
 
 private const val TICK_INTERVAL_MS = 200L
-private val TIME_LABEL_WIDTH = 52.dp
-private val COMPACT_TIME_LABEL_MIN_WIDTH = 30.dp
-private val TIMELINE_HEIGHT = 36.dp
+private val TIMELINE_HEIGHT = 24.dp
 private val COMPACT_TIMELINE_HEIGHT = 18.dp
+private val FULLSCREEN_TIMELINE_HEIGHT = 28.dp
+private val EXPANDED_TIMELINE_HEIGHT = 40.dp
 private val CLASSIC_PREVIEW_WIDTH = 160.dp
-private val CLASSIC_PREVIEW_LIFT = 52.dp
+private const val DIM_TEXT = 0.7f
 
-
+// The bar tells the video: it runs edge to edge, is cut where the chapters are, and names the scene under the finger.
+// The time and the chapter sit on the line above it, with whatever the caller puts at the end of that line.
 @OptIn(markerClass = [UnstableApi::class])
 @Composable
 fun PlayerTimeBar(
@@ -50,10 +66,14 @@ fun PlayerTimeBar(
     modifier: Modifier = Modifier,
     storyboard: StreamStoryboard? = null,
     segments: List<SponsorBlockSegment> = emptyList(),
+    chapters: List<Chapter> = emptyList(),
     compact: Boolean = false,
     expanded: Boolean = false,
+    fullscreen: Boolean = false,
     previewPositionMs: Long? = null,
     onScrubbingChange: (Boolean) -> Unit = {},
+    onOpenChapters: () -> Unit = {},
+    trailing: @Composable () -> Unit = {},
 ) {
     val progressState = rememberProgressStateWithTickInterval(player, TICK_INTERVAL_MS)
     var scrubPositionMs by remember { mutableStateOf<Long?>(null) }
@@ -65,6 +85,15 @@ fun PlayerTimeBar(
     val emphasized = scrubPositionMs != null || previewPositionMs != null
     val positionLabel = Formats.durationOfMillis(displayedPosMs)
     val durationLabel = Formats.durationOfMillis(durationMs)
+    val chapter = chapters.lastOrNull { it.startMs <= displayedPosMs }?.title?.takeIf { it.isNotBlank() }
+    val textStyle = MaterialTheme.typography.labelMedium.copy(fontSize = if (expanded) 16.sp else 12.sp)
+
+    val trackHeight = when {
+        expanded -> EXPANDED_TIMELINE_HEIGHT
+        fullscreen -> FULLSCREEN_TIMELINE_HEIGHT
+        compact -> COMPACT_TIMELINE_HEIGHT
+        else -> TIMELINE_HEIGHT
+    }
 
     BoxWithConstraints(modifier = modifier) {
         val scrubFraction = if (durationMs > 0L) {
@@ -74,22 +103,56 @@ fun PlayerTimeBar(
         }
         val previewOffsetX = (maxWidth - CLASSIC_PREVIEW_WIDTH).coerceAtLeast(0.dp) * scrubFraction
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = positionLabel,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = if (expanded) 16.sp else 12.sp),
-                color = Color.White,
-                modifier = if (compact) {
-                    Modifier.widthIn(min = COMPACT_TIME_LABEL_MIN_WIDTH)
-                } else {
-                    Modifier.width(if (expanded) 68.dp else TIME_LABEL_WIDTH)
-                },
-                textAlign = TextAlign.End,
-            )
+        Column(modifier = Modifier.fillMaxWidth()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = Space.sm)
+                    .alpha(if (scrubPositionMs == null) 1f else 0f),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = buildAnnotatedString {
+                        append(positionLabel)
+                        withStyle(SpanStyle(color = Color.White.copy(alpha = DIM_TEXT))) { append(" / $durationLabel") }
+                    },
+                    style = textStyle,
+                    color = Color.White,
+                    maxLines = 1,
+                )
+                Box(modifier = Modifier.weight(1f).padding(start = Space.xs)) {
+                    if (chapter != null) {
+                        Row(
+                            modifier = Modifier
+                                .clip(CircleShape)
+                                .clickable(
+                                    role = Role.Button,
+                                    onClickLabel = stringResource(R.string.player_chapters),
+                                    onClick = onOpenChapters,
+                                )
+                                .heightIn(min = if (compact) 32.dp else 40.dp)
+                                .padding(horizontal = Space.sm),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Text(
+                                text = chapter,
+                                style = textStyle,
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                contentDescription = null,
+                                tint = Color.White.copy(alpha = DIM_TEXT),
+                                modifier = Modifier.size(16.dp),
+                            )
+                        }
+                    }
+                }
+                trailing()
+            }
             TimelineTrack(
                 positionMs = displayedPosMs,
                 durationMs = durationMs,
@@ -97,6 +160,7 @@ fun PlayerTimeBar(
                 compact = compact,
                 expanded = expanded,
                 emphasized = emphasized,
+                chapterStartsMs = chapters.map { it.startMs },
                 onScrub = {
                     onScrubbingChange(true)
                     scrubPositionMs = it
@@ -117,32 +181,26 @@ fun PlayerTimeBar(
                     durationLabel,
                 ),
                 modifier = Modifier
-                    .weight(1f)
-                    .padding(horizontal = if (compact) 2.dp else 4.dp)
-                    .height(if (expanded) 56.dp else if (compact) COMPACT_TIMELINE_HEIGHT else TIMELINE_HEIGHT),
-            )
-            Text(
-                text = durationLabel,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = if (expanded) 16.sp else 12.sp),
-                color = Color.White.copy(alpha = 0.7f),
-                modifier = if (compact) {
-                    Modifier.widthIn(min = COMPACT_TIME_LABEL_MIN_WIDTH)
-                } else {
-                    Modifier.width(if (expanded) 68.dp else TIME_LABEL_WIDTH)
-                },
+                    .fillMaxWidth()
+                    .padding(horizontal = Space.sm)
+                    .height(trackHeight),
             )
         }
 
         val classicScrubPositionMs = scrubPositionMs
         if (classicScrubPositionMs != null) {
             Box(
+                // Zero height, content hung from its bottom: the preview sits on the line whatever its own height.
                 modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .offset(x = previewOffsetX, y = -CLASSIC_PREVIEW_LIFT),
+                    .align(Alignment.BottomStart)
+                    .offset(x = previewOffsetX, y = -trackHeight)
+                    .requiredHeight(0.dp)
+                    .wrapContentHeight(align = Alignment.Bottom, unbounded = true),
             ) {
                 SeekStoryboardPreview(
                     frame = storyboard?.frameAt(classicScrubPositionMs),
                     timecode = Formats.durationOfMillis(classicScrubPositionMs),
+                    scene = chapters.lastOrNull { it.startMs <= classicScrubPositionMs }?.title,
                 )
             }
         }
@@ -156,6 +214,7 @@ internal fun PlayerSeekScrubOverlay(
     segments: List<SponsorBlockSegment>,
     isFullscreen: Boolean,
     modifier: Modifier = Modifier,
+    chapters: List<Chapter> = emptyList(),
 ) {
     BoxWithConstraints(modifier = modifier) {
         val expanded = LocalConfiguration.current.smallestScreenWidthDp >= 600 && maxWidth >= 600.dp
@@ -167,6 +226,7 @@ internal fun PlayerSeekScrubOverlay(
             emphasized = true,
             expanded = expanded,
             interactive = false,
+            chapterStartsMs = chapters.map { it.startMs },
             onScrub = {},
             onScrubFinished = {},
             onScrubCancelled = {},
