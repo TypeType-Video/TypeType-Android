@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import dev.typetype.android.core.ui.components.AppBottomSheet
+import dev.typetype.android.core.ui.components.tallSheetFraction
 import dev.typetype.android.domain.twitch.TwitchChatAssets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -60,7 +61,7 @@ internal fun LiveChatSheet(videoUrl: String, onDismiss: () -> Unit) {
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        LiveChatPanel(videoUrl, Modifier.fillMaxWidth().fillMaxHeight(0.7f))
+        LiveChatPanel(videoUrl, Modifier.fillMaxWidth().fillMaxHeight(tallSheetFraction()))
     }
 }
 

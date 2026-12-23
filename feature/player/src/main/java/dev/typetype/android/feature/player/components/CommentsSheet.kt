@@ -22,6 +22,7 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import dev.typetype.android.core.ui.components.AppBottomSheet
+import dev.typetype.android.core.ui.components.tallSheetFraction
 import dev.typetype.android.core.ui.components.ExternalLinkDialog
 import dev.typetype.android.domain.comments.Comment
 import dev.typetype.android.domain.comments.CommentsRepository
@@ -65,7 +66,7 @@ fun CommentsSheet(
             LocalVoiceReplyPlayback provides voiceReplyPlayback,
             LocalCommentTranslations provides translations,
         ) {
-            Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(0.7f)) {
+            Column(modifier = Modifier.fillMaxWidth().fillMaxHeight(tallSheetFraction())) {
                 CommentsHeader(search = search)
                 if (search.state.query.isEmpty()) {
                     CommentsList(

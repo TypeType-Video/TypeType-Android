@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AppBottomSheet
+import dev.typetype.android.core.ui.components.tallSheetFraction
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,7 +34,7 @@ internal fun TwitchVodChatSheet(videoUrl: String, channelUrl: String?, player: P
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        TwitchVodChatPanel(videoUrl, channelUrl, player, Modifier.fillMaxWidth().fillMaxHeight(0.7f))
+        TwitchVodChatPanel(videoUrl, channelUrl, player, Modifier.fillMaxWidth().fillMaxHeight(tallSheetFraction()))
     }
 }
 

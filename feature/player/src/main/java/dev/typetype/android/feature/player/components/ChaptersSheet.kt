@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AppBottomSheet
+import dev.typetype.android.core.ui.components.tallSheetFraction
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
 import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.core.url.buildImageUrl
@@ -61,7 +62,7 @@ fun ChaptersSheet(
         val current = chapters.indexOfLast { it.startMs <= currentPositionMs }.coerceAtLeast(0)
         LazyColumn(
             state = rememberLazyListState(initialFirstVisibleItemIndex = current),
-            modifier = Modifier.fillMaxHeight(SHEET_HEIGHT),
+            modifier = Modifier.fillMaxHeight(tallSheetFraction()),
             contentPadding = PaddingValues(horizontal = Space.sm, vertical = Space.sm),
         ) {
             item {
@@ -141,4 +142,3 @@ private fun ChapterRow(
 }
 
 // Same share of the screen as the comments: the video stays in sight above the list.
-private const val SHEET_HEIGHT = 0.7f
