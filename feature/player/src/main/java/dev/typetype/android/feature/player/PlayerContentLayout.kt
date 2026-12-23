@@ -8,9 +8,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
@@ -18,9 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.composed
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -31,7 +26,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasurePolicy
+import androidx.compose.ui.layout.MeasureResult
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.unit.Constraints
+import kotlin.math.roundToInt
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.feature.player.host.isTabletScreen
 
@@ -73,12 +74,6 @@ fun PlayerContentLayout(
     recommendations: @Composable (Modifier) -> Unit = {},
     docked: (@Composable (Modifier) -> Unit)? = null,
 ) {
-    val currentViewport by rememberUpdatedState(viewport)
-    val retainedViewport = remember {
-        movableContentOf<Modifier> { viewportModifier ->
-            currentViewport(viewportModifier)
-        }
-    }
     val density = LocalDensity.current
     val miniWidthPx = with(density) { MINI_VIDEO_WIDTH.toPx() }
     val miniHeightPx = with(density) { MINI_VIDEO_HEIGHT.toPx() }
@@ -92,128 +87,112 @@ fun PlayerContentLayout(
     val glowStrength = { 1f - hostTransitionProgress() }
     CompositionLocalProvider(LocalPlayerAmbience provides ambience) {
         BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-            val availableWidthPx = with(density) { maxWidth.toPx() }
-            val singleColumnDetailsTravelPx = miniTopPx + miniHeightPx -
-                availableWidthPx / VIDEO_ASPECT_RATIO
-            val twoPaneVideoWidthPx = availableWidthPx * PLAYER_PANE_WEIGHT /
-                (PLAYER_PANE_WEIGHT + DETAILS_PANE_WEIGHT)
-            val twoPaneDetailsTravelPx = miniTopPx + miniHeightPx -
-                twoPaneVideoWidthPx / VIDEO_ASPECT_RATIO
-            when (playerContentLayoutMode(maxWidth.value, maxHeight.value, smallestScreenWidthDp, isFullscreen, isInPip)) {
-                PlayerContentLayoutMode.Fullscreen -> retainedViewport(
-                    Modifier
-                        .playerViewportTransition(
-                            progress = hostTransitionProgress,
-                            miniWidthPx = miniWidthPx,
-                            miniHeightPx = miniHeightPx,
-                            miniStartPx = miniStartPx,
-                            miniTopPx = miniTopPx,
-                        )
-                        .fillMaxSize(),
-                )
-                PlayerContentLayoutMode.SingleColumn -> if (docked != null) {
-                    // A live chat fills what the video and the details leave, so the column does not scroll.
-                    Column(modifier = Modifier.fillMaxSize().testTag(PLAYER_SINGLE_COLUMN_LAYOUT_TAG)) {
-                        retainedViewport(
-                            Modifier
-                                .playerViewportTransition(
-                                    progress = hostTransitionProgress,
-                                    miniWidthPx = miniWidthPx,
-                                    miniHeightPx = miniHeightPx,
-                                    miniStartPx = miniStartPx,
-                                    miniTopPx = miniTopPx,
-                                )
-                                .fillMaxWidth()
-                                .aspectRatio(VIDEO_ASPECT_RATIO)
-                                .testTag(PLAYER_VIEWPORT_TAG),
-                        )
-                        val hidden = if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier
-                        details(
-                            Modifier.fillMaxWidth()
-                                .playerDetailsTransition(hostTransitionProgress, singleColumnDetailsTravelPx)
-                                .then(hidden)
-                                .ambientGlow({ glow }, glowStrength),
-                        )
-                        docked(
-                            Modifier.weight(1f).fillMaxWidth()
-                                .playerDetailsTransition(hostTransitionProgress, singleColumnDetailsTravelPx)
-                                .then(hidden),
-                        )
-                    }
-                } else {
-                    Column(modifier = Modifier.fillMaxSize().testTag(PLAYER_SINGLE_COLUMN_LAYOUT_TAG)) {
-                        retainedViewport(
-                            Modifier
-                                .playerViewportTransition(
-                                    progress = hostTransitionProgress,
-                                    miniWidthPx = miniWidthPx,
-                                    miniHeightPx = miniHeightPx,
-                                    miniStartPx = miniStartPx,
-                                    miniTopPx = miniTopPx,
-                                )
-                                .fillMaxWidth()
-                                .aspectRatio(VIDEO_ASPECT_RATIO)
-                                .testTag(PLAYER_VIEWPORT_TAG),
-                        )
-                        // The video stays: what is under it scrolls on its own, so one reads on while watching.
-                        Column(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxWidth()
-                                .playerDetailsTransition(hostTransitionProgress, singleColumnDetailsTravelPx)
-                                .then(if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier)
-                                .ambientGlow({ glow }, glowStrength)
-                                .verticalScroll(rememberScrollState()),
-                        ) {
-                            details(Modifier.fillMaxWidth())
-                            recommendations(Modifier.fillMaxWidth())
-                        }
-                    }
-                }
-                PlayerContentLayoutMode.TwoPane -> {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .testTag(PLAYER_TWO_PANE_LAYOUT_TAG),
-                    ) {
-                        Column(modifier = Modifier.weight(PLAYER_PANE_WEIGHT).fillMaxHeight()) {
-                            retainedViewport(
-                                Modifier
-                                    .playerViewportTransition(
-                                        progress = hostTransitionProgress,
-                                        miniWidthPx = miniWidthPx,
-                                        miniHeightPx = miniHeightPx,
-                                        miniStartPx = miniStartPx,
-                                        miniTopPx = miniTopPx,
-                                    )
-                                    .fillMaxWidth()
-                                    .aspectRatio(VIDEO_ASPECT_RATIO)
-                                    .testTag(PLAYER_VIEWPORT_TAG),
+            val mode = playerContentLayoutMode(
+                widthDp = maxWidth.value,
+                heightDp = maxHeight.value,
+                smallestScreenWidthDp = smallestScreenWidthDp,
+                isFullscreen = isFullscreen,
+                isInPip = isInPip,
+            )
+            val viewportTag = when (mode) {
+                PlayerContentLayoutMode.Fullscreen -> Modifier
+                else -> Modifier.testTag(PLAYER_VIEWPORT_TAG)
+            }
+            val videoWidthPx = with(density) { maxWidth.toPx() } * mode.videoWidthFraction()
+            val detailsTravelPx = miniTopPx + miniHeightPx - videoWidthPx / VIDEO_ASPECT_RATIO
+            val hidden = if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier
+            val underVideo = Modifier.playerDetailsTransition(hostTransitionProgress, detailsTravelPx).then(hidden)
+            // The video is always the first child of this one layout, so a change of mode only measures it again.
+            // Moved between containers, its view left the window, lost its surface and showed black until the next
+            // decoded frame: a flash in every passage to and from fullscreen.
+            Layout(
+                modifier = Modifier.fillMaxSize().then(mode.layoutTag()),
+                measurePolicy = remember(mode) { PlayerContentMeasurePolicy(mode) },
+                content = {
+                    viewport(
+                        Modifier
+                            .playerViewportTransition(
+                                progress = hostTransitionProgress,
+                                miniWidthPx = miniWidthPx,
+                                miniHeightPx = miniHeightPx,
+                                miniStartPx = miniStartPx,
+                                miniTopPx = miniTopPx,
                             )
-                            details(
-                                Modifier.weight(1f).fillMaxWidth()
-                                    .playerDetailsTransition(
-                                        progress = hostTransitionProgress,
-                                        verticalTravelPx = twoPaneDetailsTravelPx,
-                                    )
-                                    .then(if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier)
+                            .then(viewportTag),
+                    )
+                    when (mode) {
+                        PlayerContentLayoutMode.Fullscreen -> Unit
+                        PlayerContentLayoutMode.SingleColumn -> if (docked != null) {
+                            // A live chat fills what the video and the details leave, so the column does not scroll.
+                            Column {
+                                details(Modifier.fillMaxWidth().then(underVideo).ambientGlow({ glow }, glowStrength))
+                                docked(Modifier.weight(1f).fillMaxWidth().then(underVideo))
+                            }
+                        } else {
+                            // The video stays: what is under it scrolls on its own, so one reads on while watching.
+                            Column(
+                                modifier = underVideo
                                     .ambientGlow({ glow }, glowStrength)
                                     .verticalScroll(rememberScrollState()),
-                            )
+                            ) {
+                                details(Modifier.fillMaxWidth())
+                                recommendations(Modifier.fillMaxWidth())
+                            }
                         }
-                        val sidePane = Modifier
-                            .weight(DETAILS_PANE_WEIGHT)
-                            .fillMaxHeight()
-                            .playerDetailsTransition(hostTransitionProgress)
-                            .then(if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier)
-                        if (docked != null) {
-                            docked(sidePane)
-                        } else {
-                            recommendations(sidePane.verticalScroll(rememberScrollState()))
+                        PlayerContentLayoutMode.TwoPane -> {
+                            Box(
+                                modifier = underVideo.ambientGlow({ glow }, glowStrength),
+                                propagateMinConstraints = true,
+                            ) {
+                                details(Modifier.verticalScroll(rememberScrollState()))
+                            }
+                            Box(
+                                modifier = Modifier.playerDetailsTransition(hostTransitionProgress).then(hidden),
+                                propagateMinConstraints = true,
+                            ) {
+                                if (docked != null) {
+                                    docked(Modifier)
+                                } else {
+                                    recommendations(Modifier.verticalScroll(rememberScrollState()))
+                                }
+                            }
                         }
                     }
-                }
-            }
+                },
+            )
+        }
+    }
+}
+
+private fun PlayerContentLayoutMode.videoWidthFraction(): Float = when (this) {
+    PlayerContentLayoutMode.TwoPane -> PLAYER_PANE_WEIGHT / (PLAYER_PANE_WEIGHT + DETAILS_PANE_WEIGHT)
+    else -> 1f
+}
+
+private fun PlayerContentLayoutMode.layoutTag(): Modifier = when (this) {
+    PlayerContentLayoutMode.Fullscreen -> Modifier
+    PlayerContentLayoutMode.SingleColumn -> Modifier.testTag(PLAYER_SINGLE_COLUMN_LAYOUT_TAG)
+    PlayerContentLayoutMode.TwoPane -> Modifier.testTag(PLAYER_TWO_PANE_LAYOUT_TAG)
+}
+
+// Children in order: the video, what sits under it, and in two panes what sits beside it.
+private class PlayerContentMeasurePolicy(private val mode: PlayerContentLayoutMode) : MeasurePolicy {
+    override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
+        val width = constraints.maxWidth
+        val height = constraints.maxHeight
+        val videoWidth = (width * mode.videoWidthFraction()).roundToInt()
+        val videoHeight = if (mode == PlayerContentLayoutMode.Fullscreen) {
+            height
+        } else {
+            (videoWidth / VIDEO_ASPECT_RATIO).roundToInt().coerceAtMost(height)
+        }
+        val video = measurables[0].measure(Constraints.fixed(videoWidth, videoHeight))
+        val under = measurables.getOrNull(1)?.measure(Constraints.fixed(videoWidth, height - videoHeight))
+        val beside = measurables.getOrNull(2)?.measure(Constraints.fixed(width - videoWidth, height))
+        return layout(width, height) {
+            video.placeRelative(0, 0)
+            under?.placeRelative(0, videoHeight)
+            beside?.placeRelative(videoWidth, 0)
         }
     }
 }
