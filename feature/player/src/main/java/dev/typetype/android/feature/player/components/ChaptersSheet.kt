@@ -72,7 +72,11 @@ fun ChaptersSheet(
                     modifier = Modifier.padding(horizontal = Space.md, vertical = Space.sm),
                 )
             }
-            itemsIndexed(chapters, key = { _, it -> it.startMs }, contentType = { _, _ -> "chapter" }) { index, chapter ->
+            itemsIndexed(
+                items = chapters,
+                key = { _, chapter -> chapter.startMs },
+                contentType = { _, _ -> "chapter" },
+            ) { index, chapter ->
                 ChapterRow(
                     chapter = chapter,
                     serverBaseUrl = serverBaseUrl,

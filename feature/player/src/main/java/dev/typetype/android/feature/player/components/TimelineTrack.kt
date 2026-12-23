@@ -74,7 +74,7 @@ internal fun TimelineTrack(
                     true
                 }
             }
-            // The bar reaches both edges of the screen: without this, grabbing its ends is read as the system back swipe.
+            // The bar reaches both edges of the screen: without this, grabbing its ends reads as the system back swipe.
             .systemGestureExclusion()
             .pointerInput(durationMs) {
                 detectTapGestures { offset ->
@@ -134,11 +134,10 @@ internal fun TimelineTrack(
                 val start = if (from == 0f) 0f else from + gap / 2f
                 val end = if (to == size.width) to else to - gap / 2f
                 if (end <= start) return@forEach
-                drawRoundRect(inactiveColor, Offset(start, trackTop), Size(end - start, trackHeight), CornerRadius(trackRadius))
+                val corner = CornerRadius(trackRadius)
+                drawRoundRect(inactiveColor, Offset(start, trackTop), Size(end - start, trackHeight), corner)
                 val played = progressX.coerceAtMost(end) - start
-                if (played > 0f) {
-                    drawRoundRect(activeColor, Offset(start, trackTop), Size(played, trackHeight), CornerRadius(trackRadius))
-                }
+                if (played > 0f) drawRoundRect(activeColor, Offset(start, trackTop), Size(played, trackHeight), corner)
             }
             // SponsorBlock keeps its own colours, as a fine line under the bar: on the bar, its blue fought the accent.
             val stripeHeight = SEGMENT_STRIPE.toPx()

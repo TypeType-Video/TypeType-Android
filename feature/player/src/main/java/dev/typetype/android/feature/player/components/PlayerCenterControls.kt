@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -50,10 +51,26 @@ internal fun PlayerCenterControls(
     val seekBackState = rememberSeekBackButtonState(player)
     val seekForwardState = rememberSeekForwardButtonState(player)
     val sizes = when {
-        expanded -> CenterSizes(spacing = 32.dp, step = 56.dp, stepIcon = 34.dp, jump = 72.dp, jumpIcon = 44.dp, play = 96.dp, playIcon = 64.dp)
-        isFullscreen -> CenterSizes(spacing = 28.dp, step = 48.dp, stepIcon = 28.dp, jump = 62.dp, jumpIcon = 36.dp, play = 74.dp, playIcon = 52.dp)
-        compact -> CenterSizes(spacing = 12.dp, step = 32.dp, stepIcon = 20.dp, jump = 40.dp, jumpIcon = 26.dp, play = 48.dp, playIcon = 34.dp)
-        else -> CenterSizes(spacing = 16.dp, step = 40.dp, stepIcon = 24.dp, jump = 50.dp, jumpIcon = 30.dp, play = 62.dp, playIcon = 44.dp)
+        expanded -> CenterSizes(
+            spacing = 32.dp, step = 56.dp, stepIcon = 34.dp,
+            jump = 72.dp, jumpIcon = 44.dp,
+            play = 96.dp, playIcon = 64.dp,
+        )
+        isFullscreen -> CenterSizes(
+            spacing = 28.dp, step = 48.dp, stepIcon = 28.dp,
+            jump = 62.dp, jumpIcon = 36.dp,
+            play = 74.dp, playIcon = 52.dp,
+        )
+        compact -> CenterSizes(
+            spacing = 12.dp, step = 32.dp, stepIcon = 20.dp,
+            jump = 40.dp, jumpIcon = 26.dp,
+            play = 48.dp, playIcon = 34.dp,
+        )
+        else -> CenterSizes(
+            spacing = 16.dp, step = 40.dp, stepIcon = 24.dp,
+            jump = 50.dp, jumpIcon = 30.dp,
+            play = 62.dp, playIcon = 44.dp,
+        )
     }
 
     Row(
@@ -66,7 +83,7 @@ internal fun PlayerCenterControls(
                 contentDescription = stringResource(R.string.player_previous_video),
                 onClick = navigation.onPrevious,
                 size = sizes.step,
-            ) { Icon(Icons.Filled.SkipPrevious, contentDescription = null, tint = Color.White, modifier = Modifier.size(sizes.stepIcon)) }
+            ) { StepIcon(Icons.Filled.SkipPrevious, sizes.stepIcon) }
         } else {
             Spacer(Modifier.size(sizes.step))
         }
@@ -108,7 +125,7 @@ internal fun PlayerCenterControls(
                 contentDescription = stringResource(R.string.player_next_video),
                 onClick = navigation.onNext,
                 size = sizes.step,
-            ) { Icon(Icons.Filled.SkipNext, contentDescription = null, tint = Color.White, modifier = Modifier.size(sizes.stepIcon)) }
+            ) { StepIcon(Icons.Filled.SkipNext, sizes.stepIcon) }
         } else {
             Spacer(Modifier.size(sizes.step))
         }
@@ -156,8 +173,14 @@ private fun JumpButton(
 ) {
     CenterButton(contentDescription = contentDescription, onClick = onClick, size = size, enabled = enabled) {
         Box(contentAlignment = Alignment.Center) {
-            Icon(painterResource(iconRes), contentDescription = null, tint = Color.White, modifier = Modifier.size(iconSize))
-            // The arrow turns around an empty centre; the number fills it at a third of the icon, never scaled by the font setting.
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(iconSize),
+            )
+            // The arrow turns around an empty centre; the number fills it at a third of the icon, whatever the
+            // font size setting.
             Text(
                 text = seconds.toString(),
                 color = Color.White,
@@ -167,6 +190,11 @@ private fun JumpButton(
             )
         }
     }
+}
+
+@Composable
+private fun StepIcon(icon: ImageVector, size: Dp) {
+    Icon(imageVector = icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(size))
 }
 
 private const val DISABLED_ALPHA = 0.45f

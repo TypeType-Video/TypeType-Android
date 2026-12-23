@@ -113,7 +113,10 @@ internal fun PlayerControls(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .testTag(PLAYER_BOTTOM_CONTROLS_TAG)
-                .padding(horizontal = if (isFullscreen) Space.md else 0.dp, vertical = if (isFullscreen) Space.sm else 0.dp),
+                .padding(
+                    horizontal = if (isFullscreen) Space.md else 0.dp,
+                    vertical = if (isFullscreen) Space.sm else 0.dp,
+                ),
         )
     }
 }

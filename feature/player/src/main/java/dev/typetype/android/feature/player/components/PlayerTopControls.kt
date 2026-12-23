@@ -69,10 +69,20 @@ internal fun PlayerTopBar(
         }
         LocalPlayerThumbs.current?.takeIf { isFullscreen }?.let { thumbs ->
             OverlayIconButton(thumbs.onToggleLike, compact = compact, expanded = expanded) {
-                Icon(likeIcon(thumbs.isLiked), likeLabel(thumbs.isLiked), Modifier.size(iconSize), Color.White)
+                Icon(
+                    imageVector = likeIcon(thumbs.isLiked),
+                    contentDescription = likeLabel(thumbs.isLiked),
+                    modifier = Modifier.size(iconSize),
+                    tint = Color.White,
+                )
             }
             OverlayIconButton(thumbs.onToggleDislike, compact = compact, expanded = expanded) {
-                Icon(dislikeIcon(thumbs.isDisliked), dislikeLabel(thumbs.isDisliked), Modifier.size(iconSize), Color.White)
+                Icon(
+                    imageVector = dislikeIcon(thumbs.isDisliked),
+                    contentDescription = dislikeLabel(thumbs.isDisliked),
+                    modifier = Modifier.size(iconSize),
+                    tint = Color.White,
+                )
             }
         }
         if (isPipAvailable) {
