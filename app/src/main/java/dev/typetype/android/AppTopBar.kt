@@ -1,6 +1,8 @@
 package dev.typetype.android
 
 import androidx.compose.foundation.background
+import dev.typetype.android.core.ui.components.LocalTopBarExtras
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,18 +49,23 @@ internal fun AppTopBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     val titleStyle = MaterialTheme.typography.headlineMedium
+    val extras = LocalTopBarExtras.current
     TopAppBar(
         modifier = modifier,
         title = {
-            Text(
-                text = title,
-                style = titleStyle,
-                maxLines = 1,
-                autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = titleStyle.fontSize),
-                modifier = Modifier.padding(start = Space.xs).semantics { heading() },
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = title,
+                    style = titleStyle,
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = titleStyle.fontSize),
+                    modifier = Modifier.weight(1f, fill = false).padding(start = Space.xs).semantics { heading() },
+                )
+                extras?.beside?.invoke()
+            }
         },
         actions = {
+            extras?.actions?.invoke(this)
             IconButton(onClick = onOpenSearch) {
                 Icon(Icons.Filled.Search, stringResource(R.string.search_submit))
             }

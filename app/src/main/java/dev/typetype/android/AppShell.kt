@@ -1,6 +1,8 @@
 package dev.typetype.android
 
 import androidx.compose.foundation.background
+import dev.typetype.android.core.ui.components.LocalTopBarExtras
+import dev.typetype.android.core.ui.components.TopBarExtras
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -150,6 +152,7 @@ fun AppShell(
         LocalMediaController provides mediaController,
         LocalAppSnackbarHost provides snackbarHostState,
         LocalVideoOpenOrigin provides remember { VideoOpenOrigin() },
+        LocalTopBarExtras provides remember { TopBarExtras() },
         LocalPlayOnTv provides rememberPlayOnTv(navController, notificationsAvailable, playerHostController, mediaController),
     ) {
         BoxWithConstraints(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {

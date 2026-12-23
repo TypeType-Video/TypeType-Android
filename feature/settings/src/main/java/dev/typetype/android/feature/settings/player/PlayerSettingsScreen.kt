@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.services.BuiltInServices
 import dev.typetype.android.core.ui.components.DropdownRow
 import dev.typetype.android.core.ui.components.PluginServiceRow
 import dev.typetype.android.core.ui.components.ServiceRow
@@ -51,19 +52,6 @@ import dev.typetype.android.feature.settings.SettingsDetailTopBar
 
 private val AUTOPLAY_COUNTDOWN_OPTIONS = listOf(0, 5, 10, 15, 30, 60)
 private val PLAYBACK_SPEED_OPTIONS = listOf(0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0)
-
-private data class ServiceOption(
-    val id: Int,
-    val labelRes: Int,
-    val iconRes: Int,
-    val brandColor: androidx.compose.ui.graphics.Color,
-)
-
-private val SERVICES = listOf(
-    ServiceOption(0, R.string.settings_default_service_youtube, R.drawable.ic_service_youtube, androidx.compose.ui.graphics.Color(0xFFFF0000)),
-    ServiceOption(6, R.string.settings_default_service_niconico, R.drawable.ic_service_niconico, androidx.compose.ui.graphics.Color(0xFF231815)),
-    ServiceOption(5, R.string.settings_default_service_bilibili, R.drawable.ic_service_bilibili, androidx.compose.ui.graphics.Color(0xFF00A1D6)),
-)
 
 @Composable
 fun PlayerSettingsRoute(
@@ -257,11 +245,11 @@ fun PlayerSettingsScreen(
                 item { Spacer(Modifier.size(4.dp)) }
                 item { SettingsSectionHeader(stringResource(R.string.settings_section_default_service)) }
                 items(
-                    SERVICES.size,
-                    key = { i -> "svc-${SERVICES[i].id}" },
+                    BuiltInServices.size,
+                    key = { i -> "svc-${BuiltInServices[i].id}" },
                     contentType = { "player-service" },
                 ) { i ->
-                    val svc = SERVICES[i]
+                    val svc = BuiltInServices[i]
                     ServiceRow(
                         title = stringResource(svc.labelRes),
                         iconRes = svc.iconRes,
