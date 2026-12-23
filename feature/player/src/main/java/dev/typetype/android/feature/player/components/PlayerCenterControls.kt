@@ -1,23 +1,30 @@
 package dev.typetype.android.feature.player.components
 
 import androidx.annotation.OptIn
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
@@ -27,6 +34,8 @@ import androidx.media3.ui.compose.state.rememberSeekForwardButtonState
 import dev.typetype.android.R
 import dev.typetype.android.feature.player.PlayerNavigationControls
 
+// No disc behind the buttons: the veil of the controls carries the contrast. Previous and next only take their place
+// when there is something to go to, and the two jumps say how many seconds they move.
 @OptIn(markerClass = [UnstableApi::class])
 @Composable
 internal fun PlayerCenterControls(
@@ -40,164 +49,125 @@ internal fun PlayerCenterControls(
     val playPauseState = rememberPlayPauseButtonState(player)
     val seekBackState = rememberSeekBackButtonState(player)
     val seekForwardState = rememberSeekForwardButtonState(player)
-    val spacing = when {
-        expanded -> 32.dp
-        isFullscreen -> 30.dp
-        compact -> 12.dp
-        else -> 16.dp
+    val sizes = when {
+        expanded -> CenterSizes(spacing = 32.dp, step = 56.dp, stepIcon = 34.dp, jump = 72.dp, jumpIcon = 44.dp, play = 96.dp, playIcon = 64.dp)
+        isFullscreen -> CenterSizes(spacing = 28.dp, step = 48.dp, stepIcon = 28.dp, jump = 62.dp, jumpIcon = 36.dp, play = 74.dp, playIcon = 52.dp)
+        compact -> CenterSizes(spacing = 12.dp, step = 32.dp, stepIcon = 20.dp, jump = 40.dp, jumpIcon = 26.dp, play = 48.dp, playIcon = 34.dp)
+        else -> CenterSizes(spacing = 16.dp, step = 40.dp, stepIcon = 24.dp, jump = 50.dp, jumpIcon = 30.dp, play = 62.dp, playIcon = 44.dp)
     }
 
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(spacing),
+        horizontalArrangement = Arrangement.spacedBy(sizes.spacing),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        PlayerCenterButton(
-            imageVector = Icons.Filled.SkipPrevious,
-            contentDescription = stringResource(R.string.player_previous_video),
-            enabled = navigation.availability.previous,
-            onClick = navigation.onPrevious,
-            buttonSize = when {
-                expanded -> 56.dp
-                isFullscreen -> 48.dp
-                compact -> 32.dp
-                else -> 40.dp
-            },
-            iconSize = when {
-                expanded -> 30.dp
-                isFullscreen -> 26.dp
-                compact -> 18.dp
-                else -> 22.dp
-            },
-        )
-        PlayerCenterButton(
+        if (navigation.availability.previous) {
+            CenterButton(
+                contentDescription = stringResource(R.string.player_previous_video),
+                onClick = navigation.onPrevious,
+                size = sizes.step,
+            ) { Icon(Icons.Filled.SkipPrevious, contentDescription = null, tint = Color.White, modifier = Modifier.size(sizes.stepIcon)) }
+        } else {
+            Spacer(Modifier.size(sizes.step))
+        }
+        JumpButton(
             iconRes = R.drawable.ic_rewind,
+            seconds = player.seekBackIncrement / 1000,
             contentDescription = stringResource(R.string.player_rewind),
             enabled = seekBackState.isEnabled,
             onClick = { seekBackState.onClick() },
-            buttonSize = when {
-                expanded -> 72.dp
-                isFullscreen -> 62.dp
-                compact -> 40.dp
-                else -> 50.dp
-            },
-            iconSize = when {
-                expanded -> 40.dp
-                isFullscreen -> 32.dp
-                compact -> 22.dp
-                else -> 26.dp
-            },
+            size = sizes.jump,
+            iconSize = sizes.jumpIcon,
         )
-        PlayerCenterButton(
-            iconRes = if (playPauseState.showPlay) R.drawable.ic_play else R.drawable.ic_pause,
+        CenterButton(
             contentDescription = stringResource(
                 if (playPauseState.showPlay) R.string.player_play else R.string.player_pause,
             ),
             enabled = playPauseState.isEnabled,
             onClick = { playPauseState.onClick() },
-            buttonSize = when {
-                expanded -> 96.dp
-                isFullscreen -> 74.dp
-                compact -> 48.dp
-                else -> 62.dp
-            },
-            iconSize = when {
-                expanded -> 60.dp
-                isFullscreen -> 48.dp
-                compact -> 30.dp
-                else -> 38.dp
-            },
-            prominent = true,
-        )
-        PlayerCenterButton(
+            size = sizes.play,
+        ) {
+            Icon(
+                painter = painterResource(if (playPauseState.showPlay) R.drawable.ic_play else R.drawable.ic_pause),
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(sizes.playIcon),
+            )
+        }
+        JumpButton(
             iconRes = R.drawable.ic_forward,
+            seconds = player.seekForwardIncrement / 1000,
             contentDescription = stringResource(R.string.player_forward),
             enabled = seekForwardState.isEnabled,
             onClick = { seekForwardState.onClick() },
-            buttonSize = when {
-                expanded -> 72.dp
-                isFullscreen -> 62.dp
-                compact -> 40.dp
-                else -> 50.dp
-            },
-            iconSize = when {
-                expanded -> 40.dp
-                isFullscreen -> 32.dp
-                compact -> 22.dp
-                else -> 26.dp
-            },
+            size = sizes.jump,
+            iconSize = sizes.jumpIcon,
         )
-        PlayerCenterButton(
-            imageVector = Icons.Filled.SkipNext,
-            contentDescription = stringResource(R.string.player_next_video),
-            enabled = navigation.availability.next,
-            onClick = navigation.onNext,
-            buttonSize = when {
-                expanded -> 56.dp
-                isFullscreen -> 48.dp
-                compact -> 32.dp
-                else -> 40.dp
-            },
-            iconSize = when {
-                expanded -> 30.dp
-                isFullscreen -> 26.dp
-                compact -> 18.dp
-                else -> 22.dp
-            },
-        )
+        if (navigation.availability.next) {
+            CenterButton(
+                contentDescription = stringResource(R.string.player_next_video),
+                onClick = navigation.onNext,
+                size = sizes.step,
+            ) { Icon(Icons.Filled.SkipNext, contentDescription = null, tint = Color.White, modifier = Modifier.size(sizes.stepIcon)) }
+        } else {
+            Spacer(Modifier.size(sizes.step))
+        }
     }
 }
 
+private class CenterSizes(
+    val spacing: Dp,
+    val step: Dp,
+    val stepIcon: Dp,
+    val jump: Dp,
+    val jumpIcon: Dp,
+    val play: Dp,
+    val playIcon: Dp,
+)
+
 @Composable
-private fun PlayerCenterButton(
+private fun CenterButton(
+    contentDescription: String,
+    onClick: () -> Unit,
+    size: Dp,
+    enabled: Boolean = true,
+    content: @Composable () -> Unit,
+) {
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        modifier = Modifier
+            .size(size)
+            .alpha(if (enabled) 1f else DISABLED_ALPHA)
+            .semantics { this.contentDescription = contentDescription },
+        content = content,
+    )
+}
+
+@Composable
+private fun JumpButton(
     iconRes: Int,
+    seconds: Long,
     contentDescription: String,
     enabled: Boolean,
     onClick: () -> Unit,
-    buttonSize: androidx.compose.ui.unit.Dp,
-    iconSize: androidx.compose.ui.unit.Dp,
-    prominent: Boolean = false,
+    size: Dp,
+    iconSize: Dp,
 ) {
-    val alpha = if (prominent) 0.58f else 0.34f
-    IconButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier
-            .size(buttonSize)
-            .background(Color.Black.copy(alpha = alpha), CircleShape),
-    ) {
-        Icon(
-            painter = painterResource(iconRes),
-            contentDescription = contentDescription,
-            tint = Color.White.copy(alpha = if (enabled) 1f else 0.45f),
-            modifier = Modifier.size(iconSize),
-        )
+    CenterButton(contentDescription = contentDescription, onClick = onClick, size = size, enabled = enabled) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(painterResource(iconRes), contentDescription = null, tint = Color.White, modifier = Modifier.size(iconSize))
+            // The arrow turns around an empty centre; the number fills it at a third of the icon, never scaled by the font setting.
+            Text(
+                text = seconds.toString(),
+                color = Color.White,
+                fontSize = with(LocalDensity.current) { (iconSize * JUMP_NUMBER_RATIO).toSp() },
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.clearAndSetSemantics { },
+            )
+        }
     }
 }
 
-@Composable
-private fun PlayerCenterButton(
-    imageVector: ImageVector,
-    contentDescription: String,
-    enabled: Boolean,
-    onClick: () -> Unit,
-    buttonSize: androidx.compose.ui.unit.Dp,
-    iconSize: androidx.compose.ui.unit.Dp,
-    prominent: Boolean = false,
-) {
-    val alpha = if (prominent) 0.58f else 0.34f
-    IconButton(
-        onClick = onClick,
-        enabled = enabled,
-        modifier = Modifier
-            .size(buttonSize)
-            .background(Color.Black.copy(alpha = alpha), CircleShape),
-    ) {
-        Icon(
-            imageVector = imageVector,
-            contentDescription = contentDescription,
-            tint = Color.White.copy(alpha = if (enabled) 1f else 0.45f),
-            modifier = Modifier.size(iconSize),
-        )
-    }
-}
+private const val DISABLED_ALPHA = 0.45f
+private const val JUMP_NUMBER_RATIO = 0.34f
