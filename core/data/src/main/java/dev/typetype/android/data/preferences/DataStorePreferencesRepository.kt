@@ -33,12 +33,12 @@ class DataStorePreferencesRepository @Inject constructor(
         AppPreferences(
             accentColor = prefs[KEY_ACCENT_COLOR]
                 ?.let { runCatching { AccentColor.valueOf(it) }.getOrNull() }
-                ?: AccentColor.Blue,
+                ?: AccentColor.Red,
             appearancePersonality = prefs.enum(KEY_APPEARANCE_PERSONALITY, AppearancePersonality.Classic),
             appearanceMode = prefs.enum(KEY_APPEARANCE_MODE, AppearanceMode.System),
             appearanceAmoled = prefs[KEY_APPEARANCE_AMOLED] ?: false,
             appearanceTheme = prefs.enum(KEY_APPEARANCE_THEME, AppearanceTheme.TypeType),
-            appearanceFont = prefs.enum(KEY_APPEARANCE_FONT, AppearanceFont.System),
+            appearanceFont = prefs.enum(KEY_APPEARANCE_FONT, AppearanceFont.TypeType),
             appearanceMotion = prefs.enum(KEY_APPEARANCE_MOTION, AppearanceMotion.Subtle),
             mangaPaper = prefs.enum(KEY_MANGA_PAPER, MangaPaper.Day),
             mangaHeadlineMarker = prefs.enum(KEY_MANGA_HEADLINE_MARKER, MangaHeadlineMarker.Stamp),
