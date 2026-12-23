@@ -128,11 +128,12 @@ fun PlayerHost(
             transition.fullscreenRequest?.let(onFullscreenChange)
         }
 
+        var tallVideo by remember(state.videoUrl) { mutableStateOf(false) }
         val shownFullscreen = rememberFullscreenAfterTurn(
             isFullscreen = isFullscreen,
             orientation = orientation,
             orientationState = fullscreenOrientationState,
-            windowCanTurn = activity?.isInMultiWindowMode != true,
+            windowCanTurn = activity?.isInMultiWindowMode != true && !tallVideo,
         )
         PlayerFullscreenEffect(
             activity = activity,
@@ -140,6 +141,7 @@ fun PlayerHost(
             locksLandscape = fullscreenOrientationState.locksLandscape,
             restoresPortraitOnExit = fullscreenOrientationState.restoresPortraitOnExit,
             immersive = shownFullscreen,
+            uprightFullscreen = tallVideo,
         )
 
         LaunchedEffect(orientation, hasFullscreenMedia, allowsRotationFullscreen, isFullscreen) {
@@ -244,6 +246,7 @@ fun PlayerHost(
                         onFullscreenChange = requestFullscreen,
                         onNavigateBack = leavePage,
                         onFailedChange = { failed = it },
+                        onTallVideoChange = { tallVideo = it },
                         onOpenAccounts = {
                             controller.minimize()
                             onOpenAccounts()

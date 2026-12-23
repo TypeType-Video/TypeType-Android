@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -50,13 +51,15 @@ internal fun PlayerCenterControls(
     val playPauseState = rememberPlayPauseButtonState(player)
     val seekBackState = rememberSeekBackButtonState(player)
     val seekForwardState = rememberSeekForwardButtonState(player)
+    // The wide row of fullscreen does not fit a phone held upright, as for a tall video: it keeps the page sizes there.
+    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_ROW_MIN_WIDTH_DP
     val sizes = when {
         expanded -> CenterSizes(
             spacing = 32.dp, step = 56.dp, stepIcon = 34.dp,
             jump = 72.dp, jumpIcon = 44.dp,
             play = 96.dp, playIcon = 64.dp,
         )
-        isFullscreen -> CenterSizes(
+        isFullscreen && wide -> CenterSizes(
             spacing = 28.dp, step = 48.dp, stepIcon = 28.dp,
             jump = 62.dp, jumpIcon = 36.dp,
             play = 74.dp, playIcon = 52.dp,
@@ -199,3 +202,5 @@ private fun StepIcon(icon: ImageVector, size: Dp) {
 
 private const val DISABLED_ALPHA = 0.45f
 private const val JUMP_NUMBER_RATIO = 0.34f
+
+private const val WIDE_ROW_MIN_WIDTH_DP = 480

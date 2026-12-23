@@ -12,6 +12,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import dev.typetype.android.feature.player.components.LocalLivePlayback
 import dev.typetype.android.feature.player.components.LocalPlayerOffline
 import dev.typetype.android.feature.player.host.LocalPlayerOpening
+import dev.typetype.android.feature.player.host.isTallVideo
 import dev.typetype.android.feature.player.components.LocalCommentGifsAnimated
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +45,7 @@ fun PlayerRoute(
     onFullscreenChange: (Boolean) -> Unit,
     onNavigateBack: () -> Unit,
     onFailedChange: (Boolean) -> Unit = {},
+    onTallVideoChange: (Boolean) -> Unit = {},
     onOpenAccounts: () -> Unit,
     onOpenLinkedAccounts: () -> Unit,
     onPlayVideo: (videoUrl: String) -> Unit,
@@ -64,6 +66,8 @@ fun PlayerRoute(
     PlayRequestEffect(LocalMediaController.current, state.videoUrl, viewModel.playRequests)
     val failed = state.error != null
     LaunchedEffect(failed) { onFailedChange(failed) }
+    val tallVideo = state.stream?.isTallVideo() == true
+    LaunchedEffect(tallVideo) { onTallVideoChange(tallVideo) }
     val network by viewModel.networkMonitor.states.collectAsStateWithLifecycle()
     CompositionLocalProvider(LocalPlayerOffline provides !network.isAvailable) {
     PlayerScreen(

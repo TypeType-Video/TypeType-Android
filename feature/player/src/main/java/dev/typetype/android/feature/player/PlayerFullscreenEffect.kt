@@ -16,10 +16,12 @@ fun PlayerFullscreenEffect(
     locksLandscape: Boolean,
     restoresPortraitOnExit: Boolean = false,
     immersive: Boolean = isFullscreen,
+    uprightFullscreen: Boolean = false,
 ) {
-    LaunchedEffect(isFullscreen, locksLandscape, restoresPortraitOnExit) {
+    LaunchedEffect(isFullscreen, locksLandscape, restoresPortraitOnExit, uprightFullscreen) {
         activity ?: return@LaunchedEffect
         activity.requestedOrientation = when {
+            isFullscreen && locksLandscape && uprightFullscreen -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
             isFullscreen && locksLandscape -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
             !isFullscreen && restoresPortraitOnExit -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
             else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
