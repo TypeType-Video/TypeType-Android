@@ -57,6 +57,8 @@
     <string name="appearance_inked_icons">Icônes encrées</string>
     <string name="appearance_panel_tilt">Cases inclinées</string>
     <string name="appearance_typography">Typographie</string>
+    <string name="appearance_font_typetype">TypeType</string>
+    <string name="appearance_font_typetype_description">Titres larges, police de l\'appareil pour le reste</string>
     <string name="appearance_font_system">Système</string>
     <string name="appearance_font_system_description">Utiliser la police de l\'appareil</string>
     <string name="appearance_font_expressive">Expressive</string>

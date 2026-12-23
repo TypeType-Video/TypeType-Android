@@ -71,6 +71,7 @@ private val paperOptions = listOf(
     LabelledOption(MangaPaper.Nord, R.string.appearance_paper_nord),
 )
 private val fontOptions = listOf(
+    LabelledOption(AppearanceFont.TypeType, R.string.appearance_font_typetype, R.string.appearance_font_typetype_description),
     LabelledOption(AppearanceFont.System, R.string.appearance_font_system, R.string.appearance_font_system_description),
     LabelledOption(AppearanceFont.Expressive, R.string.appearance_font_expressive, R.string.appearance_font_expressive_description),
 )

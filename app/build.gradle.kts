@@ -180,3 +180,9 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
 }
+
+aboutLibraries {
+    collect {
+        configPath = file("config")
+    }
+}

@@ -269,6 +269,8 @@
     <string name="appearance_inked_icons">Inked icons</string>
     <string name="appearance_panel_tilt">Tilted panels</string>
     <string name="appearance_typography">Typography</string>
+    <string name="appearance_font_typetype">TypeType</string>
+    <string name="appearance_font_typetype_description">Wide headings, device typeface for the rest</string>
     <string name="appearance_font_system">System</string>
     <string name="appearance_font_system_description">Use the device typeface</string>
     <string name="appearance_font_expressive">Expressive</string>

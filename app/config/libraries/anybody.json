@@ -1,0 +1,14 @@
+{
+  "uniqueId": "font:anybody",
+  "name": "Anybody",
+  "description": "Typeface of the page and section titles.",
+  "website": "https://github.com/Etcetera-Type-Co/Anybody",
+  "developers": [
+    {
+      "name": "The Anybody Project Authors"
+    }
+  ],
+  "licenses": [
+    "OFL-1.1"
+  ]
+}
