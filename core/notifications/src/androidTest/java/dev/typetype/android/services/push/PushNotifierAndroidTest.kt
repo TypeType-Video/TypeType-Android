@@ -8,7 +8,11 @@ import android.os.Build
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import dev.typetype.android.data.account.AccountScope
+import dev.typetype.android.domain.notifications.NotificationsRepository
 import dev.typetype.android.domain.push.PushPayload
+import dev.typetype.android.domain.server.ServerRepository
+import java.lang.reflect.Proxy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
@@ -35,11 +39,14 @@ class PushNotifierAndroidTest {
             accountId = "account-test",
             publishedAt = 1_760_000_000_000,
             title = "Notification delivery smoke test",
+            thumbnailUrl = "https://thumbnail.invalid/video.jpg",
         )
+        val thumbnails = NotificationThumbnails(context, unanswered<ServerRepository>())
+        val notifier = PushNotifier(context, thumbnails, unanswered<NotificationsRepository>())
         val notificationId = subscriptionNotificationId(payload.videoId, payload.videoUrl, payload.eventId)
 
         try {
-            val result = PushNotifier(context).notify(payload)
+            val result = notifier.notify(AccountScope(payload.instanceId, payload.accountId), payload)
             val notification = manager.activeNotifications
                 .firstOrNull { record -> record.id == notificationId }
                 ?.notification
@@ -47,17 +54,20 @@ class PushNotifierAndroidTest {
             assertEquals(NotificationPostResult.Posted, result)
             assertNotNull(notification)
             assertEquals(
-                payload.channelName,
-                notification?.extras?.getString(Notification.EXTRA_TITLE),
+                payload.title,
+                notification?.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString(),
             )
             assertEquals(
-                payload.title,
+                payload.channelName,
                 notification?.extras?.getCharSequence(Notification.EXTRA_TEXT)?.toString(),
             )
         } finally {
             manager.cancel(notificationId)
         }
     }
+
+    private inline fun <reified T : Any> unanswered(): T =
+        Proxy.newProxyInstance(T::class.java.classLoader, arrayOf(T::class.java)) { _, _, _ -> null } as T
 
     private fun grantNotificationPermission(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
