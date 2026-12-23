@@ -11,6 +11,20 @@ import dev.typetype.android.feature.player.error.StreamErrorKind
 import dev.typetype.android.feature.player.error.StreamErrorClass
 import dev.typetype.android.feature.player.error.openOutsideTypeType
 
+// Asking again cannot change these answers, so the only button left is the way back.
+private val FinalKinds = setOf(
+    StreamErrorKind.MemberOnly,
+    StreamErrorKind.PaidContent,
+    StreamErrorKind.GeoRestricted,
+    StreamErrorKind.PrivateContent,
+    StreamErrorKind.AgeRestricted,
+    StreamErrorKind.ContentBlocked,
+    StreamErrorKind.ContentUnavailable,
+    StreamErrorKind.StreamEnded,
+    StreamErrorKind.LiveUnsupported,
+    StreamErrorKind.ServerContract,
+)
+
 @Composable
 fun ErrorState(
     classification: StreamErrorClass,
@@ -88,11 +102,18 @@ fun ErrorState(
         StreamErrorKind.ScheduledPremiere -> stringResource(R.string.video_scheduled_title)
         else -> null
     }
+    // A second line only where it adds when, how or why; "Members-only video" already says it all.
+    val detail = when (classification.kind) {
+        StreamErrorKind.PaidContent, StreamErrorKind.ScheduledPremiere -> displayMessage
+        StreamErrorKind.NetworkUnavailable -> stringResource(R.string.state_stream_offline_detail)
+        StreamErrorKind.InstanceUnreachable -> stringResource(R.string.state_stream_network_unavailable_detail)
+        StreamErrorKind.ServerContract -> stringResource(R.string.state_android_playback_incompatible_detail)
+        else -> null
+    }
     val youtubeUrl = classification.youtubeUrl
     StreamErrorState(
         title = reasonTitle ?: displayMessage,
-        // "Members-only video" already says it all; the two other reasons add when or how.
-    message = displayMessage.takeIf { reasonTitle != null && classification.kind != StreamErrorKind.MemberOnly },
+        message = detail,
         illustrationRes = rememberReaction(reaction),
         countryCode = classification.countryCode,
         requestId = classification.requestId,
@@ -100,6 +121,7 @@ fun ErrorState(
             classification.kind == StreamErrorKind.AuthenticationExpired -> onOpenAccounts
             classification.kind == StreamErrorKind.YouTubeSessionRequired -> onOpenLinkedAccounts
             youtubeUrl != null -> { { context.openOutsideTypeType(youtubeUrl) } }
+            classification.kind in FinalKinds -> null
             else -> onRetry
         },
         retryLabel = when {

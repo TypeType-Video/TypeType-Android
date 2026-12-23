@@ -56,15 +56,9 @@ internal fun PlaybackFailureOverlay(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(
-                text = stringResource(R.string.state_couldnt_load_video),
-                style = MaterialTheme.typography.titleMedium,
-                color = Color.White,
-                textAlign = TextAlign.Center,
-            )
-            Text(
                 text = message,
-                style = MaterialTheme.typography.bodyMedium,
-                color = Color.White.copy(alpha = 0.78f),
+                style = MaterialTheme.typography.titleSmall,
+                color = Color.White,
                 textAlign = TextAlign.Center,
             )
             requestId?.let { RequestIdRow(requestId = it) }

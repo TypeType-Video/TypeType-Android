@@ -42,7 +42,6 @@ class PlaybackFailureOverlayTest {
             }
         }
 
-        composeRule.onNodeWithText("Couldn't load this video").assertIsDisplayed()
         composeRule.onNodeWithText(
             "This instance could not deliver the media. Retry to request a fresh source.",
         ).assertIsDisplayed()

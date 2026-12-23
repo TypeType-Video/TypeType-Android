@@ -9,6 +9,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
+import dev.typetype.android.feature.player.components.LocalPlayerOffline
 import dev.typetype.android.feature.player.host.LocalPlayerOpening
 import dev.typetype.android.feature.player.components.LocalCommentGifsAnimated
 import androidx.compose.runtime.Composable
@@ -62,6 +63,8 @@ fun PlayerRoute(
     PlayRequestEffect(LocalMediaController.current, state.videoUrl, viewModel.playRequests)
     val failed = state.error != null
     LaunchedEffect(failed) { onFailedChange(failed) }
+    val network by viewModel.networkMonitor.states.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalPlayerOffline provides !network.isAvailable) {
     PlayerScreen(
         state = state,
         commentsFlow = viewModel.comments,
@@ -90,6 +93,7 @@ fun PlayerRoute(
         onDanmakuAction = danmakuViewModel::onAction,
         onAction = viewModel::onAction,
     )
+    }
 }
 
 @Composable
