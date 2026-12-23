@@ -78,7 +78,7 @@
     <string name="player_play">Lire</string>
     <string name="player_pause">Pause</string>
     <string name="player_autoplay_play_now">Lire maintenant</string>
-    <string name="player_autoplay_cancel">Annuler la lecture automatique</string>
+    <string name="player_autoplay_stay">Rester</string>
     <string name="player_autoplay_pause">Mettre le compte à rebours en pause</string>
     <string name="player_autoplay_resume">Reprendre le compte à rebours</string>
     <string name="player_autoplay_short">Lecture auto</string>

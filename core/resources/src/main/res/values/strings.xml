@@ -154,7 +154,7 @@
         <item quantity="other">Up next in %1$d seconds</item>
     </plurals>
     <string name="player_autoplay_play_now">Play now</string>
-    <string name="player_autoplay_cancel">Cancel autoplay</string>
+    <string name="player_autoplay_stay">Stay</string>
     <string name="player_autoplay_pause">Pause autoplay timer</string>
     <string name="player_autoplay_resume">Resume autoplay timer</string>
     <string name="player_autoplay_short">Autoplay</string>
