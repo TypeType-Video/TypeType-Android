@@ -92,6 +92,7 @@ internal fun LoadedPlayer(
     val controller = LocalMediaController.current
     val isInPip by rememberIsInPipMode()
     var commentsVisible by remember { mutableStateOf(false) }
+    var commentPreview by remember(videoUrl) { mutableStateOf<String?>(null) }
     var downloadPickerVisible by remember { mutableStateOf(false) }
     var codecFallbackGeneration by remember(stream.id) { mutableLongStateOf(0L) }
     val selections = rememberPlayerPlaybackSelectionState(
@@ -288,9 +289,9 @@ internal fun LoadedPlayer(
                     isSubscribed = isSubscribed,
                     subscriptionInFlight = subscriptionInFlight,
                     downloadInFlight = downloadInFlight,
-                    audioOnlyState = audioOnlyState,
                     onAction = onAction,
                     onShowComments = { commentsVisible = true },
+                    commentPreview = commentPreview,
                     onShowDownloads = { downloadPickerVisible = true },
                     onOpenChannel = onOpenChannel,
                     onToggleSubscription = onToggleSubscription,
@@ -304,6 +305,7 @@ internal fun LoadedPlayer(
     PlayerAuxiliarySheets(
         commentsVisible = commentsVisible && !userSettings.hideComments,
         onDismissComments = { commentsVisible = false },
+        onCommentPreview = { commentPreview = it },
         commentsFlow = commentsFlow,
         commentsRepository = commentsRepository,
         videoUrl = videoUrl,
@@ -311,6 +313,7 @@ internal fun LoadedPlayer(
         playlistPickerVisible = playlistPickerVisible,
         playlists = playlists,
         playlistActionInFlight = playlistActionInFlight,
+        isInWatchLater = isInWatchLater,
         downloadPickerVisible = downloadPickerVisible,
         downloadInFlight = downloadInFlight,
         onDismissDownload = { downloadPickerVisible = false },

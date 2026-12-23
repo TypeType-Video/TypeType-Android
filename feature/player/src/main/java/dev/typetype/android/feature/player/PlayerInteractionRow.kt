@@ -1,44 +1,49 @@
 package dev.typetype.android.feature.player
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.GraphicEq
-import androidx.compose.material.icons.filled.Replay
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.filled.WatchLater
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.FileDownload
 import androidx.compose.material.icons.outlined.Forum
-import androidx.compose.material.icons.outlined.WatchLater
+import androidx.compose.material.icons.outlined.Replay
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material3.ButtonGroup
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.dislikeIcon
@@ -47,111 +52,90 @@ import dev.typetype.android.core.ui.components.likeIcon
 import dev.typetype.android.core.ui.components.likeLabel
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
 import dev.typetype.android.core.ui.share.ShareChooserSheet
+import dev.typetype.android.core.ui.theme.Motion
+import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.util.Formats
 
+internal class PlayerActionSpec(
+    val icon: ImageVector,
+    val label: String,
+    val text: String? = null,
+    val selected: Boolean = false,
+    val enabled: Boolean = true,
+    val weight: Float = 1f,
+    val onClick: () -> Unit,
+)
+
+// Five actions on one line whatever the phone: comments and chat have their own card, audio only and the sleep
+// timer live in the player options, and « À regarder plus tard » opens with the playlists behind Save.
 @Composable
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 fun PlayerInteractionRow(
     isLiked: Boolean,
     isDisliked: Boolean,
-    isInWatchLater: Boolean,
+    likeCount: Long,
+    isSaved: Boolean,
     shareUrl: String,
     onToggleLike: () -> Unit,
     onToggleDislike: () -> Unit,
-    onToggleWatchLater: () -> Unit,
-    onAddToPlaylist: () -> Unit,
-    onShowComments: (() -> Unit)?,
-    onShowLiveChat: (() -> Unit)? = null,
+    onSave: () -> Unit,
     onDownload: () -> Unit,
     downloadInFlight: Boolean = false,
-    audioOnlyEnabled: Boolean = false,
-    audioOnlyAvailable: Boolean = false,
-    audioOnlyChanging: Boolean = false,
-    onToggleAudioOnly: () -> Unit = {},
 ) {
     val serverBaseUrl = LocalServerBaseUrl.current
+    val haptics = LocalHapticFeedback.current
     var shareSheetOpen by remember { mutableStateOf(false) }
-    val actions: @Composable (Boolean) -> Unit = { expanded ->
-        PlayerActionButton(
-            expanded = expanded,
-            icon = likeIcon(isLiked),
-            contentDescription = likeLabel(isLiked),
-            selected = isLiked,
-            onClick = onToggleLike,
-        )
-        PlayerActionButton(
-            expanded = expanded,
-            icon = dislikeIcon(isDisliked),
-            contentDescription = dislikeLabel(isDisliked),
-            selected = isDisliked,
-            onClick = onToggleDislike,
-        )
-        PlayerActionButton(
-            expanded = expanded,
-            icon = if (isInWatchLater) Icons.Filled.WatchLater else Icons.Outlined.WatchLater,
-            contentDescription = stringResource(
-                if (isInWatchLater) R.string.player_remove_from_watch_later
-                else R.string.player_add_to_watch_later,
-            ),
-            selected = isInWatchLater,
-            onClick = onToggleWatchLater,
-        )
-        PlayerActionButton(
-            expanded = expanded,
-            icon = Icons.AutoMirrored.Filled.PlaylistAdd,
-            contentDescription = stringResource(R.string.player_add_to_playlist),
-            onClick = onAddToPlaylist,
-        )
-        onShowLiveChat?.let {
-            PlayerActionButton(
-                expanded = expanded,
-                icon = Icons.Outlined.Forum,
-                contentDescription = stringResource(R.string.live_chat_title),
-                onClick = it,
-            )
-        }
-        onShowComments?.let {
-            PlayerActionButton(
-                expanded = expanded,
-                icon = Icons.Outlined.ChatBubbleOutline,
-                contentDescription = stringResource(R.string.comments_title),
-                onClick = it,
-            )
-        }
-        if (audioOnlyAvailable) {
-            PlayerActionButton(
-                expanded = expanded,
-                icon = Icons.Filled.GraphicEq,
-                contentDescription = stringResource(R.string.player_audio_only),
-                selected = audioOnlyEnabled,
-                enabled = !audioOnlyChanging,
-                onClick = onToggleAudioOnly,
-            )
-        }
-        PlayerActionButton(
-            expanded = expanded,
-            icon = Icons.Filled.Download,
-            contentDescription = stringResource(R.string.player_download),
-            enabled = !downloadInFlight,
-            onClick = onDownload,
-        )
-        PlayerActionButton(
-            expanded = expanded,
-            icon = Icons.Filled.Share,
-            contentDescription = stringResource(R.string.video_menu_share),
-            onClick = { shareSheetOpen = true },
-        )
-    }
+    val likes = likeCount.takeIf { it > 0 }?.let { Formats.count(it) }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        if (maxWidth >= 600.dp) {
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) { actions(true) }
-        } else {
-            Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) { actions(false) }
+        val labelled = maxWidth >= LABELLED_MIN_WIDTH
+        val countFits = labelled || LocalDensity.current.fontScale <= COUNT_MAX_FONT_SCALE
+        val actions = listOf(
+            PlayerActionSpec(
+                icon = likeIcon(isLiked),
+                label = listOfNotNull(likeLabel(isLiked), likes?.let { stringResource(R.string.player_likes_count, it) })
+                    .joinToString(),
+                text = likes.takeIf { countFits } ?: likeLabel(isLiked).takeIf { labelled },
+                selected = isLiked,
+                weight = if (likes != null && countFits) LIKE_WEIGHT else 1f,
+                onClick = {
+                    haptics.performHapticFeedback(if (isLiked) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn)
+                    onToggleLike()
+                },
+            ),
+            PlayerActionSpec(dislikeIcon(isDisliked), dislikeLabel(isDisliked), selected = isDisliked, onClick = onToggleDislike),
+            PlayerActionSpec(
+                icon = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                label = stringResource(R.string.action_save),
+                selected = isSaved,
+                onClick = onSave,
+            ),
+            PlayerActionSpec(
+                icon = Icons.Outlined.FileDownload,
+                label = stringResource(R.string.player_download),
+                enabled = !downloadInFlight,
+                onClick = onDownload,
+            ),
+            PlayerActionSpec(Icons.Outlined.Share, stringResource(R.string.video_menu_share)) { shareSheetOpen = true },
+        )
+        ButtonGroup(
+            overflowIndicator = {},
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Space.sm),
+        ) {
+            actions.forEach { action ->
+                customItem(
+                    buttonGroupContent = {
+                        val interaction = remember { MutableInteractionSource() }
+                        PlayerActionPill(
+                            action = action,
+                            labelled = labelled,
+                            interaction = interaction,
+                            modifier = Modifier.weight(action.weight).animateWidth(interaction),
+                        )
+                    },
+                    menuContent = {},
+                )
+            }
         }
     }
     if (shareSheetOpen) {
@@ -167,71 +151,82 @@ fun PlayerInteractionRow(
 @Composable
 internal fun TwitchLiveChatButton(visible: Boolean, onClick: () -> Unit, replay: Boolean = false) {
     if (!visible) return
-    PlayerActionButton(
-        icon = Icons.Outlined.Forum,
-        contentDescription = stringResource(if (replay) R.string.vod_chat_title else R.string.live_chat_title),
-        onClick = onClick,
-        expanded = true,
+    PlayerActionPill(
+        action = PlayerActionSpec(
+            icon = Icons.Outlined.Forum,
+            label = stringResource(if (replay) R.string.vod_chat_title else R.string.live_chat_title),
+            onClick = onClick,
+        ),
+        labelled = true,
     )
 }
 
 // Twitch rewinds a live into its recording in progress; here it opens from the start, and the live is one tap back.
 @Composable
 internal fun TwitchStartOverButton(onClick: () -> Unit) {
-    PlayerActionButton(
-        icon = Icons.Filled.Replay,
-        contentDescription = stringResource(R.string.player_start_over),
-        onClick = onClick,
-        expanded = true,
+    PlayerActionPill(
+        action = PlayerActionSpec(Icons.Outlined.Replay, stringResource(R.string.player_start_over), onClick = onClick),
+        labelled = true,
     )
 }
 
 @Composable
-private fun PlayerActionButton(
-    icon: ImageVector,
-    contentDescription: String,
-    onClick: () -> Unit,
-    expanded: Boolean,
-    selected: Boolean = false,
-    enabled: Boolean = true,
+internal fun PlayerActionPill(
+    action: PlayerActionSpec,
+    labelled: Boolean,
+    modifier: Modifier = Modifier,
+    interaction: MutableInteractionSource = remember { MutableInteractionSource() },
 ) {
-    Column(
-        modifier = if (expanded) Modifier.width(100.dp) else Modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
+    val colors = MaterialTheme.colorScheme
+    val container by animateColorAsState(
+        targetValue = if (action.selected) {
+            colors.primary.copy(alpha = SELECTED_TINT).compositeOver(colors.surfaceContainerHigh)
+        } else {
+            colors.surfaceContainerHigh
+        },
+        animationSpec = Motion.fade(),
+        label = "player_action_container",
+    )
+    val content = when {
+        action.selected -> colors.primary
+        action.enabled -> colors.onSurface
+        else -> colors.onSurface.copy(alpha = DISABLED_ALPHA)
+    }
+    val text = action.text ?: action.label.takeIf { labelled }
+    Row(
+        modifier = modifier
+            .heightIn(min = 48.dp)
+            .clip(MaterialTheme.shapes.extraLarge)
+            .background(container)
+            .clickable(
+                interactionSource = interaction,
+                indication = ripple(),
+                enabled = action.enabled,
+                role = Role.Button,
+                onClick = action.onClick,
+            )
+            .semantics { contentDescription = action.label }
+            .padding(horizontal = Space.sm),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Surface(
-            shape = CircleShape,
-            color = if (selected) {
-                MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
-            } else {
-                MaterialTheme.colorScheme.surfaceVariant
-            },
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-        ) {
-            IconButton(
-                onClick = onClick,
-                enabled = enabled,
-                modifier = Modifier.size(if (expanded) 72.dp else 48.dp),
-            ) {
-                Icon(
-                    imageVector = icon,
-                    modifier = Modifier.size(if (expanded) 36.dp else 24.dp),
-                    contentDescription = contentDescription,
-                    tint = when {
-                        selected -> MaterialTheme.colorScheme.primary
-                        enabled -> MaterialTheme.colorScheme.onSurface
-                        else -> MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                )
-            }
-        }
-        if (expanded) {
+        Icon(imageVector = action.icon, contentDescription = null, tint = content, modifier = Modifier.size(22.dp))
+        if (text != null) {
+            Spacer(Modifier.width(Space.sm))
             Text(
-                text = contentDescription,
-                style = MaterialTheme.typography.titleSmall,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 6.dp),
+                text = text,
+                style = MaterialTheme.typography.labelLarge,
+                color = content,
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.clearAndSetSemantics { },
             )
         }
     }
 }
+
+private val LABELLED_MIN_WIDTH = 600.dp
+private const val COUNT_MAX_FONT_SCALE = 1.3f
+private const val LIKE_WEIGHT = 1.9f
+private const val SELECTED_TINT = 0.16f
+private const val DISABLED_ALPHA = 0.38f
