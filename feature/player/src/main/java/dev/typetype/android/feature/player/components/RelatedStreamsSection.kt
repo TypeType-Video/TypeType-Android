@@ -6,6 +6,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -67,14 +72,22 @@ fun RelatedStreamsSection(
                 color = MaterialTheme.colorScheme.onBackground,
                 maxLines = 1,
             )
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // One target for the words and the switch: TalkBack reads its name and state, and the whole row answers.
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .toggleable(value = autoplayEnabled, role = Role.Switch, onValueChange = onAutoplayChange)
+                    .heightIn(min = 48.dp)
+                    .padding(start = Space.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     text = stringResource(R.string.player_autoplay_short),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(end = Space.sm),
                 )
-                TypeTypeSwitch(checked = autoplayEnabled, onCheckedChange = onAutoplayChange)
+                TypeTypeSwitch(checked = autoplayEnabled, onCheckedChange = null)
             }
         }
         videosToRender.forEach { video ->
