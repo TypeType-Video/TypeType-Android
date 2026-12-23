@@ -1,5 +1,6 @@
 package dev.typetype.android.data.network.dto
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -17,6 +18,16 @@ class VideoDomainMapperTest {
         val video = videoItem(streamType = "post_live_audio_stream").toDomainVideo()
 
         assertTrue(video.isPostLive)
+    }
+
+    @Test
+    fun `videos of a list never share an identity`() {
+        val replays = listOf("one", "two", "one").map { videoItem("video_stream").copy(id = "", url = "https://www.twitch.tv/videos/$it") }
+
+        assertEquals(
+            listOf("https://www.twitch.tv/videos/one", "https://www.twitch.tv/videos/two"),
+            replays.toDomainVideos().map { it.id },
+        )
     }
 
     private fun videoItem(streamType: String) = VideoItem(

@@ -191,7 +191,7 @@ internal fun SubscriptionsContent(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
             ) {
-                items(visibleVideos, key = { it.id }, contentType = { "subscription-video" }) { video ->
+                items(visibleVideos, key = { it.url }, contentType = { "subscription-video" }) { video ->
                     VideoCard(
                         video = video,
                         onClick = { onPlayVideo(video.url) },
