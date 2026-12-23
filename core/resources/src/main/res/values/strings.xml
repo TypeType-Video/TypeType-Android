@@ -159,8 +159,9 @@
     <string name="player_autoplay_resume">Resume autoplay timer</string>
     <string name="player_autoplay_short">Autoplay</string>
     <string name="player_views_count">%1$s views</string>
+    <string name="player_description_show">Show the description</string>
+    <string name="player_description_hide">Hide the description</string>
     <string name="player_likes_count">%1$s likes</string>
-    <string name="player_release_date">Release date: %1$s</string>
     <string name="player_action_play">Resume playback</string>
     <string name="player_action_pause">Pause playback</string>
     <string name="player_state_playing">Playing</string>
@@ -220,7 +221,6 @@
     <string name="video_undislike">Remove dislike</string>
     <string name="player_add_to_watch_later">Add to Watch Later</string>
     <string name="player_remove_from_watch_later">Remove from Watch Later</string>
-    <string name="player_add_to_playlist">Add to playlist</string>
     <string name="player_download">Download</string>
     <string name="player_snackbar_watch_later_added">Added to Watch Later</string>
     <string name="player_snackbar_watch_later_removed">Removed from Watch Later</string>
@@ -1653,11 +1653,9 @@
     <string name="playback_queue_repeat_all">Repeat queue</string>
     <string name="playback_queue_repeat_one">Repeat video</string>
     <string name="sleep_timer_title">Sleep timer</string>
-    <string name="sleep_timer_open">Open sleep timer</string>
     <string name="sleep_timer_off">Off</string>
     <string name="sleep_timer_remaining">%1$s remaining</string>
     <string name="sleep_timer_end_of_video">End of current video</string>
-    <string name="sleep_timer_cancel">Cancel sleep timer</string>
     <string name="sleep_timer_active_accessibility">Sleep timer, %1$s</string>
     <plurals name="sleep_timer_minutes">
         <item quantity="one">%1$d minute</item>

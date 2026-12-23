@@ -120,11 +120,9 @@
     <string name="snackbar_already_playing">Cette vidéo est déjà en lecture</string>
     <string name="snackbar_queue_started">Lecture lancée</string>
     <string name="sleep_timer_title">Minuteur de sommeil</string>
-    <string name="sleep_timer_open">Ouvrir le minuteur de sommeil</string>
     <string name="sleep_timer_off">Désactivé</string>
     <string name="sleep_timer_remaining">%1$s restantes</string>
     <string name="sleep_timer_end_of_video">À la fin de la vidéo en cours</string>
-    <string name="sleep_timer_cancel">Annuler le minuteur de sommeil</string>
     <string name="sleep_timer_active_accessibility">Minuteur de sommeil, %1$s</string>
     <plurals name="sleep_timer_minutes">
         <item quantity="one">%1$d minute</item>

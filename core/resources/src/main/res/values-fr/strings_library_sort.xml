@@ -83,8 +83,9 @@
     <string name="player_autoplay_resume">Reprendre le compte à rebours</string>
     <string name="player_autoplay_short">Lecture auto</string>
     <string name="player_views_count">%1$s vues</string>
+    <string name="player_description_show">Afficher la description</string>
+    <string name="player_description_hide">Masquer la description</string>
     <string name="player_likes_count">%1$s j\'aime</string>
-    <string name="player_release_date">Date de sortie : %1$s</string>
     <string name="player_action_play">Reprendre la lecture</string>
     <string name="player_action_pause">Mettre en pause</string>
     <string name="player_state_playing">Lecture en cours</string>
@@ -117,7 +118,6 @@
     <string name="video_undislike">Retirer le « Je n\'aime pas »</string>
     <string name="player_add_to_watch_later">Ajouter à « À regarder plus tard »</string>
     <string name="player_remove_from_watch_later">Retirer de « À regarder plus tard »</string>
-    <string name="player_add_to_playlist">Ajouter à une playlist</string>
     <string name="player_download">Télécharger</string>
     <string name="player_snackbar_watch_later_added">Ajoutée à « À regarder plus tard »</string>
     <string name="player_snackbar_watch_later_removed">Retirée de « À regarder plus tard »</string>

@@ -16,6 +16,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import dev.typetype.android.R
+import dev.typetype.android.feature.player.sleep.PlaybackSleepTimerPage
+import dev.typetype.android.feature.player.sleep.sleepTimerSummary
 import dev.typetype.android.core.ui.components.AppBottomSheet
 import dev.typetype.android.domain.preferences.RECOMMENDED_CODEC_KEY
 import dev.typetype.android.domain.stream.Stream
@@ -133,6 +135,7 @@ internal fun PlaybackOptionsSheet(
                     ?: stringResource(R.string.playback_options_default),
                 speedLabel = "${formatSpeed(selectedSpeed)}x",
                 resizeLabel = resizeMode.label(),
+                sleepTimerLabel = sleepTimerSummary(),
                 audioOnlyEnabled = audioOnlyEnabled,
                 audioOnlyChanging = audioOnlyChanging,
                 showAudioOnly = showAudioOnly,
@@ -148,6 +151,7 @@ internal fun PlaybackOptionsSheet(
                 onOpenAudio = { page = PlaybackOptionsPage.Audio },
                 onOpenSpeed = { page = PlaybackOptionsPage.Speed },
                 onOpenResize = { page = PlaybackOptionsPage.Resize },
+                onOpenSleepTimer = { page = PlaybackOptionsPage.SleepTimer },
                 onAudioOnlyChange = onAudioOnlyChange,
                 onDanmakuChange = { onDanmakuAction(PlayerDanmakuAction.SetEnabled(it)) },
                 onOpenDanmakuSpeed = { page = PlaybackOptionsPage.DanmakuSpeed },
@@ -221,6 +225,7 @@ internal fun PlaybackOptionsSheet(
                     onDismiss()
                 },
             )
+            PlaybackOptionsPage.SleepTimer -> PlaybackSleepTimerPage(onBack = { page = PlaybackOptionsPage.Main }, onDone = onDismiss)
             PlaybackOptionsPage.DanmakuSpeed -> PickerPage(
                 title = stringResource(R.string.settings_player_danmaku_speed),
                 options = DANMAKU_VALUES.map {
@@ -298,6 +303,7 @@ private enum class PlaybackOptionsPage {
     Audio,
     Speed,
     Resize,
+    SleepTimer,
     DanmakuSpeed,
     DanmakuSize,
 }

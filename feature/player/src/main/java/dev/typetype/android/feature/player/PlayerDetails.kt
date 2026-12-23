@@ -30,7 +30,6 @@ import dev.typetype.android.feature.player.components.UploaderCard
 import dev.typetype.android.feature.player.livechat.LiveChatSheet
 import dev.typetype.android.feature.player.livechat.TwitchVodChatSheet
 import dev.typetype.android.feature.player.queue.PlaybackQueueControls
-import dev.typetype.android.feature.player.sleep.PlaybackSleepTimerControls
 
 @Composable
 internal fun PlayerDetails(
@@ -80,7 +79,6 @@ internal fun PlayerDetails(
             liveBadge = stream.liveBadge(),
         )
         PlaybackQueueControls(playbackQueue)
-        PlaybackSleepTimerControls()
         HorizontalDivider(color = MaterialTheme.colorScheme.outline)
         // Twitch videos live outside the server library: likes, playlists, comments and downloads do not apply.
         if (twitch) {
