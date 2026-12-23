@@ -29,7 +29,7 @@ fun rememberIsInPipMode(): State<Boolean> {
         mutableStateOf(isInPictureInPictureMode(activity))
     }
     DisposableEffect(activity) {
-        if (activity == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.N) {
+        if (activity == null) {
             onDispose { }
         } else {
             val listener = Consumer<PictureInPictureModeChangedInfo> { info ->
@@ -99,7 +99,5 @@ fun supportsPictureInPicture(activity: Activity?): Boolean {
 }
 
 private fun isInPictureInPictureMode(activity: Activity?): Boolean {
-    return activity != null &&
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
-        activity.isInPictureInPictureMode
+    return activity != null && activity.isInPictureInPictureMode
 }

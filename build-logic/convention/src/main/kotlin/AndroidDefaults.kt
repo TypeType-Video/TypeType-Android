@@ -6,7 +6,7 @@ import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.getByType
 
 internal const val COMPILE_SDK = 37
-internal const val MIN_SDK = 23
+internal const val MIN_SDK = 24
 
 internal fun CommonExtension.configureAndroidDefaults(project: Project) {
     compileSdk = COMPILE_SDK
