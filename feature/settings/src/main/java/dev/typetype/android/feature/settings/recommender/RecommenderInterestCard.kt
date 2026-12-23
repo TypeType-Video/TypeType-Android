@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -45,6 +44,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.components.AppBottomSheet
 import dev.typetype.android.core.ui.components.ChannelAvatar
 import dev.typetype.android.core.ui.components.SkeletonImage
 import dev.typetype.android.domain.recommendations.InterestGroup
@@ -176,7 +176,7 @@ internal fun ChannelChip(channel: ProfileChannel, ignored: Boolean, onClick: () 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ChannelSheet(channel: ProfileChannel, ignored: Boolean, onToggle: () -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    AppBottomSheet(onDismissRequest = onDismiss) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
