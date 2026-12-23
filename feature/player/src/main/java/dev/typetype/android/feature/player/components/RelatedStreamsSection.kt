@@ -26,7 +26,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
-import dev.typetype.android.core.ui.components.RelatedVideoCard
+import dev.typetype.android.core.ui.components.VideoCard
+import dev.typetype.android.core.ui.components.VideoCardFormat
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.feature.menu.VideoMenuScope
 
@@ -71,8 +72,9 @@ fun RelatedStreamsSection(
             TypeTypeSwitch(checked = autoplayEnabled, onCheckedChange = onAutoplayChange)
         }
         videosToRender.forEach { video ->
-            RelatedVideoCard(
+            VideoCard(
                 video = video,
+                format = VideoCardFormat.Row,
                 menuItemState = menuScope.stateFor(video),
                 onMenuAction = { action -> menuScope.onAction(action, video) },
                 onClick = { onPlayVideo(video.url) },
