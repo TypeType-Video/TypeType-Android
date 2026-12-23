@@ -2,6 +2,7 @@ package dev.typetype.android.feature.player.components
 
 import android.graphics.Color
 import android.view.LayoutInflater
+import android.view.TextureView
 import android.view.View
 import android.widget.FrameLayout
 import androidx.annotation.OptIn
@@ -111,6 +112,7 @@ fun ResilientPlayerSurface(
             )
         }
     }
+    PlayerAmbienceSampler(player = player, surface = view?.videoSurfaceView as? TextureView)
     DisposableEffect(player) {
         val listener = object : Player.Listener {
             override fun onVideoSizeChanged(videoSize: VideoSize) {

@@ -1,5 +1,10 @@
 package dev.typetype.android.feature.player
 
+import dev.typetype.android.feature.player.components.rememberAmbientGlow
+import dev.typetype.android.feature.player.components.ambientGlow
+import dev.typetype.android.feature.player.components.PlayerAmbience
+import dev.typetype.android.feature.player.components.LocalPlayerAmbience
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -82,90 +87,33 @@ fun PlayerContentLayout(
     val detailsHidden by remember(hostTransitionProgress) {
         derivedStateOf { hostTransitionProgress() >= 0.99f }
     }
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val availableWidthPx = with(density) { maxWidth.toPx() }
-        val singleColumnDetailsTravelPx = miniTopPx + miniHeightPx -
-            availableWidthPx / VIDEO_ASPECT_RATIO
-        val twoPaneVideoWidthPx = availableWidthPx * PLAYER_PANE_WEIGHT /
-            (PLAYER_PANE_WEIGHT + DETAILS_PANE_WEIGHT)
-        val twoPaneDetailsTravelPx = miniTopPx + miniHeightPx -
-            twoPaneVideoWidthPx / VIDEO_ASPECT_RATIO
-        when (playerContentLayoutMode(maxWidth.value, maxHeight.value, smallestScreenWidthDp, isFullscreen, isInPip)) {
-            PlayerContentLayoutMode.Fullscreen -> retainedViewport(
-                Modifier
-                    .playerViewportTransition(
-                        progress = hostTransitionProgress,
-                        miniWidthPx = miniWidthPx,
-                        miniHeightPx = miniHeightPx,
-                        miniStartPx = miniStartPx,
-                        miniTopPx = miniTopPx,
-                    )
-                    .fillMaxSize(),
-            )
-            PlayerContentLayoutMode.SingleColumn -> if (docked != null) {
-                // A live chat fills what the video and the details leave, so the column does not scroll.
-                Column(modifier = Modifier.fillMaxSize().testTag(PLAYER_SINGLE_COLUMN_LAYOUT_TAG)) {
-                    retainedViewport(
-                        Modifier
-                            .playerViewportTransition(
-                                progress = hostTransitionProgress,
-                                miniWidthPx = miniWidthPx,
-                                miniHeightPx = miniHeightPx,
-                                miniStartPx = miniStartPx,
-                                miniTopPx = miniTopPx,
-                            )
-                            .fillMaxWidth()
-                            .aspectRatio(VIDEO_ASPECT_RATIO)
-                            .testTag(PLAYER_VIEWPORT_TAG),
-                    )
-                    val hidden = if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier
-                    details(
-                        Modifier.fillMaxWidth()
-                            .playerDetailsTransition(hostTransitionProgress, singleColumnDetailsTravelPx)
-                            .then(hidden),
-                    )
-                    docked(
-                        Modifier.weight(1f).fillMaxWidth()
-                            .playerDetailsTransition(hostTransitionProgress, singleColumnDetailsTravelPx)
-                            .then(hidden),
-                    )
-                }
-            } else {
-                Column(modifier = Modifier.fillMaxSize().testTag(PLAYER_SINGLE_COLUMN_LAYOUT_TAG)) {
-                    retainedViewport(
-                        Modifier
-                            .playerViewportTransition(
-                                progress = hostTransitionProgress,
-                                miniWidthPx = miniWidthPx,
-                                miniHeightPx = miniHeightPx,
-                                miniStartPx = miniStartPx,
-                                miniTopPx = miniTopPx,
-                            )
-                            .fillMaxWidth()
-                            .aspectRatio(VIDEO_ASPECT_RATIO)
-                            .testTag(PLAYER_VIEWPORT_TAG),
-                    )
-                    // The video stays: what is under it scrolls on its own, so one reads on while watching.
-                    Column(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .playerDetailsTransition(hostTransitionProgress, singleColumnDetailsTravelPx)
-                            .then(if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier)
-                            .verticalScroll(rememberScrollState()),
-                    ) {
-                        details(Modifier.fillMaxWidth())
-                        recommendations(Modifier.fillMaxWidth())
-                    }
-                }
-            }
-            PlayerContentLayoutMode.TwoPane -> {
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .testTag(PLAYER_TWO_PANE_LAYOUT_TAG),
-                ) {
-                    Column(modifier = Modifier.weight(PLAYER_PANE_WEIGHT).fillMaxHeight()) {
+    val ambience = remember { PlayerAmbience() }
+    val glow by rememberAmbientGlow(ambience)
+    val glowStrength = { 1f - hostTransitionProgress() }
+    CompositionLocalProvider(LocalPlayerAmbience provides ambience) {
+        BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+            val availableWidthPx = with(density) { maxWidth.toPx() }
+            val singleColumnDetailsTravelPx = miniTopPx + miniHeightPx -
+                availableWidthPx / VIDEO_ASPECT_RATIO
+            val twoPaneVideoWidthPx = availableWidthPx * PLAYER_PANE_WEIGHT /
+                (PLAYER_PANE_WEIGHT + DETAILS_PANE_WEIGHT)
+            val twoPaneDetailsTravelPx = miniTopPx + miniHeightPx -
+                twoPaneVideoWidthPx / VIDEO_ASPECT_RATIO
+            when (playerContentLayoutMode(maxWidth.value, maxHeight.value, smallestScreenWidthDp, isFullscreen, isInPip)) {
+                PlayerContentLayoutMode.Fullscreen -> retainedViewport(
+                    Modifier
+                        .playerViewportTransition(
+                            progress = hostTransitionProgress,
+                            miniWidthPx = miniWidthPx,
+                            miniHeightPx = miniHeightPx,
+                            miniStartPx = miniStartPx,
+                            miniTopPx = miniTopPx,
+                        )
+                        .fillMaxSize(),
+                )
+                PlayerContentLayoutMode.SingleColumn -> if (docked != null) {
+                    // A live chat fills what the video and the details leave, so the column does not scroll.
+                    Column(modifier = Modifier.fillMaxSize().testTag(PLAYER_SINGLE_COLUMN_LAYOUT_TAG)) {
                         retainedViewport(
                             Modifier
                                 .playerViewportTransition(
@@ -179,25 +127,90 @@ fun PlayerContentLayout(
                                 .aspectRatio(VIDEO_ASPECT_RATIO)
                                 .testTag(PLAYER_VIEWPORT_TAG),
                         )
+                        val hidden = if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier
                         details(
+                            Modifier.fillMaxWidth()
+                                .playerDetailsTransition(hostTransitionProgress, singleColumnDetailsTravelPx)
+                                .then(hidden)
+                                .ambientGlow({ glow }, glowStrength),
+                        )
+                        docked(
                             Modifier.weight(1f).fillMaxWidth()
-                                .playerDetailsTransition(
-                                    progress = hostTransitionProgress,
-                                    verticalTravelPx = twoPaneDetailsTravelPx,
-                                )
-                                .then(if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier)
-                                .verticalScroll(rememberScrollState()),
+                                .playerDetailsTransition(hostTransitionProgress, singleColumnDetailsTravelPx)
+                                .then(hidden),
                         )
                     }
-                    val sidePane = Modifier
-                        .weight(DETAILS_PANE_WEIGHT)
-                        .fillMaxHeight()
-                        .playerDetailsTransition(hostTransitionProgress)
-                        .then(if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier)
-                    if (docked != null) {
-                        docked(sidePane)
-                    } else {
-                        recommendations(sidePane.verticalScroll(rememberScrollState()))
+                } else {
+                    Column(modifier = Modifier.fillMaxSize().testTag(PLAYER_SINGLE_COLUMN_LAYOUT_TAG)) {
+                        retainedViewport(
+                            Modifier
+                                .playerViewportTransition(
+                                    progress = hostTransitionProgress,
+                                    miniWidthPx = miniWidthPx,
+                                    miniHeightPx = miniHeightPx,
+                                    miniStartPx = miniStartPx,
+                                    miniTopPx = miniTopPx,
+                                )
+                                .fillMaxWidth()
+                                .aspectRatio(VIDEO_ASPECT_RATIO)
+                                .testTag(PLAYER_VIEWPORT_TAG),
+                        )
+                        // The video stays: what is under it scrolls on its own, so one reads on while watching.
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .fillMaxWidth()
+                                .playerDetailsTransition(hostTransitionProgress, singleColumnDetailsTravelPx)
+                                .then(if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier)
+                                .ambientGlow({ glow }, glowStrength)
+                                .verticalScroll(rememberScrollState()),
+                        ) {
+                            details(Modifier.fillMaxWidth())
+                            recommendations(Modifier.fillMaxWidth())
+                        }
+                    }
+                }
+                PlayerContentLayoutMode.TwoPane -> {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .testTag(PLAYER_TWO_PANE_LAYOUT_TAG),
+                    ) {
+                        Column(modifier = Modifier.weight(PLAYER_PANE_WEIGHT).fillMaxHeight()) {
+                            retainedViewport(
+                                Modifier
+                                    .playerViewportTransition(
+                                        progress = hostTransitionProgress,
+                                        miniWidthPx = miniWidthPx,
+                                        miniHeightPx = miniHeightPx,
+                                        miniStartPx = miniStartPx,
+                                        miniTopPx = miniTopPx,
+                                    )
+                                    .fillMaxWidth()
+                                    .aspectRatio(VIDEO_ASPECT_RATIO)
+                                    .testTag(PLAYER_VIEWPORT_TAG),
+                            )
+                            details(
+                                Modifier.weight(1f).fillMaxWidth()
+                                    .playerDetailsTransition(
+                                        progress = hostTransitionProgress,
+                                        verticalTravelPx = twoPaneDetailsTravelPx,
+                                    )
+                                    .then(if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier)
+                                    .ambientGlow({ glow }, glowStrength)
+                                    .verticalScroll(rememberScrollState()),
+                            )
+                        }
+                        val sidePane = Modifier
+                            .weight(DETAILS_PANE_WEIGHT)
+                            .fillMaxHeight()
+                            .playerDetailsTransition(hostTransitionProgress)
+                            .then(if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier)
+                        if (docked != null) {
+                            docked(sidePane)
+                        } else {
+                            recommendations(sidePane.verticalScroll(rememberScrollState()))
+                        }
                     }
                 }
             }
