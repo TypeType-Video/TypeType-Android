@@ -131,12 +131,7 @@ fun PlayerContentLayout(
                     )
                 }
             } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .testTag(PLAYER_SINGLE_COLUMN_LAYOUT_TAG)
-                        .verticalScroll(rememberScrollState()),
-                ) {
+                Column(modifier = Modifier.fillMaxSize().testTag(PLAYER_SINGLE_COLUMN_LAYOUT_TAG)) {
                     retainedViewport(
                         Modifier
                             .playerViewportTransition(
@@ -150,23 +145,18 @@ fun PlayerContentLayout(
                             .aspectRatio(VIDEO_ASPECT_RATIO)
                             .testTag(PLAYER_VIEWPORT_TAG),
                     )
-                    details(
-                        Modifier
+                    // The video stays: what is under it scrolls on its own, so one reads on while watching.
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
                             .fillMaxWidth()
-                            .playerDetailsTransition(
-                                progress = hostTransitionProgress,
-                                verticalTravelPx = singleColumnDetailsTravelPx,
-                            )
-                            .then(if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier),
-                    )
-                    recommendations(
-                        Modifier.fillMaxWidth()
-                            .playerDetailsTransition(
-                                progress = hostTransitionProgress,
-                                verticalTravelPx = singleColumnDetailsTravelPx,
-                            )
-                            .then(if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier),
-                    )
+                            .playerDetailsTransition(hostTransitionProgress, singleColumnDetailsTravelPx)
+                            .then(if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier)
+                            .verticalScroll(rememberScrollState()),
+                    ) {
+                        details(Modifier.fillMaxWidth())
+                        recommendations(Modifier.fillMaxWidth())
+                    }
                 }
             }
             PlayerContentLayoutMode.TwoPane -> {
@@ -175,12 +165,7 @@ fun PlayerContentLayout(
                         .fillMaxSize()
                         .testTag(PLAYER_TWO_PANE_LAYOUT_TAG),
                 ) {
-                    Column(
-                        modifier = Modifier
-                            .weight(PLAYER_PANE_WEIGHT)
-                            .fillMaxHeight()
-                            .verticalScroll(rememberScrollState()),
-                    ) {
+                    Column(modifier = Modifier.weight(PLAYER_PANE_WEIGHT).fillMaxHeight()) {
                         retainedViewport(
                             Modifier
                                 .playerViewportTransition(
@@ -195,12 +180,13 @@ fun PlayerContentLayout(
                                 .testTag(PLAYER_VIEWPORT_TAG),
                         )
                         details(
-                            Modifier.fillMaxWidth()
+                            Modifier.weight(1f).fillMaxWidth()
                                 .playerDetailsTransition(
                                     progress = hostTransitionProgress,
                                     verticalTravelPx = twoPaneDetailsTravelPx,
                                 )
-                                .then(if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier),
+                                .then(if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier)
+                                .verticalScroll(rememberScrollState()),
                         )
                     }
                     val sidePane = Modifier
