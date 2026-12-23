@@ -42,6 +42,7 @@ internal fun SponsorBlockPlaybackFeedback(
     policy: SponsorBlockPlaybackPolicy,
     visible: Boolean,
     modifier: Modifier = Modifier,
+    alignment: Alignment.Horizontal = Alignment.End,
 ) {
     var skippedSegment by remember { mutableStateOf<SponsorBlockSegment?>(null) }
     var automaticAction by remember { mutableStateOf(SponsorBlockAutomaticAction.Skipped) }
@@ -63,7 +64,7 @@ internal fun SponsorBlockPlaybackFeedback(
     }
     Column(
         modifier = modifier,
-        horizontalAlignment = Alignment.End,
+        horizontalAlignment = alignment,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         SponsorBlockCurrentSegment(player = player, policy = policy, visible = visible)

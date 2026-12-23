@@ -273,6 +273,8 @@ internal fun PlayerSurfaceBox(
             player = player,
             isPlaying = playbackStatus.isPlaying,
             isInPip = isInPip,
+            isFullscreen = isFullscreen,
+            controlsVisible = controlsVisible,
             sponsorBlockPolicy = sponsorBlockPolicy,
         )
 
