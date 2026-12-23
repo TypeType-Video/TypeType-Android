@@ -7,7 +7,7 @@ import dev.typetype.android.domain.feed.HomeRecommendationRow
 import dev.typetype.android.data.account.ActiveAccountScope
 import dev.typetype.android.data.account.AccountScope
 import dev.typetype.android.data.network.TypeTypeApiHolder
-import dev.typetype.android.data.network.dto.toDomainVideo
+import dev.typetype.android.data.network.dto.toDomainVideos
 import dev.typetype.android.data.network.requireSuccessfulResponse
 import dev.typetype.android.domain.feed.FeedWait
 import dev.typetype.android.domain.feed.HomeFeedRepository
@@ -90,7 +90,7 @@ class HomeFeedRepositoryImpl @Inject constructor(
         val body = response.body() ?: error("Empty recommendations body")
         activeAccountScope.verify(scope)
         HomeRecommendationsPage(
-            videos = body.items.map { it.toDomainVideo() },
+            videos = body.items.toDomainVideos(),
             nextCursor = body.nextCursor?.takeIf { body.hasMore && it.isNotBlank() },
             rows = body.rows.orEmpty().map { row ->
                 HomeRecommendationRow(row.id, row.title, row.reason, row.reasonRef, row.videoUrls)
@@ -107,7 +107,7 @@ class HomeFeedRepositoryImpl @Inject constructor(
         response.requireSuccessfulResponse()
         val body = response.body() ?: error("Empty trending body")
         activeAccountScope.verify(scope)
-        body.map { it.toDomainVideo() }
+        body.toDomainVideos()
     }
 
     override suspend fun loadSubscriptionsFeed(

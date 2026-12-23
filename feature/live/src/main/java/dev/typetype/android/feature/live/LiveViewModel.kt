@@ -80,7 +80,7 @@ class LiveViewModel @Inject constructor(
         loadJob = viewModelScope.launch {
             lives(_state.value.category, null).fold(
                 onSuccess = { page ->
-                    _state.update { it.copy(videos = page.items, cursor = page.cursor, isLoading = false, loadMoreError = false) }
+                    _state.update { it.copy(videos = page.items.distinctBy { video -> video.url }, cursor = page.cursor, isLoading = false, loadMoreError = false) }
                 },
                 onFailure = { failure ->
                     val details = errorMapper.details(failure, R.string.live_load_failed)

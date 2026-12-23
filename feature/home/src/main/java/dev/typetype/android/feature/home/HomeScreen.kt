@@ -179,7 +179,7 @@ internal fun HomeContent(
                     }
                     items(
                         visibleVideos,
-                        key = { "home-${it.id}" },
+                        key = { "home-${it.url}" },
                         contentType = { "home-video" },
                     ) { video ->
                         VideoCard(

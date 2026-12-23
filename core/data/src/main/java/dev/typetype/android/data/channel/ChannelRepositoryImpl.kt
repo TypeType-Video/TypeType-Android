@@ -4,7 +4,7 @@ import dev.typetype.android.data.account.ActiveAccountScope
 import dev.typetype.android.data.network.TypeTypeApiHolder
 import dev.typetype.android.data.network.dto.ChannelPageRequest
 import dev.typetype.android.data.network.dto.SearchPlaylistDto
-import dev.typetype.android.data.network.dto.toDomainVideo
+import dev.typetype.android.data.network.dto.toDomainVideos
 import dev.typetype.android.data.network.requireSuccessfulResponse
 import dev.typetype.android.domain.channel.Channel
 import dev.typetype.android.domain.channel.ChannelPage
@@ -49,14 +49,8 @@ class ChannelRepositoryImpl @Inject constructor(
                 bannerUrl = body.bannerUrl,
                 subscriberCount = body.subscriberCount,
                 verified = body.isVerified,
-                videos = body.videos.map { item ->
-                    item.toDomainVideo().let { video ->
-                        if (video.uploaderAvatarUrl.isBlank()) {
-                            video.copy(uploaderAvatarUrl = body.avatarUrl)
-                        } else {
-                            video
-                        }
-                    }
+                videos = body.videos.toDomainVideos().map { video ->
+                    if (video.uploaderAvatarUrl.isBlank()) video.copy(uploaderAvatarUrl = body.avatarUrl) else video
                 },
                 hasCourses = body.hasCourses,
             ),
