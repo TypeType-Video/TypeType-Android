@@ -220,7 +220,6 @@
     <string name="subscriptions_wait_refused">On réessaie tout seul. Vous pouvez quitter cette page, vos vidéos seront ici.</string>
     <string name="subscriptions_empty_title">Vos abonnements apparaîtront ici</string>
     <string name="subscriptions_empty_description">Abonnez-vous à des chaînes pour avoir un fil de leurs dernières vidéos.</string>
-    <string name="subscriptions_title">Abonnements</string>
     <string name="subscriptions_view">Affichage des abonnements</string>
     <string name="subscriptions_tab_videos">Vidéos</string>
     <string name="subscriptions_tab_channels">Chaînes</string>

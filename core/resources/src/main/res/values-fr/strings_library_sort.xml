@@ -6,11 +6,13 @@
         <item quantity="other">Synchronisation de %d modifications</item>
         <item quantity="many">Synchronisation de %d modifications</item>
     </plurals>
+    <string name="profile_menu_title">Profil et réglages</string>
+    <string name="profile_menu_open">Ouvrir le profil, les notifications et les réglages</string>
     <string name="tab_home">Accueil</string>
     <string name="tab_shorts">Shorts</string>
     <string name="tab_subscriptions">Abonnements</string>
     <string name="tab_library">Bibliothèque</string>
-    <string name="tab_live">Live</string>
+    <string name="tab_live">Direct</string>
     <string name="live_popular">En direct sur Twitch</string>
     <string name="live_load_failed">Impossible de charger les lives Twitch</string>
     <string name="live_search_channels">Rechercher des chaînes Twitch</string>

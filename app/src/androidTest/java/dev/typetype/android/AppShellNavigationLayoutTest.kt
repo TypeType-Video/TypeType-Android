@@ -69,8 +69,6 @@ class AppShellNavigationLayoutTest {
     @Test
     fun wideWindowUsesBottomNavigation() {
         setShellWidth(700.dp)
-
-        assertNodeCount(APP_NAVIGATION_RAIL_TAG, 0)
         assertNodeCount(APP_BOTTOM_NAVIGATION_TAG, 1)
     }
 
@@ -79,7 +77,6 @@ class AppShellNavigationLayoutTest {
         setShellWidth(400.dp)
 
         assertNodeCount(APP_BOTTOM_NAVIGATION_TAG, 1)
-        assertNodeCount(APP_NAVIGATION_RAIL_TAG, 0)
     }
 
     @Test
@@ -87,7 +84,6 @@ class AppShellNavigationLayoutTest {
         setShellSize(width = 800.dp, height = 400.dp)
 
         assertNodeCount(APP_BOTTOM_NAVIGATION_TAG, 1)
-        assertNodeCount(APP_NAVIGATION_RAIL_TAG, 0)
     }
 
     @Test

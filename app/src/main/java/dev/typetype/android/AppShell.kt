@@ -15,6 +15,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -52,7 +56,6 @@ import dev.typetype.android.feature.player.components.rememberMediaController
 import dev.typetype.android.feature.player.host.PlayerHost
 import kotlin.math.abs
 
-private const val NAV_BAR_HEIGHT_DP = 80f
 private val WIDE_NAVIGATION_THRESHOLD = 600.dp
 
 internal const val PLAYER_TRANSITION_STEP = 0.05f
@@ -63,6 +66,7 @@ internal fun shouldReportPlayerProgress(
 ): Boolean = next == 0f || next == 1f ||
     abs(previous.coerceIn(0f, 1f) - next.coerceIn(0f, 1f)) >= PLAYER_TRANSITION_STEP
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppShell(
     navController: NavHostController,
@@ -132,6 +136,11 @@ fun AppShell(
             ?.route
             ?.let { it::class.qualifiedName }
 
+    val selectedTab = topLevelTabs.firstOrNull { it.route::class.qualifiedName == selectedTabRouteQualifiedName }
+    var profileMenuVisible by rememberSaveable { mutableStateOf(false) }
+    val topBarScroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    LaunchedEffect(selectedTabRouteQualifiedName) { topBarScroll.state.heightOffset = 0f }
+
     val mediaController = rememberMediaController().value
     val snackbarHostState = remember { SnackbarHostState() }
     val miniPlayerHeight = if (playerHostState.target == PlayerHostTarget.Mini) 64.dp else 0.dp
@@ -146,43 +155,29 @@ fun AppShell(
             Row(modifier = Modifier.fillMaxSize()) {
                 Box(modifier = Modifier.weight(1f)) {
                     Scaffold(
+                        modifier = Modifier.nestedScroll(topBarScroll.nestedScrollConnection),
                         contentWindowInsets = if (isPlayerFullscreen || isShorts) {
                             WindowInsets(0)
                         } else {
                             WindowInsets.systemBars
                         },
                         topBar = {
-                            if (isTopLevel && !isShorts && !tabletLayout) {
+                            if (isTopLevel && !isShorts && (!tabletLayout || appChromeVisible)) {
                                 AppTopBar(
+                                    title = selectedTab?.let { stringResource(it.labelRes) }.orEmpty(),
                                     onOpenSearch = onOpenSearch,
-                                    onOpenNotifications = onOpenNotifications,
-                                    onOpenRemote = onOpenRemote,
-                                    onOpenSettings = onOpenSettings,
-                                    onOpenProfile = onOpenProfile,
-                                    notificationsAvailable = notificationsAvailable,
+                                    onOpenProfileMenu = { profileMenuVisible = true },
                                     unreadNotificationsCount = unreadNotificationsCount,
                                     avatarUrl = avatarUrl,
                                     avatarFallbackLetter = avatarFallbackLetter,
-                                    modifier = Modifier.playerChrome(phoneChromeAlpha),
-                                )
-                            } else if (isTopLevel && !isShorts && appChromeVisible) {
-                                AppTopBar(
-                                    onOpenSearch = onOpenSearch,
-                                    onOpenNotifications = onOpenNotifications,
-                                    onOpenRemote = onOpenRemote,
-                                    onOpenSettings = onOpenSettings,
-                                    onOpenProfile = onOpenProfile,
-                                    notificationsAvailable = notificationsAvailable,
-                                    unreadNotificationsCount = unreadNotificationsCount,
-                                    avatarUrl = avatarUrl,
-                                    avatarFallbackLetter = avatarFallbackLetter,
+                                    scrollBehavior = topBarScroll,
+                                    modifier = if (tabletLayout) Modifier else Modifier.playerChrome(phoneChromeAlpha),
                                 )
                             }
                         },
                         bottomBar = {
                             if (appNavigationVisible) {
                                 AppBottomBar(
-                                    expanded = tabletLayout,
                                     selectedTabRouteQualifiedName = selectedTabRouteQualifiedName,
                                     onTabClick = { tab: TopLevelTab ->
                                         if (tabletLayout && playerHostState.target == PlayerHostTarget.Expanded) {
@@ -219,7 +214,7 @@ fun AppShell(
                         bottomBarHeightDp = if (
                             !tabletLayout && appNavigationVisible
                         ) {
-                            NAV_BAR_HEIGHT_DP
+                            APP_BOTTOM_BAR_HEIGHT.value
                         } else {
                             0f
                         },
@@ -239,6 +234,19 @@ fun AppShell(
                         },
                         content = {},
                     )
+                    if (profileMenuVisible) {
+                        ProfileMenuSheet(
+                            avatarUrl = avatarUrl,
+                            avatarFallbackLetter = avatarFallbackLetter,
+                            signedIn = notificationsAvailable,
+                            unreadNotificationsCount = unreadNotificationsCount,
+                            onOpenProfile = onOpenProfile,
+                            onOpenNotifications = onOpenNotifications,
+                            onOpenRemote = onOpenRemote,
+                            onOpenSettings = onOpenSettings,
+                            onDismiss = { profileMenuVisible = false },
+                        )
+                    }
                 }
             }
         }

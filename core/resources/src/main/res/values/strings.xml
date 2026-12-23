@@ -58,7 +58,6 @@
     <string name="subscriptions_wait_refused">TypeType keeps trying by itself. You can leave this page, your videos will be here.</string>
     <string name="subscriptions_empty_title">Your subscriptions will appear here</string>
     <string name="subscriptions_empty_description">Subscribe to channels to build a personal feed of their latest videos.</string>
-    <string name="subscriptions_title">Subscriptions</string>
     <string name="subscriptions_view">Subscription view</string>
     <string name="subscriptions_tab_videos">Videos</string>
     <string name="subscriptions_tab_channels">Channels</string>
@@ -96,6 +95,8 @@
         <item quantity="one">Syncing %d change</item>
         <item quantity="other">Syncing %d changes</item>
     </plurals>
+    <string name="profile_menu_title">Profile and settings</string>
+    <string name="profile_menu_open">Open profile, notifications and settings</string>
     <string name="tab_home">Home</string>
     <string name="tab_shorts">Shorts</string>
     <string name="tab_subscriptions">Subscriptions</string>
