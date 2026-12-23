@@ -12,10 +12,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.composed
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,8 +36,10 @@ import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
+import kotlin.math.abs
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.dp
+import dev.typetype.android.core.ui.theme.Motion
 import dev.typetype.android.feature.player.host.isTabletScreen
 
 internal const val PLAYER_SINGLE_COLUMN_LAYOUT_TAG = "player_single_column_layout"
@@ -70,6 +75,7 @@ fun PlayerContentLayout(
     isInPip: Boolean = false,
     smallestScreenWidthDp: Int = LocalConfiguration.current.smallestScreenWidthDp,
     hostTransitionProgress: () -> Float = { 0f },
+    videoAspectRatio: Float = VIDEO_ASPECT_RATIO,
     viewport: @Composable (Modifier) -> Unit,
     details: @Composable (Modifier) -> Unit,
     recommendations: @Composable (Modifier) -> Unit = {},
@@ -86,29 +92,56 @@ fun PlayerContentLayout(
     val ambience = remember { PlayerAmbience() }
     val glow by rememberAmbientGlow(ambience)
     val glowStrength = { 1f - hostTransitionProgress() }
+    val screenHeightDp = LocalConfiguration.current.screenHeightDp
+    val growth = Motion.natural<Float>()
+    // The place of the video starts wide, as the loading page shows it, and grows once a tall video is known.
+    val placeAspect = remember { Animatable(VIDEO_ASPECT_RATIO) }
     CompositionLocalProvider(LocalPlayerAmbience provides ambience) {
         BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-            val mode = playerContentLayoutMode(
+            val asked = playerContentLayoutMode(
                 widthDp = maxWidth.value,
                 heightDp = maxHeight.value,
                 smallestScreenWidthDp = smallestScreenWidthDp,
                 isFullscreen = isFullscreen,
                 isInPip = isInPip,
             )
+            // Upright fullscreen of a tall video turns nothing, so no system rotation softens the change: the place
+            // of the video grows to the window first, and shrinks back from it on the way out.
+            val windowAspect = rememberUpdatedState(maxWidth.value / maxHeight.value)
+            val uprightFullscreen = asked == PlayerContentLayoutMode.Fullscreen &&
+                videoAspectRatio < 1f && maxHeight > maxWidth
+            val filled by remember {
+                derivedStateOf { abs(placeAspect.value - windowAspect.value) < FILLED_TOLERANCE }
+            }
+            val mode = if (uprightFullscreen && !filled) PlayerContentLayoutMode.SingleColumn else asked
             val viewportTag = when (mode) {
                 PlayerContentLayoutMode.Fullscreen -> Modifier
                 else -> Modifier.testTag(PLAYER_VIEWPORT_TAG)
             }
             val videoWidthPx = with(density) { maxWidth.toPx() } * mode.videoWidthFraction()
-            val detailsTravelPx = miniTopPx + miniHeightPx - videoWidthPx / VIDEO_ASPECT_RATIO
+            // A video taller than wide gets a taller place on a phone, up to half the screen: in a wide place it
+            // was a thin strip.
+            val tallPlace = videoAspectRatio < 1f && mode != PlayerContentLayoutMode.TwoPane
+            val targetAspect = if (uprightFullscreen) {
+                windowAspect.value
+            } else if (tallPlace) {
+                maxOf(videoAspectRatio, maxWidth.value / (screenHeightDp * TALL_VIDEO_SCREEN_SHARE))
+            } else {
+                VIDEO_ASPECT_RATIO
+            }
+            LaunchedEffect(targetAspect) { placeAspect.animateTo(targetAspect, growth) }
             val hidden = if (detailsHidden) Modifier.clearAndSetSemantics { } else Modifier
-            val underVideo = Modifier.playerDetailsTransition(hostTransitionProgress, detailsTravelPx).then(hidden)
+            val underVideo = Modifier
+                .playerDetailsTransition(hostTransitionProgress) {
+                    miniTopPx + miniHeightPx - videoWidthPx / placeAspect.value
+                }
+                .then(hidden)
             // The video is always the first child of this one layout, so a change of mode only measures it again.
             // Moved between containers, its view left the window, lost its surface and showed black until the next
             // decoded frame: a flash in every passage to and from fullscreen.
             Layout(
                 modifier = Modifier.fillMaxSize().then(mode.layoutTag()),
-                measurePolicy = remember(mode) { PlayerContentMeasurePolicy(mode) },
+                measurePolicy = remember(mode) { PlayerContentMeasurePolicy(mode) { placeAspect.value } },
                 content = {
                     viewport(
                         Modifier
@@ -177,17 +210,21 @@ private fun PlayerContentLayoutMode.layoutTag(): Modifier = when (this) {
 }
 
 // Children in order: the video, what sits under it, and in two panes what sits beside it.
-private class PlayerContentMeasurePolicy(private val mode: PlayerContentLayoutMode) : MeasurePolicy {
+private class PlayerContentMeasurePolicy(
+    private val mode: PlayerContentLayoutMode,
+    private val placeAspect: () -> Float,
+) : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val width = constraints.maxWidth
         val height = constraints.maxHeight
         val paneWidth = (width * mode.videoWidthFraction()).roundToInt()
-        val paneVideoHeight = (paneWidth / VIDEO_ASPECT_RATIO).roundToInt()
+        val aspect = if (mode == PlayerContentLayoutMode.SingleColumn) placeAspect() else VIDEO_ASPECT_RATIO
+        val paneVideoHeight = (paneWidth / aspect).roundToInt()
         // The host shrinks to the height of the mini bar: the video keeps its shape there, it is never squeezed.
         val videoSize = when {
             mode == PlayerContentLayoutMode.Fullscreen -> IntSize(width, height)
             paneVideoHeight <= height -> IntSize(paneWidth, paneVideoHeight)
-            else -> IntSize((height * VIDEO_ASPECT_RATIO).roundToInt(), height)
+            else -> IntSize((height * aspect).roundToInt(), height)
         }
         val video = measurables[0].measure(Constraints.fixed(videoSize.width, videoSize.height))
         val under = measurables.getOrNull(1)?.measure(Constraints.fixed(paneWidth, height - videoSize.height))
@@ -208,12 +245,12 @@ private fun Modifier.playerViewportTransition(
     miniTopPx: Float,
 ): Modifier = graphicsLayer {
     val fraction = progress().coerceIn(0f, 1f)
-    val targetScaleX = miniWidthPx / size.width.coerceAtLeast(1f)
-    val targetScaleY = miniHeightPx / size.height.coerceAtLeast(1f)
-    scaleX = 1f + (targetScaleX - 1f) * fraction
-    scaleY = 1f + (targetScaleY - 1f) * fraction
-    translationX = miniStartPx * fraction
-    translationY = miniTopPx * fraction
+    // One scale for both sides, so a place that is not 16:9 lands whole and centred in the slot of the bar.
+    val targetScale = minOf(miniWidthPx / size.width.coerceAtLeast(1f), miniHeightPx / size.height.coerceAtLeast(1f))
+    scaleX = 1f + (targetScale - 1f) * fraction
+    scaleY = scaleX
+    translationX = (miniStartPx + (miniWidthPx - size.width * targetScale) / 2f) * fraction
+    translationY = (miniTopPx + (miniHeightPx - size.height * targetScale) / 2f) * fraction
     transformOrigin = TransformOrigin(0f, 0f)
     this.shape = RoundedCornerShape(MINI_VIDEO_CORNER * fraction)
     clip = fraction > 0f
@@ -221,14 +258,16 @@ private fun Modifier.playerViewportTransition(
 
 private fun Modifier.playerDetailsTransition(
     progress: () -> Float,
-    verticalTravelPx: Float = 0f,
+    verticalTravelPx: () -> Float = { 0f },
 ): Modifier = graphicsLayer {
     val fraction = progress().coerceIn(0f, 1f)
-    translationY = verticalTravelPx * fraction
+    translationY = verticalTravelPx() * fraction
     alpha = 1f - fraction
 }
 
 private const val VIDEO_ASPECT_RATIO = 16f / 9f
+private const val TALL_VIDEO_SCREEN_SHARE = 0.5f
+private const val FILLED_TOLERANCE = 0.005f
 private const val TWO_PANE_MIN_WIDTH_DP = 840f
 private const val PLAYER_PANE_WEIGHT = 1.45f
 private const val DETAILS_PANE_WEIGHT = 1f

@@ -45,6 +45,7 @@ import dev.typetype.android.playback.PlaybackCodecSupport
 import dev.typetype.android.playback.PrepareSabrPlayback
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
+import dev.typetype.android.feature.player.host.videoAspectRatio
 
 @Composable
 internal fun LoadedPlayer(
@@ -197,6 +198,7 @@ internal fun LoadedPlayer(
             docked = twitch.dockedChat(videoUrl, stream, controller),
             isInPip = isInPip,
             hostTransitionProgress = hostTransitionProgress,
+            videoAspectRatio = stream.videoAspectRatio() ?: 16f / 9f,
             viewport = { viewportModifier ->
                 Box(
                     modifier = viewportModifier
