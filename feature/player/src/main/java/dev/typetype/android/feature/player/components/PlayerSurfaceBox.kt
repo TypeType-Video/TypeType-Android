@@ -86,13 +86,16 @@ internal fun PlayerSurfaceBox(
     val gestureState = remember { PlayerGestureState() }
     var appliedBrightnessPercent by remember { mutableIntStateOf(-1) }
     var appliedVolumeLevel by remember { mutableIntStateOf(-1) }
-    var controlsVisible by remember { mutableStateOf(true) }
-    var optionsVisible by remember { mutableStateOf(false) }
-    var chaptersVisible by remember { mutableStateOf(false) }
-    var timelineScrubbing by remember { mutableStateOf(false) }
     val accessibleControls = rememberAccessiblePlayerControls(
         gestureConfig.accessibleControlsEnabled,
     )
+    // A video arrives bare and its controls wait for a touch, unless the player already holds it paused: then they
+    // show how to start it. The same holds each time the page rises from the mini bar.
+    val heldPaused = { player.currentMediaItem?.mediaId == mediaId && !player.playWhenReady }
+    var controlsVisible by remember { mutableStateOf(accessibleControls || heldPaused()) }
+    var optionsVisible by remember { mutableStateOf(false) }
+    var chaptersVisible by remember { mutableStateOf(false) }
+    var timelineScrubbing by remember { mutableStateOf(false) }
     val audioOnlySnackbar = remember { SnackbarHostState() }
     val playbackStatus = rememberPlayerPlaybackStatus(player)
     val isInPip by rememberIsInPipMode()
@@ -122,6 +125,7 @@ internal fun PlayerSurfaceBox(
         if (accessibleControls) controlsVisible = true
     }
     PlayerControlsAutoHideEffect(
+        player = player,
         controlsVisible = controlsVisible,
         isPlaying = playbackStatus.isPlaying,
         accessibleControls = accessibleControls,
@@ -142,6 +146,9 @@ internal fun PlayerSurfaceBox(
     }
     val controlsAllowedByProgress by remember(hostTransitionProgress) {
         derivedStateOf { hostTransitionProgress() < 0.99f }
+    }
+    LaunchedEffect(controlsAllowedByProgress) {
+        if (controlsAllowedByProgress) controlsVisible = accessibleControls || heldPaused()
     }
     PlayerFullscreenExitGestureBox(
         enabled = isFullscreen && playbackStatus.acceptsInput && !isInPip,
