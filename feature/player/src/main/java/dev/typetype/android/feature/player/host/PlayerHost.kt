@@ -128,11 +128,18 @@ fun PlayerHost(
             transition.fullscreenRequest?.let(onFullscreenChange)
         }
 
+        val shownFullscreen = rememberFullscreenAfterTurn(
+            isFullscreen = isFullscreen,
+            orientation = orientation,
+            orientationState = fullscreenOrientationState,
+            windowCanTurn = activity?.isInMultiWindowMode != true,
+        )
         PlayerFullscreenEffect(
             activity = activity,
             isFullscreen = isFullscreen,
             locksLandscape = fullscreenOrientationState.locksLandscape,
             restoresPortraitOnExit = fullscreenOrientationState.restoresPortraitOnExit,
+            immersive = shownFullscreen,
         )
 
         LaunchedEffect(orientation, hasFullscreenMedia, allowsRotationFullscreen, isFullscreen) {
@@ -226,7 +233,7 @@ fun PlayerHost(
                 expandedContent = { transitionProgress ->
                     CompositionLocalProvider(LocalPlayerOpening provides opening, LocalPictureOwner provides pictureOwner) {
                     PlayerRouteScreen(
-                        isFullscreen = isFullscreen,
+                        isFullscreen = shownFullscreen,
                         hostTransitionProgress = transitionProgress,
                         onFullscreenChange = requestFullscreen,
                         onNavigateBack = { controller.collapseExpanded() },
