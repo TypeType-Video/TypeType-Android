@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.core.ui.theme.Space
@@ -36,6 +37,7 @@ internal fun VideoCardLayout(
     modifier: Modifier = Modifier,
     avatar: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    rank: Int? = null,
     thumbnail: @Composable (Modifier) -> Unit,
 ) {
     when (format) {
@@ -54,8 +56,12 @@ internal fun VideoCardLayout(
                 trailing?.invoke()
             }
         }
-        VideoCardFormat.Row -> Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
-            thumbnail(Modifier.width(ROW_IMAGE_WIDTH))
+        VideoCardFormat.Row -> Row(
+            modifier = modifier.fillMaxWidth(),
+            verticalAlignment = if (rank != null) Alignment.CenterVertically else Alignment.Top,
+        ) {
+            if (rank != null) Rank(rank)
+            thumbnail(Modifier.width(if (rank != null) RANKED_IMAGE_WIDTH else ROW_IMAGE_WIDTH))
             Spacer(Modifier.width(Space.md))
             Column(Modifier.weight(1f).padding(top = 2.dp)) {
                 CardTitle(title, large = false)
@@ -66,10 +72,29 @@ internal fun VideoCardLayout(
         VideoCardFormat.Small -> Column(modifier) {
             thumbnail(Modifier.fillMaxWidth())
             Spacer(Modifier.height(Space.sm))
-            CardTitle(title, large = false)
-            CardDetails(details.take(1), large = false)
+            Row(verticalAlignment = Alignment.Top) {
+                Column(Modifier.weight(1f)) {
+                    CardTitle(title, large = false)
+                    CardDetails(details.take(1), large = false)
+                }
+                trailing?.invoke()
+            }
         }
     }
+}
+
+/** The place in a ranking: the first three stand out, the others step back. */
+@Composable
+private fun Rank(rank: Int) {
+    Text(
+        text = rank.toString(),
+        style = MaterialTheme.typography.headlineMedium,
+        color = if (rank <= PODIUM) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        softWrap = false,
+        modifier = Modifier.width(RANK_WIDTH).padding(end = Space.sm),
+    )
 }
 
 @Composable
@@ -98,4 +123,7 @@ private fun CardDetails(lines: List<String>, large: Boolean) {
 }
 
 internal val ROW_IMAGE_WIDTH = 160.dp
+private val RANKED_IMAGE_WIDTH = 132.dp
+private val RANK_WIDTH = 48.dp
+private const val PODIUM = 3
 private const val SEPARATOR = " · "

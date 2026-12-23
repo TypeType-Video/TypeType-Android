@@ -39,6 +39,8 @@ fun VideoCard(
     menuItemState: VideoMenuItemState = VideoMenuItemState(),
     onClick: () -> Unit = {},
     onChannelClick: (() -> Unit)? = null,
+    rank: Int? = null,
+    action: (@Composable () -> Unit)? = null,
 ) {
     var menuVisible by remember { mutableStateOf(false) }
     var availabilityVisible by remember { mutableStateOf(false) }
@@ -55,6 +57,7 @@ fun VideoCard(
     val origin = LocalVideoOpenOrigin.current
     val place = rememberThumbnailPlace()
     val cornerPx = imageCornerPx(format)
+    val menuButton = onMenuAction != null && format != VideoCardFormat.Small
 
     VideoCardLayout(
         format = format,
@@ -102,11 +105,15 @@ fun VideoCard(
         } else {
             null
         },
-        trailing = if (onMenuAction != null && format != VideoCardFormat.Small) {
-            { VideoMoreActionsButton(onClick = { menuVisible = true }) }
+        trailing = if (action != null || menuButton) {
+            {
+                action?.invoke()
+                if (menuButton) VideoMoreActionsButton(onClick = { menuVisible = true })
+            }
         } else {
             null
         },
+        rank = rank.takeIf { format == VideoCardFormat.Row },
     ) { imageModifier ->
         VideoCardThumbnail(
             imageUrl = branding.thumbnailUrl,
