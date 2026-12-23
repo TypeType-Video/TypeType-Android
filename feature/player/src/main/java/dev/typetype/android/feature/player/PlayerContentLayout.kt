@@ -32,6 +32,7 @@ import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntSize
 import kotlin.math.roundToInt
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.feature.player.host.isTabletScreen
@@ -180,19 +181,21 @@ private class PlayerContentMeasurePolicy(private val mode: PlayerContentLayoutMo
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
         val width = constraints.maxWidth
         val height = constraints.maxHeight
-        val videoWidth = (width * mode.videoWidthFraction()).roundToInt()
-        val videoHeight = if (mode == PlayerContentLayoutMode.Fullscreen) {
-            height
-        } else {
-            (videoWidth / VIDEO_ASPECT_RATIO).roundToInt().coerceAtMost(height)
+        val paneWidth = (width * mode.videoWidthFraction()).roundToInt()
+        val paneVideoHeight = (paneWidth / VIDEO_ASPECT_RATIO).roundToInt()
+        // The host shrinks to the height of the mini bar: the video keeps its shape there, it is never squeezed.
+        val videoSize = when {
+            mode == PlayerContentLayoutMode.Fullscreen -> IntSize(width, height)
+            paneVideoHeight <= height -> IntSize(paneWidth, paneVideoHeight)
+            else -> IntSize((height * VIDEO_ASPECT_RATIO).roundToInt(), height)
         }
-        val video = measurables[0].measure(Constraints.fixed(videoWidth, videoHeight))
-        val under = measurables.getOrNull(1)?.measure(Constraints.fixed(videoWidth, height - videoHeight))
-        val beside = measurables.getOrNull(2)?.measure(Constraints.fixed(width - videoWidth, height))
+        val video = measurables[0].measure(Constraints.fixed(videoSize.width, videoSize.height))
+        val under = measurables.getOrNull(1)?.measure(Constraints.fixed(paneWidth, height - videoSize.height))
+        val beside = measurables.getOrNull(2)?.measure(Constraints.fixed(width - paneWidth, height))
         return layout(width, height) {
             video.placeRelative(0, 0)
-            under?.placeRelative(0, videoHeight)
-            beside?.placeRelative(videoWidth, 0)
+            under?.placeRelative(0, videoSize.height)
+            beside?.placeRelative(paneWidth, 0)
         }
     }
 }
