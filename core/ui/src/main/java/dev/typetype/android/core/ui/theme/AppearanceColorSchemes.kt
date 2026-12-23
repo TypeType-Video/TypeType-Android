@@ -37,13 +37,11 @@ internal fun classicDarkScheme(accent: Color, accentSoft: Color, amoled: Boolean
         onSurface = Zinc100,
         surfaceVariant = Zinc800,
         onSurfaceVariant = Zinc400,
-        surfaceContainerHigh = Zinc800,
-        surfaceContainerHighest = Zinc700,
         outline = Zinc700,
         outlineVariant = Zinc800,
         error = Red400,
         onError = White,
-    )
+    ).withDepths(ground = background, surface = surface, raised = Zinc800)
 }
 
 internal fun classicLightScheme(accent: Color, accentSoft: Color): ColorScheme = lightColorScheme(
@@ -59,12 +57,23 @@ internal fun classicLightScheme(accent: Color, accentSoft: Color): ColorScheme =
     onSurface = Zinc950,
     surfaceVariant = Color(0xFFE4E4E7),
     onSurfaceVariant = Zinc700,
-    surfaceContainerHigh = Color(0xFFE4E4E7),
-    surfaceContainerHighest = Zinc300,
     outline = Zinc500,
     outlineVariant = Zinc300,
     error = Red600,
     onError = White,
+).withDepths(ground = Color(0xFFF7F7F8), surface = White, raised = Color(0xFFE4E4E7))
+
+// Three depths only: every Material container level lands on the ground, a surface or a raised surface.
+internal fun ColorScheme.withDepths(ground: Color, surface: Color, raised: Color): ColorScheme = copy(
+    background = ground,
+    surface = surface,
+    surfaceDim = ground,
+    surfaceBright = raised,
+    surfaceContainerLowest = ground,
+    surfaceContainerLow = surface,
+    surfaceContainer = surface,
+    surfaceContainerHigh = raised,
+    surfaceContainerHighest = raised,
 )
 
 internal fun themedDarkScheme(
@@ -80,11 +89,9 @@ internal fun themedDarkScheme(
         background = colors.darkBackground,
         surface = colors.darkSurface,
         surfaceVariant = colors.darkVariant,
-        surfaceContainerHigh = colors.darkVariant,
-        surfaceContainerHighest = colors.darkOutline,
         outline = colors.darkOutline,
         outlineVariant = colors.darkVariant,
-    )
+    ).withDepths(colors.darkBackground, colors.darkSurface, colors.darkVariant)
 }
 
 internal fun ColorScheme.withAmoledSurfaces(): ColorScheme = copy(
@@ -111,11 +118,9 @@ internal fun themedLightScheme(
         background = colors.lightBackground,
         surface = colors.lightSurface,
         surfaceVariant = colors.lightVariant,
-        surfaceContainerHigh = colors.lightVariant,
-        surfaceContainerHighest = colors.lightOutline,
         outline = colors.lightOutline,
         outlineVariant = colors.lightOutline,
-    )
+    ).withDepths(colors.lightBackground, colors.lightSurface, colors.lightVariant)
 }
 
 private data class ThemeSurfaceColors(
@@ -230,6 +235,7 @@ internal fun mangaScheme(
         surfaceContainerHigh = activeVariant,
         surfaceContainerHighest = activeVariant,
         surfaceContainerLow = activeSurface,
+        surfaceContainer = activeSurface,
         surfaceContainerLowest = activeBackground,
         surfaceDim = activeBackground,
         surfaceBright = activeSurface,
