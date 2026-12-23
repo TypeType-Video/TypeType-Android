@@ -10,12 +10,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import dev.typetype.android.core.ui.components.LocalAnimatedStatePlayback
 import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
 
 private const val BAR_COUNT = 112
 private const val WAVE_SEED = 0x525459
+private const val SETTLE_FRAMES = 90
 
 private class WaveMotion(count: Int, seed: Int) {
     private val random = Random(seed)
@@ -42,8 +44,12 @@ internal fun AudioOnlyWaveform(
     val frame = remember { mutableIntStateOf(0) }
     val motion = remember { WaveMotion(BAR_COUNT, WAVE_SEED) }
 
-    LaunchedEffect(Unit) {
-        while (true) {
+    // Frames are drawn only while the sound plays, then long enough for the bars to lie down; none with animations off.
+    val animated = LocalAnimatedStatePlayback.current
+    LaunchedEffect(isPlaying, animated) {
+        if (!animated) return@LaunchedEffect
+        var left = SETTLE_FRAMES
+        while (isPlaying || left-- > 0) {
             withFrameNanos { }
             frame.intValue += 1
         }
