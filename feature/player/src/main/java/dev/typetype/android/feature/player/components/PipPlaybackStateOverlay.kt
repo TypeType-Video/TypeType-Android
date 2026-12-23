@@ -36,9 +36,13 @@ internal fun PipPlaybackStateOverlay(
     modifier: Modifier = Modifier,
 ) {
     var showState by remember { mutableStateOf(false) }
+    var stateInWindow by remember { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(visible, isPlaying) {
-        showState = visible
-        if (visible) {
+        // Entering the window says nothing, the picture shows it plays; only a change made there is confirmed.
+        val changedInWindow = visible && stateInWindow != null && stateInWindow != isPlaying
+        stateInWindow = isPlaying.takeIf { visible }
+        showState = changedInWindow
+        if (changedInWindow) {
             delay(PIP_STATE_VISIBLE_MILLIS)
             showState = false
         }
