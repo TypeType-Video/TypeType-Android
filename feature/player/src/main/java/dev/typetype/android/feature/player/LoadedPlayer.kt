@@ -180,7 +180,8 @@ internal fun LoadedPlayer(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .then(
-                if (isFullscreen) {
+                // The floating window keeps reporting the status bar for a few frames: the video would shrink under it.
+                if (isFullscreen || isInPip) {
                     Modifier
                 } else {
                     Modifier.playerTopProgressPadding(
