@@ -4,7 +4,7 @@ import dev.typetype.android.core.error.suspendRunCatching
 import dev.typetype.android.data.account.ActiveAccountScope
 import dev.typetype.android.data.network.TypeTypeApiHolder
 import dev.typetype.android.data.network.dto.SearchPlaylistDto
-import dev.typetype.android.data.network.dto.toDomainVideo
+import dev.typetype.android.data.network.dto.toDomainVideos
 import dev.typetype.android.data.network.requireSuccessfulResponse
 import dev.typetype.android.domain.publicplaylist.PublicPlaylistPage
 import dev.typetype.android.domain.publicplaylist.PublicPlaylistRepository
@@ -28,7 +28,7 @@ class RemotePublicPlaylistRepository @Inject constructor(
         activeAccountScope.verify(scope)
         PublicPlaylistPage(
             playlist = body.playlist.toDomain(),
-            videos = body.videos.map { it.toDomainVideo() },
+            videos = body.videos.toDomainVideos(),
             nextPage = body.nextpage,
         )
     }

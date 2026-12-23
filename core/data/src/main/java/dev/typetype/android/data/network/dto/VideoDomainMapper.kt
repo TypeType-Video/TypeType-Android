@@ -2,8 +2,11 @@ package dev.typetype.android.data.network.dto
 
 import dev.typetype.android.domain.feed.Video
 
+/** A list as the screens show it: a grid stops the app when two of its videos share an identity. */
+fun List<VideoItem>.toDomainVideos(): List<Video> = map { it.toDomainVideo() }.distinctBy { it.url }
+
 fun VideoItem.toDomainVideo(): Video = Video(
-    id = id,
+    id = id.ifBlank { url },
     url = url,
     title = title,
     thumbnailUrl = thumbnailUrl,

@@ -6,7 +6,7 @@ import dev.typetype.android.data.network.dto.SearchChannelDto
 import dev.typetype.android.data.network.dto.SearchFilterOptionDto
 import dev.typetype.android.data.network.dto.SearchFilterGroupDto
 import dev.typetype.android.data.network.dto.SearchPlaylistDto
-import dev.typetype.android.data.network.dto.toDomainVideo
+import dev.typetype.android.data.network.dto.toDomainVideos
 import dev.typetype.android.data.network.requireSuccessfulResponse
 import dev.typetype.android.domain.search.SearchChannel
 import dev.typetype.android.domain.search.SearchFilterOption
@@ -49,7 +49,7 @@ class SearchRepositoryImpl @Inject constructor(
         val body = response.body() ?: error("Empty search body")
         activeAccountScope.verify(scope)
         SearchPage(
-            videos = body.items.map { it.toDomainVideo() },
+            videos = body.items.toDomainVideos(),
             channels = body.channels.map { it.toDomain() },
             playlists = body.playlists.map { it.toDomain() },
             nextPage = body.nextpage,

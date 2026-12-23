@@ -225,8 +225,8 @@ class SearchViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             results = page.videos,
-                            channels = page.channels,
-                            playlists = page.playlists,
+                            channels = page.channels.distinctBy { channel -> channel.url },
+                            playlists = page.playlists.distinctBy { playlist -> playlist.url },
                             searchSuggestion = page.suggestion,
                             isCorrectedSearch = page.isCorrected,
                             nextPage = page.nextSearchCursor(),

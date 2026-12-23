@@ -66,8 +66,17 @@ class HomeLayoutTest {
         composeRule.onNodeWithText("Half watched").assertDoesNotExist()
     }
 
-    private fun show(layout: HomeLayout, hideContinue: Boolean = false, onAction: (HomeAction) -> Unit = {}) {
-        val state = HomeState(
+    @Test
+    fun videosWithoutAnIdentifierAreAllShown() {
+        val replays = listOf("First replay", "Second replay").map { video(it, it).copy(id = "") }
+        show(HomeState(videos = replays, feedKind = HomeFeedKind.Trending))
+
+        composeRule.onNodeWithText("First replay").assertIsDisplayed()
+        composeRule.onNodeWithText("Second replay").assertExists()
+    }
+
+    private fun show(layout: HomeLayout, hideContinue: Boolean = false, onAction: (HomeAction) -> Unit = {}) = show(
+        HomeState(
             videos = listOf(video("first", "First video"), video("half", "Half watched")),
             layout = layout,
             hideContinueWatching = hideContinue,
@@ -90,7 +99,11 @@ class HomeLayoutTest {
                     ),
                 ),
             ),
-        )
+        ),
+        onAction,
+    )
+
+    private fun show(state: HomeState, onAction: (HomeAction) -> Unit = {}) {
         composeRule.setContent {
             CompositionLocalProvider(LocalAnimatedStatePlayback provides false) {
                 TypeTypeTheme {
