@@ -19,6 +19,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -59,8 +60,9 @@ internal fun PlayerControls(
         val expandedControls = useExpandedPlayerControls(
             LocalConfiguration.current.smallestScreenWidthDp, maxWidth.value, maxHeight.value,
         )
-        // One even veil instead of a dark disc behind every button: the picture stays whole and every icon reads.
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = CONTROLS_VEIL)))
+        // One veil instead of a dark disc behind every button: light where the picture is watched, denser at the
+        // bottom where the time and the bar are read.
+        Box(Modifier.fillMaxSize().background(CONTROLS_VEIL))
         if (!timelineScrubbing) {
             PlayerTopBar(
                 title = title,
@@ -178,4 +180,8 @@ internal const val PLAYER_CENTER_CONTROLS_TAG = "player_center_controls"
 internal const val PLAYER_BOTTOM_CONTROLS_TAG = "player_bottom_controls"
 internal const val PLAYER_CONTROLS_VIEWPORT_TAG = "player_controls_viewport"
 private val COMPACT_CONTROLS_HEIGHT = 180.dp
-private const val CONTROLS_VEIL = 0.42f
+private val CONTROLS_VEIL = Brush.verticalGradient(
+    0f to Color.Black.copy(alpha = 0.36f),
+    0.5f to Color.Black.copy(alpha = 0.26f),
+    1f to Color.Black.copy(alpha = 0.66f),
+)
