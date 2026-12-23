@@ -41,6 +41,7 @@ fun PlayerRoute(
     hostTransitionProgress: () -> Float = { 0f },
     onFullscreenChange: (Boolean) -> Unit,
     onNavigateBack: () -> Unit,
+    onFailedChange: (Boolean) -> Unit = {},
     onOpenAccounts: () -> Unit,
     onOpenLinkedAccounts: () -> Unit,
     onPlayVideo: (videoUrl: String) -> Unit,
@@ -59,6 +60,8 @@ fun PlayerRoute(
     }
     val channelUrl = state.stream?.uploaderUrl.orEmpty()
     PlayRequestEffect(LocalMediaController.current, state.videoUrl, viewModel.playRequests)
+    val failed = state.error != null
+    LaunchedEffect(failed) { onFailedChange(failed) }
     PlayerScreen(
         state = state,
         commentsFlow = viewModel.comments,

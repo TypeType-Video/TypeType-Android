@@ -187,13 +187,16 @@ fun PlayerHost(
         content()
 
         val hasVideo = state.videoUrl != null && state.target != PlayerHostTarget.Embedded
+        // A video that could not load has nothing to keep in the bar: leaving its page closes it.
+        var failed by remember(state.videoUrl) { mutableStateOf(false) }
+        val leavePage = { if (failed) onClosePlayback() else controller.collapseExpanded() }
 
         if (hasVideo) {
             Box(Modifier.fillMaxSize().dimmedBehindEntrance(opening, state.videoUrl))
             PlayerHostMotionLayout(
                 modifier = Modifier.playerEntrance(opening, state.videoUrl, viewport, with(density) { 64.dp.toPx() }),
                 backEnabled = state.target == PlayerHostTarget.Expanded && !isFullscreen && !isInPip,
-                onBack = { controller.collapseExpanded() },
+                onBack = leavePage,
                 target = state.target,
                 requestStamp = state.requestStamp,
                 miniAnchorPx = miniAnchorPx,
@@ -208,7 +211,10 @@ fun PlayerHost(
                         }
                         PlayerHostTarget.Mini -> {
                             if (isFullscreen) requestFullscreen(false)
-                            if (controller.state.value.target != target) controller.minimize()
+                            when {
+                                failed -> onClosePlayback()
+                                controller.state.value.target != target -> controller.minimize()
+                            }
                         }
                         else -> Unit
                     }
@@ -236,7 +242,8 @@ fun PlayerHost(
                         isFullscreen = shownFullscreen,
                         hostTransitionProgress = transitionProgress,
                         onFullscreenChange = requestFullscreen,
-                        onNavigateBack = { controller.collapseExpanded() },
+                        onNavigateBack = leavePage,
+                        onFailedChange = { failed = it },
                         onOpenAccounts = {
                             controller.minimize()
                             onOpenAccounts()
