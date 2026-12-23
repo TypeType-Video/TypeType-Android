@@ -73,6 +73,7 @@ internal fun PlayerSurfaceBox(
     danmakuState: PlayerDanmakuState = PlayerDanmakuState(),
     onDanmakuAction: (PlayerDanmakuAction) -> Unit = {},
     hostTransitionProgress: () -> Float = { 0f },
+    mediaId: String = stream.id,
     navigation: PlayerNavigationControls,
     endScreen: EndScreenActions,
     showEndScreens: Boolean,
@@ -132,6 +133,8 @@ internal fun PlayerSurfaceBox(
     PlayerAudioOnlyFailureEffect(audioOnlyState, audioOnlySnackbar)
     val presentationState = rememberPresentationState(player, keepContentOnReset = true)
     val surfaceKey = rememberPlayerSurfaceKey(stream.id)
+    val pictureOwner = LocalPictureOwner.current
+    val posterCovers = presentationState.coverSurface || (pictureOwner != null && pictureOwner.value != mediaId)
     val chromeModifier = Modifier.graphicsLayer {
         alpha = 1f - hostTransitionProgress().coerceIn(0f, 1f)
     }
@@ -182,12 +185,12 @@ internal fun PlayerSurfaceBox(
             )
         }
 
-        if (presentationState.coverSurface && !audioOnlyState.active) {
+        if (posterCovers && !audioOnlyState.active) {
             PlayerLoadingPoster(stream = stream, modifier = Modifier.fillMaxSize())
         }
 
         PlayerBufferingIndicator(
-            visible = playbackStatus.isBuffering && !presentationState.coverSurface && !isInPip,
+            visible = playbackStatus.isBuffering && !posterCovers && !isInPip,
             modifier = chromeModifier.align(Alignment.Center),
         )
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,7 +28,9 @@ import dev.typetype.android.core.ui.player.PlayerHostTarget
 import dev.typetype.android.feature.player.PlayerFullscreenEffect
 import dev.typetype.android.feature.player.PlayerRoute as PlayerRouteScreen
 import dev.typetype.android.feature.player.components.rememberAccessiblePlayerControls
+import dev.typetype.android.feature.player.components.LocalPictureOwner
 import dev.typetype.android.feature.player.components.rememberIsInPipMode
+import dev.typetype.android.feature.player.components.rememberPictureOwner
 
 private val MINI_PLAYER_HEIGHT = 64.dp
 const val PLAYER_HOST_OVERLAY_TAG = "player_host_overlay"
@@ -55,6 +58,7 @@ fun PlayerHost(
     val isInPip by rememberIsInPipMode()
     val accessibleControls = rememberAccessiblePlayerControls(accessibleControlsEnabled)
     val hapticFeedback = LocalHapticFeedback.current
+    val pictureOwner = rememberPictureOwner(mediaController)
     val activity = LocalActivity.current
     val configuration = LocalConfiguration.current
     val orientation = when (configuration.orientation) {
@@ -182,6 +186,7 @@ fun PlayerHost(
                     )
                 },
                 expandedContent = { transitionProgress ->
+                    CompositionLocalProvider(LocalPictureOwner provides pictureOwner) {
                     PlayerRouteScreen(
                         isFullscreen = isFullscreen,
                         hostTransitionProgress = transitionProgress,
@@ -207,6 +212,7 @@ fun PlayerHost(
                         },
                         modifier = Modifier.fillMaxSize(),
                     )
+                    }
                 },
             )
 

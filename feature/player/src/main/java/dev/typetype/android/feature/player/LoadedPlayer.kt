@@ -250,6 +250,7 @@ internal fun LoadedPlayer(
                             danmakuState = danmakuState,
                             onDanmakuAction = onDanmakuAction,
                             hostTransitionProgress = hostTransitionProgress,
+                            mediaId = videoUrl,
                             navigation = navigation,
                             endScreen = endScreen,
                             showEndScreens = !userSettings.hideEndScreens,
