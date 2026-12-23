@@ -55,7 +55,7 @@ fun PlaylistVideoCard(
         modifier = modifier
             .combinedClickable(
                 onClick = {
-                    place.markOn(origin, branding.thumbnailUrl, cornerPx)
+                    place.markOn(origin, branding.thumbnailUrl, branding.title, cornerPx)
                     onClick()
                 },
                 onLongClick = onLongPress,

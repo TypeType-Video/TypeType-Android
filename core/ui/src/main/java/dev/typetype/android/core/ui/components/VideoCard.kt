@@ -76,7 +76,7 @@ fun VideoCard(
             .combinedClickable(
                 onClick = {
                     if (availability == VideoAvailability.Playable) {
-                        place.markOn(origin, branding.thumbnailUrl, cornerPx)
+                        place.markOn(origin, branding.thumbnailUrl, branding.title, cornerPx)
                         onClick()
                     } else {
                         availabilityVisible = true

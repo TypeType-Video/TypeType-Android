@@ -10,12 +10,14 @@ import androidx.compose.ui.geometry.Rect
 class VideoOpenOrigin {
     private var bounds: Rect? = null
     private var imageUrl: String? = null
+    private var title: String? = null
     private var cornerPx: Float = 0f
     private var markedAt: Long = 0L
 
-    fun mark(bounds: Rect, imageUrl: String?, cornerPx: Float) {
+    fun mark(bounds: Rect, imageUrl: String?, title: String?, cornerPx: Float) {
         this.bounds = bounds
         this.imageUrl = imageUrl
+        this.title = title
         this.cornerPx = cornerPx
         markedAt = SystemClock.uptimeMillis()
     }
@@ -25,14 +27,14 @@ class VideoOpenOrigin {
         val from = bounds ?: return null
         bounds = null
         if (SystemClock.uptimeMillis() - markedAt > FRESH_MILLIS || from.isEmpty) return null
-        return Departure(from, imageUrl, cornerPx)
+        return Departure(from, imageUrl, title, cornerPx)
     }
 
-    data class Departure(val bounds: Rect, val imageUrl: String?, val cornerPx: Float)
+    data class Departure(val bounds: Rect, val imageUrl: String?, val title: String?, val cornerPx: Float)
 
     private companion object {
         const val FRESH_MILLIS = 1_500L
     }
 }
 
-val LocalVideoOpenOrigin = staticCompositionLocalOf { VideoOpenOrigin() }
+val LocalVideoOpenOrigin = staticCompositionLocalOf<VideoOpenOrigin> { error("No VideoOpenOrigin provided") }

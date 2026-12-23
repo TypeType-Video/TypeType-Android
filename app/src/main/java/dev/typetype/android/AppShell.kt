@@ -49,7 +49,9 @@ import dev.typetype.android.core.ui.navigation.PublicPlaylistRoute
 import dev.typetype.android.core.ui.navigation.SearchRoute
 import dev.typetype.android.core.ui.navigation.ShortsRoute
 import dev.typetype.android.core.ui.navigation.TwitchChannelRoute
+import dev.typetype.android.core.ui.player.LocalVideoOpenOrigin
 import dev.typetype.android.core.ui.player.PlayerHostController
+import dev.typetype.android.core.ui.player.VideoOpenOrigin
 import dev.typetype.android.core.ui.player.PlayerHostTarget
 import dev.typetype.android.feature.player.components.LocalMediaController
 import dev.typetype.android.feature.player.components.rememberMediaController
@@ -147,6 +149,7 @@ fun AppShell(
     CompositionLocalProvider(
         LocalMediaController provides mediaController,
         LocalAppSnackbarHost provides snackbarHostState,
+        LocalVideoOpenOrigin provides remember { VideoOpenOrigin() },
         LocalPlayOnTv provides rememberPlayOnTv(navController, notificationsAvailable, playerHostController, mediaController),
     ) {
         BoxWithConstraints(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {

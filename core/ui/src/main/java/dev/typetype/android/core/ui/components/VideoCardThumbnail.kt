@@ -38,9 +38,9 @@ import dev.typetype.android.core.ui.theme.Space
 internal class ThumbnailPlace {
     var coordinates: LayoutCoordinates? = null
 
-    fun markOn(origin: VideoOpenOrigin, imageUrl: String?, cornerPx: Float) {
+    fun markOn(origin: VideoOpenOrigin, imageUrl: String?, title: String?, cornerPx: Float) {
         val placed = coordinates?.takeIf { it.isAttached } ?: return
-        origin.mark(placed.boundsInWindow(), imageUrl, cornerPx)
+        origin.mark(placed.boundsInWindow(), imageUrl, title, cornerPx)
     }
 }
 

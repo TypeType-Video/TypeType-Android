@@ -8,10 +8,22 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
+import dev.typetype.android.core.ui.player.LocalVideoOpenOrigin
+import dev.typetype.android.core.ui.theme.Motion
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -58,7 +70,28 @@ fun PlayerHost(
     val isInPip by rememberIsInPipMode()
     val accessibleControls = rememberAccessiblePlayerControls(accessibleControlsEnabled)
     val hapticFeedback = LocalHapticFeedback.current
+    val openOrigin = LocalVideoOpenOrigin.current
+    val opening = remember { PlayerOpening() }
     val pictureOwner = rememberPictureOwner(mediaController)
+    val openingTravel = Motion.ample<Float>()
+    val openingFade = Motion.fade<Float>()
+    var hostOrigin by remember { mutableStateOf(Offset.Zero) }
+    val topInsetPx = with(density) { WindowInsets.safeDrawing.asPaddingValues().calculateTopPadding().toPx() }
+    val layoutProgress = remember { mutableFloatStateOf(0f) }
+    val shownUrl by rememberUpdatedState(state.videoUrl)
+    LaunchedEffect(opening) {
+        snapshotFlow {
+            if (shownUrl == null) 1f else maxOf(layoutProgress.floatValue, 1f - opening.cover(shownUrl))
+        }.collect { onTransitionProgressChange(it) }
+    }
+    LaunchedEffect(state.videoUrl) {
+        val url = state.videoUrl
+        if (url == null || controller.state.value.target != PlayerHostTarget.Expanded) {
+            opening.settle(url)
+        } else {
+            opening.open(url, openOrigin.take(), openingTravel, openingFade)
+        }
+    }
     val activity = LocalActivity.current
     val configuration = LocalConfiguration.current
     val orientation = when (configuration.orientation) {
@@ -75,7 +108,8 @@ fun PlayerHost(
     } else {
         0.dp
     }
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize().onGloballyPositioned { hostOrigin = it.positionInWindow() }) {
+        val viewport = Rect(0f, topInsetPx, constraints.maxWidth.toFloat(), topInsetPx + constraints.maxWidth * 9f / 16f)
         val containerHeightPx = constraints.maxHeight.toFloat().coerceAtLeast(1f)
         val miniHeightPx = with(density) { MINI_PLAYER_HEIGHT.toPx() }
         val bottomBarPx = with(density) { bottomBarHeightDp.dp.toPx() }
@@ -148,7 +182,11 @@ fun PlayerHost(
         val hasVideo = state.videoUrl != null && state.target != PlayerHostTarget.Embedded
 
         if (hasVideo) {
+            Box(Modifier.fillMaxSize().dimmedBehindEntrance(opening, state.videoUrl))
             PlayerHostMotionLayout(
+                modifier = Modifier.playerEntrance(opening, state.videoUrl, viewport, with(density) { 64.dp.toPx() }),
+                backEnabled = state.target == PlayerHostTarget.Expanded && !isFullscreen && !isInPip,
+                onBack = { controller.collapseExpanded() },
                 target = state.target,
                 requestStamp = state.requestStamp,
                 miniAnchorPx = miniAnchorPx,
@@ -168,7 +206,7 @@ fun PlayerHost(
                         else -> Unit
                     }
                 },
-                onProgressChange = onTransitionProgressChange,
+                onProgressChange = { layoutProgress.floatValue = it },
                 onDragAnchorCrossed = {
                     hapticFeedback.performHapticFeedback(
                         HapticFeedbackType.GestureThresholdActivate,
@@ -186,7 +224,7 @@ fun PlayerHost(
                     )
                 },
                 expandedContent = { transitionProgress ->
-                    CompositionLocalProvider(LocalPictureOwner provides pictureOwner) {
+                    CompositionLocalProvider(LocalPlayerOpening provides opening, LocalPictureOwner provides pictureOwner) {
                     PlayerRouteScreen(
                         isFullscreen = isFullscreen,
                         hostTransitionProgress = transitionProgress,
@@ -215,16 +253,9 @@ fun PlayerHost(
                     }
                 },
             )
+            PlayerOpeningFlight(opening, state.videoUrl, viewport) { hostOrigin }
 
-            BackHandler(enabled = isFullscreen || state.target == PlayerHostTarget.Expanded) {
-                if (isFullscreen) {
-                    requestFullscreen(false)
-                } else {
-                    controller.collapseExpanded()
-                }
-            }
-        } else {
-            LaunchedEffect(Unit) { onTransitionProgressChange(0f) }
+            BackHandler(enabled = isFullscreen) { requestFullscreen(false) }
         }
     }
 }

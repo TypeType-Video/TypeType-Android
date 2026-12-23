@@ -9,6 +9,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
+import dev.typetype.android.feature.player.host.LocalPlayerOpening
 import dev.typetype.android.feature.player.components.LocalCommentGifsAnimated
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -180,8 +181,9 @@ fun PlayerScreen(
                 LocalCommentGifsAnimated provides state.commentGifsAnimated,
                 LocalPlayerThumbs provides thumbs,
             ) {
+                val opening = LocalPlayerOpening.current
                 when {
-                    state.isLoading -> PlayerPlaceholderLayer(hostTransitionProgress) {
+                    state.isLoading || (opening?.travelling == true && state.error == null) -> PlayerPlaceholderLayer(hostTransitionProgress) {
                         LoadingState()
                     }
                     state.error != null -> PlayerPlaceholderLayer(hostTransitionProgress) {

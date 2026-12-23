@@ -1,6 +1,12 @@
 package dev.typetype.android.feature.player.host
 
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.runtime.rememberCoroutineScope
+import dev.typetype.android.core.ui.theme.Motion
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
@@ -58,6 +64,9 @@ fun PlayerHostMotionLayout(
     onProgressChange: (Float) -> Unit,
     onDragAnchorCrossed: () -> Unit = {},
     onDragSettled: () -> Unit = {},
+    modifier: Modifier = Modifier,
+    backEnabled: Boolean = false,
+    onBack: () -> Unit = {},
     miniContent: @Composable () -> Unit,
     expandedContent: @Composable (() -> Float) -> Unit,
 ) {
@@ -83,15 +92,17 @@ fun PlayerHostMotionLayout(
             isDragged || transitionProgress.floatValue > 0.001f
         }
     }
-    val flingBehavior = AnchoredDraggableDefaults.flingBehavior(anchoredState)
+    val settle = Motion.natural<Float>()
+    val scope = rememberCoroutineScope()
+    val flingBehavior = AnchoredDraggableDefaults.flingBehavior(anchoredState, animationSpec = settle)
     val nestedScrollConnection = remember(anchoredState, dragEnabled, flingBehavior) {
         playerHostNestedScrollConnection(anchoredState, flingBehavior, dragEnabled)
     }
     LaunchedEffect(anchors, requestStamp) {
         val requestedTarget = target.draggableTarget()
         anchoredState.updateAnchors(anchors, requestedTarget)
-        if (anchoredState.currentValue != requestedTarget) {
-            anchoredState.animateTo(requestedTarget)
+        if (anchoredState.currentValue != requestedTarget || anchoredState.offset != anchors.positionOf(requestedTarget)) {
+            anchoredState.animateTo(requestedTarget, settle)
         }
     }
     LaunchedEffect(anchoredState) {
@@ -139,7 +150,7 @@ fun PlayerHostMotionLayout(
     }
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .playerHostGeometry(
                 state = anchoredState,
@@ -180,7 +191,22 @@ fun PlayerHostMotionLayout(
             }
         }
     }
+    // Declared after the page so it is asked before the page's own back handlers, like the handler it replaces.
+    PredictiveBackHandler(enabled = backEnabled) { swipe ->
+        try {
+            swipe.collect { event ->
+                val peek = miniAnchorPx * BACK_PEEK * FastOutSlowInEasing.transform(event.progress)
+                anchoredState.anchoredDrag { dragTo(peek) }
+            }
+            onBack()
+        } catch (cancelled: CancellationException) {
+            scope.launch { anchoredState.animateTo(PlayerHostTarget.Expanded, settle) }
+            throw cancelled
+        }
+    }
 }
+
+private const val BACK_PEEK = 0.3f
 
 private fun Modifier.playerHostGeometry(
     state: AnchoredDraggableState<PlayerHostTarget>,
