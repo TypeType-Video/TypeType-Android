@@ -41,6 +41,7 @@ import androidx.core.net.toUri
 import dev.typetype.android.core.ui.components.ExternalLinkDialog
 import dev.typetype.android.core.ui.components.VideoStatusBadge
 import dev.typetype.android.core.ui.richtext.LinkedText
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.core.ui.util.knownCountOrNull
 import dev.typetype.android.domain.feed.VideoBadgeStatus
 import dev.typetype.android.domain.navigation.sameVideoTimestampMillis
@@ -96,7 +97,7 @@ fun DescriptionSection(
             ) {
                 liveBadge?.let { VideoStatusBadge(status = it) }
                 val knownViews = viewCount.knownCountOrNull()
-                val formattedViews = knownViews?.let(::formatCompact)
+                val formattedViews = knownViews?.let { Formats.count(it) }
                     ?: stringResource(dev.typetype.android.R.string.video_views_hidden_by_provider)
                 VideoStat(
                     value = formattedViews,
@@ -104,17 +105,17 @@ fun DescriptionSection(
                     contentDescription = knownViews?.let {
                         stringResource(
                             dev.typetype.android.R.string.player_views_count,
-                            formatCompact(it),
+                            Formats.count(it),
                         )
                     } ?: formattedViews,
                 )
                 if (likeCount > 0) {
                     VideoStat(
-                        value = formatCompact(likeCount),
+                        value = Formats.count(likeCount),
                         icon = Icons.Outlined.ThumbUp,
                         contentDescription = stringResource(
                             dev.typetype.android.R.string.player_likes_count,
-                            formatCompact(likeCount),
+                            Formats.count(likeCount),
                         ),
                     )
                 }
@@ -194,11 +195,4 @@ private fun VideoStat(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-}
-
-private fun formatCompact(value: Long): String = when {
-    value >= 1_000_000_000 -> "%.1fB".format(value / 1_000_000_000.0)
-    value >= 1_000_000 -> "%.1fM".format(value / 1_000_000.0)
-    value >= 1_000 -> "%.1fK".format(value / 1_000.0)
-    else -> value.toString()
 }

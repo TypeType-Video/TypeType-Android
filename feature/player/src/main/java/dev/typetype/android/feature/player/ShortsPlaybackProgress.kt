@@ -15,8 +15,8 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.feature.player.components.TimelineTrack
-import dev.typetype.android.feature.player.components.formatPlayerTime
 
 @OptIn(markerClass = [UnstableApi::class])
 @Composable
@@ -43,8 +43,8 @@ fun ShortsPlaybackProgress(
         accessibilityLabel = stringResource(R.string.player_timeline),
         accessibilityStateDescription = stringResource(
             R.string.player_timeline_position,
-            formatPlayerTime(positionMs),
-            formatPlayerTime(durationMs),
+            Formats.durationOfMillis(positionMs),
+            Formats.durationOfMillis(durationMs),
         ),
         modifier = modifier.fillMaxWidth().height(36.dp),
     )

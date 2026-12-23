@@ -1,6 +1,5 @@
 package dev.typetype.android.core.ui.components
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -42,6 +41,7 @@ import dev.typetype.android.R
 import dev.typetype.android.core.ui.branding.rememberVideoBranding
 import dev.typetype.android.core.ui.prewarm.cardPlaybackPrewarm
 import dev.typetype.android.core.ui.prewarm.rememberCardPlaybackPrewarm
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.feed.VideoAvailability
 import dev.typetype.android.domain.feed.VideoBadgeStatus
@@ -216,31 +216,16 @@ private fun Video.metadataText(): String? {
     val scheduledAt = releaseTimeMillis()?.takeIf { it > nowMillis }
     val badge = badgeStatusAt(nowMillis)
     val views = when {
-        viewCount >= 0L && badge == VideoBadgeStatus.Live -> stringResource(R.string.video_watching_short, formatViews(viewCount))
+        viewCount >= 0L && badge == VideoBadgeStatus.Live -> stringResource(R.string.video_watching_short, Formats.count(viewCount))
         viewCount >= 0L -> stringResource(
             R.string.video_views_short,
-            formatViews(viewCount),
+            Formats.count(viewCount),
         )
         scheduledAt != null &&
             (badge == VideoBadgeStatus.Premiere || badge == VideoBadgeStatus.Upcoming) ->
-            stringResource(R.string.video_premieres_at, formatPublishedDate(scheduledAt))
+            stringResource(R.string.video_premieres_at, Formats.ago(scheduledAt))
         else -> stringResource(R.string.video_views_hidden_by_provider)
     }
-    val published = releaseTimeMillis()?.takeIf { scheduledAt == null }?.let(::formatPublishedDate)
+    val published = releaseTimeMillis()?.takeIf { scheduledAt == null }?.let(Formats::ago)
     return listOfNotNull(views, published).takeIf { it.isNotEmpty() }?.joinToString(" · ")
 }
-
-private fun formatViews(views: Long): String = when {
-    views >= 1_000_000_000 -> "%.1fB".format(views / 1_000_000_000.0)
-    views >= 1_000_000 -> "%.1fM".format(views / 1_000_000.0)
-    views >= 1_000 -> "%.1fK".format(views / 1_000.0)
-    else -> views.toString()
-}
-
-private fun formatPublishedDate(timestampMillis: Long): String =
-    DateUtils.getRelativeTimeSpanString(
-        timestampMillis,
-        System.currentTimeMillis(),
-        DateUtils.MINUTE_IN_MILLIS,
-        DateUtils.FORMAT_ABBREV_RELATIVE,
-    ).toString()

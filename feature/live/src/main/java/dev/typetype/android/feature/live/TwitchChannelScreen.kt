@@ -38,6 +38,7 @@ import dev.typetype.android.core.ui.components.LazyPaginationFooter
 import dev.typetype.android.core.ui.components.ProfileAvatar
 import dev.typetype.android.core.ui.components.VideoCard
 import dev.typetype.android.core.ui.components.VideoCardSkeleton
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.domain.twitch.TwitchChannel
 
 @Composable
@@ -113,7 +114,7 @@ private fun ChannelHeader(
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(channel.displayName, style = MaterialTheme.typography.titleLarge)
             Text(
-                pluralStringResource(R.plurals.twitch_channel_followers, channel.followers.toInt().coerceAtLeast(0), formatCount(channel.followers)),
+                pluralStringResource(R.plurals.twitch_channel_followers, channel.followers.toInt().coerceAtLeast(0), Formats.count(channel.followers)),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -140,12 +141,6 @@ private fun LiveAlertsBell(on: Boolean, onToggle: () -> Unit) {
             contentDescription = stringResource(if (on) R.string.twitch_live_bell_off else R.string.twitch_live_bell_on),
         )
     }
-}
-
-private fun formatCount(count: Long): String = when {
-    count >= 1_000_000 -> "%.1fM".format(count / 1_000_000.0)
-    count >= 1_000 -> "%.1fK".format(count / 1_000.0)
-    else -> count.toString()
 }
 
 private const val SKELETONS = 6

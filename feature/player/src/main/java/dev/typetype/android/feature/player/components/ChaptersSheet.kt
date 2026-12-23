@@ -30,6 +30,7 @@ import coil3.compose.AsyncImage
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AppBottomSheet
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.core.url.buildImageUrl
 import dev.typetype.android.domain.stream.Chapter
 
@@ -106,7 +107,7 @@ private fun ChapterRow(
         }
         androidx.compose.foundation.layout.Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = formatChapterTime(chapter.startMs),
+                text = Formats.durationOfMillis(chapter.startMs),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -133,12 +134,4 @@ private fun isChapterActive(
     val index = all.indexOf(chapter)
     val nextStart = all.getOrNull(index + 1)?.startMs ?: Long.MAX_VALUE
     return positionMs >= chapter.startMs && positionMs < nextStart
-}
-
-private fun formatChapterTime(ms: Long): String {
-    val total = ms / 1000
-    val h = total / 3600
-    val m = (total % 3600) / 60
-    val s = total % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
 }

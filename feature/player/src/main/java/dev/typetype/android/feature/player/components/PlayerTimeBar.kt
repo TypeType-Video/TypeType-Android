@@ -5,14 +5,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,8 +21,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -30,9 +30,9 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.domain.stream.SponsorBlockSegment
 import dev.typetype.android.domain.stream.StreamStoryboard
-import kotlin.time.Duration.Companion.milliseconds
 
 private const val TICK_INTERVAL_MS = 200L
 private val TIME_LABEL_WIDTH = 52.dp
@@ -63,8 +63,8 @@ fun PlayerTimeBar(
         ?: previewPositionMs?.takeIf { durationMs > 0L }
         ?: progressState.currentPositionMs.coerceIn(0L, durationMs)
     val emphasized = scrubPositionMs != null || previewPositionMs != null
-    val positionLabel = formatPlayerTime(displayedPosMs)
-    val durationLabel = formatPlayerTime(durationMs)
+    val positionLabel = Formats.durationOfMillis(displayedPosMs)
+    val durationLabel = Formats.durationOfMillis(durationMs)
 
     BoxWithConstraints(modifier = modifier) {
         val scrubFraction = if (durationMs > 0L) {
@@ -142,7 +142,7 @@ fun PlayerTimeBar(
             ) {
                 SeekStoryboardPreview(
                     frame = storyboard?.frameAt(classicScrubPositionMs),
-                    timecode = formatPlayerTime(classicScrubPositionMs),
+                    timecode = Formats.durationOfMillis(classicScrubPositionMs),
                 )
             }
         }
@@ -179,12 +179,4 @@ internal fun PlayerSeekScrubOverlay(
                 .padding(horizontal = 4.dp),
         )
     }
-}
-
-internal fun formatPlayerTime(ms: Long): String {
-    val total = ms.milliseconds.inWholeSeconds
-    val h = total / 3600
-    val m = (total % 3600) / 60
-    val s = total % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
 }

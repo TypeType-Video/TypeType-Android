@@ -8,14 +8,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
-import dev.typetype.android.R
+import androidx.compose.ui.unit.dp
 import androidx.media3.session.MediaController
+import dev.typetype.android.R
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.domain.stream.SponsorBlockSegment
 import dev.typetype.android.domain.stream.Stream
 import dev.typetype.android.feature.player.PlayerNavigationControls
@@ -64,10 +65,10 @@ internal fun PlayerSurfaceChrome(
                     timecode = if (fineSeeking) {
                         stringResource(
                             R.string.player_fine_seek_position,
-                            formatPlayerTime(seekDragPositionMs),
+                            Formats.durationOfMillis(seekDragPositionMs),
                         )
                     } else {
-                        formatPlayerTime(seekDragPositionMs)
+                        Formats.durationOfMillis(seekDragPositionMs)
                     },
                 )
                 PlayerSeekScrubOverlay(

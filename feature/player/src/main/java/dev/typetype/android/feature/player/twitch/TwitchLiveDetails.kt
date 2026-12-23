@@ -29,6 +29,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.ProfileAvatar
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.domain.stream.Stream
 import kotlinx.coroutines.delay
 
@@ -62,7 +63,7 @@ internal fun TwitchLiveDetails(stream: Stream, login: String, onOpenChannel: (St
                 modifier = Modifier.background(LIVE_RED, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
             )
             val meta = listOfNotNull(
-                stringResource(R.string.video_watching_short, compact(info?.viewers ?: stream.viewCount)),
+                stringResource(R.string.video_watching_short, Formats.count(info?.viewers ?: stream.viewCount)),
                 uptime(startedAt, now)?.let { stringResource(R.string.twitch_live_for, it) },
                 info?.category,
             )
@@ -97,12 +98,6 @@ internal fun TwitchLiveDetails(stream: Stream, login: String, onOpenChannel: (St
             }
         }
     }
-}
-
-private fun compact(count: Long): String = when {
-    count >= 1_000_000 -> "%.1fM".format(count / 1_000_000.0)
-    count >= 1_000 -> "%.1fK".format(count / 1_000.0)
-    else -> count.coerceAtLeast(0).toString()
 }
 
 private fun uptime(startedAtMillis: Long, now: Long): String? {

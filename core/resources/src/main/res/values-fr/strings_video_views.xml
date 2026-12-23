@@ -135,8 +135,6 @@
     <string name="channel_podcasts_section">Podcasts</string>
     <string name="channel_subscribe">S\'abonner</string>
     <string name="channel_subscribed">Abonné</string>
-    <string name="channel_subscribers_short_million">%1$.1f M abonnés</string>
-    <string name="channel_subscribers_short_thousand">%1$.1f k abonnés</string>
     <string name="channel_videos_section">Vidéos</string>
     <string name="channel_no_videos">Aucune vidéo disponible</string>
     <string name="channel_tab_videos">Vidéos</string>

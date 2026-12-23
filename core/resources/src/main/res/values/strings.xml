@@ -1673,8 +1673,6 @@
     <string name="watched_indicator">Watched</string>
     <string name="channel_subscribe">Subscribe</string>
     <string name="channel_subscribed">Subscribed</string>
-    <string name="channel_subscribers_short_million">%1$.1fM subscribers</string>
-    <string name="channel_subscribers_short_thousand">%1$.1fK subscribers</string>
     <plurals name="channel_subscribers_count">
         <item quantity="one">%1$d subscriber</item>
         <item quantity="other">%1$d subscribers</item>

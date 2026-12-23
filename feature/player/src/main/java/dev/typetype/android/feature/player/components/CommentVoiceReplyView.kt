@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.error.rememberUserErrorMapper
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.domain.comments.CommentVoiceReply
 
 @Composable
@@ -118,15 +119,10 @@ private fun VoiceReplyHeader(durationMs: Long) {
         )
         if (durationMs > 0) {
             Text(
-                text = formatVoiceReplyDuration(durationMs),
+                text = Formats.durationOfMillis(durationMs + 500),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
-}
-
-internal fun formatVoiceReplyDuration(durationMs: Long): String {
-    val seconds = (durationMs + 500) / 1000
-    return "%d:%02d".format(seconds / 60, seconds % 60)
 }

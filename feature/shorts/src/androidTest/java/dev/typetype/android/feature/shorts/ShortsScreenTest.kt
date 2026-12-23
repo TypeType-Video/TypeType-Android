@@ -16,6 +16,7 @@ import androidx.compose.ui.test.swipe
 import dev.typetype.android.core.ui.components.LocalAnimatedStatePlayback
 import dev.typetype.android.core.ui.components.VideoMenuAction
 import dev.typetype.android.core.ui.theme.TypeTypeTheme
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.domain.feed.Video
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
@@ -271,8 +272,8 @@ class ShortsScreenTest {
             statsForVideo = { ShortsVideoStats(viewCount = 1_500, likeCount = 42) },
         )
 
-        composeRule.onNodeWithContentDescription("${formatShortsCount(1_500L)} views").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("${formatShortsCount(42L)} likes").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("${Formats.count(1_500L)} views").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("${Formats.count(42L)} likes").assertIsDisplayed()
     }
 
     @Test

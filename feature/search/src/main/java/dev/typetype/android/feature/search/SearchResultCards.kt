@@ -23,21 +23,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
-import dev.typetype.android.core.url.buildImageUrl
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.core.ui.util.knownCountOrNull
+import dev.typetype.android.core.url.buildImageUrl
 import dev.typetype.android.domain.search.SearchChannel
 import dev.typetype.android.domain.search.SearchPlaylist
-import java.text.NumberFormat
 
 @Composable
 fun SearchChannelCard(
@@ -84,16 +84,16 @@ fun SearchChannelCard(
                     channel.subscriberCount.knownCountOrNull() != null &&
                         channel.streamCount.knownCountOrNull() != null -> stringResource(
                         R.string.search_channel_metadata,
-                        formatCount(channel.subscriberCount),
-                        formatCount(channel.streamCount),
+                        Formats.count(channel.subscriberCount),
+                        Formats.count(channel.streamCount),
                     )
                     channel.subscriberCount.knownCountOrNull() != null -> stringResource(
                         R.string.search_channel_metadata_subscribers_only,
-                        formatCount(channel.subscriberCount),
+                        Formats.count(channel.subscriberCount),
                     )
                     channel.streamCount.knownCountOrNull() != null -> stringResource(
                         R.string.search_channel_videos_count,
-                        formatCount(channel.streamCount),
+                        Formats.count(channel.streamCount),
                     )
                     else -> stringResource(R.string.search_channel_metadata_unavailable)
                 },
@@ -121,7 +121,7 @@ fun SearchPlaylistCard(
 ) {
     val serverBaseUrl = LocalServerBaseUrl.current
     val countLabel = playlist.streamCount.knownCountOrNull()?.let {
-        stringResource(R.string.search_playlist_video_count, formatCount(it))
+        stringResource(R.string.search_playlist_video_count, Formats.count(it))
     } ?: stringResource(R.string.search_playlist_type)
     Column(
         modifier = modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick),
@@ -178,5 +178,3 @@ fun SearchPlaylistCard(
         )
     }
 }
-
-private fun formatCount(value: Long): String = NumberFormat.getIntegerInstance().format(value)

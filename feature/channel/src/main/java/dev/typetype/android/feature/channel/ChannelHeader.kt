@@ -48,8 +48,9 @@ import androidx.core.content.ContextCompat
 import coil3.compose.AsyncImage
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
-import dev.typetype.android.core.url.buildImageUrl
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.core.ui.util.knownCountOrNull
+import dev.typetype.android.core.url.buildImageUrl
 import dev.typetype.android.domain.channel.Channel
 
 private val BannerAspectRatio = 16f / 6f
@@ -260,8 +261,7 @@ private fun SubscribeButton(isSubscribed: Boolean, enabled: Boolean, onClick: ()
 
 @Composable
 private fun formatSubscribers(count: Long): String = when {
-    count >= 1_000_000 -> stringResource(R.string.channel_subscribers_short_million, count / 1_000_000.0)
-    count >= 1_000 -> stringResource(R.string.channel_subscribers_short_thousand, count / 1_000.0)
+    count >= 1_000 -> stringResource(R.string.uploader_subscribers_short, Formats.count(count))
     else -> pluralStringResource(
         R.plurals.channel_subscribers_count,
         count.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(),

@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.core.url.buildImageUrl
 import dev.typetype.android.domain.feed.Video
 
@@ -158,21 +159,21 @@ internal fun ShortsInfoOverlay(
         ) {
             stats.viewCount?.let { views ->
                 ShortsStat(
-                    value = formatShortsCount(views),
+                    value = Formats.count(views),
                     icon = Icons.Outlined.Visibility,
                     contentDescription = stringResource(
                         R.string.player_views_count,
-                        formatShortsCount(views),
+                        Formats.count(views),
                     ),
                 )
             }
             stats.likeCount?.let { likes ->
                 ShortsStat(
-                    value = formatShortsCount(likes),
+                    value = Formats.count(likes),
                     icon = Icons.Outlined.ThumbUp,
                     contentDescription = stringResource(
                         R.string.player_likes_count,
-                        formatShortsCount(likes),
+                        Formats.count(likes),
                     ),
                 )
             }
@@ -191,11 +192,4 @@ private fun ShortsStat(value: String, icon: androidx.compose.ui.graphics.vector.
         )
         Text(text = value, color = Color.White.copy(alpha = 0.88f))
     }
-}
-
-internal fun formatShortsCount(value: Long): String = when {
-    value >= 1_000_000_000L -> "%.1fB".format(value / 1_000_000_000.0)
-    value >= 1_000_000L -> "%.1fM".format(value / 1_000_000.0)
-    value >= 1_000L -> "%.1fK".format(value / 1_000.0)
-    else -> value.coerceAtLeast(0L).toString()
 }

@@ -29,6 +29,7 @@ import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.ChannelAvatar
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.core.url.buildImageUrl
 
 @Composable
@@ -75,7 +76,7 @@ fun UploaderCard(
             }
             if (subscriberCount >= 0) {
                 Text(
-                    text = stringResource(R.string.uploader_subscribers_short, formatCompact(subscriberCount)),
+                    text = stringResource(R.string.uploader_subscribers_short, Formats.count(subscriberCount)),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -114,11 +115,4 @@ fun UploaderCard(
             }
         }
     }
-}
-
-private fun formatCompact(value: Long): String = when {
-    value >= 1_000_000_000 -> "%.1fB".format(value / 1_000_000_000.0)
-    value >= 1_000_000 -> "%.1fM".format(value / 1_000_000.0)
-    value >= 1_000 -> "%.1fK".format(value / 1_000.0)
-    else -> value.toString()
 }
