@@ -9,6 +9,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
+import dev.typetype.android.feature.player.components.LocalLivePlayback
 import dev.typetype.android.feature.player.components.LocalPlayerOffline
 import dev.typetype.android.feature.player.host.LocalPlayerOpening
 import dev.typetype.android.feature.player.components.LocalCommentGifsAnimated
@@ -187,6 +188,7 @@ fun PlayerScreen(
                 LocalSeekbarThumbIcon provides state.userSettings.seekbarThumbIcon(),
                 LocalCommentGifsAnimated provides state.commentGifsAnimated,
                 LocalPlayerThumbs provides thumbs,
+                LocalLivePlayback provides (state.stream?.isLive == true),
             ) {
                 val opening = LocalPlayerOpening.current
                 when {

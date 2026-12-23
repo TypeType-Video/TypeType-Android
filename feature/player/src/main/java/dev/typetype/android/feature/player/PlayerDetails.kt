@@ -117,7 +117,7 @@ internal fun PlayerDetails(
                     onClick = { liveChatVisible = true },
                 )
             }
-            if (!userSettings.hideComments) {
+            if (!userSettings.hideComments && !liveChatAvailable) {
                 PlayerDiscussionEntry(
                     icon = Icons.Outlined.ChatBubbleOutline,
                     title = stringResource(R.string.comments_title),

@@ -111,15 +111,19 @@ fun PlayerTimeBar(
                     .alpha(if (scrubPositionMs == null) 1f else 0f),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = buildAnnotatedString {
-                        append(positionLabel)
-                        withStyle(SpanStyle(color = Color.White.copy(alpha = DIM_TEXT))) { append(" / $durationLabel") }
-                    },
-                    style = textStyle,
-                    color = Color.White,
-                    maxLines = 1,
-                )
+                if (LocalLivePlayback.current) {
+                    PlayerLiveClock(player, displayedPosMs, durationMs, textStyle)
+                } else {
+                    Text(
+                        text = buildAnnotatedString {
+                            append(positionLabel)
+                            withStyle(SpanStyle(color = Color.White.copy(alpha = DIM_TEXT))) { append(" / $durationLabel") }
+                        },
+                        style = textStyle,
+                        color = Color.White,
+                        maxLines = 1,
+                    )
+                }
                 Box(modifier = Modifier.weight(1f).padding(start = Space.xs)) {
                     if (chapter != null) {
                         Row(

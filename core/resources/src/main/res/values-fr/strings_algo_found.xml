@@ -77,6 +77,8 @@
     <string name="state_stream_offline_detail">La vidéo se recharge dès que la connexion revient.</string>
     <string name="player_offline_title">Hors ligne</string>
     <string name="player_offline_message">La lecture reprend quand la connexion revient.</string>
+    <string name="player_live_edge">En direct</string>
+    <string name="player_back_to_live">Revenir au direct</string>
     <string name="state_stream_server_slow">L\'instance met trop de temps à répondre.</string>
     <string name="state_stream_provider_blocked">YouTube refuse les requêtes de cette instance pour le moment.</string>
     <string name="state_stream_private">Cette vidéo est privée.</string>

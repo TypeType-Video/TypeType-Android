@@ -1569,6 +1569,8 @@
     <string name="state_stream_offline_detail">The video loads again as soon as the connection is back.</string>
     <string name="player_offline_title">Offline</string>
     <string name="player_offline_message">Playback resumes when the connection is back.</string>
+    <string name="player_live_edge">Live</string>
+    <string name="player_back_to_live">Back to live</string>
     <string name="state_stream_server_slow">The instance is taking too long to answer.</string>
     <string name="state_stream_provider_blocked">YouTube is refusing requests from this instance right now.</string>
     <string name="state_stream_private">This video is private.</string>
