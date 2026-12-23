@@ -14,7 +14,6 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +30,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.os.ConfigurationCompat
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.components.AppBottomSheet
 import dev.typetype.android.domain.twitch.TWITCH_LANGUAGES
 import dev.typetype.android.domain.twitch.TWITCH_LANGUAGE_OTHER
 import java.util.Locale
@@ -63,7 +63,7 @@ private fun LanguageSheet(
     onClear: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    AppBottomSheet(onDismissRequest = onDismiss) {
         Text(
             text = stringResource(R.string.live_languages_title),
             modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),

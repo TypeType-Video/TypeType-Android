@@ -19,7 +19,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,6 +35,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.components.AppBottomSheet
 import dev.typetype.android.domain.subscriptions.SubscriptionGroup
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -45,7 +45,7 @@ internal fun ManageGroupsSheet(viewModel: SubscriptionGroupsViewModel, onDismiss
     var creating by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<SubscriptionGroup?>(null) }
     var deleting by remember { mutableStateOf<SubscriptionGroup?>(null) }
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    AppBottomSheet(onDismissRequest = onDismiss) {
         Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             SheetTitle(stringResource(R.string.subscription_groups_manage), busy = state.busy)
             state.groups.forEach { group ->
@@ -137,7 +137,7 @@ internal fun ChannelGroupsSheet(
     val state by viewModel.state.collectAsStateWithLifecycle()
     var creating by remember { mutableStateOf(false) }
     val memberOf = state.editedChannelGroupIds
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    AppBottomSheet(onDismissRequest = onDismiss) {
         Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
             SheetTitle(stringResource(R.string.subscription_groups_for_channel, channelName), busy = state.busy)
             if (memberOf == null && state.errorMessage == null) {

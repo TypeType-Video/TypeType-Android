@@ -16,7 +16,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ModalBottomSheetProperties
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -33,6 +32,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.components.AppBottomSheet
 import dev.typetype.android.domain.appupdate.AppUpdateChannel
 import kotlinx.coroutines.launch
 
@@ -77,7 +77,7 @@ internal fun AppUpdateSheet(versionName: String, state: AppUpdateUiState, action
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val leave: (() -> Unit) -> Unit = { then -> scope.launch { sheet.hide() }.invokeOnCompletion { then() } }
-    ModalBottomSheet(
+    AppBottomSheet(
         onDismissRequest = actions.onLater,
         sheetState = sheet,
         sheetGesturesEnabled = !downloading,
