@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.session.MediaController
 import dev.typetype.android.core.ui.player.PlayerHostController
 import dev.typetype.android.core.ui.player.PlayerHostTarget
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.feature.player.PlayerFullscreenEffect
 import dev.typetype.android.feature.player.PlayerRoute as PlayerRouteScreen
 import dev.typetype.android.feature.player.components.rememberAccessiblePlayerControls
@@ -45,6 +46,8 @@ import dev.typetype.android.feature.player.components.rememberIsInPipMode
 import dev.typetype.android.feature.player.components.rememberPictureOwner
 
 private val MINI_PLAYER_HEIGHT = 64.dp
+private val CORNER_MINI_WIDTH = 400.dp
+private val CORNER_MINI_MIN_WINDOW = 600.dp
 const val PLAYER_HOST_OVERLAY_TAG = "player_host_overlay"
 
 @Composable
@@ -114,8 +117,15 @@ fun PlayerHost(
         val miniHeightPx = with(density) { MINI_PLAYER_HEIGHT.toPx() }
         val bottomBarPx = with(density) { bottomBarHeightDp.dp.toPx() }
         val gestureBarPx = with(density) { navigationBarsBottom.toPx() }
+        val corner = if (minOf(maxWidth, maxHeight) >= CORNER_MINI_MIN_WINDOW) {
+            with(density) {
+                MiniCorner(constraints.maxWidth, CORNER_MINI_WIDTH.roundToPx(), Space.lg.roundToPx(), Space.md.toPx())
+            }
+        } else {
+            null
+        }
         val miniAnchorPx = (
-            containerHeightPx - miniHeightPx - bottomBarPx - gestureBarPx
+            containerHeightPx - miniHeightPx - bottomBarPx - gestureBarPx - (corner?.edgePx ?: 0)
         ).coerceAtLeast(0f)
         val hasFullscreenMedia = state.videoUrl != null &&
             state.target == PlayerHostTarget.Expanded &&
@@ -204,6 +214,7 @@ fun PlayerHost(
                 miniAnchorPx = miniAnchorPx,
                 containerHeightPx = containerHeightPx,
                 miniHeightPx = miniHeightPx,
+                corner = corner,
                 dragEnabled = !isInPip && !accessibleControls && !isFullscreen,
                 miniContentEnabled = !isInPip,
                 onTargetSettled = { target ->

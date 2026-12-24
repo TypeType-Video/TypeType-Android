@@ -67,6 +67,7 @@ fun PlayerHostMotionLayout(
     modifier: Modifier = Modifier,
     backEnabled: Boolean = false,
     onBack: () -> Unit = {},
+    corner: MiniCorner? = null,
     miniContent: @Composable () -> Unit,
     expandedContent: @Composable (() -> Float) -> Unit,
 ) {
@@ -84,6 +85,8 @@ fun PlayerHostMotionLayout(
         derivedStateOf { transitionProgress.floatValue > 0.001f }
     }
     val surfaceColor = MaterialTheme.colorScheme.surface
+    val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val edgeColor = MaterialTheme.colorScheme.outlineVariant
     val interactionSource = remember { MutableInteractionSource() }
     val isDragged by interactionSource.collectIsDraggedAsState()
     var dragSettlementPending by remember { mutableStateOf(false) }
@@ -157,7 +160,9 @@ fun PlayerHostMotionLayout(
                 miniAnchorPx = miniAnchorPx,
                 containerHeightPx = containerHeightPx,
                 miniHeightPx = miniHeightPx,
+                corner = corner,
             )
+            .then(if (corner == null) Modifier else Modifier.roundedTowardsCorner(corner) { transitionProgress.floatValue })
             .testTag(PLAYER_HOST_OVERLAY_TAG)
             .nestedScroll(nestedScrollConnection)
             .anchoredDraggable(
@@ -171,14 +176,18 @@ fun PlayerHostMotionLayout(
                 drawRect(
                     lerp(
                         start = Color.Black,
-                        stop = surfaceColor,
+                        stop = if (corner == null) surfaceColor else cardColor,
                         fraction = transitionProgress.floatValue,
                     ),
                 )
+                if (corner != null) drawCardEdge(corner, edgeColor, transitionProgress.floatValue)
             }
     ) {
         CompositionLocalProvider(LocalPlayerSurfaceSnapping provides viewportSnapping) {
-            expandedContent { transitionProgress.floatValue }
+            // The page is the same child either way: turning a tablet must not rebuild the player.
+            Box(if (corner == null) Modifier.matchParentSize() else Modifier.keepPageWidth(corner), propagateMinConstraints = true) {
+                expandedContent { transitionProgress.floatValue }
+            }
             if (miniContentEnabled && miniContentVisible) {
                 Box(
                     modifier = Modifier.graphicsLayer {
@@ -213,6 +222,7 @@ private fun Modifier.playerHostGeometry(
     miniAnchorPx: Float,
     containerHeightPx: Float,
     miniHeightPx: Float,
+    corner: MiniCorner?,
 ): Modifier = layout { measurable, constraints ->
     val transition = playerHostTransition(
         offsetPx = state.offset,
@@ -221,11 +231,12 @@ private fun Modifier.playerHostGeometry(
         miniHeightPx = miniHeightPx,
         isAnimationRunning = state.isAnimationRunning,
     )
-    val placeable = measurable.measure(
-        Constraints.fixed(constraints.maxWidth, transition.heightPx),
-    )
-    layout(placeable.width, placeable.height) {
-        placeable.placeRelative(IntOffset(0, transition.offsetPx))
+    val fullWidth = constraints.maxWidth
+    val width = corner?.widthAt(transition.progress, fullWidth) ?: fullWidth
+    val placeable = measurable.measure(Constraints.fixed(width, transition.heightPx))
+    layout(fullWidth, placeable.height) {
+        val x = corner?.startAt(transition.progress, fullWidth) ?: 0
+        placeable.placeRelative(IntOffset(x, transition.offsetPx))
     }
 }
 

@@ -151,7 +151,6 @@ fun AppShell(
 
     val mediaController = rememberMediaController().value
     val snackbarHostState = remember { SnackbarHostState() }
-    val miniPlayerHeight = if (playerHostState.target == PlayerHostTarget.Mini) 64.dp else 0.dp
     CompositionLocalProvider(
         LocalMediaController provides mediaController,
         LocalAppSnackbarHost provides snackbarHostState,
@@ -162,6 +161,8 @@ fun AppShell(
         BoxWithConstraints(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             val tabletLayout =
                 minOf(maxWidth, maxHeight) >= WIDE_NAVIGATION_THRESHOLD
+            // On a wide window the reduced player floats in a corner: the page keeps its whole height.
+            val miniPlayerHeight = if (!tabletLayout && playerHostState.target == PlayerHostTarget.Mini) 64.dp else 0.dp
             val onTabClick = { tab: TopLevelTab ->
                 if (tabletLayout && playerHostState.target == PlayerHostTarget.Expanded) {
                     playerHostController.minimize()
