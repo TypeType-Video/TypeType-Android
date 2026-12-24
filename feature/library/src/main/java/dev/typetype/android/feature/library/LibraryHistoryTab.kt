@@ -1,5 +1,7 @@
 package dev.typetype.android.feature.library
 
+import androidx.compose.runtime.CompositionLocalProvider
+import dev.typetype.android.core.ui.prewarm.LocalPlaybackPrewarm
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -153,37 +155,40 @@ private fun HistoryRow(
     onRemove: () -> Unit,
 ) {
     val channelUrl = item.channelUrl.ifBlank { meta?.channelUrl.orEmpty() }
-    VideoCard(
-        video = Video(
-            id = item.id,
-            url = item.url,
-            title = item.title,
-            thumbnailUrl = item.thumbnailUrl,
-            uploaderName = item.channelName,
-            uploaderUrl = channelUrl,
-            uploaderAvatarUrl = item.channelAvatarUrl.ifBlank { meta?.channelAvatarUrl.orEmpty() },
-            uploaderVerified = false,
-            durationSeconds = item.durationSeconds,
-            isLive = false,
-            viewCount = -1L,
-            uploadedAtMillis = 0L,
-            isShortFormContent = false,
-            shortDescription = null,
-        ),
-        format = VideoCardFormat.Row,
-        details = listOfNotNull(item.channelName.takeIf(String::isNotBlank), Formats.day(item.watchedAtMillis)),
-        onClick = onClick,
-        onChannelClick = if (channelUrl.isNotBlank()) ({ onOpenChannel(channelUrl) }) else null,
-        action = {
-            HistoryQueueMenu(
-                onPlayNext = onPlayNext,
-                onAddToQueue = onAddToQueue,
-                onOpenChannel = if (channelUrl.isNotBlank()) ({ onOpenChannel(channelUrl) }) else null,
-                onRemove = onRemove,
-            )
-        },
-        modifier = Modifier.padding(horizontal = Space.sm, vertical = Space.md),
-    )
+    // The history never asked the server to prepare a video before a press, and it still does not.
+    CompositionLocalProvider(LocalPlaybackPrewarm provides null) {
+        VideoCard(
+            video = Video(
+                id = item.id,
+                url = item.url,
+                title = item.title,
+                thumbnailUrl = item.thumbnailUrl,
+                uploaderName = item.channelName,
+                uploaderUrl = channelUrl,
+                uploaderAvatarUrl = item.channelAvatarUrl.ifBlank { meta?.channelAvatarUrl.orEmpty() },
+                uploaderVerified = false,
+                durationSeconds = item.durationSeconds,
+                isLive = false,
+                viewCount = -1L,
+                uploadedAtMillis = 0L,
+                isShortFormContent = false,
+                shortDescription = null,
+            ),
+            format = VideoCardFormat.Row,
+            details = listOfNotNull(item.channelName.takeIf(String::isNotBlank), Formats.day(item.watchedAtMillis)),
+            onClick = onClick,
+            onChannelClick = if (channelUrl.isNotBlank()) ({ onOpenChannel(channelUrl) }) else null,
+            action = {
+                HistoryQueueMenu(
+                    onPlayNext = onPlayNext,
+                    onAddToQueue = onAddToQueue,
+                    onOpenChannel = if (channelUrl.isNotBlank()) ({ onOpenChannel(channelUrl) }) else null,
+                    onRemove = onRemove,
+                )
+            },
+            modifier = Modifier.padding(horizontal = Space.sm, vertical = Space.md),
+        )
+    }
 }
 
 @Composable
