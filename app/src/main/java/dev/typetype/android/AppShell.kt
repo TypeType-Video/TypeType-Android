@@ -143,7 +143,8 @@ fun AppShell(
     val selectedTab = topLevelTabs.firstOrNull { it.route::class.qualifiedName == selectedTabRouteQualifiedName }
     var profileMenuVisible by rememberSaveable { mutableStateOf(false) }
     val topBarScroll = TopAppBarDefaults.enterAlwaysScrollBehavior()
-    LaunchedEffect(selectedTabRouteQualifiedName) { topBarScroll.state.heightOffset = 0f }
+    // A page reached from a tab scrolls the same bar away; a short page could not bring it back on return.
+    LaunchedEffect(selectedTabRouteQualifiedName, currentDestination) { topBarScroll.state.heightOffset = 0f }
 
     val mediaController = rememberMediaController().value
     val snackbarHostState = remember { SnackbarHostState() }
