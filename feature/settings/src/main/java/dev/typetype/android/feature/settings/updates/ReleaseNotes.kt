@@ -51,7 +51,7 @@ internal fun ReleaseNotesCard(notes: String, versionName: String) {
 }
 
 @Composable
-private fun NotesBlock(block: ReleaseNotesBlock, first: Boolean) {
+internal fun NotesBlock(block: ReleaseNotesBlock, first: Boolean) {
     when (block) {
         is ReleaseNotesBlock.Heading -> Text(
             block.text,
