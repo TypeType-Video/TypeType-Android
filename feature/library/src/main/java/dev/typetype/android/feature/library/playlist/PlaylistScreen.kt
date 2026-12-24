@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,6 +29,7 @@ import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -166,6 +168,10 @@ internal fun PlaylistScreen(
         rememberVideoMetas(visible.filter { it.channelAvatarUrl.isBlank() || it.channelName.isBlank() }.map { it.url })
     }
 
+    val doneLeavesAfter = with(LocalDensity.current) { DONE_LEAVES_AFTER.roundToPx() }
+    val headGone by remember(listState) {
+        derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > doneLeavesAfter }
+    }
     val moreMenu: @Composable () -> Unit = {
         PlaylistMoreMenu(
             title = title,
@@ -265,7 +271,8 @@ internal fun PlaylistScreen(
             scrolled = { if (listState.firstVisibleItemIndex > 0) Int.MAX_VALUE else listState.firstVisibleItemScrollOffset },
             onNavigateBack = onNavigateBack,
         ) {
-            if (reordering) {
+            // The head carries the same button; this one takes over once it has scrolled away.
+            if (reordering && headGone) {
                 TextButton(onClick = { reordering = false }) { Text(stringResource(R.string.playlist_reorder_done)) }
             }
         }
@@ -296,3 +303,4 @@ internal fun PlaylistScreen(
 }
 
 private val PAGE_MAX_WIDTH = 840.dp
+private val DONE_LEAVES_AFTER = 220.dp

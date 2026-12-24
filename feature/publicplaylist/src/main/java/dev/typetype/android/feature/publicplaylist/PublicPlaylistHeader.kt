@@ -41,6 +41,19 @@ fun PublicPlaylistHeader(
         known != null -> albumFacts(known, null)
         else -> stringResource(R.string.public_playlist_loaded_count, NumberFormat.getIntegerInstance().format(loadedCount))
     }
+    val bookmark: @Composable () -> Unit = {
+        if (canSave) {
+            IconButton(onClick = onToggleSaved, enabled = !saveInFlight) {
+                Icon(
+                    imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                    contentDescription = stringResource(
+                        if (isSaved) R.string.public_playlist_saved else R.string.public_playlist_save,
+                    ),
+                    tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
     AlbumHeader(
         title = playlist.title,
         byline = playlist.uploaderName,
@@ -49,19 +62,9 @@ fun PublicPlaylistHeader(
         onPlay = onPlay,
         onShuffle = onShuffle,
         playEnabled = loadedCount > 0,
-        extra = {
-            if (canSave) {
-                IconButton(onClick = onToggleSaved, enabled = !saveInFlight) {
-                    Icon(
-                        imageVector = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                        contentDescription = stringResource(
-                            if (isSaved) R.string.public_playlist_saved else R.string.public_playlist_save,
-                        ),
-                        tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-        },
+        extra = bookmark,
+        // With nothing to play, only the bookmark is left.
+        actions = bookmark.takeIf { loadedCount == 0 && !hasMore },
     ) {
         val note = saveErrorMessage ?: stringResource(R.string.public_playlist_sign_in_to_save).takeIf { !canSave }
         if (note != null) {

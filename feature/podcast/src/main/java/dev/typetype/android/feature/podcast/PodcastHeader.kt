@@ -31,5 +31,6 @@ fun PodcastHeader(
         onPlay = onPlay,
         onShuffle = onShuffle,
         playEnabled = loadedCount > 0,
+        actions = if (loadedCount == 0 && !hasMore) ({}) else null,
     )
 }
