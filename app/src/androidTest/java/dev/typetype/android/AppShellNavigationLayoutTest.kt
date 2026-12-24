@@ -51,9 +51,16 @@ class AppShellNavigationLayoutTest {
 
     @Test
     fun wideWindowPutsTheTabsOnTheSide() {
-        setShellWidth(700.dp)
+        setShellSize(width = 900.dp, height = 700.dp)
         assertNodeCount(APP_SIDE_NAVIGATION_TAG, 1)
         assertNodeCount(APP_BOTTOM_NAVIGATION_TAG, 0)
+    }
+
+    @Test
+    fun uprightTabletKeepsTheTabsAtTheBottom() {
+        setShellWidth(700.dp)
+        assertNodeCount(APP_SIDE_NAVIGATION_TAG, 0)
+        assertNodeCount(APP_BOTTOM_NAVIGATION_TAG, 1)
     }
 
     @Test

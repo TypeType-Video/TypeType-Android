@@ -164,6 +164,8 @@ fun AppShell(
         BoxWithConstraints(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             val tabletLayout =
                 minOf(maxWidth, maxHeight) >= WIDE_NAVIGATION_THRESHOLD
+            // Held upright, a tablet has no width to spare: its tabs stay at the bottom, like on a phone.
+            val tabsOnTheSide = tabletLayout && maxWidth > maxHeight
             // On a wide window the reduced player floats in a corner: the page keeps its whole height.
             val miniPlayerHeight = if (!tabletLayout && playerHostState.target == PlayerHostTarget.Mini) 64.dp else 0.dp
             val onTabClick = { tab: TopLevelTab ->
@@ -175,7 +177,7 @@ fun AppShell(
             }
             Row(modifier = Modifier.fillMaxSize()) {
                 // On the side the tabs stay when the keyboard opens: nothing rides up with it.
-                if (tabletLayout && showsNavigation && !isPlayerFullscreen) {
+                if (tabsOnTheSide && showsNavigation && !isPlayerFullscreen) {
                     AppSideRail(selectedTabRouteQualifiedName, onTabClick, tabs = navigationTabs)
                 }
                 Box(modifier = Modifier.weight(1f)) {
@@ -207,7 +209,7 @@ fun AppShell(
                             }
                         },
                         bottomBar = {
-                            if (!tabletLayout && appNavigationVisible) {
+                            if (!tabsOnTheSide && appNavigationVisible) {
                                 AppBottomBar(
                                     selectedTabRouteQualifiedName = selectedTabRouteQualifiedName,
                                     onTabClick = onTabClick,
@@ -231,7 +233,7 @@ fun AppShell(
                         controller = playerHostController,
                         reserveNavigationBarInset = !imeVisible || !showsNavigation || isPlayerFullscreen,
                         bottomBarHeightDp = if (
-                            !tabletLayout && appNavigationVisible
+                            !tabsOnTheSide && appNavigationVisible
                         ) {
                             APP_BOTTOM_BAR_HEIGHT.value
                         } else {
