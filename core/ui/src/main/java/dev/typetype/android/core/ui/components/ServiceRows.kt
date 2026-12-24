@@ -114,7 +114,6 @@ private fun ServiceRowLayout(
             )
             RadioMark(selected)
         }
-        SettingsRowDivider()
     }
 }
 
