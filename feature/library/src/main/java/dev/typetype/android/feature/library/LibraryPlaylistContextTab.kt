@@ -2,7 +2,6 @@ package dev.typetype.android.feature.library
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material3.SnackbarDuration
@@ -13,17 +12,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.core.ui.components.LocalAppSnackbarHost
 import dev.typetype.android.core.ui.components.PlaylistVideoActionsSheet
 import dev.typetype.android.core.ui.components.PlaylistVideoCard
-import dev.typetype.android.core.ui.components.VideoCardFormat
+import dev.typetype.android.core.ui.components.videoGridStyle
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
 import dev.typetype.android.core.ui.share.ShareChooserSheet
 import dev.typetype.android.core.ui.theme.Space
-import dev.typetype.android.core.ui.util.windowWidthDp
 import dev.typetype.android.domain.library.PlaylistVideo
 import dev.typetype.android.feature.library.components.rememberVideoMetas
 import dev.typetype.android.feature.menu.VideoMenuEvent
@@ -75,9 +72,9 @@ fun PlaylistContextTab(
         .map { it.url }
     val metas = rememberVideoMetas(urlsMissingInfo)
 
-    val wide = windowWidthDp() >= WIDE_SCREEN_MIN_WIDTH_DP
+    val grid = videoGridStyle()
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 320.dp),
+        columns = grid.cells,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = Space.xs, vertical = Space.xs),
     ) {
@@ -87,7 +84,7 @@ fun PlaylistContextTab(
                 onClick = { onPlayVideo(video.url) },
                 onLongPress = { pendingMenu = video },
                 isWatched = video.url in watchedUrls,
-                format = if (wide) VideoCardFormat.Large else VideoCardFormat.Row,
+                format = grid.format(),
                 meta = metas[video.url],
                 onChannelClick = onOpenChannel,
                 onMoreClick = { pendingMenu = video },
@@ -116,5 +113,3 @@ fun PlaylistContextTab(
         )
     }
 }
-
-private const val WIDE_SCREEN_MIN_WIDTH_DP = 600

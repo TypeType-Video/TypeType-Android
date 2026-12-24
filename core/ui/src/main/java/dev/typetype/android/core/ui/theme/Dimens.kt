@@ -21,6 +21,14 @@ object Radius {
     val sheet = 28.dp
 }
 
+// Two columns from 600 dp, the narrowest tablet held upright.
+val VideoCellMinWidth = 264.dp
+
+// A picture with its text beside it needs more room.
+val RowCellMinWidth = 320.dp
+
+val LargeVideoCellMinWidth = 400.dp
+
 internal fun shapesFor(appearance: TypeTypeAppearance): Shapes = if (appearance.isManga) {
     Shapes(
         extraSmall = RoundedCornerShape(0.dp),

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -18,18 +17,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AnimatedError
 import dev.typetype.android.core.ui.components.EmptyState
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
 import dev.typetype.android.core.ui.components.StayAtTop
-import dev.typetype.android.core.ui.components.VideoCardFormat
 import dev.typetype.android.core.ui.components.VideoCardSkeleton
 import dev.typetype.android.core.ui.components.bleed
+import dev.typetype.android.core.ui.components.videoGridStyle
 import dev.typetype.android.core.ui.theme.Space
-import dev.typetype.android.core.ui.util.windowWidthDp
 
 @Composable
 fun LiveRouteScreen(
@@ -69,7 +66,7 @@ internal fun LiveContent(
 ) {
     var searchOpen by rememberSaveable { mutableStateOf(state.query.isNotBlank()) }
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
-    val wide = windowWidthDp() >= WIDE_SCREEN_MIN_WIDTH_DP
+    val grid = videoGridStyle()
     // Without a followed live, the poster is the first live of Twitch.
     val posterFromTwitch = state.followed.isEmpty()
     // A followed channel that is live is shown once, above: not again among the lives of Twitch, nor as the
@@ -88,7 +85,7 @@ internal fun LiveContent(
     val gridState = rememberLazyGridState()
     gridState.StayAtTop(listOf(state.followedChannels.isNotEmpty(), state.followed.firstOrNull()?.url, replays.isNotEmpty()))
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 320.dp),
+        columns = grid.cells,
         state = gridState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Space.edge, end = Space.edge, top = Space.sm, bottom = Space.lg),
@@ -103,10 +100,9 @@ internal fun LiveContent(
         itemsIndexed(
             items = state.followed,
             key = { _, video -> "followed-${video.url}" },
-            span = { index, _ -> GridItemSpan(if (index == 0) maxLineSpan else 1) },
             contentType = { _, _ -> "live-video" },
         ) { index, video ->
-            LiveCard(video, poster = index == 0, wide = wide, onPlayVideo = onPlayVideo, onOpenChannel = onOpenChannel)
+            LiveCard(video, grid.format(leads = index == 0), onPlayVideo = onPlayVideo, onOpenChannel = onOpenChannel)
         }
         if (replays.isNotEmpty()) {
             item(key = "replays", span = { GridItemSpan(maxLineSpan) }) {
@@ -141,7 +137,7 @@ internal fun LiveContent(
                 AnimatedError(message = state.errorMessage, requestId = state.errorRequestId, onRetry = onRetry)
             }
             state.isLoading && videos.isEmpty() -> items(SKELETONS, key = { "live-skeleton-$it" }) {
-                VideoCardSkeleton(if (wide) VideoCardFormat.Large else VideoCardFormat.Row)
+                VideoCardSkeleton(grid.format())
             }
             videos.isEmpty() -> item(key = "live-empty", span = { GridItemSpan(maxLineSpan) }) {
                 EmptyState(
@@ -155,13 +151,11 @@ internal fun LiveContent(
         itemsIndexed(
             items = videos,
             key = { _, video -> video.url },
-            span = { index, _ -> GridItemSpan(if (index == 0 && posterFromTwitch) maxLineSpan else 1) },
             contentType = { _, _ -> "live-video" },
         ) { index, video ->
             LiveCard(
                 video = video,
-                poster = index == 0 && posterFromTwitch,
-                wide = wide,
+                format = grid.format(leads = index == 0 && posterFromTwitch),
                 onPlayVideo = onPlayVideo,
                 onOpenChannel = onOpenChannel,
             )
@@ -188,4 +182,3 @@ internal fun LiveContent(
 }
 
 private const val SKELETONS = 6
-private const val WIDE_SCREEN_MIN_WIDTH_DP = 600

@@ -35,18 +35,16 @@ import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.twitch.TwitchChannel
 
-/** One live: the poster of the page, a line on a phone, a card where there is room for several side by side. */
 @Composable
 internal fun LiveCard(
     video: Video,
-    poster: Boolean,
-    wide: Boolean,
+    format: VideoCardFormat,
     onPlayVideo: (String) -> Unit,
     onOpenChannel: (String) -> Unit,
 ) {
     VideoCard(
         video = video,
-        format = if (poster || wide) VideoCardFormat.Large else VideoCardFormat.Row,
+        format = format,
         onClick = { onPlayVideo(video.url) },
         onChannelClick = { onOpenChannel(video.uploaderUrl) },
     )
