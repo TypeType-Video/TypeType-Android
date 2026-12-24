@@ -22,6 +22,8 @@ import kotlinx.coroutines.flow.collectLatest
 fun AddServerRoute(
     onNavigateBack: () -> Unit,
     onNavigateToLogin: (serverId: String) -> Unit,
+    onNavigateToHome: () -> Unit,
+    firstOpening: Boolean = false,
     viewModel: AddServerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -44,18 +46,10 @@ fun AddServerRoute(
             ),
         )
     }
-    val onConnect = {
-        val permissionGranted = ContextCompat.checkSelfPermission(
-            context,
-            LOCAL_NETWORK_PERMISSION,
-        ) == PackageManager.PERMISSION_GRANTED
-        viewModel.onAction(
-            AddServerAction.OnConnectRequested(
-                permissionRequired = localNetworkPermissionRequired(
-                    Build.VERSION.SDK_INT,
-                    permissionGranted,
-                ),
-            ),
+    val permissionRequired = {
+        localNetworkPermissionRequired(
+            Build.VERSION.SDK_INT,
+            ContextCompat.checkSelfPermission(context, LOCAL_NETWORK_PERMISSION) == PackageManager.PERMISSION_GRANTED,
         )
     }
     LaunchedEffect(viewModel) {
@@ -63,6 +57,7 @@ fun AddServerRoute(
             when (event) {
                 AddServerEvent.NavigateBack -> onNavigateBack()
                 is AddServerEvent.NavigateToLogin -> onNavigateToLogin(event.serverId)
+                AddServerEvent.NavigateToHome -> onNavigateToHome()
                 AddServerEvent.RequestLocalNetworkPermission ->
                     permissionLauncher.launch(LOCAL_NETWORK_PERMISSION)
             }
@@ -70,8 +65,17 @@ fun AddServerRoute(
     }
     AddServerScreen(
         state = state,
-        onAction = viewModel::onAction,
-        onConnect = onConnect,
+        onAction = { action ->
+            viewModel.onAction(
+                if (action is AddServerAction.OnUrlChange) {
+                    action.copy(localPermissionRequired = permissionRequired())
+                } else {
+                    action
+                },
+            )
+        },
+        onConnect = { viewModel.onAction(AddServerAction.OnConnectRequested(permissionRequired())) },
+        firstOpening = firstOpening,
         onOpenAppSettings = {
             context.startActivity(
                 Intent(

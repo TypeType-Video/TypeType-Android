@@ -5,8 +5,6 @@
     <string name="video_watching_short">%1$s watching</string>
     <string name="video_premieres_at">Premieres %1$s</string>
     <string name="video_views_hidden_by_provider">Views hidden by provider</string>
-    <string name="welcome_title">Welcome aboard</string>
-    <string name="welcome_get_started">Get started</string>
     <string name="uploader_subscribers_short">%1$s subscribers</string>
     <string name="comments_open">Open</string>
     <plurals name="comments_replies_count">
@@ -1128,10 +1126,14 @@
     <string name="search_back">Back</string>
     <string name="search_clear">Clear</string>
     <string name="search_submit">Search</string>
-    <string name="setup_section">Setup</string>
     <string name="setup_add_server_title">Add an instance</string>
+    <string name="setup_welcome_title">Welcome</string>
+    <string name="setup_instance_hint">Enter the address of your instance, the TypeType server you use.</string>
+    <string name="setup_checking">Looking for the instance…</string>
+    <string name="setup_not_found">No TypeType instance answers at this address.</string>
+    <string name="setup_found">Instance found: %1$s</string>
+    <string name="setup_continue">Continue</string>
     <string name="setup_server_placeholder">https://typetype.example.com</string>
-    <string name="setup_connect">Connect</string>
     <string name="setup_enter_server_url">Enter an instance address</string>
     <string name="setup_server_unreachable">Couldn\'t reach this instance</string>
     <string name="setup_local_network_permission_denied">Allow local network access to connect to this self-hosted instance.</string>

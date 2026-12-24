@@ -187,10 +187,14 @@
         <item quantity="other">%1$d épisodes</item>
         <item quantity="many">%1$d épisodes</item>
     </plurals>
-    <string name="setup_section">Configuration</string>
     <string name="setup_add_server_title">Ajouter une instance</string>
+    <string name="setup_welcome_title">Bienvenue</string>
+    <string name="setup_instance_hint">Entrez l\'adresse de votre instance, le serveur TypeType que vous utilisez.</string>
+    <string name="setup_checking">Recherche de l\'instance…</string>
+    <string name="setup_not_found">Aucune instance TypeType ne répond à cette adresse.</string>
+    <string name="setup_found">Instance trouvée : %1$s</string>
+    <string name="setup_continue">Continuer</string>
     <string name="setup_server_placeholder">https://typetype.example.com</string>
-    <string name="setup_connect">Se connecter</string>
     <string name="setup_enter_server_url">Saisissez l\'adresse d\'une instance</string>
     <string name="setup_server_unreachable">Impossible de joindre cette instance</string>
     <string name="setup_local_network_permission_denied">Autorisez l\'accès au réseau local pour vous connecter à cette instance auto-hébergée.</string>
