@@ -97,7 +97,7 @@ class TwitchChannelViewModel @Inject constructor(
         job = viewModelScope.launch {
             page(tab, null).fold(
                 onSuccess = { page ->
-                    _state.update { it.copy(videos = page.items, cursor = page.cursor, isLoading = false) }
+                    _state.update { it.copy(videos = page.items.distinctBy { video -> video.url }, cursor = page.cursor, isLoading = false) }
                 },
                 onFailure = { failure ->
                     val message = errorMapper.details(failure, R.string.live_load_failed).message

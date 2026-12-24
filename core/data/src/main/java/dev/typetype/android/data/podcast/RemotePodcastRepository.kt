@@ -4,7 +4,7 @@ import dev.typetype.android.core.error.suspendRunCatching
 import dev.typetype.android.data.account.ActiveAccountScope
 import dev.typetype.android.data.network.TypeTypeApiHolder
 import dev.typetype.android.data.network.dto.PodcastItemDto
-import dev.typetype.android.data.network.dto.toDomainVideo
+import dev.typetype.android.data.network.dto.toDomainVideos
 import dev.typetype.android.data.network.requireSuccessfulResponse
 import dev.typetype.android.domain.podcast.ChannelPodcastPage
 import dev.typetype.android.domain.podcast.Podcast
@@ -34,7 +34,7 @@ class RemotePodcastRepository @Inject constructor(
             channelName = body.channelName,
             channelUrl = body.channelUrl,
             podcasts = body.podcasts.map { it.toDomain() },
-            episodes = body.episodes.map { it.toDomainVideo() },
+            episodes = body.episodes.toDomainVideos(),
             nextPage = body.nextpage,
         )
     }
@@ -51,7 +51,7 @@ class RemotePodcastRepository @Inject constructor(
         activeAccountScope.verify(scope)
         PodcastEpisodesPage(
             podcast = body.podcast.toDomain(),
-            episodes = body.episodes.map { it.toDomainVideo() },
+            episodes = body.episodes.toDomainVideos(),
             nextPage = body.nextpage,
         )
     }

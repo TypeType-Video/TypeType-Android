@@ -257,6 +257,7 @@ jobs:
           test "$apk_version" = "$RELEASE_VERSION"
           test "$apk_code" = "$RELEASE_CODE"
           cp "$apk" "artifacts/TypeType-$RELEASE_TAG.apk"
+          apk_min_sdk="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest min-sdk "$apk")"
           (
             cd artifacts
             sha256sum "TypeType-$RELEASE_TAG.apk" \
@@ -269,7 +270,8 @@ jobs:
               --argjson versionCode "$RELEASE_CODE" \
               --arg apkAsset "TypeType-$RELEASE_TAG.apk" \
               --arg sha256 "$apk_sha256" \
-              '{schemaVersion:1,channel:$channel,packageName:$packageName,versionName:$versionName,versionCode:$versionCode,apkAsset:$apkAsset,sha256:$sha256}' \
+              --argjson minSdk "$apk_min_sdk" \
+              '{schemaVersion:1,channel:$channel,packageName:$packageName,versionName:$versionName,versionCode:$versionCode,apkAsset:$apkAsset,sha256:$sha256,minSdk:$minSdk}' \
               > typetype-update.json
           )
 

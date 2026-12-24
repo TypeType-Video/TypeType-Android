@@ -4,7 +4,7 @@ import dev.typetype.android.core.error.CodedFailure
 import dev.typetype.android.data.network.TypeTypeFeedApi
 import dev.typetype.android.data.network.dto.SubscriptionFeedResponse
 import dev.typetype.android.data.network.serverResponseException
-import dev.typetype.android.data.network.dto.toDomainVideo
+import dev.typetype.android.data.network.dto.toDomainVideos
 import dev.typetype.android.domain.feed.FeedWait
 import dev.typetype.android.domain.feed.SubscriptionsPage
 import dev.typetype.android.domain.subscriptions.SubscriptionFeedSelection
@@ -75,7 +75,7 @@ private fun Response<SubscriptionFeedResponse>.readyPage(
         )
     }
     return SubscriptionsPage(
-        videos = body.videos.map { it.toDomainVideo() },
+        videos = body.videos.toDomainVideos(),
         nextCursor = body.nextpage?.takeIf { it.isNotBlank() },
         generation = generation,
         generatedAtMillis = generatedAt,

@@ -21,12 +21,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import dev.typetype.android.feature.player.host.isTabletScreen
 
 internal const val PLAYER_SINGLE_COLUMN_LAYOUT_TAG = "player_single_column_layout"
 internal const val PLAYER_TWO_PANE_LAYOUT_TAG = "player_two_pane_layout"
@@ -37,16 +39,19 @@ internal enum class PlayerContentLayoutMode {
     TwoPane,
 }
 
+// The device class, not the height left by the system bars: on an 8.7-inch tablet in landscape the status bar, the
+// bottom bar and the taskbar left under 480 dp, and the single column showed a video taller than the screen.
 internal fun playerContentLayoutMode(
     widthDp: Float,
     heightDp: Float,
+    smallestScreenWidthDp: Int,
     isFullscreen: Boolean,
     isInPip: Boolean = false,
 ): PlayerContentLayoutMode = when {
     isFullscreen || isInPip -> PlayerContentLayoutMode.Fullscreen
     widthDp > heightDp &&
         widthDp >= TWO_PANE_MIN_WIDTH_DP &&
-        heightDp >= TWO_PANE_MIN_HEIGHT_DP ->
+        isTabletScreen(smallestScreenWidthDp) ->
         PlayerContentLayoutMode.TwoPane
     else -> PlayerContentLayoutMode.SingleColumn
 }
@@ -56,6 +61,7 @@ fun PlayerContentLayout(
     isFullscreen: Boolean,
     modifier: Modifier = Modifier,
     isInPip: Boolean = false,
+    smallestScreenWidthDp: Int = LocalConfiguration.current.smallestScreenWidthDp,
     hostTransitionProgress: () -> Float = { 0f },
     viewport: @Composable (Modifier) -> Unit,
     details: @Composable (Modifier) -> Unit,
@@ -84,7 +90,7 @@ fun PlayerContentLayout(
             (PLAYER_PANE_WEIGHT + DETAILS_PANE_WEIGHT)
         val twoPaneDetailsTravelPx = miniTopPx + miniHeightPx -
             twoPaneVideoWidthPx / VIDEO_ASPECT_RATIO
-        when (playerContentLayoutMode(maxWidth.value, maxHeight.value, isFullscreen, isInPip)) {
+        when (playerContentLayoutMode(maxWidth.value, maxHeight.value, smallestScreenWidthDp, isFullscreen, isInPip)) {
             PlayerContentLayoutMode.Fullscreen -> retainedViewport(
                 Modifier
                     .playerViewportTransition(
@@ -243,7 +249,6 @@ private fun Modifier.playerDetailsTransition(
 
 private const val VIDEO_ASPECT_RATIO = 16f / 9f
 private const val TWO_PANE_MIN_WIDTH_DP = 840f
-private const val TWO_PANE_MIN_HEIGHT_DP = 480f
 private const val PLAYER_PANE_WEIGHT = 1.45f
 private const val DETAILS_PANE_WEIGHT = 1f
 private val MINI_VIDEO_WIDTH = 80.dp
