@@ -28,9 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -133,20 +131,15 @@ internal fun PlaylistScreen(
     // The rows follow the finger at once; the playlist itself is told when the finger lets go.
     val shown = remember(visible) { visible.toMutableStateList() }
     val listState = rememberLazyListState()
-    val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
     val reorder = remember(listState, shown) {
         PlaylistReorderState(
             listState = listState,
             scope = scope,
-            onLift = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
             onSwap = { moving, over ->
                 val from = shown.indexOfFirst { it.id == moving }
                 val to = shown.indexOfFirst { it.id == over }
-                if (from >= 0 && to >= 0) {
-                    shown.add(to, shown.removeAt(from))
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                }
+                if (from >= 0 && to >= 0) shown.add(to, shown.removeAt(from))
             },
             onDrop = { moving ->
                 val index = shown.indexOfFirst { it.id == moving }

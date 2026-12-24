@@ -21,6 +21,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,7 +31,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
@@ -86,6 +89,17 @@ fun PlayerTimeBar(
     val positionLabel = Formats.durationOfMillis(displayedPosMs)
     val durationLabel = Formats.durationOfMillis(durationMs)
     val chapter = chapters.lastOrNull { it.startMs <= displayedPosMs }?.title?.takeIf { it.isNotBlank() }
+    // The one tick of the bar: the finger has just crossed into another chapter.
+    val haptics = LocalHapticFeedback.current
+    val scrubbedChapter = scrubPositionMs?.let { at -> chapters.indexOfLast { it.startMs <= at } }
+    var lastScrubbedChapter by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(scrubbedChapter) {
+        val previous = lastScrubbedChapter
+        lastScrubbedChapter = scrubbedChapter
+        if (scrubbedChapter != null && previous != null && previous != scrubbedChapter) {
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+    }
     val textStyle = MaterialTheme.typography.labelMedium.copy(fontSize = if (expanded) 16.sp else 12.sp)
 
     val trackHeight = when {

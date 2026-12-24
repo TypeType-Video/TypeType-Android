@@ -19,7 +19,6 @@ internal const val TRACK_CONTENT_TYPE = "track"
 internal class PlaylistReorderState(
     private val listState: LazyListState,
     private val scope: CoroutineScope,
-    private val onLift: () -> Unit,
     private val onSwap: (movingKey: Any, overKey: Any) -> Unit,
     private val onDrop: (movingKey: Any) -> Unit,
 ) {
@@ -37,7 +36,6 @@ internal class PlaylistReorderState(
         draggingKey = key
         offset = 0f
         awaitedIndex = null
-        onLift()
     }
 
     fun drag(deltaY: Float) {
