@@ -52,10 +52,11 @@ class DownloadArtifactManager @Inject constructor(
             DownloadArtifactState(status, percent, DownloadManagerCursorReader.totalBytes(cursor, totalIndex))
         } ?: DownloadArtifactState(DownloadStatus.Failed, null, null)
 
-    fun open(downloadId: Long) {
+    fun open(downloadId: Long, fileName: String) {
         val uri = manager().getUriForDownloadedFile(downloadId) ?: error("Download is not ready")
+        val type = downloadMediaTypeOf(fileName) ?: manager().getMimeTypeForDownloadedFile(downloadId)
         val intent = Intent(Intent.ACTION_VIEW)
-            .setData(uri)
+            .setDataAndType(uri, type)
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)

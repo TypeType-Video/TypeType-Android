@@ -134,7 +134,10 @@ class AndroidDownloadRepository @Inject constructor(
         val scope = activeAccountScope.require()
         val entry = downloadDao.get(scope.serverId, scope.accountId, requestId)
             ?: error("Download not found")
-        artifactManager.open(requireNotNull(entry.systemDownloadId) { "Download is not ready" })
+        artifactManager.open(
+            downloadId = requireNotNull(entry.systemDownloadId) { "Download is not ready" },
+            fileName = entry.fileName ?: entry.title,
+        )
     }
 
     override suspend fun cancelDownload(requestId: String): Result<Unit> = suspendRunCatching {
