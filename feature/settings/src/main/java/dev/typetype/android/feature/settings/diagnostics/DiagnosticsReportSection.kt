@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.diagnostics
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,8 +46,8 @@ internal fun DiagnosticsReportSection(
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(Space.lg),
+            verticalArrangement = Arrangement.spacedBy(Space.md),
         ) {
             ReportHeading()
             when {
@@ -76,7 +77,7 @@ internal fun DiagnosticsReportSection(
 @Composable
 private fun ReportHeading() {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null)
@@ -97,7 +98,7 @@ private fun ReportHeading() {
 
 @Composable
 private fun ReportIntroduction(onOpen: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
         Text(
             text = stringResource(R.string.support_report_privacy_summary),
             style = MaterialTheme.typography.bodyMedium,
@@ -112,7 +113,7 @@ private fun ReportIntroduction(onOpen: () -> Unit) {
 @Composable
 private fun ReportUnavailable() {
     Row(
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.md),
         verticalAlignment = Alignment.Top,
     ) {
         Icon(Icons.Filled.Lock, contentDescription = null)
@@ -128,7 +129,7 @@ private fun ReportUnavailable() {
 private fun ReportSuccess(state: DiagnosticsState) {
     val receipt = requireNotNull(state.reportReceipt)
     Row(
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.md),
         verticalAlignment = Alignment.Top,
     ) {
         Icon(
@@ -155,12 +156,12 @@ private fun ReportComposer(
     onDescriptionChanged: (String) -> Unit,
     onRequestSubmit: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
         Text(
             text = stringResource(R.string.support_report_category),
             style = MaterialTheme.typography.labelLarge,
         )
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
             items(SupportReportCategory.entries) { category ->
                 FilterChip(
                     selected = state.reportCategory == category,
@@ -205,7 +206,7 @@ private fun ReportComposer(
             )
             state.reportErrorRequestId?.let { RequestIdRow(requestId = it) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
             OutlinedButton(
                 onClick = onClose,
                 enabled = !state.isSubmittingReport,
@@ -238,7 +239,7 @@ private fun ReportConfirmationDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.support_report_confirm_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
                 Text(state.reportDescription.trim())
                 Text(
                     text = attachmentSummary(state),

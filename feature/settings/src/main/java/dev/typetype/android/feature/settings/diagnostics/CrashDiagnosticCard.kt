@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.diagnostics
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,7 +28,7 @@ internal fun CrashDiagnosticCard(report: CrashReport) {
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = Space.lg, vertical = Space.md),
             verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             Text(

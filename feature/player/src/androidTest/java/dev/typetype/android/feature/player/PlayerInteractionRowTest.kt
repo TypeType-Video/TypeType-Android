@@ -1,8 +1,17 @@
 package dev.typetype.android.feature.player
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import dev.typetype.android.core.ui.theme.TypeTypeTheme
 import java.util.concurrent.atomic.AtomicBoolean
 import org.junit.Assert.assertTrue
@@ -14,76 +23,50 @@ class PlayerInteractionRowTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun commentsActionOpensComments() {
-        val opened = AtomicBoolean(false)
-        composeRule.setContent {
-            TypeTypeTheme {
-                PlayerInteractionRow(
-                    isLiked = false,
-                    isDisliked = false,
-                    isInWatchLater = false,
-                    shareUrl = "/watch?v=test",
-                    onToggleLike = {},
-                    onToggleDislike = {},
-                    onToggleWatchLater = {},
-                    onAddToPlaylist = {},
-                    onShowComments = { opened.set(true) },
-                    onDownload = {},
-                )
-            }
-        }
+    fun fiveActionsFitANarrowPhoneWithFullTouchTargets() {
+        setActions(320.dp)
 
-        composeRule.onNodeWithContentDescription("Comments").performClick()
+        listOf("Like, 1.2K likes", "Dislike", "Save", "Download", "Share").forEach { label ->
+            composeRule.onNodeWithContentDescription(label).assertIsDisplayed().assertHeightIsAtLeast(48.dp)
+        }
+        composeRule.onAllNodesWithTag(PLAYER_ACTION_WORD_TAG, useUnmergedTree = true).assertCountEquals(1)
+    }
+
+    @Test
+    fun wideWindowNamesEveryAction() {
+        setActions(840.dp)
+
+        composeRule.onAllNodesWithTag(PLAYER_ACTION_WORD_TAG, useUnmergedTree = true).assertCountEquals(5)
+    }
+
+    @Test
+    fun saveOpensThePicker() {
+        val opened = AtomicBoolean(false)
+        setActions(360.dp) { opened.set(true) }
+
+        composeRule.onNodeWithContentDescription("Save").performClick()
 
         assertTrue(opened.get())
     }
 
-    @Test
-    fun commentsActionIsHiddenWhenCommentsAreDisabled() {
+    private fun setActions(width: Dp, onSave: () -> Unit = {}) {
         composeRule.setContent {
             TypeTypeTheme {
-                PlayerInteractionRow(
-                    isLiked = false,
-                    isDisliked = false,
-                    isInWatchLater = false,
-                    shareUrl = "/watch?v=test",
-                    onToggleLike = {},
-                    onToggleDislike = {},
-                    onToggleWatchLater = {},
-                    onAddToPlaylist = {},
-                    onShowComments = null,
-                    onDownload = {},
-                )
+                Box(Modifier.requiredWidth(width)) {
+                    PlayerInteractionRow(
+                        isLiked = false,
+                        isDisliked = false,
+                        likeCount = 1_200,
+                        dislikeCount = -1,
+                        isSaved = false,
+                        shareUrl = "/watch?v=test",
+                        onToggleLike = {},
+                        onToggleDislike = {},
+                        onSave = onSave,
+                        onDownload = {},
+                    )
+                }
             }
         }
-
-        composeRule.onNodeWithContentDescription("Comments").assertDoesNotExist()
-    }
-
-    @Test
-    fun audioOnlyActionIsShownNextToCommentsWhenAvailable() {
-        val toggled = AtomicBoolean(false)
-        composeRule.setContent {
-            TypeTypeTheme {
-                PlayerInteractionRow(
-                    isLiked = false,
-                    isDisliked = false,
-                    isInWatchLater = false,
-                    shareUrl = "/watch?v=test",
-                    onToggleLike = {},
-                    onToggleDislike = {},
-                    onToggleWatchLater = {},
-                    onAddToPlaylist = {},
-                    onShowComments = {},
-                    onDownload = {},
-                    audioOnlyAvailable = true,
-                    onToggleAudioOnly = { toggled.set(true) },
-                )
-            }
-        }
-
-        composeRule.onNodeWithContentDescription("Audio only").performClick()
-
-        assertTrue(toggled.get())
     }
 }

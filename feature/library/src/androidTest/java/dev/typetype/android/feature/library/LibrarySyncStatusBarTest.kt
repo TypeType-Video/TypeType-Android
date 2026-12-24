@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.library
 
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -21,7 +22,6 @@ class LibrarySyncStatusBarTest {
             TypeTypeTheme {
                 LibrarySyncStatusBar(
                     isRefreshing = false,
-                    lastSuccessfulSyncAtMillis = 1L,
                     errorMessage = "The instance cannot complete this request right now",
                     requestId = "req-123",
                     pendingWriteCount = 0,
@@ -45,7 +45,6 @@ class LibrarySyncStatusBarTest {
             TypeTypeTheme {
                 LibrarySyncStatusBar(
                     isRefreshing = true,
-                    lastSuccessfulSyncAtMillis = 1L,
                     errorMessage = "ignored old error",
                     requestId = null,
                     pendingWriteCount = 2,
@@ -55,7 +54,7 @@ class LibrarySyncStatusBarTest {
             }
         }
 
-        composeRule.onNodeWithText("Refreshing library").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Refreshing library").assertIsDisplayed()
     }
 
     @Test
@@ -64,7 +63,6 @@ class LibrarySyncStatusBarTest {
             TypeTypeTheme {
                 LibrarySyncStatusBar(
                     isRefreshing = false,
-                    lastSuccessfulSyncAtMillis = null,
                     errorMessage = null,
                     requestId = null,
                     pendingWriteCount = 2,

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.content
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -66,8 +67,8 @@ fun ContentSettingsScreen(
             }
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
+                verticalArrangement = Arrangement.spacedBy(Space.sm),
             ) {
                 state.errorMessage?.let { message ->
                     item {

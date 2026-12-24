@@ -3,7 +3,6 @@ package dev.typetype.android.feature.settings.updates
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -36,6 +35,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.theme.Motion
+import dev.typetype.android.core.ui.theme.Space
 
 @Composable
 internal fun AppUpdateStatusCard(
@@ -54,12 +55,12 @@ internal fun AppUpdateStatusCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.animateContentSize().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.animateContentSize().padding(Space.edge),
+            verticalArrangement = Arrangement.spacedBy(Space.lg),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.lg)) {
                 AppMark()
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                     Text(
                         stringResource(R.string.updates_installed_version, versionName),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -74,13 +75,14 @@ internal fun AppUpdateStatusCard(
 
 @Composable
 private fun StatusLine(state: AppUpdateUiState) {
+    val fade = Motion.fade<Float>()
     AnimatedContent(
         targetState = state.statusText(),
-        transitionSpec = { fadeIn(tween(220, delayMillis = 90)) togetherWith fadeOut(tween(90)) },
+        transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) },
         label = "update-status",
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     ) { text ->
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
             Box(
                 Modifier
                     .size(8.dp)

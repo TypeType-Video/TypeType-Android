@@ -1,25 +1,22 @@
 package dev.typetype.android.core.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -31,20 +28,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.typetype.android.core.ui.theme.Space
 
+/** The group title of every settings page: the one of the rest of the app, which the Manga style draws its own way. */
 @Composable
-fun SettingsSectionHeader(text: String) {
-    Text(
+fun SettingsSectionHeader(text: String, modifier: Modifier = Modifier) {
+    SectionHeader(
         text = text,
-        style = MaterialTheme.typography.labelLarge,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        modifier = modifier
+            .padding(start = Space.xs, end = Space.xs, top = Space.xl, bottom = Space.sm)
+            .semantics { heading() },
     )
 }
 
@@ -60,14 +58,14 @@ fun SwitchRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .defaultMinSize(minHeight = 64.dp)
+                .defaultMinSize(minHeight = 56.dp)
                 .toggleable(
                     value = checked,
                     enabled = enabled,
                     role = Role.Switch,
                     onValueChange = onCheckedChange,
                 )
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = Space.xs, vertical = Space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -86,7 +84,6 @@ fun SwitchRow(
             }
             TypeTypeSwitch(checked = checked, onCheckedChange = null, enabled = enabled)
         }
-        SettingsRowDivider()
     }
 }
 
@@ -132,9 +129,9 @@ fun DropdownRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .defaultMinSize(minHeight = 64.dp)
+                .defaultMinSize(minHeight = 56.dp)
                 .clickable(enabled = enabled) { expanded = true }
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = Space.xs, vertical = Space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val titleColor = if (enabled) MaterialTheme.colorScheme.onSurface
@@ -157,11 +154,11 @@ fun DropdownRow(
                 Row(
                     modifier = Modifier
                         .clickable(enabled = enabled) { expanded = true }
-                        .padding(start = 12.dp, top = 10.dp, bottom = 10.dp),
+                        .padding(start = Space.md, top = Space.md, bottom = Space.md),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(text = selectedDisplay, style = MaterialTheme.typography.bodySmall, color = titleColor)
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(Space.xs))
                     Icon(
                         imageVector = Icons.Filled.ExpandMore,
                         contentDescription = null,
@@ -182,14 +179,5 @@ fun DropdownRow(
                 }
             }
         }
-        SettingsRowDivider()
     }
-}
-
-@Composable
-internal fun SettingsRowDivider() {
-    HorizontalDivider(
-        modifier = Modifier.padding(start = 14.dp),
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
-    )
 }

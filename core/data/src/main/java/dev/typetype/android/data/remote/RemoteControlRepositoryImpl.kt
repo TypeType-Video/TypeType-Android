@@ -31,11 +31,14 @@ class RemoteControlRepositoryImpl @Inject constructor(
     private val apiHolder: TypeTypeApiHolder,
     private val activeAccountScope: ActiveAccountScope,
     private val json: Json,
+    private val presence: RemoteTvPresence,
 ) : RemoteControlRepository {
+    override val tvKnown: Flow<Boolean> = presence.known
+
     override suspend fun tvs(): Result<List<RemoteTv>> = runCatchingIo {
         val response = api().tvs()
         if (!response.isSuccessful) throw IOException("Remote TVs request failed (HTTP ${response.code()})")
-        response.body().orEmpty().map(RemoteTvDto::toDomain)
+        response.body().orEmpty().map(RemoteTvDto::toDomain).also { presence.seen(it.isNotEmpty()) }
     }
 
     override suspend fun send(deviceId: String, command: RemoteCommand): RemoteSendResult = try {

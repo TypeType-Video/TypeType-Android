@@ -97,12 +97,17 @@ class PlaylistViewModel @Inject constructor(
     }
 
     fun moveVideo(videoUrl: String, direction: Int) {
+        if (direction !in setOf(-1, 1)) return
+        val index = _state.value.videos.sortedBy { it.position }.indexOfFirst { it.url == videoUrl }
+        if (index >= 0) moveVideoTo(videoUrl, index + direction)
+    }
+
+    fun moveVideoTo(videoUrl: String, targetIndex: Int) {
         val current = _state.value
-        if (current.isReordering || current.isMutationInFlight || direction !in setOf(-1, 1)) return
+        if (current.isReordering || current.isMutationInFlight) return
         val original = current.videos.sortedBy { it.position }
         val currentIndex = original.indexOfFirst { it.url == videoUrl }
-        val targetIndex = currentIndex + direction
-        if (currentIndex < 0 || targetIndex !in original.indices) return
+        if (currentIndex < 0 || targetIndex !in original.indices || targetIndex == currentIndex) return
         val reordered = original.toMutableList().apply {
             val moving = removeAt(currentIndex)
             add(targetIndex, moving)

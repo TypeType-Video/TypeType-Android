@@ -1,31 +1,31 @@
 package dev.typetype.android.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AnimatedError
-import dev.typetype.android.core.ui.components.VideoGridSkeleton
+import dev.typetype.android.core.ui.components.EmptyState
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
-import dev.typetype.android.core.ui.components.SectionHeader
-import dev.typetype.android.core.ui.components.VideoCard
-import dev.typetype.android.core.ui.components.VideoCardSkeleton
+import dev.typetype.android.core.ui.components.TopBarExtras
+import dev.typetype.android.core.ui.components.VideoGridSkeleton
+import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.util.windowWidthDp
+import dev.typetype.android.domain.actions.HiddenPlace
+import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.preferences.HomeLayout
 import dev.typetype.android.feature.menu.VideoMenuScope
 import dev.typetype.android.feature.menu.rememberVideoMenuScope
@@ -37,6 +37,21 @@ fun HomeRoute(
     onOpenChannel: (channelUrl: String) -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    TopBarExtras(
+        beside = {
+            HomeServiceChoice(
+                service = state.defaultService,
+                plugins = state.pluginServices,
+                onOpen = { viewModel.onAction(HomeAction.LoadServices) },
+                onChoose = { viewModel.onAction(HomeAction.SetService(it)) },
+            )
+        },
+        actions = {
+            if (state.showsShelves) {
+                HomeLayoutButton(state.layout) { viewModel.onAction(HomeAction.SetLayout(it)) }
+            }
+        },
+    )
     HomeScreen(
         state = state,
         onPlayVideo = onPlayVideo,
@@ -86,12 +101,20 @@ internal fun HomeContent(
     val recommender = state.recommender.withContinueRow(keptInContinue)
     val visibleVideos = state.videos.filterNot(menuScope::isHidden)
     menuScope.TrackProgress(visibleVideos)
-    val continueWatching = if (state.hideContinueWatching || recommender.hasContinueRow()) {
-        emptyList()
-    } else {
-        state.continueWatching
+    // With the recommender, the server says which begun videos are worth going back to; without it, the history does.
+    val continueWatching = when {
+        state.hideContinueWatching -> emptyList()
+        recommender.hasContinueRow() -> {
+            val begun = recommender.continuedUrls()
+            visibleVideos.filter { it.url in begun }.map { video ->
+                ResumeEntry(video, menuScope.stateFor(video, HiddenPlace.Continue).progressFraction)
+            }
+        }
+        else -> state.continueWatching.map { it.asResumeEntry() }
     }
     val showRecommendations = !state.hideHomeRecommendations
+    val wide = windowWidthDp() >= WIDE_SCREEN_MIN_WIDTH_DP
+    var asking by remember { mutableStateOf<Video?>(null) }
     val preparing = showRecommendations && recommender.preparing
     when {
         state.isLoading && state.videos.isEmpty() && continueWatching.isEmpty() -> VideoGridSkeleton()
@@ -100,18 +123,22 @@ internal fun HomeContent(
             requestId = state.errorRequestId,
             onRetry = onRetry,
         )
-        continueWatching.isEmpty() && !preparing && (!showRecommendations || visibleVideos.isEmpty()) -> HomeEmptyState(menuScope.familyListOnly)
+        continueWatching.isEmpty() && !preparing && (!showRecommendations || visibleVideos.isEmpty()) -> EmptyState(
+            title = stringResource(if (menuScope.familyListOnly) R.string.family_list_home_empty else R.string.home_empty),
+            actionLabel = stringResource(R.string.home_refresh),
+            onAction = onRetry,
+        )
         else -> PullToRefreshBox(
             isRefreshing = state.isLoading,
             onRefresh = onRetry,
             modifier = Modifier.fillMaxSize(),
         ) {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 280.dp),
+                columns = GridCells.Adaptive(minSize = 320.dp),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp),
+                contentPadding = PaddingValues(horizontal = Space.edge, vertical = Space.lg),
+                horizontalArrangement = Arrangement.spacedBy(Space.lg),
+                verticalArrangement = Arrangement.spacedBy(Space.lg),
             ) {
                 if (recommender.showWelcome) {
                     item(key = "home-welcome", span = { GridItemSpan(maxLineSpan) }) {
@@ -123,25 +150,23 @@ internal fun HomeContent(
                 }
                 if (continueWatching.isNotEmpty()) {
                     item(key = "continue-watching", span = { GridItemSpan(maxLineSpan) }) {
-                        ContinueWatchingSection(
-                            items = continueWatching,
-                            menuScope = menuScope,
-                            onPlayVideo = onPlayVideo,
-                            onOpenChannel = onOpenChannel,
-                        )
+                        HomeResume(entries = continueWatching, menuScope = menuScope, onPlayVideo = onPlayVideo)
                     }
                 }
                 if (preparing) {
                     item(key = "home-preparing", span = { GridItemSpan(maxLineSpan) }) { HomePreparingBanner() }
                 }
                 if (showRecommendations && recommender.personalized && state.feedKind == HomeFeedKind.Recommended) {
-                    item(key = "home-layout", span = { GridItemSpan(maxLineSpan) }) {
-                        HomeLayoutToggle(layout = state.layout, onLayout = { onAction(HomeAction.SetLayout(it)) })
-                    }
                     if (state.layout == HomeLayout.Grid) {
-                        recommendedGrid(recommender, visibleVideos, menuScope, onPlayVideo, onOpenChannel, onAction)
+                        recommendedGrid(
+                            recommender, visibleVideos, menuScope, onPlayVideo, onOpenChannel, onAction,
+                            onRefused = { asking = it },
+                        )
                     } else {
-                        recommendedRows(recommender, visibleVideos, menuScope, onPlayVideo, onOpenChannel, onAction)
+                        recommendedRows(
+                            recommender, visibleVideos, menuScope, onPlayVideo, onOpenChannel, onAction,
+                            onRefused = { asking = it },
+                        )
                     }
                     item(key = "home-page-feedback", span = { GridItemSpan(maxLineSpan) }) {
                         HomePageFeedback(
@@ -161,35 +186,15 @@ internal fun HomeContent(
                         )
                     }
                 } else if (showRecommendations) {
-                    item(key = "home-header", span = { GridItemSpan(maxLineSpan) }) {
-                        SectionHeader(
-                            text = stringResource(
-                                when (state.feedKind) {
-                                    HomeFeedKind.Recommended -> R.string.home_section_recommended
-                                    HomeFeedKind.Trending -> R.string.home_section_trending
-                                },
-                            ),
-                            modifier = Modifier.padding(horizontal = 4.dp),
-                        )
-                    }
-                    if ((state.isLoading || preparing) && visibleVideos.isEmpty()) {
-                        items(HOME_SKELETON_SLOTS, key = { "home-skeleton-$it" }) {
-                            VideoCardSkeleton()
-                        }
-                    }
-                    items(
-                        visibleVideos,
-                        key = { "home-${it.url}" },
-                        contentType = { "home-video" },
-                    ) { video ->
-                        VideoCard(
-                            video = video,
-                            onClick = { onPlayVideo(video.url) },
-                            onChannelClick = { onOpenChannel(video.uploaderUrl) },
-                            onMenuAction = { action -> menuScope.onAction(action, video) },
-                            menuItemState = menuScope.stateFor(video),
-                        )
-                    }
+                    homeFeed(
+                        kind = state.feedKind,
+                        videos = visibleVideos,
+                        loading = state.isLoading || preparing,
+                        wide = wide,
+                        menuScope = menuScope,
+                        onPlayVideo = onPlayVideo,
+                        onOpenChannel = onOpenChannel,
+                    )
                     item(key = "home-pagination", span = { GridItemSpan(maxLineSpan) }) {
                         LazyPaginationFooter(
                             continuationKey = state.nextCursor,
@@ -202,20 +207,17 @@ internal fun HomeContent(
             }
         }
     }
+    RefusalReason(asking, recommender, onAction, onDone = { asking = null })
 }
 
 @Composable
-private fun HomeEmptyState(familyListOnly: Boolean) {
-    Box(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(if (familyListOnly) R.string.family_list_home_empty else R.string.home_empty),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
+private fun RefusalReason(video: Video?, recommender: HomeRecommenderState, onAction: (HomeAction) -> Unit, onDone: () -> Unit) {
+    val refusal = video?.let { recommender.refused[it.url] } ?: return
+    RefusalReasonSheet(
+        chosen = refusal.reason,
+        onExplain = { reason -> onAction(HomeAction.ExplainRefusal(video, reason)) },
+        onDismiss = onDone,
+    )
 }
 
-private val HOME_SKELETON_SLOTS = (0 until 6).toList()
+private const val WIDE_SCREEN_MIN_WIDTH_DP = 600

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.player
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
@@ -19,7 +20,7 @@ internal fun LazyListScope.playerGestureSettingsItems(
     state: PlayerSettingsState,
     onAction: (PlayerSettingsAction) -> Unit,
 ) {
-    item { Spacer(Modifier.size(4.dp)) }
+    item { Spacer(Modifier.size(Space.xs)) }
     item { SettingsSectionHeader(stringResource(R.string.settings_player_section_gestures)) }
     item {
         SwitchRow(

@@ -1,5 +1,7 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Motion
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -58,8 +59,8 @@ internal fun SponsorBlockCurrentSegment(
 
     AnimatedVisibility(
         visible = visible && policy.showCurrentSegment && activeSegment != null,
-        enter = fadeIn(),
-        exit = fadeOut(),
+        enter = fadeIn(Motion.fade()),
+        exit = fadeOut(Motion.fade()),
     ) {
         val segment = activeSegment ?: return@AnimatedVisibility
         SponsorBlockCurrentSegmentCard(
@@ -81,11 +82,11 @@ private fun SponsorBlockCurrentSegmentCard(
     Surface(
         color = Color.Black.copy(alpha = 0.82f),
         contentColor = Color.White,
-        shape = RoundedCornerShape(14.dp),
+        shape = MaterialTheme.shapes.medium,
     ) {
         Row(
-            modifier = Modifier.padding(start = 12.dp, end = 6.dp, top = 7.dp, bottom = 7.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(start = Space.md, end = Space.sm, top = 7.dp, bottom = 7.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(

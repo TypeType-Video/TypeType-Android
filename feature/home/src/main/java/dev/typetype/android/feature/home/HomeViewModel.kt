@@ -120,6 +120,15 @@ class HomeViewModel @Inject constructor(
             is HomeAction.ChoosePageReason -> recommender.choosePageReason(action.reason)
             is HomeAction.SendPageVerdict -> recommender.sendPageVerdict(action.comment)
             is HomeAction.SetLayout -> viewModelScope.launch { preferencesRepository.setHomeLayout(action.layout) }
+            // Asked only when the list opens: the home does not need the plugins to start.
+            HomeAction.LoadServices -> viewModelScope.launch {
+                pluginServicesRepository.searchable().onSuccess { plugins ->
+                    _state.update { it.copy(pluginServices = plugins) }
+                }
+            }
+            is HomeAction.SetService -> viewModelScope.launch {
+                userSettingsRepository.update { it.copy(defaultService = action.service) }
+            }
         }
     }
 

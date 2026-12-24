@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,7 +32,7 @@ internal fun CommentMedia(comment: Comment, modifier: Modifier = Modifier) {
     val image = comment.image
     val voiceReply = comment.voiceReply
     if (image == null && voiceReply == null) return
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         image?.let { CommentImageView(it) }
         voiceReply?.let { CommentVoiceReplyView(it) }
     }

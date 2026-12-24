@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.imports
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -79,9 +80,9 @@ private fun CategoryRow(
     Row(
         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 64.dp)
             .clickable(enabled = enabled, role = Role.Checkbox) { onToggle(category) }
-            .padding(horizontal = 12.dp, vertical = 10.dp),
+            .padding(horizontal = Space.md, vertical = Space.md),
         verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         Checkbox(checked = category in selected, onCheckedChange = { onToggle(category) }, enabled = enabled)
         Column(modifier = Modifier.weight(1f)) {

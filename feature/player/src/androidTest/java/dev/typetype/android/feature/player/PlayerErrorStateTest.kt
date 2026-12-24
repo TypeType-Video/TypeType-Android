@@ -39,9 +39,7 @@ class PlayerErrorStateTest {
             }
         }
 
-        composeRule.onNodeWithText(
-            "Your session expired. Open accounts to sign in again or start a new guest session.",
-        ).assertIsDisplayed()
+        composeRule.onNodeWithText("Your session expired.").assertIsDisplayed()
         composeRule.onNodeWithText("Request request-auth").assertIsDisplayed()
         composeRule.onNodeWithText("Open accounts").assertIsDisplayed().performClick()
 
@@ -69,9 +67,7 @@ class PlayerErrorStateTest {
             }
         }
 
-        composeRule.onNodeWithText(
-            "The server could not prepare this video. Retry to start a fresh playback session.",
-        ).assertIsDisplayed()
+        composeRule.onNodeWithText("The server could not prepare this video.").assertIsDisplayed()
         composeRule.onNodeWithText("Request request-playback").assertIsDisplayed()
         composeRule.onNodeWithText("Retry").assertIsDisplayed().performClick()
 

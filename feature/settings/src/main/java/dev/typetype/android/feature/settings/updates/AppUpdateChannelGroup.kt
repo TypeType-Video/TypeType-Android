@@ -1,5 +1,7 @@
 package dev.typetype.android.feature.settings.updates
 
+import dev.typetype.android.core.ui.theme.Motion
+import dev.typetype.android.core.ui.theme.Space
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -47,11 +49,11 @@ internal fun AppUpdateChannelGroup(
     enabled: Boolean,
     onSelect: (AppUpdateChannel) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
         Text(
             stringResource(R.string.updates_channel_label),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-            modifier = Modifier.padding(horizontal = 4.dp),
+            modifier = Modifier.padding(horizontal = Space.xs),
         )
         Surface(
             shape = MaterialTheme.shapes.large,
@@ -86,10 +88,10 @@ private fun ChannelRow(option: ChannelOption, selected: Boolean, enabled: Boolea
             .fillMaxWidth()
             .heightIn(min = 72.dp)
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = Space.lg, vertical = Space.md)
             .alpha(contentAlpha),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
         Box(
             modifier = Modifier
@@ -121,7 +123,7 @@ private fun ChannelRow(option: ChannelOption, selected: Boolean, enabled: Boolea
             )
         }
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-            androidx.compose.animation.AnimatedVisibility(visible = selected, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+            androidx.compose.animation.AnimatedVisibility(visible = selected, enter = scaleIn(Motion.fade()) + fadeIn(Motion.fade()), exit = scaleOut(Motion.fade()) + fadeOut(Motion.fade())) {
                 Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
         }

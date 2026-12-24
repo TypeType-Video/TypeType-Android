@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.setup.resetpassword
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -66,8 +67,8 @@ fun ResetPasswordScreen(
                 .windowInsetsPadding(WindowInsets.systemBars)
                 .imePadding()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 24.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = Space.xl, vertical = Space.sm),
+            verticalArrangement = Arrangement.spacedBy(Space.lg),
         ) {
             IconButton(onClick = onNavigateBack) {
                 Icon(

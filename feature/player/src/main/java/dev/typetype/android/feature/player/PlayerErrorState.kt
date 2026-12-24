@@ -1,19 +1,8 @@
 package dev.typetype.android.feature.player
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.ReactionKind
 import dev.typetype.android.core.ui.components.StreamErrorState
@@ -21,6 +10,20 @@ import dev.typetype.android.core.ui.components.rememberReaction
 import dev.typetype.android.feature.player.error.StreamErrorKind
 import dev.typetype.android.feature.player.error.StreamErrorClass
 import dev.typetype.android.feature.player.error.openOutsideTypeType
+
+// Asking again cannot change these answers, so the only button left is the way back.
+private val FinalKinds = setOf(
+    StreamErrorKind.MemberOnly,
+    StreamErrorKind.PaidContent,
+    StreamErrorKind.GeoRestricted,
+    StreamErrorKind.PrivateContent,
+    StreamErrorKind.AgeRestricted,
+    StreamErrorKind.ContentBlocked,
+    StreamErrorKind.ContentUnavailable,
+    StreamErrorKind.StreamEnded,
+    StreamErrorKind.LiveUnsupported,
+    StreamErrorKind.ServerContract,
+)
 
 @Composable
 fun ErrorState(
@@ -93,45 +96,42 @@ fun ErrorState(
         StreamErrorKind.LiveUnsupported -> stringResource(R.string.state_live_playback_unsupported)
         StreamErrorKind.Generic -> stringResource(R.string.state_failed_to_load_stream)
     }
-    val displayTitle = when (classification.kind) {
+    val reasonTitle = when (classification.kind) {
         StreamErrorKind.MemberOnly -> stringResource(R.string.video_members_only_title)
         StreamErrorKind.PaidContent -> stringResource(R.string.video_paid_title)
         StreamErrorKind.ScheduledPremiere -> stringResource(R.string.video_scheduled_title)
-        else -> stringResource(R.string.state_couldnt_load_video)
+        else -> null
+    }
+    // A second line only where it adds when, how or why; "Members-only video" already says it all.
+    val detail = when (classification.kind) {
+        StreamErrorKind.PaidContent, StreamErrorKind.ScheduledPremiere -> displayMessage
+        StreamErrorKind.NetworkUnavailable -> stringResource(R.string.state_stream_offline_detail)
+        StreamErrorKind.InstanceUnreachable -> stringResource(R.string.state_stream_network_unavailable_detail)
+        StreamErrorKind.ServerContract -> stringResource(R.string.state_android_playback_incompatible_detail)
+        else -> null
     }
     val youtubeUrl = classification.youtubeUrl
-    Box(modifier = Modifier.fillMaxSize()) {
-        IconButton(
-            onClick = onNavigateBack,
-            modifier = Modifier.align(Alignment.TopStart).padding(8.dp),
-        ) {
-            Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.player_back),
-                tint = MaterialTheme.colorScheme.onBackground,
-            )
-        }
-        StreamErrorState(
-            title = displayTitle,
-            message = displayMessage,
-            illustrationRes = rememberReaction(reaction),
-            countryCode = classification.countryCode,
-            requestId = classification.requestId,
-            onRetry = when {
-                classification.kind == StreamErrorKind.AuthenticationExpired -> onOpenAccounts
-                classification.kind == StreamErrorKind.YouTubeSessionRequired -> onOpenLinkedAccounts
-                youtubeUrl != null -> { { context.openOutsideTypeType(youtubeUrl) } }
-                else -> onRetry
-            },
-            retryLabel = when {
-                classification.kind == StreamErrorKind.AuthenticationExpired ->
-                    stringResource(R.string.state_open_accounts)
-                classification.kind == StreamErrorKind.YouTubeSessionRequired ->
-                    stringResource(R.string.player_connect_youtube)
-                youtubeUrl != null -> stringResource(R.string.player_watch_on_youtube)
-                else -> null
-            },
-            onBack = onNavigateBack,
-        )
-    }
+    StreamErrorState(
+        title = reasonTitle ?: displayMessage,
+        message = detail,
+        illustrationRes = rememberReaction(reaction),
+        countryCode = classification.countryCode,
+        requestId = classification.requestId,
+        onRetry = when {
+            classification.kind == StreamErrorKind.AuthenticationExpired -> onOpenAccounts
+            classification.kind == StreamErrorKind.YouTubeSessionRequired -> onOpenLinkedAccounts
+            youtubeUrl != null -> { { context.openOutsideTypeType(youtubeUrl) } }
+            classification.kind in FinalKinds -> null
+            else -> onRetry
+        },
+        retryLabel = when {
+            classification.kind == StreamErrorKind.AuthenticationExpired ->
+                stringResource(R.string.state_open_accounts)
+            classification.kind == StreamErrorKind.YouTubeSessionRequired ->
+                stringResource(R.string.player_connect_youtube)
+            youtubeUrl != null -> stringResource(R.string.player_watch_on_youtube)
+            else -> null
+        },
+        onBack = onNavigateBack,
+    )
 }

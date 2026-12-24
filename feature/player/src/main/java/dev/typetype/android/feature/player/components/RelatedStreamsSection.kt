@@ -5,6 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -18,15 +24,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
-import dev.typetype.android.core.ui.components.RelatedVideoCard
+import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.components.VideoCard
+import dev.typetype.android.core.ui.components.VideoCardFormat
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.feature.menu.VideoMenuScope
 
@@ -50,29 +58,42 @@ fun RelatedStreamsSection(
     val videosToRender = visibleVideos.take(visibleCount)
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-            verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        // Wraps in very large text: the title keeps one line and the switch goes under it.
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 text = stringResource(if (playsNext) R.string.player_up_next else R.string.player_more_videos),
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+                maxLines = 1,
             )
-            Text(
-                text = stringResource(R.string.player_autoplay_short),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(end = 8.dp),
-            )
-            TypeTypeSwitch(checked = autoplayEnabled, onCheckedChange = onAutoplayChange)
+            // One target for the words and the switch: TalkBack reads its name and state, and the whole row answers.
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .toggleable(value = autoplayEnabled, role = Role.Switch, onValueChange = onAutoplayChange)
+                    .heightIn(min = 48.dp)
+                    .padding(start = Space.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.player_autoplay_short),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(end = Space.sm),
+                )
+                TypeTypeSwitch(checked = autoplayEnabled, onCheckedChange = null)
+            }
         }
         videosToRender.forEach { video ->
-            RelatedVideoCard(
+            VideoCard(
                 video = video,
+                format = VideoCardFormat.Row,
                 menuItemState = menuScope.stateFor(video),
                 onMenuAction = { action -> menuScope.onAction(action, video) },
                 onClick = { onPlayVideo(video.url) },

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -46,10 +47,14 @@ import dev.typetype.android.R
 import dev.typetype.android.core.ui.error.rememberUserErrorMapper
 
 @Composable
-internal fun CommentsHeader(search: CommentSearchController, modifier: Modifier = Modifier) {
+internal fun CommentsHeader(
+    search: CommentSearchController,
+    modifier: Modifier = Modifier,
+    searchable: Boolean = true,
+) {
     var searching by rememberSaveable { mutableStateOf(false) }
     Row(
-        modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        modifier = modifier.fillMaxWidth().padding(start = Space.lg, end = Space.xs, top = Space.xs, bottom = Space.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (searching) {
@@ -64,8 +69,13 @@ internal fun CommentsHeader(search: CommentSearchController, modifier: Modifier 
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
-            IconButton(onClick = { searching = true }) {
-                Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.comments_search_open))
+            // Nothing to search in an empty list: the title keeps the height of the row on its own.
+            if (searchable) {
+                IconButton(onClick = { searching = true }) {
+                    Icon(Icons.Filled.Search, contentDescription = stringResource(R.string.comments_search_open))
+                }
+            } else {
+                Spacer(Modifier.height(48.dp))
             }
         }
     }
@@ -119,7 +129,7 @@ internal fun CommentSearchResults(
                 onUrlClick = onUrlClick,
                 onTimestampClick = onTimestampClick,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Space.md))
         }
         item(key = "search-footer") {
             CommentSearchFooter(
@@ -137,7 +147,7 @@ private fun CommentSearchFooter(state: CommentSearchState, onSearchFurther: () -
         state.isLoading -> Column {
             repeat(2) {
                 CommentSkeleton()
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(Space.lg))
             }
         }
         state.failed -> Column(horizontalAlignment = Alignment.Start) {
@@ -150,10 +160,10 @@ private fun CommentSearchFooter(state: CommentSearchState, onSearchFurther: () -
             TextButton(onClick = onRetry) { Text(stringResource(R.string.state_retry)) }
         }
         else -> FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.md),
+            verticalArrangement = Arrangement.spacedBy(Space.sm),
             itemVerticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = Space.sm),
         ) {
             Text(
                 text = if (state.comments.isEmpty()) {

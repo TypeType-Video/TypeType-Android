@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.imports
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -140,8 +141,8 @@ fun ImportDataScreen(
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = listState,
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
+                verticalArrangement = Arrangement.spacedBy(Space.lg),
             ) {
                 item {
                     Text(
@@ -157,7 +158,7 @@ fun ImportDataScreen(
                     )
                 }
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                         ImportSourceCard(
                             title = stringResource(R.string.settings_backup_typetype_title),
                             subtitle = stringResource(R.string.settings_import_source_backup),
@@ -246,8 +247,8 @@ private fun ImportSourceCard(
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(horizontal = Space.md, vertical = Space.md),
+            verticalArrangement = Arrangement.spacedBy(Space.xs),
         ) {
             Text(
                 text = title,

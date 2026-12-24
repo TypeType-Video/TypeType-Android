@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.twitch
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -29,6 +29,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.ProfileAvatar
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.domain.stream.Stream
 import kotlinx.coroutines.delay
 
@@ -47,22 +48,22 @@ internal fun TwitchLiveDetails(stream: Stream, login: String, onOpenChannel: (St
             value = System.currentTimeMillis()
         }
     }
-    Column(modifier = modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier = modifier.padding(horizontal = Space.lg, vertical = Space.md), verticalArrangement = Arrangement.spacedBy(Space.md)) {
         Text(
             text = info?.title ?: stream.title,
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             Text(
                 text = stringResource(R.string.video_live_badge),
                 color = Color.White,
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                modifier = Modifier.background(LIVE_RED, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
+                modifier = Modifier.background(LIVE_RED, MaterialTheme.shapes.extraSmall).padding(horizontal = Space.sm, vertical = 2.dp),
             )
             val meta = listOfNotNull(
-                stringResource(R.string.video_watching_short, compact(info?.viewers ?: stream.viewCount)),
+                stringResource(R.string.video_watching_short, Formats.count(info?.viewers ?: stream.viewCount)),
                 uptime(startedAt, now)?.let { stringResource(R.string.twitch_live_for, it) },
                 info?.category,
             )
@@ -72,12 +73,12 @@ internal fun TwitchLiveDetails(stream: Stream, login: String, onOpenChannel: (St
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.md)) {
             val name = state.channel?.displayName ?: stream.uploaderName
             Row(
                 modifier = Modifier.weight(1f).clickable(role = Role.Button) { onOpenChannel(stream.uploaderUrl) },
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.md),
             ) {
                 ProfileAvatar(
                     imageUrl = state.channel?.avatarUrl ?: stream.uploaderAvatarUrl,
@@ -97,12 +98,6 @@ internal fun TwitchLiveDetails(stream: Stream, login: String, onOpenChannel: (St
             }
         }
     }
-}
-
-private fun compact(count: Long): String = when {
-    count >= 1_000_000 -> "%.1fM".format(count / 1_000_000.0)
-    count >= 1_000 -> "%.1fK".format(count / 1_000.0)
-    else -> count.coerceAtLeast(0).toString()
 }
 
 private fun uptime(startedAtMillis: Long, now: Long): String? {

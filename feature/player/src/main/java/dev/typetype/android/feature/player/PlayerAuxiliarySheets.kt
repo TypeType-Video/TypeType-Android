@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 internal fun PlayerAuxiliarySheets(
     commentsVisible: Boolean,
     onDismissComments: () -> Unit,
+    onCommentPreview: (String) -> Unit,
     commentsFlow: Flow<PagingData<Comment>>,
     commentsRepository: CommentsRepository?,
     videoUrl: String,
@@ -22,6 +23,7 @@ internal fun PlayerAuxiliarySheets(
     playlistPickerVisible: Boolean,
     playlists: List<Playlist>,
     playlistActionInFlight: Boolean,
+    isInWatchLater: Boolean,
     downloadPickerVisible: Boolean,
     downloadInFlight: Boolean,
     onDismissDownload: () -> Unit,
@@ -33,6 +35,7 @@ internal fun PlayerAuxiliarySheets(
             videoUrl = videoUrl,
             commentsRepository = commentsRepository,
             onDismiss = onDismissComments,
+            onPreview = onCommentPreview,
             onTimestampClick = {
                 controller?.seekTo(it)
                 onDismissComments()
@@ -46,6 +49,8 @@ internal fun PlayerAuxiliarySheets(
             onAddToPlaylist = { onAction(PlayerAction.OnAddToPlaylist(it)) },
             onCreatePlaylist = { onAction(PlayerAction.OnCreatePlaylistAndAdd(it)) },
             onDismiss = { onAction(PlayerAction.OnDismissPlaylistPicker) },
+            inWatchLater = isInWatchLater,
+            onToggleWatchLater = { onAction(PlayerAction.OnToggleWatchLater) },
         )
     }
     if (downloadPickerVisible) {

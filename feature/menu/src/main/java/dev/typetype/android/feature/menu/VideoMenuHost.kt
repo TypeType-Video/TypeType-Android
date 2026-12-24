@@ -95,6 +95,7 @@ internal fun UserSettings.contentVisibility() = ContentVisibility(
 @Composable
 fun rememberVideoMenuScope(
     onOpenChannel: (channelUrl: String) -> Unit,
+    quietLikes: Boolean = false,
 ): VideoMenuScope {
     val viewModel: VideoMenuHandlerViewModel = hiltViewModel()
     val tvQueue: TvQueueViewModel = hiltViewModel()
@@ -120,10 +121,12 @@ fun rememberVideoMenuScope(
     val effectiveHost: SnackbarHostState =
         LocalAppSnackbarHost.current ?: remember { SnackbarHostState() }
     val undoLabel = stringResource(R.string.snackbar_undo)
-    LaunchedEffect(viewModel, effectiveHost, undoLabel) {
+    // A screen that already answers a like on the picture itself does not need the sentence as well.
+    val likeSentences = setOf(stringResource(R.string.snackbar_liked), stringResource(R.string.snackbar_unliked))
+    LaunchedEffect(viewModel, effectiveHost, undoLabel, quietLikes) {
         viewModel.events.collect { event ->
             when (event) {
-                is VideoMenuEvent.Snackbar -> {
+                is VideoMenuEvent.Snackbar -> if (!(quietLikes && event.message in likeSentences)) {
                     val answer = effectiveHost.showSnackbar(
                         message = event.message,
                         actionLabel = undoLabel.takeIf { event.onUndo != null },

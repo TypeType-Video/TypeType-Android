@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.profile
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,7 +64,7 @@ fun AvatarHeader(profile: Profile?, baseUrl: String?) {
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.sm),
     ) {
         ProfileAvatar(
             imageUrl = resolvedUrl,
@@ -71,7 +72,7 @@ fun AvatarHeader(profile: Profile?, baseUrl: String?) {
             contentDescription = null,
             modifier = Modifier.size(96.dp),
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(Space.xs))
     }
 }
 
@@ -96,8 +97,8 @@ fun EmojiPicker(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(vertical = Space.xs),
+        verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -118,12 +119,12 @@ fun EmojiPicker(
                 text = stringResource(R.string.settings_profile_avatar_no_match),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(8.dp),
+                modifier = Modifier.padding(Space.sm),
             )
         } else {
             LazyRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                contentPadding = PaddingValues(vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.sm),
+                contentPadding = PaddingValues(vertical = Space.xs),
             ) {
                 items(filtered, key = { it.code }) { entry ->
                     EmojiCell(
@@ -154,7 +155,7 @@ private fun EmojiSearchField(
         modifier = modifier
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(horizontal = 8.dp, vertical = 6.dp),
+            .padding(horizontal = Space.sm, vertical = Space.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -163,7 +164,7 @@ private fun EmojiSearchField(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp),
             )
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(Space.sm))
             Box(modifier = Modifier.weight(1f)) {
                 if (query.isEmpty()) {
                     Text(
@@ -205,7 +206,7 @@ private fun EmojiCell(
                 else MaterialTheme.colorScheme.surfaceVariant,
             )
             .clickable(onClick = onClick)
-            .padding(6.dp),
+            .padding(Space.sm),
         contentAlignment = Alignment.Center,
     ) {
         val url = openMojiUrl(baseUrl, entry.code)

@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
@@ -20,7 +21,7 @@ import dev.typetype.android.core.ui.theme.LocalTypeTypeAppearance
 @Composable
 fun TypeTypeCard(
     modifier: Modifier = Modifier,
-    contentPadding: PaddingValues = PaddingValues(24.dp),
+    contentPadding: PaddingValues = PaddingValues(Space.xl),
     content: @Composable () -> Unit,
 ) {
     val appearance = LocalTypeTypeAppearance.current

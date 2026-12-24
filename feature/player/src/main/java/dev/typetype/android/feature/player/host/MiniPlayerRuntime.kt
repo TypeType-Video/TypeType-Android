@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.host
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -96,7 +97,7 @@ private fun PendingMiniPlayer(
             .height(64.dp)
             .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onExpand)
-            .padding(start = 16.dp),
+            .padding(start = Space.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (!failed) {
@@ -104,7 +105,7 @@ private fun PendingMiniPlayer(
                 modifier = Modifier.size(22.dp),
                 strokeWidth = 2.dp,
             )
-            Spacer(Modifier.size(12.dp))
+            Spacer(Modifier.size(Space.md))
         }
         Text(
             text = title ?: stringResource(

@@ -98,12 +98,12 @@ class AppShellAdaptiveTest {
 
         composeRule.onNodeWithContentDescription("Search").performClick()
         composeRule.onNodeWithText("Search content").assertIsDisplayed()
-        composeRule.onNodeWithText("Subscriptions").performClick()
+        composeRule.onNodeWithContentDescription("Subscriptions").performClick()
         composeRule.onNodeWithText("Subscriptions content").assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription("Search").performClick()
         composeRule.onNodeWithText("Search content").assertIsDisplayed()
-        composeRule.onNodeWithText("Home").performClick()
+        composeRule.onNodeWithContentDescription("Home").performClick()
 
         composeRule.onNodeWithText("Home content").assertIsDisplayed()
         composeRule.onNodeWithText("Search content").assertDoesNotExist()
@@ -143,7 +143,7 @@ class AppShellAdaptiveTest {
             }
         }
 
-        composeRule.onNodeWithText("Subscriptions").performClick()
+        composeRule.onNodeWithContentDescription("Subscriptions").performClick()
         composeRule.onNodeWithText("Subscriptions content").assertIsDisplayed()
 
         composeRule.runOnIdle {
@@ -151,7 +151,7 @@ class AppShellAdaptiveTest {
         }
         composeRule.onNodeWithText("Channel content").assertIsDisplayed()
 
-        composeRule.onNodeWithText("Subscriptions").performClick()
+        composeRule.onNodeWithContentDescription("Subscriptions").performClick()
         composeRule.onNodeWithText("Subscriptions content").assertIsDisplayed()
         composeRule.onNodeWithText("Channel content").assertDoesNotExist()
     }
@@ -196,7 +196,7 @@ class AppShellAdaptiveTest {
         composeRule.onNodeWithContentDescription("Search").performClick()
         composeRule.onNodeWithTag(SEARCH_FIELD_TAG).performTextInput("video")
         closeSoftKeyboard()
-        composeRule.onNodeWithText("Library").performClick()
+        composeRule.onNodeWithContentDescription("Library").performClick()
         composeRule.onNodeWithText("Library content").assertIsDisplayed()
 
         composeRule.onNodeWithContentDescription("Search").performClick()
@@ -204,10 +204,10 @@ class AppShellAdaptiveTest {
         composeRule.activity.onBackPressedDispatcher.onBackPressed()
         composeRule.onNodeWithText("Library content").assertIsDisplayed()
 
-        composeRule.onNodeWithText("Home").performClick()
+        composeRule.onNodeWithContentDescription("Home").performClick()
         composeRule.onNodeWithContentDescription("Search").performClick()
         closeSoftKeyboard()
-        composeRule.onNodeWithText("Subscriptions").performClick()
+        composeRule.onNodeWithContentDescription("Subscriptions").performClick()
         composeRule.onNodeWithText("Subscriptions content").assertIsDisplayed()
         composeRule.onNodeWithTag(SEARCH_FIELD_TAG).assertDoesNotExist()
     }
@@ -248,7 +248,7 @@ class AppShellAdaptiveTest {
         restorationTester.emulateSavedInstanceStateRestore()
         composeRule.onNodeWithTag(SEARCH_FIELD_TAG).assertTextEquals("video")
 
-        composeRule.onNodeWithText("Library").performClick()
+        composeRule.onNodeWithContentDescription("Library").performClick()
         composeRule.onNodeWithText("Library content").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Search").performClick()
         composeRule.onNodeWithTag(SEARCH_FIELD_TAG).assertTextEquals("")

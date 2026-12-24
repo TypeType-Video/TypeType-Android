@@ -3,6 +3,7 @@ package dev.typetype.android.data.comments
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
 import dev.typetype.android.domain.comments.Comment
+import dev.typetype.android.domain.comments.CommentsClosedException
 import dev.typetype.android.domain.comments.CommentsRepository
 
 class CommentsPagingSource(
@@ -14,6 +15,9 @@ class CommentsPagingSource(
         val nextpage = params.key
         return repository.loadPage(videoUrl = videoUrl, nextpage = nextpage).fold(
             onSuccess = { page ->
+                if (page.commentsDisabled && page.comments.isEmpty() && nextpage == null) {
+                    return LoadResult.Error(CommentsClosedException())
+                }
                 LoadResult.Page(
                     data = page.comments,
                     prevKey = null,

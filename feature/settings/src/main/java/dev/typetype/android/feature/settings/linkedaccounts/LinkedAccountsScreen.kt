@@ -10,10 +10,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -30,12 +29,13 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.theme.contentTitle
 import dev.typetype.android.domain.linkedsessions.BiliBiliSessionState
 import dev.typetype.android.domain.youtubesession.YoutubeSessionStatus
 import dev.typetype.android.feature.settings.SettingsDetailTopBar
@@ -54,8 +54,8 @@ fun LinkedAccountsRoute(onNavigateBack: () -> Unit, viewModel: LinkedAccountsVie
         Column(modifier = Modifier.fillMaxSize()) {
             SettingsDetailTopBar(title = stringResource(R.string.linked_accounts_title), onNavigateBack = onNavigateBack)
             LazyColumn(
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(start = Space.edge, end = Space.edge, top = Space.md, bottom = Space.xl),
+                verticalArrangement = Arrangement.spacedBy(Space.xxl),
                 modifier = Modifier.weight(1f),
             ) {
                 item { YoutubeCard(state, viewModel) }
@@ -89,7 +89,7 @@ private fun YoutubeCard(state: LinkedAccountsState, viewModel: LinkedAccountsVie
                     text = login.userCode,
                     style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Monospace),
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     Button(onClick = { context.openUrl(login.verificationUrl) }) {
                         Text(stringResource(R.string.linked_accounts_youtube_open))
                     }
@@ -103,7 +103,7 @@ private fun YoutubeCard(state: LinkedAccountsState, viewModel: LinkedAccountsVie
                 onClick = viewModel::disconnectYoutube,
                 enabled = !state.busy,
             ) { Text(stringResource(R.string.linked_accounts_disconnect)) }
-            else -> Button(onClick = viewModel::startYoutube) {
+            else -> FilledTonalButton(onClick = viewModel::startYoutube) {
                 Text(stringResource(R.string.linked_accounts_youtube_start))
             }
         }
@@ -138,7 +138,7 @@ private fun BiliBiliCard(state: LinkedAccountsState, viewModel: LinkedAccountsVi
                     contentDescription = stringResource(R.string.linked_accounts_bilibili_qr),
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     Button(onClick = { context.openUrl(qr.qrUrl) }) {
                         Text(stringResource(R.string.linked_accounts_bilibili_open_app))
                     }
@@ -149,7 +149,7 @@ private fun BiliBiliCard(state: LinkedAccountsState, viewModel: LinkedAccountsVi
                 onClick = viewModel::disconnectBiliBili,
                 enabled = !state.busy,
             ) { Text(stringResource(R.string.linked_accounts_disconnect)) }
-            else -> Button(onClick = viewModel::startBiliBili) {
+            else -> FilledTonalButton(onClick = viewModel::startBiliBili) {
                 Text(stringResource(R.string.linked_accounts_bilibili_start))
             }
         }
@@ -163,15 +163,15 @@ internal fun LinkedCard(
     error: String?,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
+    Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
+        Column {
+            Text(title, style = MaterialTheme.typography.contentTitle)
             status?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            content()
-            error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
         }
+        content()
+        error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
     }
 }
 

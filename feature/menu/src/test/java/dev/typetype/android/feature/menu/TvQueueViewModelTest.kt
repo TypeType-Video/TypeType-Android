@@ -14,6 +14,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -36,6 +37,8 @@ class TvQueueViewModelTest {
 
     private class FakeRepository(private val tvs: List<RemoteTv>) : RemoteControlRepository {
         val sent = mutableListOf<Pair<String, RemoteCommand>>()
+
+        override val tvKnown: Flow<Boolean> = flowOf(tvs.isNotEmpty())
 
         override suspend fun tvs(): Result<List<RemoteTv>> = Result.success(tvs)
 

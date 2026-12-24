@@ -9,6 +9,10 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
+import dev.typetype.android.feature.player.components.LocalLivePlayback
+import dev.typetype.android.feature.player.components.LocalPlayerOffline
+import dev.typetype.android.feature.player.host.LocalPlayerOpening
+import dev.typetype.android.feature.player.host.isTallVideo
 import dev.typetype.android.feature.player.components.LocalCommentGifsAnimated
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -40,6 +44,8 @@ fun PlayerRoute(
     hostTransitionProgress: () -> Float = { 0f },
     onFullscreenChange: (Boolean) -> Unit,
     onNavigateBack: () -> Unit,
+    onFailedChange: (Boolean) -> Unit = {},
+    onTallVideoChange: (Boolean) -> Unit = {},
     onOpenAccounts: () -> Unit,
     onOpenLinkedAccounts: () -> Unit,
     onPlayVideo: (videoUrl: String) -> Unit,
@@ -58,6 +64,12 @@ fun PlayerRoute(
     }
     val channelUrl = state.stream?.uploaderUrl.orEmpty()
     PlayRequestEffect(LocalMediaController.current, state.videoUrl, viewModel.playRequests)
+    val failed = state.error != null
+    LaunchedEffect(failed) { onFailedChange(failed) }
+    val tallVideo = state.stream?.isTallVideo() == true
+    LaunchedEffect(tallVideo) { onTallVideoChange(tallVideo) }
+    val network by viewModel.networkMonitor.states.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalPlayerOffline provides !network.isAvailable) {
     PlayerScreen(
         state = state,
         commentsFlow = viewModel.comments,
@@ -86,6 +98,7 @@ fun PlayerRoute(
         onDanmakuAction = danmakuViewModel::onAction,
         onAction = viewModel::onAction,
     )
+    }
 }
 
 @Composable
@@ -179,9 +192,11 @@ fun PlayerScreen(
                 LocalSeekbarThumbIcon provides state.userSettings.seekbarThumbIcon(),
                 LocalCommentGifsAnimated provides state.commentGifsAnimated,
                 LocalPlayerThumbs provides thumbs,
+                LocalLivePlayback provides (state.stream?.isLive == true),
             ) {
+                val opening = LocalPlayerOpening.current
                 when {
-                    state.isLoading -> PlayerPlaceholderLayer(hostTransitionProgress) {
+                    state.isLoading || (opening?.travelling == true && state.error == null) -> PlayerPlaceholderLayer(hostTransitionProgress) {
                         LoadingState()
                     }
                     state.error != null -> PlayerPlaceholderLayer(hostTransitionProgress) {

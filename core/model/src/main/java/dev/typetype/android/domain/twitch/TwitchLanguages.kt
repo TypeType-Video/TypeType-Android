@@ -11,6 +11,19 @@ const val TWITCH_LANGUAGE_OTHER = "OTHER"
 
 fun sanitizeTwitchLanguages(codes: Collection<String>): List<String> = TWITCH_LANGUAGES.filter { it in codes }
 
+/** The Twitch codes of the languages a device speaks ("fr-FR", "zh-HK"): what a first visit lists before any choice. */
+fun twitchLanguagesOf(languageTags: List<String>): List<String> = sanitizeTwitchLanguages(
+    languageTags.map { tag ->
+        val parts = tag.uppercase().split('-', '_')
+        when (val language = parts.first()) {
+            "ZH" -> if ("HK" in parts || "HANT" in parts) "ZH_HK" else "ZH"
+            "NB", "NN" -> "NO"
+            "FIL" -> "TL"
+            else -> language
+        }
+    },
+)
+
 fun toggleTwitchLanguage(current: List<String>, code: String): List<String> =
     if (code in current) current - code else sanitizeTwitchLanguages(current + code)
 

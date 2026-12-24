@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.recommender
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
@@ -72,7 +73,7 @@ private fun TraceDetails(trace: PageTrace) {
         icon = Icons.AutoMirrored.Outlined.ViewList,
     ) { TextAction(stringResource(if (rowsOpen) R.string.algo_hide else R.string.algo_show), { rowsOpen = !rowsOpen }) }
     AnimatedVisibility(visible = rowsOpen) {
-        Column(modifier = Modifier.padding(start = 32.dp)) {
+        Column(modifier = Modifier.padding(start = Space.xxl)) {
             trace.rows.forEach { row ->
                 RecommenderRow(
                     label = row.title,
@@ -90,7 +91,7 @@ private fun TraceDetails(trace: PageTrace) {
         divider = scoresOpen,
     ) { TextAction(stringResource(if (scoresOpen) R.string.algo_hide else R.string.algo_show), { scoresOpen = !scoresOpen }) }
     AnimatedVisibility(visible = scoresOpen) {
-        Column(modifier = Modifier.padding(start = 32.dp)) {
+        Column(modifier = Modifier.padding(start = Space.xxl)) {
             trace.scores.forEach { score ->
                 val factors = score.factors.filterValues { it != 0.0 }.map { (factor, value) -> "$factor ${formatNumber(value)}" }
                 RecommenderRow(

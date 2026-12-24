@@ -22,8 +22,8 @@ android {
 
     defaultConfig {
         applicationId = "dev.typetype.android"
-        versionCode = 11144
-        versionName = "1.16.1-beta.2"
+        versionCode = 11145
+        versionName = "1.17.0-beta.1"
     }
 
     signingConfigs {
@@ -179,4 +179,10 @@ dependencies {
 
     testImplementation(libs.junit)
     testImplementation(libs.okhttp.mockwebserver)
+}
+
+aboutLibraries {
+    collect {
+        configPath = file("config")
+    }
 }

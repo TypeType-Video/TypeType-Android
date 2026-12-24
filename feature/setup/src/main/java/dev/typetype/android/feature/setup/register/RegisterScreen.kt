@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.setup.register
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -40,7 +41,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.RequestIdRow
-import dev.typetype.android.core.ui.components.SectionHeader
 import dev.typetype.android.core.ui.components.TypeTypeCard
 import dev.typetype.android.core.ui.components.TypeTypePrimaryButton
 import dev.typetype.android.core.ui.components.TypeTypeSecondaryButton
@@ -93,7 +93,7 @@ fun RegisterScreen(
         ) {
             IconButton(
                 onClick = { onAction(RegisterAction.OnBackClick) },
-                modifier = Modifier.padding(8.dp),
+                modifier = Modifier.padding(Space.sm),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -103,13 +103,11 @@ fun RegisterScreen(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 24.dp)
-                    .padding(top = 72.dp, bottom = 24.dp)
+                    .padding(horizontal = Space.xl)
+                    .padding(top = 72.dp, bottom = Space.xl)
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.Top,
             ) {
-                SectionHeader(text = stringResource(R.string.setup_section))
-                Spacer(Modifier.height(8.dp))
                 Text(
                     text = stringResource(
                         if (state.bootstrapAvailable) R.string.register_admin_title
@@ -120,7 +118,7 @@ fun RegisterScreen(
                         letterSpacing = (-0.3).sp,
                     ),
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(Space.sm))
                 Text(
                     text = registerSubtitle(state),
                     style = MaterialTheme.typography.bodyMedium,
@@ -138,7 +136,7 @@ fun RegisterScreen(
                     RegisterOptions(state = state, onAction = onAction)
                 }
                 state.errorMessage?.let { error ->
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(Space.md))
                     Text(
                         text = error,
                         style = MaterialTheme.typography.bodySmall,
@@ -146,7 +144,7 @@ fun RegisterScreen(
                     )
                     state.errorRequestId?.let { RequestIdRow(requestId = it) }
                     if (!state.isRegistrationOpen && !state.isSubmitting) {
-                        Spacer(Modifier.height(12.dp))
+                        Spacer(Modifier.height(Space.md))
                         TypeTypeSecondaryButton(
                             text = stringResource(R.string.action_retry),
                             onClick = { onAction(RegisterAction.OnRetryClick) },
@@ -154,7 +152,7 @@ fun RegisterScreen(
                     }
                 }
                 if (!state.bootstrapAvailable) {
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(Space.lg))
                     Box(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center,
@@ -197,7 +195,7 @@ private fun RegisterOptions(
                 isLoading = state.isSubmitting,
             )
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(Space.lg))
     }
     if (state.isRegistrationOpen) {
         RegisterForm(state = state, onAction = onAction)
@@ -220,7 +218,7 @@ private fun RegisterForm(
             enabled = !state.isSubmitting,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Space.md))
         TypeTypeTextField(
             value = state.email,
             onValueChange = { onAction(RegisterAction.OnEmailChange(it)) },
@@ -231,7 +229,7 @@ private fun RegisterForm(
                 imeAction = ImeAction.Next,
             ),
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(Space.md))
         TypeTypeTextField(
             value = state.password,
             onValueChange = { onAction(RegisterAction.OnPasswordChange(it)) },
@@ -246,7 +244,7 @@ private fun RegisterForm(
             ),
             visualTransformation = PasswordVisualTransformation(),
         )
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(Space.edge))
         TypeTypePrimaryButton(
             text = stringResource(
                 if (state.bootstrapAvailable) R.string.register_admin_action

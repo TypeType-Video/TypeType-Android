@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.remote
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Pause
@@ -53,7 +53,7 @@ internal fun RemotePanel(tv: RemoteTv, onCommand: (RemoteCommand) -> Unit, onSea
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.xl),
     ) {
         when (tv.screen) {
             RemoteTvScreen.Player -> {
@@ -83,13 +83,13 @@ internal fun RemotePanel(tv: RemoteTv, onCommand: (RemoteCommand) -> Unit, onSea
 @Composable
 private fun PlayerPanel(tv: RemoteTv, onCommand: (RemoteCommand) -> Unit) {
     val video = tv.video
-    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(Space.md)) {
         if (video?.thumbnailUrl != null) {
             AsyncImage(
                 model = video.thumbnailUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(16f / 9f).clip(RoundedCornerShape(16.dp)),
+                modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().aspectRatio(16f / 9f).clip(MaterialTheme.shapes.medium),
             )
         }
         if (video != null) {
@@ -97,7 +97,7 @@ private fun PlayerPanel(tv: RemoteTv, onCommand: (RemoteCommand) -> Unit) {
             Text(video.channel, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (tv.durationMs > 0) PositionBar(tv, onCommand)
-        Row(horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.xl), verticalAlignment = Alignment.CenterVertically) {
             FilledTonalIconButton(onClick = { onCommand(RemoteCommand.Skip(-SKIP_MILLIS)) }, modifier = Modifier.size(56.dp)) {
                 Icon(Icons.Filled.Replay10, contentDescription = stringResource(R.string.remote_back_10))
             }

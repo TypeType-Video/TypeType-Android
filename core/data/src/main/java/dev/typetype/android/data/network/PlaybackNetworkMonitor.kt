@@ -5,10 +5,7 @@ import android.net.ConnectivityManager
 import android.net.LinkProperties
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.net.NetworkRequest
 import android.os.Build
-import android.os.Handler
-import android.os.Looper
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.typetype.android.data.diagnostics.LocalDiagnosticsRepository
 import javax.inject.Inject
@@ -26,7 +23,6 @@ class PlaybackNetworkMonitor @Inject constructor(
 ) : PlaybackNetworkObserver, NetworkAvailabilityObserver {
     private val connectivityManager =
         context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-    private val handler = Handler(Looper.getMainLooper())
     private val lock = Any()
     private var activeNetwork: Network? = connectivityManager.activeNetwork
     private var activeCapabilities = activeNetwork?.let(connectivityManager::getNetworkCapabilities)
@@ -71,48 +67,8 @@ class PlaybackNetworkMonitor @Inject constructor(
         }
     }
 
-    private val legacyNetworkCallback = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) {
-            refreshLegacyNetwork()
-        }
-
-        override fun onCapabilitiesChanged(
-            network: Network,
-            networkCapabilities: NetworkCapabilities,
-        ) {
-            refreshLegacyNetwork()
-        }
-
-        override fun onLinkPropertiesChanged(network: Network, linkProperties: LinkProperties) {
-            refreshLegacyNetwork()
-        }
-
-        override fun onLost(network: Network) {
-            refreshLegacyNetwork()
-        }
-    }
-
     init {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            connectivityManager.registerDefaultNetworkCallback(defaultNetworkCallback)
-        } else {
-            connectivityManager.registerNetworkCallback(
-                NetworkRequest.Builder()
-                    .build(),
-                legacyNetworkCallback,
-            )
-        }
-    }
-
-    private fun refreshLegacyNetwork() {
-        handler.post {
-            val network = connectivityManager.activeNetwork
-            updateNetwork(
-                network = network,
-                capabilities = network?.let(connectivityManager::getNetworkCapabilities),
-                isBlocked = false,
-            )
-        }
+        connectivityManager.registerDefaultNetworkCallback(defaultNetworkCallback)
     }
 
     private fun updateNetwork(

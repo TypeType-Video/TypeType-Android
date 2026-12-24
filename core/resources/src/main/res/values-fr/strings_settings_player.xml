@@ -7,6 +7,11 @@
     <string name="settings_player_hide_upcoming_playlist">Masquer les prochaines vidéos d\'une playlist</string>
     <string name="settings_player_hide_upcoming_playlist_subtitle">Masque par défaut les titres et miniatures à venir dans la file d\'une playlist</string>
     <string name="settings_player_section_playback">Lecture</string>
+    <string name="settings_player_section_quality">Qualité</string>
+    <string name="settings_player_section_up_next">À la suite</string>
+    <string name="settings_player_section_seekbar">Barre de progression</string>
+    <string name="settings_player_caption_sample">Voici à quoi ressemblent les sous-titres</string>
+    <string name="settings_player_caption_preview">Aperçu des sous-titres</string>
     <string name="settings_seekbar_icon_title">Icône de la barre de progression</string>
     <string name="settings_seekbar_icon_subtitle">Elle avance avec la barre de progression, sur tous les appareils où vous êtes connecté</string>
     <string name="settings_seekbar_icon_custom">La mienne</string>

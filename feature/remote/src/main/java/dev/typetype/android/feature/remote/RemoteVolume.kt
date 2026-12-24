@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.remote
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -37,7 +38,7 @@ internal fun VolumeRow(onKey: (RemoteKey) -> Unit, modifier: Modifier = Modifier
         haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         onKey(key)
     }
-    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = modifier, horizontalArrangement = Arrangement.spacedBy(Space.xl), verticalAlignment = Alignment.CenterVertically) {
         VolumeKey(Icons.AutoMirrored.Filled.VolumeDown, R.string.remote_volume_down) { press(RemoteKey.VolumeDown) }
         VolumeKey(Icons.AutoMirrored.Filled.VolumeOff, R.string.remote_mute) { press(RemoteKey.Mute) }
         VolumeKey(Icons.AutoMirrored.Filled.VolumeUp, R.string.remote_volume_up) { press(RemoteKey.VolumeUp) }

@@ -1,9 +1,11 @@
 package dev.typetype.android.feature.settings.linkedaccounts
 
+import dev.typetype.android.core.ui.theme.Space
 import android.content.ClipData
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -50,7 +52,7 @@ internal fun TwitchLinkCardContent(state: TwitchLinkState, onStart: () -> Unit, 
             code != null -> {
                 Text(stringResource(R.string.linked_accounts_twitch_code_hint), style = MaterialTheme.typography.bodyMedium)
                 Text(code.userCode, style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Monospace))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     Button(onClick = { context.openUrl(code.activationUrl) }) {
                         Text(stringResource(R.string.linked_accounts_twitch_open))
                     }
@@ -63,7 +65,7 @@ internal fun TwitchLinkCardContent(state: TwitchLinkState, onStart: () -> Unit, 
             state.linked -> OutlinedButton(onClick = onDisconnect, enabled = !state.busy) {
                 Text(stringResource(R.string.linked_accounts_disconnect))
             }
-            else -> Button(onClick = onStart) { Text(stringResource(R.string.linked_accounts_twitch_start)) }
+            else -> FilledTonalButton(onClick = onStart) { Text(stringResource(R.string.linked_accounts_twitch_start)) }
         }
     }
 }

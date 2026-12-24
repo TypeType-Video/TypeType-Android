@@ -46,7 +46,7 @@ class PlayerViewModel @Inject constructor(
     val commentsRepository: CommentsRepository,
     val subtitleCueLoader: PlayerSubtitleCueLoader,
     val codecSupport: DevicePlaybackCodecSupport,
-    private val networkMonitor: PlaybackNetworkMonitor,
+    internal val networkMonitor: PlaybackNetworkMonitor,
     bandwidthEstimate: PlaybackBandwidthEstimate,
     liveSabrFallback: LiveSabrFallback,
 ) : ViewModel() {

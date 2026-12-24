@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -9,28 +10,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import dev.typetype.android.core.ui.util.Formats
 
 @Composable
 fun VideoDurationBadge(durationSeconds: Long, modifier: Modifier = Modifier) {
     if (durationSeconds <= 0L) return
     Text(
-        text = formatVideoDuration(durationSeconds),
+        text = Formats.duration(durationSeconds),
         style = MaterialTheme.typography.labelSmall,
         color = Color.White,
         modifier = modifier
             .clip(MaterialTheme.shapes.small)
             .background(Color.Black.copy(alpha = 0.82f))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .padding(horizontal = Space.sm, vertical = 2.dp),
     )
-}
-
-internal fun formatVideoDuration(seconds: Long): String {
-    val hours = seconds / 3600
-    val minutes = (seconds % 3600) / 60
-    val remaining = seconds % 60
-    return if (hours > 0) {
-        "%d:%02d:%02d".format(hours, minutes, remaining)
-    } else {
-        "%d:%02d".format(minutes, remaining)
-    }
 }

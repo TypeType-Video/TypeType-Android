@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.menu
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -41,26 +42,26 @@ fun DownloadSelectionSheet(
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp),
+            modifier = Modifier.fillMaxWidth().padding(bottom = Space.xl),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
                 text = stringResource(R.string.download_picker_title),
                 style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                modifier = Modifier.padding(horizontal = Space.edge, vertical = Space.sm),
             )
             Text(
                 text = stringResource(R.string.download_picker_explanation),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp).padding(bottom = 10.dp),
+                modifier = Modifier.padding(horizontal = Space.edge).padding(bottom = Space.md),
             )
             HorizontalDivider()
             Text(
                 text = stringResource(R.string.download_picker_video_section),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = Space.edge, vertical = Space.md),
             )
             DownloadSelection.VideoHeights.reversed().forEach { height ->
                 DownloadSelectionRow(
@@ -71,7 +72,7 @@ fun DownloadSelectionSheet(
                     onClick = { onSelect(DownloadSelection.video(height)) },
                 )
             }
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            HorizontalDivider(modifier = Modifier.padding(vertical = Space.xs))
             DownloadSelectionRow(
                 icon = Icons.Filled.Audiotrack,
                 title = stringResource(R.string.download_picker_audio_only),
@@ -95,7 +96,7 @@ private fun DownloadSelectionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = Space.edge, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -103,7 +104,7 @@ private fun DownloadSelectionRow(
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
         )
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(Space.lg))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title,

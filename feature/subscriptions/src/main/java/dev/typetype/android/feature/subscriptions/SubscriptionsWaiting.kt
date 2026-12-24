@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.subscriptions
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -37,7 +38,7 @@ internal fun SubscriptionsWaiting(wait: FeedWait, channels: List<SubscriptionSum
         }
     }
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 32.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = Space.xl, vertical = Space.xxl),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         WaitingTv(shown, wait.held, MaterialTheme.colorScheme.background, Modifier.size(220.dp))
@@ -50,7 +51,7 @@ internal fun SubscriptionsWaiting(wait: FeedWait, channels: List<SubscriptionSum
             style = MaterialTheme.typography.titleLarge,
             color = MaterialTheme.colorScheme.onBackground,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.padding(top = Space.sm).semantics { liveRegion = LiveRegionMode.Polite },
         )
         Text(
             text = when {
@@ -62,7 +63,7 @@ internal fun SubscriptionsWaiting(wait: FeedWait, channels: List<SubscriptionSum
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 6.dp),
+            modifier = Modifier.padding(top = Space.sm),
         )
     }
 }

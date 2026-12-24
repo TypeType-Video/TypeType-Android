@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.imports
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,15 +47,15 @@ internal fun PortabilityFormatPicker(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 8.dp)
+                .padding(top = Space.sm)
                 .clickable(enabled = selected != null, role = Role.Button) { expanded = true },
             shape = MaterialTheme.shapes.extraSmall,
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(horizontal = Space.md, vertical = Space.md),
+                horizontalArrangement = Arrangement.spacedBy(Space.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PortabilityFormatIcon(format = selected?.format.orEmpty())
@@ -79,7 +80,7 @@ internal fun PortabilityFormatPicker(
                     text = {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            horizontalArrangement = Arrangement.spacedBy(Space.md),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             PortabilityFormatIcon(format.format)

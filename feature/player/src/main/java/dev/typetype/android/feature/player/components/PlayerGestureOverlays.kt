@@ -1,16 +1,16 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
@@ -36,9 +36,9 @@ internal fun PlaybackHintOverlay(state: PlayerGestureState) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(28.dp))
+                    .clip(MaterialTheme.shapes.extraLarge)
                     .background(Color.Black.copy(alpha = 0.68f))
-                    .padding(18.dp),
+                    .padding(Space.lg),
             ) {
                 Icon(
                     imageVector = if (playing) Icons.Filled.PlayArrow else Icons.Filled.Pause,
@@ -57,10 +57,10 @@ internal fun SpeedBoostBadge(visible: Boolean, factor: Float) {
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 24.dp)
-                .clip(RoundedCornerShape(12.dp))
+                .padding(top = Space.xl)
+                .clip(MaterialTheme.shapes.medium)
                 .background(Color.Black.copy(alpha = 0.65f))
-                .padding(horizontal = 14.dp, vertical = 6.dp),
+                .padding(horizontal = Space.md, vertical = Space.sm),
         ) {
             Text(
                 text = "${factor}x",

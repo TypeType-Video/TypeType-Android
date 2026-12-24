@@ -1,5 +1,7 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Motion
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,6 +43,7 @@ internal fun SponsorBlockPlaybackFeedback(
     policy: SponsorBlockPlaybackPolicy,
     visible: Boolean,
     modifier: Modifier = Modifier,
+    alignment: Alignment.Horizontal = Alignment.End,
 ) {
     var skippedSegment by remember { mutableStateOf<SponsorBlockSegment?>(null) }
     var automaticAction by remember { mutableStateOf(SponsorBlockAutomaticAction.Skipped) }
@@ -63,8 +65,8 @@ internal fun SponsorBlockPlaybackFeedback(
     }
     Column(
         modifier = modifier,
-        horizontalAlignment = Alignment.End,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = alignment,
+        verticalArrangement = Arrangement.spacedBy(Space.sm),
     ) {
         SponsorBlockCurrentSegment(player = player, policy = policy, visible = visible)
         SponsorBlockSkipNotice(
@@ -84,19 +86,19 @@ internal fun SponsorBlockSkipNotice(
 ) {
     AnimatedVisibility(
         visible = visible && segment != null,
-        enter = fadeIn(),
-        exit = fadeOut(),
+        enter = fadeIn(Motion.fade()),
+        exit = fadeOut(Motion.fade()),
         modifier = modifier,
     ) {
         val category = segment?.category ?: return@AnimatedVisibility
         Surface(
             color = Color.Black.copy(alpha = 0.82f),
             contentColor = Color.White,
-            shape = RoundedCornerShape(12.dp),
+            shape = MaterialTheme.shapes.medium,
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(horizontal = Space.md, vertical = 9.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(

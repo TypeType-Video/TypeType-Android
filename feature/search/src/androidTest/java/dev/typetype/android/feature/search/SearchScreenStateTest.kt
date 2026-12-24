@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import dev.typetype.android.core.ui.components.LocalAnimatedStatePlayback
 import dev.typetype.android.core.ui.theme.TypeTypeTheme
 import dev.typetype.android.domain.search.SearchFilterOption
@@ -29,7 +30,7 @@ class SearchScreenStateTest {
     fun searchFieldExposesItsPurposeWhenEmpty() {
         show(SearchState())
 
-        composeRule.onNodeWithContentDescription("Search videos…").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Search YouTube…").assertIsDisplayed()
     }
 
     @Test
@@ -56,36 +57,37 @@ class SearchScreenStateTest {
     }
 
     @Test
-    fun duplicateRecentSearchesHaveUniqueLazyListKeys() {
-        show(SearchState(searchHistory = listOf("Compose", "Compose")))
+    fun aRepeatedRecentSearchIsListedOnce() {
+        show(SearchState(searchHistory = listOf("Compose", "compose ", "Compose")))
 
-        composeRule.onAllNodesWithText("Compose").assertCountEquals(2)
+        composeRule.onAllNodesWithText("Compose").assertCountEquals(1)
     }
 
     @Test
-    fun filtersStayHiddenUntilSearchFinishesSubmitting() {
+    fun filtersHaveOneDoorAndNothingIsDrawnWhileNoneNarrows() {
+        show(searchState().copy(hasSearched = true, isLoading = true))
+
+        composeRule.onNodeWithContentDescription("Filters").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Remove Video filter").assertDoesNotExist()
+    }
+
+    @Test
+    fun aChosenKindOfResultIsCountedAndRemovable() {
+        show(searchState().copy(hasSearched = true, isLoading = true, selectedContentFilter = "video"))
+
+        composeRule.onNodeWithContentDescription("Filters (1)").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Remove Video filter").assertIsDisplayed()
+    }
+
+    @Test
+    fun theFilterSheetHoldsTheServiceAndTheKindOfResult() {
         show(searchState())
 
-        composeRule.onNodeWithContentDescription("Content type").assertDoesNotExist()
-    }
+        composeRule.onNodeWithContentDescription("Filters").performClick()
 
-    @Test
-    fun filtersAppearOnlyWithResultsState() {
-        composeRule.setContent {
-            TypeTypeTheme {
-                SearchFilterBar(
-                    contentFilters = searchState().contentFilters,
-                    filterGroups = emptyList(),
-                    selectedContent = null,
-                    selectedFilters = emptyList(),
-                    onContentSelect = {},
-                    onFilterToggle = { _, _ -> },
-                    onResetFilters = {},
-                )
-            }
-        }
-
-        composeRule.onNodeWithContentDescription("Content type").assertIsDisplayed()
+        composeRule.onNodeWithText("Where to search").assertIsDisplayed()
+        composeRule.onNodeWithText("NicoNico").assertIsDisplayed()
+        composeRule.onNodeWithText("Content type").assertIsDisplayed()
     }
 
     @Test
