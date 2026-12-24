@@ -59,7 +59,7 @@ class HomeScreenStateTest {
     fun aPageBeingBuiltShowsPlaceholdersInsteadOfAnEmptyHome() {
         show(HomeState(recommender = HomeRecommenderState(preparing = true)))
 
-        composeRule.onNodeWithText("Recommended").assertIsDisplayed()
+        composeRule.onNodeWithText("Your home page is being prepared. It will show up by itself.").assertIsDisplayed()
         composeRule.onNodeWithText("Nothing here yet").assertDoesNotExist()
     }
 
