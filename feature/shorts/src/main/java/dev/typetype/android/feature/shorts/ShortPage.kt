@@ -7,7 +7,10 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.mandatorySystemGestures
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -55,6 +58,7 @@ internal fun shortsOverlayTranslationY(pageOffset: Float): Float =
 internal fun ShortPage(
     video: Video,
     isActive: Boolean,
+    showActions: () -> Boolean,
     embeddedPlaybackEnabled: Boolean,
     enhanceBranding: Boolean,
     overlayMotion: Modifier,
@@ -81,6 +85,9 @@ internal fun ShortPage(
         durationSeconds = video.durationSeconds,
         loadEnhancements = enhanceBranding,
     )
+    // The bottom strip belongs to the system when it is driven by gestures: a finger sliding along it there is taken
+    // for "switch app" and never reaches the bar. Everything sits just above that strip.
+    val systemStrip = WindowInsets.mandatorySystemGestures.asPaddingValues().calculateBottomPadding()
     var scrubbing by remember(video.id) { mutableStateOf(false) }
     // As on the web, the words step aside in 120 ms while the bar is dragged: the picture is what is being searched.
     val infoAlpha by animateFloatAsState(if (scrubbing) 0f else 1f, tween(120, easing = LinearEasing), label = "info")
@@ -139,10 +146,11 @@ internal fun ShortPage(
             onOpenChannel = { onOpenChannel(video.uploaderUrl) },
             onCopyTitle = onCopyTitle,
             onToggleSubscription = onToggleSubscription,
+            bottomInset = systemStrip,
             modifier = Modifier.align(Alignment.BottomStart).then(overlayMotion).graphicsLayer { alpha *= infoAlpha },
         )
         // Above the words and their veil, so the veil does not dim the actions.
-        if (isActive) {
+        WhenShown(showActions) {
             ShortsActionRail(
                 video = video,
                 state = menuItemState,
@@ -151,7 +159,7 @@ internal fun ShortPage(
                 onAction = onMenuAction,
                 onShowComments = onShowComments,
                 modifier = Modifier.align(Alignment.BottomEnd)
-                    .padding(end = Space.sm, bottom = RAIL_ABOVE_THE_BAR)
+                    .padding(end = Space.sm, bottom = RAIL_ABOVE_THE_BAR + systemStrip)
                     .then(overlayMotion),
             )
         }
@@ -160,10 +168,16 @@ internal fun ShortPage(
                 player = mediaController,
                 fallbackDurationMs = video.durationSeconds * 1_000L,
                 onScrubbingChanged = { scrubbing = it },
-                modifier = Modifier.align(Alignment.BottomCenter),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = systemStrip),
             )
         }
     }
+}
+
+/** Its own scope, so that showing the actions mid-swipe composes them and nothing else of the page. */
+@Composable
+private fun WhenShown(shown: () -> Boolean, content: @Composable () -> Unit) {
+    if (shown()) content()
 }
 
 private const val SHORTS_CHANNEL_SWIPE_THRESHOLD_PX = 96f

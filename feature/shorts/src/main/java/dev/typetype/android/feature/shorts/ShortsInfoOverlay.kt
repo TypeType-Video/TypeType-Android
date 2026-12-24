@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.typetype.android.R
@@ -59,6 +60,7 @@ internal fun ShortsInfoOverlay(
     onCopyTitle: (String) -> Unit,
     onToggleSubscription: () -> Unit,
     modifier: Modifier = Modifier,
+    bottomInset: Dp = 0.dp,
 ) {
     val hapticFeedback = LocalHapticFeedback.current
     val serverBaseUrl = LocalServerBaseUrl.current
@@ -78,7 +80,7 @@ internal fun ShortsInfoOverlay(
                     1f to Color.Black.copy(alpha = 0.72f),
                 ),
             )
-            .padding(start = Space.edge, top = 96.dp, end = 76.dp, bottom = 36.dp),
+            .padding(start = Space.edge, top = 96.dp, end = 76.dp, bottom = 36.dp + bottomInset),
         verticalArrangement = Arrangement.spacedBy(Space.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

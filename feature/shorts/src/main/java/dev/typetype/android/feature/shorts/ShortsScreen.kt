@@ -121,10 +121,16 @@ fun ShortsScreen(
                     val isSettledPage by remember(pagerState, page) {
                         derivedStateOf { page == pagerState.settledPage }
                     }
+                    // The actions come with the page that takes the screen, without waiting for it to come to rest.
+                    // Read where they are drawn, not here: this block must not run again in the middle of a swipe.
+                    val isCurrentPage = remember(pagerState, page) {
+                        derivedStateOf { page == pagerState.currentPage }
+                    }
                     ShortPage(
                         video = state.videos[page],
                         isActive = embeddedPlaybackEnabled &&
                             isSettledPage,
+                        showActions = { embeddedPlaybackEnabled && isCurrentPage.value },
                         embeddedPlaybackEnabled = embeddedPlaybackEnabled,
                         enhanceBranding = !embeddedPlaybackEnabled ||
                             isSettledPage && playbackReady,
