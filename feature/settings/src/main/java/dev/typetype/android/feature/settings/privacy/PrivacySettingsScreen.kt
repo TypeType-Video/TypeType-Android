@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.privacy
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -72,8 +73,8 @@ internal fun PrivacySettingsScreen(
                 onNavigateBack = onNavigateBack,
             )
             LazyColumn(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
+                verticalArrangement = Arrangement.spacedBy(Space.sm),
             ) {
                 state.errorMessage?.let { message ->
                     item {
@@ -197,7 +198,7 @@ private fun PrivacyRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.lg, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

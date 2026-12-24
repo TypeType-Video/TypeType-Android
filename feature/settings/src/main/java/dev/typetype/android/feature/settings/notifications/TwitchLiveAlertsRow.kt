@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.notifications
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,9 +33,9 @@ internal fun TwitchLiveAlertsRow(state: TwitchLiveAlertsState, onToggle: () -> U
         modifier = Modifier
             .fillMaxWidth()
             .toggleable(value = state.enabled, enabled = !state.inFlight, role = Role.Switch, onValueChange = { onToggle() })
-            .padding(20.dp, 12.dp),
+            .padding(Space.edge, Space.md),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(text = stringResource(R.string.settings_twitch_lives_title), style = MaterialTheme.typography.bodyLarge)

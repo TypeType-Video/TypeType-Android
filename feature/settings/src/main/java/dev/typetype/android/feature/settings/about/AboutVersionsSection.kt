@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.about
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,7 +33,7 @@ internal fun AboutVersionsSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = Space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             SectionHeader(
@@ -61,8 +62,8 @@ internal fun AboutVersionsSection(
 @Composable
 private fun VersionRow(labelRes: Int, version: ComponentVersion?, isLoading: Boolean) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.lg, vertical = Space.md),
+        horizontalArrangement = Arrangement.spacedBy(Space.lg),
         verticalAlignment = Alignment.Top,
     ) {
         Text(

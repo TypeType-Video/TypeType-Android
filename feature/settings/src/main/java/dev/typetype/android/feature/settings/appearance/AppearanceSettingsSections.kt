@@ -208,7 +208,7 @@ private fun AppearanceToggleRow(
     Row(
         modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) }.padding(horizontal = Space.edge, vertical = Space.sm),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(title), style = MaterialTheme.typography.bodyLarge)
@@ -227,8 +227,8 @@ fun AccentChooser(
     onAction: (AppearanceAction) -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Space.edge, vertical = Space.sm),
+        horizontalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
         accents.forEach { swatch ->
             val label = stringResource(swatch.label)

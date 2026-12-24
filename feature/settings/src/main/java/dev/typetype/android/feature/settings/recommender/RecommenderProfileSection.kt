@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.recommender
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -82,7 +83,7 @@ internal fun LazyListScope.profileSection(
                 icon = Icons.Outlined.People,
                 help = stringResource(R.string.algo_help_channels),
             ) {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 12.dp)) {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.md), modifier = Modifier.padding(vertical = Space.md)) {
                     items(profile.channels, key = { it.id }) { channel ->
                         ChannelChip(channel, ignored = channel.id in state.preferences.ignoredSignals) { onOpenChannel(channel) }
                     }
@@ -139,7 +140,7 @@ private fun AddInterest(state: RecommenderSettingsState, onAction: (RecommenderS
         onAction(RecommenderSettingsAction.AddInterest(draft))
         draft = ""
     }
-    Column(modifier = Modifier.padding(vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = Modifier.padding(vertical = Space.md), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         OutlinedTextField(
             value = draft,
             onValueChange = { draft = it.take(MAX_INTEREST_LENGTH) },

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.updates
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
@@ -54,12 +55,12 @@ internal fun AppUpdateStatusCard(
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
-            modifier = Modifier.animateContentSize().padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.animateContentSize().padding(Space.edge),
+            verticalArrangement = Arrangement.spacedBy(Space.lg),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.lg)) {
                 AppMark()
-                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
                     Text(
                         stringResource(R.string.updates_installed_version, versionName),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -80,7 +81,7 @@ private fun StatusLine(state: AppUpdateUiState) {
         label = "update-status",
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     ) { text ->
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
             Box(
                 Modifier
                     .size(8.dp)

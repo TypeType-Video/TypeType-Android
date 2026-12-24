@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.recommender
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
@@ -78,7 +79,7 @@ internal fun InterestCard(
         border = BorderStroke(2.dp, border),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(start = 14.dp, top = 6.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.padding(start = 14.dp, top = 6.dp, bottom = Space.md), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f).alpha(fade), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(group.label, style = MaterialTheme.typography.bodyLarge)
@@ -159,7 +160,7 @@ internal fun ChannelChip(channel: ProfileChannel, ignored: Boolean, onClick: () 
             .width(76.dp)
             .alpha(fade)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 4.dp),
+            .padding(vertical = Space.xs),
     ) {
         ChannelAvatar(avatarUrl = channel.avatarUrl.orEmpty(), name = channel.name, size = 56.dp)
         Text(
@@ -179,8 +180,8 @@ internal fun ChannelSheet(channel: ProfileChannel, ignored: Boolean, onToggle: (
     AppBottomSheet(onDismissRequest = onDismiss) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 24.dp, end = 24.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.md),
+            modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(start = Space.xl, end = Space.xl, bottom = Space.xl),
         ) {
             ChannelAvatar(avatarUrl = channel.avatarUrl.orEmpty(), name = channel.name, size = 72.dp)
             Text(channel.name, style = MaterialTheme.typography.titleMedium)

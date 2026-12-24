@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.recommender
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -63,7 +64,7 @@ internal fun Donut(
     LaunchedEffect(Unit) { drawn.animateTo(1f, tween(DRAW_MS, easing = FastOutSlowInEasing)) }
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val focusedIndex = parts.indexOfFirst { it.id == active }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.md), modifier = Modifier.padding(vertical = Space.md)) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
             Canvas(modifier = Modifier.size(RING_SIZE)) {
                 val stroke = RING_WIDTH.toPx()
@@ -139,7 +140,7 @@ private fun LegendRow(
             .heightIn(min = 44.dp)
             .alpha(alpha)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = Space.xs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {

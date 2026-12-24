@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.blocked
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,8 +93,8 @@ fun BlockedSettingsRoute(
             )
             LazyColumn(
                 state = listState,
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
+                verticalArrangement = Arrangement.spacedBy(Space.sm),
             ) {
                 item { SectionHeader(stringResource(R.string.settings_blocked_section_keywords)) }
                 item {
@@ -116,7 +117,7 @@ fun BlockedSettingsRoute(
                         BlockedKeywordRow(item, onUnblock = { viewModel.unblockKeyword(item.keyword) })
                     }
                 }
-                item { Spacer(Modifier.size(8.dp)) }
+                item { Spacer(Modifier.size(Space.sm)) }
                 item { SectionHeader(stringResource(R.string.settings_blocked_section_channels)) }
                 if (state.channels.isEmpty()) {
                     item { EmptyRow(stringResource(R.string.settings_blocked_empty_channels)) }
@@ -139,7 +140,7 @@ fun BlockedSettingsRoute(
                         }
                     }
                 }
-                item { Spacer(Modifier.size(8.dp)) }
+                item { Spacer(Modifier.size(Space.sm)) }
                 item { SectionHeader(stringResource(R.string.settings_blocked_section_videos)) }
                 if (state.videos.isEmpty()) {
                     item { EmptyRow(stringResource(R.string.settings_blocked_empty_videos)) }
@@ -175,7 +176,7 @@ private fun KeywordInput(
     onValueChange: (String) -> Unit,
     onAdd: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
@@ -202,7 +203,7 @@ private fun BlockedKeywordRow(item: BlockedKeyword, onUnblock: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = Space.lg, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -231,7 +232,7 @@ private fun EmptyRow(text: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Space.lg, vertical = 14.dp),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(
@@ -253,7 +254,7 @@ private fun BlockedRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = Space.md, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -272,7 +273,7 @@ private fun BlockedRow(
                     )
                 }
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.md))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = item.name.ifBlank { blockedItemDisplayPath(item.url) },

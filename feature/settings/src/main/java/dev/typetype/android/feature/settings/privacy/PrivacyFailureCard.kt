@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.privacy
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -42,7 +43,7 @@ internal fun PrivacyFailureCard(
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.lg, vertical = Space.md),
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -70,7 +71,7 @@ internal fun PrivacyFailureCard(
         requestId?.let { RequestIdRow(requestId = it) }
         Row(
             modifier = Modifier.align(Alignment.End),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.xs),
         ) {
             TextButton(onClick = onDismiss) {
                 Text(

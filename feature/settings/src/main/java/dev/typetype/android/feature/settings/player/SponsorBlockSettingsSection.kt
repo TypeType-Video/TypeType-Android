@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.player
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -45,7 +46,7 @@ internal fun LazyListScope.sponsorBlockSettingsItems(
     state: PlayerSettingsState,
     onAction: (PlayerSettingsAction) -> Unit,
 ) {
-    item { Spacer(Modifier.size(4.dp)) }
+    item { Spacer(Modifier.size(Space.xs)) }
     item { SettingsSectionHeader(stringResource(R.string.settings_player_section_sponsorblock)) }
     item {
         DropdownRow(
@@ -155,8 +156,8 @@ private fun SponsorBlockMinimumDurationRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
+            .padding(horizontal = 14.dp, vertical = Space.sm),
+        verticalArrangement = Arrangement.spacedBy(Space.xs),
     ) {
         Text(
             text = stringResource(R.string.settings_player_sponsorblock_minimum_duration),

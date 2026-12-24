@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.profile
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,7 +28,7 @@ fun ProfileCustomAvatarSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
+            .padding(vertical = Space.xs),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.recommender
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -73,7 +74,7 @@ internal fun LazyListScope.dataDetail(
                     help = stringResource(R.string.algo_help_retention),
                     divider = false,
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 12.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm), modifier = Modifier.padding(bottom = Space.md)) {
                     RETENTION.forEach { days ->
                         FilterChip(
                             selected = category.retentionDays == days,
@@ -112,7 +113,7 @@ private fun DataItemRow(item: DataItem, excludable: Boolean, onToggle: () -> Uni
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         if (!item.thumbnailUrl.isNullOrBlank()) {
             SkeletonImage(

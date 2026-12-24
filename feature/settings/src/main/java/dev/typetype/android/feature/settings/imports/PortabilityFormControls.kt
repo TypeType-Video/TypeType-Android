@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.imports
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -34,7 +35,7 @@ internal fun EmptyImportForm(
     onFormatSelected: (dev.typetype.android.domain.imports.PortabilityFormat) -> Unit,
     onChooseFile: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.edge)) {
         PortabilityFormatPicker(
             labelRes = R.string.portability_import_from,
             formats = state.formats,
@@ -64,7 +65,7 @@ private fun DropZone(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(
-            modifier = Modifier.padding(20.dp),
+            modifier = Modifier.padding(Space.edge),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -128,7 +129,7 @@ private fun ImportGuide(format: String) {
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(modifier = Modifier.padding(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.md)) {
             Row(horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(stringResource(R.string.portability_get_backup, name), style = MaterialTheme.typography.bodyMedium)
@@ -136,7 +137,7 @@ private fun ImportGuide(format: String) {
                         description,
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 4.dp),
+                        modifier = Modifier.padding(top = Space.xs),
                     )
                 }
                 if (format == "youtube-takeout") {
@@ -169,8 +170,8 @@ internal fun ReadyImportPreview(
     val preview = requireNotNull(state.job?.preview)
     val detectionFormat = preview.detection?.format
         ?.let { wireName -> state.formats.firstOrNull { it.format == wireName } }
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.lg)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.md), verticalAlignment = Alignment.CenterVertically) {
             PortabilityFormatIcon(preview.detection?.format.orEmpty())
             Column(modifier = Modifier.weight(1f)) {
                 Text(portabilityFormatName(preview.detection?.format.orEmpty()))
@@ -181,7 +182,7 @@ internal fun ReadyImportPreview(
                 )
             }
             Surface(onClick = onResetJob, shape = MaterialTheme.shapes.extraSmall) {
-                Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = Space.sm), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.height(14.dp))
                     Text(stringResource(R.string.portability_different_file), style = MaterialTheme.typography.labelSmall)
                 }
@@ -196,7 +197,7 @@ internal fun ReadyImportPreview(
         )
         if (preview.issues.isNotEmpty()) {
             Surface(shape = MaterialTheme.shapes.extraSmall, color = MaterialTheme.colorScheme.surfaceVariant) {
-                Column(modifier = Modifier.padding(12.dp)) {
+                Column(modifier = Modifier.padding(Space.md)) {
                     Text(stringResource(R.string.portability_compatibility_notes), style = MaterialTheme.typography.labelMedium)
                     preview.issues.forEach { issue ->
                         Text("${issue.message} (${issue.count})", style = MaterialTheme.typography.bodySmall)
@@ -223,7 +224,7 @@ internal fun ReadyImportPreview(
                                     R.string.portability_replace
                                 },
                             ),
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.padding(horizontal = Space.md, vertical = Space.sm),
                             style = MaterialTheme.typography.labelMedium,
                         )
                     }
@@ -257,7 +258,7 @@ internal fun PanelButton(
     ) {
         Text(
             text = text,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.padding(horizontal = Space.lg, vertical = Space.sm),
             style = MaterialTheme.typography.labelLarge,
             maxLines = 1,
         )

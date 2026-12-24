@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.accounts
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -51,8 +52,8 @@ fun InstanceAccountsCard(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(vertical = Space.xs),
+        verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         Text(
             text = server.displayName,
@@ -96,7 +97,7 @@ fun InstanceAccountsCard(
         }
         OutlinedButton(onClick = { onSignIn(null) }, modifier = Modifier.fillMaxWidth()) {
             Icon(Icons.Filled.PersonAdd, contentDescription = null, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Space.sm))
             Text(stringResource(R.string.accounts_sign_in_another))
         }
     }
@@ -121,7 +122,7 @@ private fun AccountRow(
             .fillMaxWidth()
             .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
             .clickable(enabled = !selected && !busy, onClick = onSelect)
-            .padding(start = 12.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+            .padding(start = Space.md, top = 10.dp, bottom = 10.dp, end = Space.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ProfileAvatar(
@@ -130,7 +131,7 @@ private fun AccountRow(
             contentDescription = displayName,
             modifier = Modifier.size(40.dp),
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Space.md))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = displayName,
@@ -166,7 +167,7 @@ private fun AccountRow(
 
 @Composable
 fun AccountSettingsError(message: String, requestId: String?) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = Space.xs)) {
         Text(
             text = message,
             color = MaterialTheme.colorScheme.error,

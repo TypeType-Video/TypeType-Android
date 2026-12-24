@@ -188,7 +188,7 @@ private fun GuestProfileNotice() {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 12.dp),
+            .padding(vertical = Space.md),
     )
 }
 
@@ -200,7 +200,7 @@ private fun ProfileLoadFailure(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp),
+            .padding(vertical = Space.sm),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(

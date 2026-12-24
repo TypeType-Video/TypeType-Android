@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.profile
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -35,8 +36,8 @@ fun ProfileAccountIdentitySection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(vertical = Space.xs),
+        verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         Text(
             text = stringResource(R.string.settings_profile_account_title),

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.updates
 
+import dev.typetype.android.core.ui.theme.Space
 import android.text.format.Formatter
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -70,7 +71,7 @@ internal fun ColumnScope.AppUpdateAvailableContent(
 
 @Composable
 private fun Header(failed: Boolean, beta: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.lg)) {
         AppMark()
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
@@ -87,7 +88,7 @@ private fun Header(failed: Boolean, beta: Boolean) {
                     Text(
                         stringResource(R.string.updates_beta_badge),
                         style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                        modifier = Modifier.padding(horizontal = Space.md, vertical = Space.xs),
                     )
                 }
             }
@@ -120,7 +121,7 @@ private fun VersionCard(versionName: String, release: AppUpdateRelease) {
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(20.dp)) {
+        Column(Modifier.padding(Space.edge)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.semantics(mergeDescendants = true) {}) {
                     Text(
@@ -152,7 +153,7 @@ private fun VersionCard(versionName: String, release: AppUpdateRelease) {
                     )
                 }
             }
-            HorizontalDivider(Modifier.padding(top = 16.dp, bottom = 12.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            HorizontalDivider(Modifier.padding(top = Space.lg, bottom = Space.md), color = MaterialTheme.colorScheme.outlineVariant)
             Text(
                 stringResource(
                     R.string.updates_size,
@@ -176,9 +177,9 @@ private fun IncludeBetaRow(included: Boolean, onIncludeBeta: (Boolean) -> Unit) 
             Modifier
                 .toggleable(value = included, role = Role.Switch, onValueChange = onIncludeBeta)
                 .heightIn(min = 56.dp)
-                .padding(start = 16.dp, end = 12.dp),
+                .padding(start = Space.lg, end = Space.md),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.sm),
         ) {
             Text(
                 stringResource(R.string.updates_include_beta),

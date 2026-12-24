@@ -174,7 +174,7 @@ private fun SettingsTopBar(onNavigateBack: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 8.dp, vertical = 8.dp),
+            .padding(horizontal = Space.sm, vertical = Space.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onNavigateBack) {
@@ -191,7 +191,7 @@ private fun SettingsTopBar(onNavigateBack: () -> Unit) {
                 letterSpacing = (-0.3).sp,
             ),
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(start = 4.dp),
+            modifier = Modifier.padding(start = Space.xs),
         )
     }
 }

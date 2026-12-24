@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.about
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -51,11 +52,11 @@ fun AboutScreen(
                 onNavigateBack = onNavigateBack,
             )
             LazyColumn(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
+                verticalArrangement = Arrangement.spacedBy(Space.sm),
             ) {
                 item { AppHeader(viewModel.versionName) }
-                item { Spacer(Modifier.size(8.dp)) }
+                item { Spacer(Modifier.size(Space.sm)) }
                 item { SectionHeader(stringResource(R.string.about_section_app)) }
                 item {
                     InfoCard {
@@ -70,7 +71,7 @@ fun AboutScreen(
                         )
                     }
                 }
-                item { Spacer(Modifier.size(8.dp)) }
+                item { Spacer(Modifier.size(Space.sm)) }
                 item {
                     InfoCard {
                         LicenseEntry(
@@ -87,7 +88,7 @@ fun AboutScreen(
                     )
                 }
                 if (state.serverBaseUrl.isNotBlank()) {
-                    item { Spacer(Modifier.size(8.dp)) }
+                    item { Spacer(Modifier.size(Space.sm)) }
                     item { SectionHeader(stringResource(R.string.about_section_server)) }
                     item {
                         InfoCard {
@@ -122,7 +123,7 @@ fun AboutScreen(
 @Composable
 private fun AppHeader(versionName: String) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = Space.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -172,7 +173,7 @@ private fun LicenseEntry(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.lg, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -188,7 +189,7 @@ private fun InfoRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.lg, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

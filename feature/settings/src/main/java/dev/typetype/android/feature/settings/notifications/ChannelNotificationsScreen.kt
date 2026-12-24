@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.notifications
 
+import dev.typetype.android.core.ui.theme.Space
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -108,7 +109,7 @@ private fun ChannelList(
 ) {
     LazyColumn(modifier = Modifier.fillMaxSize()) {
         item(key = "summary") {
-            Column(modifier = Modifier.padding(20.dp, 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(modifier = Modifier.padding(Space.edge, Space.md), verticalArrangement = Arrangement.spacedBy(Space.md)) {
                 Text(
                     text = pluralStringResource(
                         R.plurals.push_channels_summary,
@@ -119,7 +120,7 @@ private fun ChannelList(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.md)) {
                     OutlinedButton(
                         onClick = { onAction(ChannelNotificationsAction.SetAll(true)) },
                         enabled = !state.bulkInFlight && state.enabledCount < state.channels.size,
@@ -156,7 +157,7 @@ private fun ChannelList(
                 Text(
                     text = stringResource(R.string.push_channels_empty),
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(20.dp, 16.dp),
+                    modifier = Modifier.padding(Space.edge, Space.lg),
                 )
             }
         }
@@ -176,9 +177,9 @@ private fun ChannelBellRow(channel: ChannelBell, enabled: Boolean, onToggle: () 
         modifier = Modifier
             .fillMaxWidth()
             .toggleable(value = channel.enabled, enabled = enabled, role = Role.Switch, onValueChange = { onToggle() })
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = Space.edge, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
         ChannelAvatar(avatarUrl = channel.avatarUrl, name = channel.name, size = 40.dp)
         Text(
@@ -207,7 +208,7 @@ private fun NotificationsBlocked(onAllow: () -> Unit) {
 
 @Composable
 private fun LoadFailed(onRetry: () -> Unit) {
-    Column(modifier = Modifier.padding(20.dp, 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier = Modifier.padding(Space.edge, Space.lg), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         Text(text = stringResource(R.string.push_channels_load_failed), style = MaterialTheme.typography.bodyMedium)
         TextButton(onClick = onRetry) { Text(stringResource(R.string.action_retry)) }
     }

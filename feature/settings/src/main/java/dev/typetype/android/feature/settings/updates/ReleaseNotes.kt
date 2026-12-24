@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.updates
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,19 +28,19 @@ internal fun ReleaseNotes(release: AppUpdateRelease) {
     val blocks = remember(release.releaseNotes, release.versionName) {
         parseReleaseNotes(release.releaseNotes).dropRepeatedTitle(release.versionName)
     }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         Text(
             stringResource(R.string.updates_whats_new),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 4.dp),
+            modifier = Modifier.padding(horizontal = Space.xs),
         )
         Surface(
             shape = MaterialTheme.shapes.large,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
                 blocks.forEachIndexed { index, block -> NotesBlock(block, first = index == 0) }
             }
         }
@@ -53,12 +54,12 @@ private fun NotesBlock(block: ReleaseNotesBlock, first: Boolean) {
             block.text,
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(top = if (first) 0.dp else 8.dp),
+            modifier = Modifier.padding(top = if (first) 0.dp else Space.sm),
         )
         is ReleaseNotesBlock.Bullet -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(
                 Modifier
-                    .padding(top = 8.dp)
+                    .padding(top = Space.sm)
                     .size(5.dp)
                     .clip(CircleShape)
                     .background(MaterialTheme.colorScheme.onSurfaceVariant),

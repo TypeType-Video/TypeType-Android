@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.imports
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -65,8 +66,8 @@ internal fun PortabilityJobCard(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(modifier = Modifier.padding(Space.lg)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.md)) {
                 when {
                     active -> CircularProgressIndicator(
                         modifier = Modifier.size(18.dp),
@@ -111,7 +112,7 @@ internal fun PortabilityJobCard(
             if (active) {
                 Box(
                     modifier = Modifier
-                        .padding(top = 12.dp)
+                        .padding(top = Space.md)
                         .fillMaxWidth()
                         .height(6.dp)
                         .background(progressColor()),
@@ -127,7 +128,7 @@ internal fun PortabilityJobCard(
 
             job.result.forEach { (category, count) ->
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = Space.sm),
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Text(categoryLabel(category), style = MaterialTheme.typography.labelMedium)
@@ -135,10 +136,10 @@ internal fun PortabilityJobCard(
                 }
             }
 
-            HorizontalDivider(modifier = Modifier.padding(top = 12.dp))
+            HorizontalDivider(modifier = Modifier.padding(top = Space.md))
             Row(
-                modifier = Modifier.padding(top = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = Space.sm),
+                horizontalArrangement = Arrangement.spacedBy(Space.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(modifier = Modifier.weight(1f)) {

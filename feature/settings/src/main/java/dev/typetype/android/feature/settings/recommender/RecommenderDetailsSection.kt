@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.recommender
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
@@ -135,7 +136,7 @@ internal fun RecommenderFold(
                 .semantics { stateDescription = expandedText }
                 .padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.md),
         ) {
             Icon(
                 icon,
@@ -155,7 +156,7 @@ internal fun RecommenderFold(
             Icon(Icons.Outlined.ExpandMore, contentDescription = null, modifier = Modifier.rotate(turn))
         }
         AnimatedVisibility(visible = open) {
-            Column(modifier = Modifier.padding(start = 32.dp, bottom = 8.dp), content = content)
+            Column(modifier = Modifier.padding(start = Space.xxl, bottom = Space.sm), content = content)
         }
         if (divider) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
     }

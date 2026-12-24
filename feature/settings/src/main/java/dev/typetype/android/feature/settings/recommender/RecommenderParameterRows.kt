@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.recommender
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -71,7 +72,7 @@ private fun NumberParameter(parameter: AlgorithmParameter.Number, current: Doubl
     val shown = formatParameter(parameter, position.toDouble())
     Row(verticalAlignment = Alignment.Top) {
         ParameterTitle(parameter, showDefault, Modifier.weight(1f))
-        Text(shown, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 12.dp))
+        Text(shown, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = Space.md))
     }
     Slider(
         value = position,

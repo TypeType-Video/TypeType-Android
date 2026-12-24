@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.diagnostics
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,8 +46,8 @@ internal fun DiagnosticsReportSection(
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxWidth().padding(Space.lg),
+            verticalArrangement = Arrangement.spacedBy(Space.md),
         ) {
             ReportHeading()
             when {
@@ -155,12 +156,12 @@ private fun ReportComposer(
     onDescriptionChanged: (String) -> Unit,
     onRequestSubmit: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
         Text(
             text = stringResource(R.string.support_report_category),
             style = MaterialTheme.typography.labelLarge,
         )
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
             items(SupportReportCategory.entries) { category ->
                 FilterChip(
                     selected = state.reportCategory == category,
@@ -205,7 +206,7 @@ private fun ReportComposer(
             )
             state.reportErrorRequestId?.let { RequestIdRow(requestId = it) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
             OutlinedButton(
                 onClick = onClose,
                 enabled = !state.isSubmittingReport,

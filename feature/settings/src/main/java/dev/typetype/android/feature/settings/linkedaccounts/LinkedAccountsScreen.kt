@@ -89,7 +89,7 @@ private fun YoutubeCard(state: LinkedAccountsState, viewModel: LinkedAccountsVie
                     text = login.userCode,
                     style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Monospace),
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     Button(onClick = { context.openUrl(login.verificationUrl) }) {
                         Text(stringResource(R.string.linked_accounts_youtube_open))
                     }
@@ -138,7 +138,7 @@ private fun BiliBiliCard(state: LinkedAccountsState, viewModel: LinkedAccountsVi
                     contentDescription = stringResource(R.string.linked_accounts_bilibili_qr),
                     modifier = Modifier.align(Alignment.CenterHorizontally),
                 )
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     Button(onClick = { context.openUrl(qr.qrUrl) }) {
                         Text(stringResource(R.string.linked_accounts_bilibili_open_app))
                     }

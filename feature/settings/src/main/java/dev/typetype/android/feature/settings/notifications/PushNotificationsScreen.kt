@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.notifications
 
+import dev.typetype.android.core.ui.theme.Space
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
@@ -107,7 +108,7 @@ internal fun PushNotificationsScreen(
                 text = stringResource(R.string.push_local_fallback),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(20.dp, 4.dp),
+                modifier = Modifier.padding(Space.edge, Space.xs),
             )
             if (state.capabilityEnabled && state.deviceCount > 0) {
                 StatusRow(
@@ -122,7 +123,7 @@ internal fun PushNotificationsScreen(
                     text = stringResource(R.string.push_error_generic),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(20.dp, 12.dp),
+                    modifier = Modifier.padding(Space.edge, Space.md),
                 )
             }
         }
@@ -138,9 +139,9 @@ private fun PushToggleRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = state.capabilityEnabled && !state.inFlight, onClick = onToggle)
-            .padding(20.dp, 12.dp),
+            .padding(Space.edge, Space.md),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -166,7 +167,7 @@ private fun ChannelsRow(onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(20.dp, 12.dp),
+            .padding(Space.edge, Space.md),
     ) {
         Text(
             text = stringResource(R.string.push_channels_title),
@@ -186,7 +187,7 @@ private fun StatusRow(label: String) {
         text = label,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(20.dp, 12.dp),
+        modifier = Modifier.padding(Space.edge, Space.md),
     )
 }
 
@@ -196,9 +197,9 @@ private fun DistributorRow(hasDistributor: Boolean) {
     Text(
         text = stringResource(R.string.push_install_hint),
         style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.padding(20.dp, 12.dp),
+        modifier = Modifier.padding(Space.edge, Space.md),
     )
-    Row(modifier = Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier = Modifier.padding(horizontal = Space.edge), horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
         TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, SUNUP_URL.toUri())) }) {
             Text(stringResource(R.string.push_get_sunup))
         }
@@ -225,7 +226,7 @@ private fun BatteryHintRow() {
         text = stringResource(R.string.push_battery_hint),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(20.dp, 12.dp),
+        modifier = Modifier.padding(Space.edge, Space.md),
     )
     TextButton(
         onClick = {
@@ -233,7 +234,7 @@ private fun BatteryHintRow() {
                 Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
             )
         },
-        modifier = Modifier.padding(horizontal = 20.dp),
+        modifier = Modifier.padding(horizontal = Space.edge),
     ) {
         Text(stringResource(R.string.push_battery_open_settings))
     }
