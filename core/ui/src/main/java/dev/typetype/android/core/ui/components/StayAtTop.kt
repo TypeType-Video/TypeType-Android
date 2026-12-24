@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.components
 
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -11,6 +12,14 @@ import androidx.compose.runtime.DisposableEffect
  */
 @Composable
 fun LazyGridState.StayAtTop(firstKey: Any?) {
+    DisposableEffect(firstKey) {
+        if (!canScrollBackward) requestScrollToItem(0)
+        onDispose {}
+    }
+}
+
+@Composable
+fun LazyListState.StayAtTop(firstKey: Any?) {
     DisposableEffect(firstKey) {
         if (!canScrollBackward) requestScrollToItem(0)
         onDispose {}

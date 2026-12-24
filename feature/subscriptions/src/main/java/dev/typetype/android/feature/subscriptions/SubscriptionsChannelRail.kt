@@ -2,7 +2,6 @@ package dev.typetype.android.feature.subscriptions
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,11 +17,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -37,6 +31,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.ChannelAvatar
+import dev.typetype.android.core.ui.components.StayAtTop
 import dev.typetype.android.core.ui.theme.Radius
 import dev.typetype.android.core.ui.theme.Space
 
@@ -48,13 +43,8 @@ internal fun SubscriptionsChannelRail(
     onOpenChannel: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // A channel with something new joins the front once the feed arrives; until the rail is dragged, it stays at its start.
-    var dragged by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(listState) {
-        listState.interactionSource.interactions.collect { if (it is DragInteraction.Start) dragged = true }
-    }
-    val first = channels.firstOrNull()?.channel?.channelUrl
-    LaunchedEffect(first) { if (!dragged) listState.scrollToItem(0) }
+    // A channel with something new joins the front once the feed arrives; a rail left at its start stays there.
+    listState.StayAtTop(channels.firstOrNull()?.channel?.channelUrl)
     LazyRow(
         modifier = modifier.fillMaxWidth(),
         state = listState,
