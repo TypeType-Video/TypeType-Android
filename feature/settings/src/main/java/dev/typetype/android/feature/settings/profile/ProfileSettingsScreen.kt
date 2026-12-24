@@ -5,22 +5,14 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Surface
@@ -28,18 +20,17 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.LocalAppSnackbarHost
 import dev.typetype.android.core.ui.components.RequestIdRow
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.feature.settings.SettingsDetailTopBar
 
 @Composable
@@ -80,8 +71,8 @@ fun ProfileSettingsRoute(
                 onNavigateBack = onNavigateBack,
             )
             LazyColumn(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
+                contentPadding = PaddingValues(start = Space.edge, end = Space.edge, top = Space.sm, bottom = Space.xl),
+                verticalArrangement = Arrangement.spacedBy(Space.lg),
             ) {
                 item { AvatarHeader(profile = state.profile, baseUrl = baseUrl) }
                 if (state.isLoading) {
@@ -98,22 +89,7 @@ fun ProfileSettingsRoute(
                 } else if (state.isGuest) {
                     item { GuestProfileNotice() }
                 } else {
-                    item {
-                        ProfileCustomAvatarSection(
-                            isSaving = state.isAvatarSaving,
-                            errorKey = state.avatarErrorKey,
-                            errorRequestId = state.avatarErrorRequestId,
-                            onSelectFile = { avatarPicker.launch(supportedAvatarMimeTypes()) },
-                        )
-                    }
-                    item {
-                        EmojiPicker(
-                            baseUrl = baseUrl,
-                            selectedCode = state.profile?.avatarCode.orEmpty(),
-                            onSelect = viewModel::setAvatarEmoji,
-                            onClear = viewModel::clearAvatar,
-                        )
-                    }
+                    // Who the person is comes first; the pictures to choose from come after.
                     item {
                         LabeledField(
                             label = stringResource(R.string.settings_profile_username_label),
@@ -149,6 +125,22 @@ fun ProfileSettingsRoute(
                                 ),
                             )
                         }
+                    }
+                    item {
+                        ProfileCustomAvatarSection(
+                            isSaving = state.isAvatarSaving,
+                            errorKey = state.avatarErrorKey,
+                            errorRequestId = state.avatarErrorRequestId,
+                            onSelectFile = { avatarPicker.launch(supportedAvatarMimeTypes()) },
+                        )
+                    }
+                    item {
+                        EmojiPicker(
+                            baseUrl = baseUrl,
+                            selectedCode = state.profile?.avatarCode.orEmpty(),
+                            onSelect = viewModel::setAvatarEmoji,
+                            onClear = viewModel::clearAvatar,
+                        )
                     }
                     item {
                         ProfileAccountIdentitySection(
