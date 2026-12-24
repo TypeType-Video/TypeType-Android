@@ -84,7 +84,6 @@
     <string name="download_failure_rejected">L\'instance n\'a pas pu préparer cette vidéo</string>
     <string name="download_failure_server">Le service de téléchargement est momentanément indisponible</string>
     <string name="download_failure_timeout">La préparation a pris trop de temps</string>
-    <string name="download_action_open">Ouvrir</string>
     <string name="download_action_cancel">Annuler</string>
     <string name="download_action_retry">Réessayer</string>
     <string name="download_action_remove">Supprimer</string>
@@ -96,8 +95,16 @@
     <string name="download_picker_video_format">MP4 compatible, vidéo H.264 et audio AAC</string>
     <string name="download_picker_audio_only">Audio uniquement</string>
     <string name="download_picker_audio_format">M4A compatible avec audio AAC</string>
-    <string name="download_item_video_quality">Vidéo jusqu\'à %1$dp</string>
     <string name="download_item_audio_only">Audio uniquement</string>
+    <string name="downloads_play">Lire</string>
+    <string name="downloads_offline">lisibles sans connexion</string>
+    <string name="downloads_empty_hint">Le menu d\'une vidéo propose « Télécharger ». Les fichiers se lisent ensuite sans connexion.</string>
+    <string name="downloads_remove_title">Supprimer ce fichier de l\'appareil ?</string>
+    <plurals name="downloads_ready_count">
+        <item quantity="one">%d fichier</item>
+        <item quantity="many">%d fichiers</item>
+        <item quantity="other">%d fichiers</item>
+    </plurals>
     <string name="third_party_notice_title">Mentions de tiers</string>
     <string name="third_party_komi_store_name">Komi Store</string>
     <string name="third_party_komi_store_description">Les motifs d\'apparence et de thème s\'inspirent de Komi Store, sous licence Apache-2.0.</string>

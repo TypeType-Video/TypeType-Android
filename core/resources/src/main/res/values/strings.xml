@@ -344,8 +344,8 @@
     <string name="accent_monochrome">Monochrome</string>
     <string name="settings_player_title">Player</string>
     <string name="settings_player_subtitle">Gestures, autoplay, default quality</string>
-    <string name="settings_storage_title">Storage</string>
-    <string name="settings_storage_subtitle">Cache, downloads, history limits</string>
+    <string name="settings_storage_title">Downloads</string>
+    <string name="settings_storage_subtitle">Files saved on this device</string>
     <string name="settings_storage_empty_downloads">No downloads yet</string>
     <string name="download_status_pending">Waiting</string>
     <string name="download_status_running">Downloading</string>
@@ -361,7 +361,6 @@
     <string name="download_failure_rejected">The instance could not prepare this video</string>
     <string name="download_failure_server">The downloader is temporarily unavailable</string>
     <string name="download_failure_timeout">Preparation took too long</string>
-    <string name="download_action_open">Open</string>
     <string name="download_action_cancel">Cancel</string>
     <string name="download_action_retry">Retry</string>
     <string name="download_action_remove">Remove</string>
@@ -373,8 +372,16 @@
     <string name="download_picker_video_format">Compatible MP4, H.264 video and AAC audio</string>
     <string name="download_picker_audio_only">Audio only</string>
     <string name="download_picker_audio_format">Compatible M4A with AAC audio</string>
-    <string name="download_item_video_quality">Video up to %1$dp</string>
     <string name="download_item_audio_only">Audio only</string>
+    <string name="downloads_quality" translatable="false">%1$dp</string>
+    <string name="downloads_play">Play</string>
+    <string name="downloads_offline">play without a connection</string>
+    <string name="downloads_empty_hint">The menu of a video offers Download. The files then play without a connection.</string>
+    <string name="downloads_remove_title">Remove this file from the device?</string>
+    <plurals name="downloads_ready_count">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
     <string name="settings_about_title">About</string>
     <string name="settings_licenses_title">Open source licenses</string>
     <string name="third_party_notice_title">Third-party notice</string>

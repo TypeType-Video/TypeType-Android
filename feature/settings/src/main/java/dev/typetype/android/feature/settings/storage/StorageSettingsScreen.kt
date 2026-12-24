@@ -1,42 +1,43 @@
 package dev.typetype.android.feature.settings.storage
 
-import androidx.compose.foundation.layout.Arrangement
+import android.text.format.Formatter
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Download
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.components.EmptyState
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.download.DownloadItem
+import dev.typetype.android.domain.download.DownloadStatus
 import dev.typetype.android.feature.settings.SettingsDetailTopBar
 
 @Composable
@@ -73,6 +74,7 @@ fun StorageSettingsScreen(
     onRetryDownload: (String) -> Unit,
     onRemoveDownload: (String) -> Unit,
 ) {
+    var removing by remember { mutableStateOf<DownloadItem?>(null) }
     Box(modifier = Modifier.fillMaxSize()) {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(modifier = Modifier.fillMaxSize()) {
@@ -81,20 +83,28 @@ fun StorageSettingsScreen(
                     onNavigateBack = onNavigateBack,
                 )
                 if (downloads.isEmpty()) {
-                    EmptyDownloads(modifier = Modifier.weight(1f))
+                    EmptyState(
+                        title = stringResource(R.string.settings_storage_empty_downloads),
+                        message = stringResource(R.string.downloads_empty_hint),
+                        modifier = Modifier.weight(1f),
+                    )
                 } else {
                     LazyColumn(
-                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.weight(1f),
+                        contentPadding = PaddingValues(bottom = Space.xl),
+                        modifier = Modifier.weight(1f).widthIn(max = 840.dp).align(Alignment.CenterHorizontally),
                     ) {
+                        item(key = "summary", contentType = "summary") { DownloadsSummary(downloads) }
                         items(downloads, key = { it.requestId }, contentType = { "download" }) { item ->
                             StorageDownloadRow(
                                 item = item,
                                 onOpen = { onOpenDownload(item.requestId) },
                                 onCancel = { onCancelDownload(item.requestId) },
                                 onRetry = { onRetryDownload(item.requestId) },
-                                onRemove = { onRemoveDownload(item.requestId) },
+                                // A finished file is gone for good once removed: that one asks first.
+                                onRemove = {
+                                    if (item.status == DownloadStatus.Successful) removing = item else onRemoveDownload(item.requestId)
+                                },
+                                modifier = Modifier.animateItem(),
                             )
                         }
                     }
@@ -106,26 +116,41 @@ fun StorageSettingsScreen(
             modifier = Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.systemBars),
         )
     }
-}
-
-@Composable
-private fun EmptyDownloads(modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxWidth().padding(32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Filled.Download,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(8.dp),
-        )
-        Text(
-            text = stringResource(R.string.settings_storage_empty_downloads),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 12.dp),
+    removing?.let { item ->
+        AlertDialog(
+            onDismissRequest = { removing = null },
+            title = { Text(stringResource(R.string.downloads_remove_title)) },
+            text = { Text(item.title) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onRemoveDownload(item.requestId)
+                        removing = null
+                    },
+                ) { Text(stringResource(R.string.download_action_remove)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { removing = null }) { Text(stringResource(R.string.download_action_cancel)) }
+            },
         )
     }
+}
+
+/** What is on the device and what it weighs, in one line: these are the files that play without a connection. */
+@Composable
+private fun DownloadsSummary(downloads: List<DownloadItem>) {
+    val ready = downloads.filter { it.status == DownloadStatus.Successful }
+    if (ready.isEmpty()) return
+    val context = LocalContext.current
+    val weight = ready.sumOf { it.sizeBytes ?: 0L }.takeIf { it > 0L }?.let { Formatter.formatShortFileSize(context, it) }
+    Text(
+        text = listOfNotNull(
+            pluralStringResource(R.plurals.downloads_ready_count, ready.size, ready.size),
+            weight,
+            stringResource(R.string.downloads_offline),
+        ).joinToString(" · "),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = Space.edge, vertical = Space.sm),
+    )
 }

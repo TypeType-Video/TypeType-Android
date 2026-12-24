@@ -264,8 +264,8 @@
     <string name="settings_content_update_failed">Impossible de modifier les réglages de contenu</string>
     <string name="settings_player_title">Lecteur</string>
     <string name="settings_player_subtitle">Gestes, lecture automatique, qualité par défaut</string>
-    <string name="settings_storage_title">Stockage</string>
-    <string name="settings_storage_subtitle">Cache, téléchargements, limites de l\'historique</string>
+    <string name="settings_storage_title">Téléchargements</string>
+    <string name="settings_storage_subtitle">Fichiers enregistrés sur cet appareil</string>
     <string name="settings_storage_empty_downloads">Pas encore de téléchargements</string>
     <string name="settings_about_title">À propos</string>
     <string name="settings_licenses_title">Licences open source</string>
