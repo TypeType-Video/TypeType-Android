@@ -43,7 +43,6 @@ internal fun HomeState.showing(page: HomeRecommendationsPage): HomeState = copy(
 /** The page already on screen stays there until the new one is ready. */
 internal fun HomeState.awaitingPreparedPage(): HomeState = copy(
     isLoading = false,
-    feedKind = HomeFeedKind.Recommended,
     recommender = recommender.copy(preparing = true),
 )
 

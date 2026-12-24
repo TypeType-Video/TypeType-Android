@@ -27,10 +27,13 @@ internal fun LazyGridScope.homeFeed(
 ) {
     val ranked = kind == HomeFeedKind.Trending
     item(key = "home-header", span = { GridItemSpan(maxLineSpan) }) {
+        // Until the first videos are there nothing says which of the two the page is: the line stays empty, not wrong.
         HomeShelfHeader(
-            title = stringResource(
-                if (ranked) R.string.home_section_trending else R.string.home_section_recommended,
-            ),
+            title = when {
+                loading && videos.isEmpty() -> ""
+                ranked -> stringResource(R.string.home_section_trending)
+                else -> stringResource(R.string.home_section_recommended)
+            },
         )
     }
     if (loading && videos.isEmpty()) {

@@ -47,6 +47,14 @@ class HomeFeedRepositoryImpl @Inject constructor(
 
     override suspend fun cacheHomeFeed(videos: List<Video>, append: Boolean) {
         cacheFeed(HOME_FEED_KEY, videos, append)
+        if (!append) cacheFeed(HOME_TRENDING_FEED_KEY, emptyList(), append = false)
+    }
+
+    override suspend fun loadCachedHomeTrending(): List<Video> = loadCachedFeed(HOME_TRENDING_FEED_KEY)
+
+    override suspend fun cacheHomeTrending(videos: List<Video>) {
+        cacheFeed(HOME_TRENDING_FEED_KEY, videos, append = false)
+        cacheFeed(HOME_FEED_KEY, emptyList(), append = false)
     }
 
     override suspend fun cacheSubscriptionsFeed(videos: List<Video>, append: Boolean) {
@@ -242,5 +250,6 @@ private suspend fun <T> feedResult(block: suspend () -> T): Result<T> = try {
 
 private const val MAX_CACHED_FEED_VIDEOS = 120
 private const val HOME_FEED_KEY = "home"
+private const val HOME_TRENDING_FEED_KEY = "home-trending"
 private const val SUBSCRIPTIONS_FEED_KEY = "subscriptions"
 private const val GUEST_ACCOUNT_PREFIX = "guest:"

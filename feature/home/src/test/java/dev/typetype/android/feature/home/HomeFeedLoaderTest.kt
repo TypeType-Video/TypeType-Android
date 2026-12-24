@@ -72,6 +72,20 @@ class HomeFeedLoaderTest {
     }
 
     @Test
+    fun `a ranking from the last visit comes back as a ranking`() = runTest {
+        repository.storedRanking = listOf(video("first place"))
+        repository.answers = listOf(page("random", preparing = true), page("mine"))
+        loader().refresh()
+        runCurrent()
+        assertEquals(listOf("first place"), shown)
+        assertEquals(HomeFeedKind.Trending, state.value.feedKind)
+
+        advanceTimeBy(PREPARING_RETRY_MS + 1)
+        assertEquals(listOf("mine"), shown)
+        assertEquals(HomeFeedKind.Recommended, state.value.feedKind)
+    }
+
+    @Test
     fun `stand-in videos are shown when the page never comes`() = runTest {
         repository.answers = listOf(page("random", preparing = true))
         loader().refresh()
@@ -142,7 +156,9 @@ class HomeFeedLoaderTest {
         var asked = 0
         val cached = mutableListOf<List<String>>()
 
+        var storedRanking: List<Video> = emptyList()
         override suspend fun loadCachedHomeFeed() = stored
+        override suspend fun loadCachedHomeTrending() = storedRanking
         override suspend fun loadCachedSubscriptionsFeed() = emptyList<Video>()
         override suspend fun cacheHomeFeed(videos: List<Video>, append: Boolean) {
             cached += videos.map { it.url }
