@@ -1,19 +1,19 @@
 package dev.typetype.android.feature.shorts
 
+import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
@@ -29,7 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -46,7 +46,6 @@ import dev.typetype.android.core.ui.components.dislikeIcon
 import dev.typetype.android.core.ui.components.dislikeLabel
 import dev.typetype.android.core.ui.components.likeIcon
 import dev.typetype.android.core.ui.components.likeLabel
-import dev.typetype.android.core.ui.theme.OnVideoDisc
 import dev.typetype.android.core.ui.theme.OnVideoTextShadow
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.core.ui.util.Formats
@@ -57,6 +56,10 @@ internal fun ShortsActionRail(
     video: Video,
     state: VideoMenuItemState,
     likeCount: Long?,
+    isSubscribed: Boolean,
+    subscriptionInFlight: Boolean,
+    onOpenChannel: () -> Unit,
+    onToggleSubscription: () -> Unit,
     onOpenPlayer: () -> Unit,
     onAction: (VideoMenuAction) -> Unit,
     onShowComments: (() -> Unit)?,
@@ -68,9 +71,19 @@ internal fun ShortsActionRail(
     LaunchedEffect(arrival) { arrival.animateTo(1f, tween(ARRIVAL_MILLIS, easing = EaseOut)) }
     Column(
         modifier = modifier.graphicsLayer { alpha *= arrival.value },
-        verticalArrangement = Arrangement.spacedBy(Space.md),
+        verticalArrangement = Arrangement.spacedBy(Space.lg),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        if (video.uploaderUrl.isNotBlank()) {
+            ShortsChannelDisc(
+                name = video.uploaderName,
+                avatarUrl = video.uploaderAvatarUrl,
+                isSubscribed = isSubscribed,
+                inFlight = subscriptionInFlight,
+                onOpenChannel = onOpenChannel,
+                onToggleSubscription = onToggleSubscription,
+            )
+        }
         val likes = likeCount?.takeIf { it > 0L }?.let(Formats::count)
         ShortsActionButton(
             icon = likeIcon(state.isLiked),
@@ -143,25 +156,25 @@ private fun ShortsActionButton(
                 .size(48.dp)
                 .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = onClick),
         ) {
+            // No disc behind the icon: a soft shadow keeps it readable on a white picture and leaves the picture whole.
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(44.dp)
-                    .graphicsLayer {
-                        scaleX = press
-                        scaleY = press
-                    }
-                    .clip(CircleShape)
-                    .background(OnVideoDisc),
+                modifier = Modifier.graphicsLayer {
+                    scaleX = press * swell.value
+                    scaleY = press * swell.value
+                },
             ) {
                 Icon(
                     imageVector = icon,
+                    contentDescription = null,
+                    tint = Color.Black.copy(alpha = 0.7f),
+                    modifier = Modifier.size(ICON).offset(y = 1.dp).blur(4.dp, BlurredEdgeTreatment.Unbounded),
+                )
+                Icon(
+                    imageVector = icon,
                     contentDescription = contentDescription,
-                    tint = Color.White,
-                    modifier = Modifier.size(24.dp).graphicsLayer {
-                        scaleX = swell.value
-                        scaleY = swell.value
-                    },
+                    tint = if (active) MaterialTheme.colorScheme.primary else Color.White,
+                    modifier = Modifier.size(ICON),
                 )
             }
         }
@@ -177,6 +190,7 @@ private fun ShortsActionButton(
     }
 }
 
+private val ICON = 32.dp
 private const val ARRIVAL_MILLIS = 260
 private const val PRESS_MILLIS = 150
 private const val SWELL_MILLIS = 280

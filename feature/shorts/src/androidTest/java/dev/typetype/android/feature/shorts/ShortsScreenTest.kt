@@ -260,7 +260,7 @@ class ShortsScreenTest {
         )
 
         composeRule.onNodeWithContentDescription("Comments").performClick()
-        composeRule.onNodeWithText("Subscribe").performClick()
+        composeRule.onNodeWithContentDescription("Subscribe").performClick()
         assertEquals("one", commentsVideo.get().id)
         assertEquals("one", subscribedVideo.get().id)
     }
