@@ -108,7 +108,9 @@ fun PlayerContentLayout(
             // Upright fullscreen of a tall video turns nothing, so no system rotation softens the change: the place
             // of the video grows to the window first, and shrinks back from it on the way out.
             val windowAspect = rememberUpdatedState(maxWidth.value / maxHeight.value)
-            val uprightFullscreen = asked == PlayerContentLayoutMode.Fullscreen &&
+            // Not in the floating window: it already has the shape of the video, and growing into it first showed
+            // the whole page in miniature for seconds.
+            val uprightFullscreen = asked == PlayerContentLayoutMode.Fullscreen && !isInPip &&
                 videoAspectRatio < 1f && maxHeight > maxWidth
             val filled by remember {
                 derivedStateOf { abs(placeAspect.value - windowAspect.value) < FILLED_TOLERANCE }

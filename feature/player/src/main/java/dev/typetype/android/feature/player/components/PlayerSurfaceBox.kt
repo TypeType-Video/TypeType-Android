@@ -257,6 +257,7 @@ internal fun PlayerSurfaceBox(
                 controlsVisible = false
                 enterPictureInPicture(
                     activity,
+                    aspectRatio = player.pipAspectRatio(),
                     isPlaying = playbackStatus.isPlaying,
                     audioOnlyAvailable = audioOnlyState.available,
                     sourceRect = pipSourceRect,
