@@ -1,28 +1,29 @@
 package dev.typetype.android.feature.library
 
-import dev.typetype.android.domain.preferences.LibraryPresentation
 import androidx.activity.compose.BackHandler
-import androidx.compose.runtime.remember
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.selected
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material.icons.outlined.FilterList
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.Icons
-import dev.typetype.android.core.ui.components.TopBarExtras
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.FilterList
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.components.TopBarExtras
+import dev.typetype.android.domain.preferences.LibraryPresentation
 
 @Composable
 fun LibraryRoute(
@@ -31,6 +32,7 @@ fun LibraryRoute(
     onOpenPlaylist: (playlistId: String) -> Unit = {},
     onOpenPublicPlaylist: (playlistUrl: String) -> Unit = {},
     onOpenChannel: (channelUrl: String) -> Unit = {},
+    onOpenDownloads: () -> Unit = {},
     viewModel: LibraryViewModel = hiltViewModel(),
     sectionsViewModel: LibrarySectionsViewModel = hiltViewModel(),
 ) {
@@ -65,8 +67,18 @@ fun LibraryRoute(
     var insideShelf by rememberSaveable { mutableStateOf(initialTab != null) }
     val onShelves = presentation == LibraryPresentation.Shelves && !insideShelf
     BackHandler(enabled = presentation == LibraryPresentation.Shelves && insideShelf) { insideShelf = false }
+    val hasDownloads by hiltViewModel<DownloadsShortcutViewModel>().hasDownloads.collectAsStateWithLifecycle()
     TopBarExtras(
         actions = {
+            if (hasDownloads) {
+                IconButton(onClick = onOpenDownloads) {
+                    Icon(
+                        imageVector = Icons.Outlined.Download,
+                        contentDescription = stringResource(R.string.settings_storage_title),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
             if (onShelves) return@TopBarExtras
             if (state.selectedTab == LibraryTab.Playlists) {
                 IconButton(onClick = { creatingPlaylist = true }) {
