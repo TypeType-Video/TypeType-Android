@@ -42,6 +42,7 @@ fun VideoCard(
     rank: Int? = null,
     action: (@Composable () -> Unit)? = null,
     showChannel: Boolean = true,
+    details: List<String>? = null,
 ) {
     var menuVisible by remember { mutableStateOf(false) }
     var availabilityVisible by remember { mutableStateOf(false) }
@@ -64,7 +65,8 @@ fun VideoCard(
     VideoCardLayout(
         format = format,
         title = branding.title,
-        details = listOfNotNull(video.uploaderName.takeIf { showChannel && it.isNotBlank() }) + video.metadata(),
+        // A list that says something else than the views and the age (the day a video was watched) gives its own lines.
+        details = details ?: (listOfNotNull(video.uploaderName.takeIf { showChannel && it.isNotBlank() }) + video.metadata()),
         modifier = modifier
             .cardPlaybackPrewarm(playbackPrewarm)
             .semantics {
