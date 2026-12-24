@@ -56,10 +56,10 @@ class SearchScreenStateTest {
     }
 
     @Test
-    fun duplicateRecentSearchesHaveUniqueLazyListKeys() {
-        show(SearchState(searchHistory = listOf("Compose", "Compose")))
+    fun aRepeatedRecentSearchIsListedOnce() {
+        show(SearchState(searchHistory = listOf("Compose", "compose ", "Compose")))
 
-        composeRule.onAllNodesWithText("Compose").assertCountEquals(2)
+        composeRule.onAllNodesWithText("Compose").assertCountEquals(1)
     }
 
     @Test

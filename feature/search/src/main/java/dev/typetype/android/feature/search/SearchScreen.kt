@@ -159,6 +159,7 @@ fun SearchScreen(
                 onOpenPlaylist = onOpenPlaylist,
                 onSearchSuggestion = { onAction(SearchAction.OnSuggestionClick(it)) },
                 onLoadMore = { onAction(SearchAction.OnLoadMore) },
+                onClearFilters = { onAction(SearchAction.OnResetFilters) },
             )
         }
     }

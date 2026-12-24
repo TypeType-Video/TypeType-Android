@@ -181,6 +181,10 @@
     </plurals>
     <string name="search_failed">Impossible de terminer cette recherche</string>
     <string name="search_placeholder">Rechercher des vidéos…</string>
+    <string name="search_section_playlists">Playlists</string>
+    <string name="search_section_videos">Vidéos</string>
+    <string name="search_history_clear">Effacer</string>
+    <string name="search_suggestion_fill">Reprendre %1$s dans le champ de recherche</string>
     <string name="search_filter_all">Tout</string>
     <string name="search_filter_label_videos">Vidéos</string>
     <string name="search_filter_label_channels">Chaînes</string>
@@ -223,7 +227,6 @@
     <string name="search_channel_metadata">%1$s abonnés, %2$s vidéos</string>
     <string name="search_channel_metadata_subscribers_only">%1$s abonnés</string>
     <string name="search_channel_videos_count">%1$s vidéos</string>
-    <string name="search_channel_metadata_unavailable">Infos de la chaîne indisponibles</string>
     <string name="search_playlist_video_count">%1$s vidéos</string>
     <string name="search_playlist_type">Playlist</string>
     <string name="search_did_you_mean">Vouliez-vous dire %1$s ?</string>
