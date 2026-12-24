@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.runtime.Composable
@@ -66,15 +65,15 @@ fun VideoCardSkeleton(format: VideoCardFormat = VideoCardFormat.Large) {
 fun VideoGridSkeleton(
     modifier: Modifier = Modifier,
     count: Int = DEFAULT_SKELETON_CARDS,
-    minCellWidth: Dp = 280.dp,
     horizontalPadding: Dp = 16.dp,
     verticalPadding: Dp = 16.dp,
     verticalSpacing: Dp = 24.dp,
     contentDescription: String? = null,
 ) {
     val description = contentDescription ?: stringResource(R.string.state_loading)
+    val grid = videoGridStyle()
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = minCellWidth),
+        columns = grid.cells,
         modifier = modifier
             .fillMaxSize()
             .semantics { this.contentDescription = description },
@@ -83,7 +82,7 @@ fun VideoGridSkeleton(
         verticalArrangement = Arrangement.spacedBy(verticalSpacing),
         userScrollEnabled = false,
     ) {
-        items(SKELETON_CARD_SLOTS.take(count), key = { it }) { VideoCardSkeleton() }
+        items(SKELETON_CARD_SLOTS.take(count), key = { it }) { VideoCardSkeleton(grid.format(leads = it == 0)) }
     }
 }
 

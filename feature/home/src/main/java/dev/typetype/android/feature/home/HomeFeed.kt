@@ -7,20 +7,20 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.ui.res.stringResource
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.VideoCard
-import dev.typetype.android.core.ui.components.VideoCardFormat
 import dev.typetype.android.core.ui.components.VideoCardSkeleton
+import dev.typetype.android.core.ui.components.VideoGridStyle
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.feature.menu.VideoMenuScope
 
 /**
  * The home without the recommender. Trends are a ranking, read as a list with its places. Plain recommendations are a
- * feed that breathes: one large image, then a few lines. On a wide screen the grid already gives the rhythm.
+ * feed that breathes: one large image, then a few lines, unless the grid gives the rhythm.
  */
 internal fun LazyGridScope.homeFeed(
     kind: HomeFeedKind,
     videos: List<Video>,
     loading: Boolean,
-    wide: Boolean,
+    grid: VideoGridStyle,
     menuScope: VideoMenuScope,
     onPlayVideo: (String) -> Unit,
     onOpenChannel: (String) -> Unit,
@@ -38,17 +38,17 @@ internal fun LazyGridScope.homeFeed(
     }
     if (loading && videos.isEmpty()) {
         items(HOME_SKELETON_SLOTS, key = { "home-skeleton-$it" }) {
-            VideoCardSkeleton(if (wide && !ranked) VideoCardFormat.Large else VideoCardFormat.Row)
+            VideoCardSkeleton(grid.format())
         }
     }
     itemsIndexed(
         items = videos,
         key = { _, video -> "home-${video.url}" },
-        contentType = { index, _ -> feedFormat(index, ranked, wide) },
+        contentType = { index, _ -> grid.format(leads = index % BREATH == 0) },
     ) { index, video ->
         VideoCard(
             video = video,
-            format = feedFormat(index, ranked, wide),
+            format = grid.format(leads = index % BREATH == 0),
             rank = (index + 1).takeIf { ranked },
             onClick = { onPlayVideo(video.url) },
             onChannelClick = { onOpenChannel(video.uploaderUrl) },
@@ -56,12 +56,6 @@ internal fun LazyGridScope.homeFeed(
             menuItemState = menuScope.stateFor(video),
         )
     }
-}
-
-private fun feedFormat(index: Int, ranked: Boolean, wide: Boolean): VideoCardFormat = when {
-    ranked -> VideoCardFormat.Row
-    wide || index % BREATH == 0 -> VideoCardFormat.Large
-    else -> VideoCardFormat.Row
 }
 
 private const val BREATH = 5

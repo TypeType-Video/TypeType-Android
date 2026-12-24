@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -42,8 +41,8 @@ import dev.typetype.android.core.ui.components.AnimatedError
 import dev.typetype.android.core.ui.components.FullScreenLoader
 import dev.typetype.android.core.ui.components.RequestIdRow
 import dev.typetype.android.core.ui.components.bleed
+import dev.typetype.android.core.ui.components.videoGridStyle
 import dev.typetype.android.core.ui.theme.Space
-import dev.typetype.android.core.ui.util.windowWidthDp
 import dev.typetype.android.domain.channel.Channel
 import dev.typetype.android.feature.menu.VideoMenuScope
 import dev.typetype.android.feature.menu.rememberVideoMenuScope
@@ -151,7 +150,7 @@ internal fun ChannelContentGrid(
     menuScope.TrackProgress(visibleVideos)
     val gridState = rememberLazyGridState()
     val tabsScroll = rememberScrollState()
-    val wide = windowWidthDp() >= WIDE_SCREEN_MIN_WIDTH_DP
+    val grid = videoGridStyle()
     val showsError = state.errorMessage != null && !state.loadMoreError
     val filtersOpen = searchExpanded && state.tab == ChannelTab.Videos
     val sectionTabs: @Composable () -> Unit = {
@@ -160,7 +159,7 @@ internal fun ChannelContentGrid(
 
     Box(modifier = modifier.fillMaxSize()) {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 320.dp),
+            columns = grid.cells,
             state = gridState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = Space.edge, end = Space.edge, bottom = Space.lg),
@@ -217,7 +216,7 @@ internal fun ChannelContentGrid(
             when {
                 state.tab == ChannelTab.Posts -> channelPostsItems(posts, postActions, onPlayVideo)
                 state.tab.playlistKind != null -> channelPlaylistItems(state, onOpenPodcast, onOpenPlaylist, onAction)
-                else -> channelVideoItems(state, visibleVideos, wide, menuScope, onPlayVideo, onAction)
+                else -> channelVideoItems(state, visibleVideos, grid, menuScope, onPlayVideo, onAction)
             }
         }
         if (state.supportsYouTubeDiscovery) {
@@ -256,4 +255,3 @@ private fun ChannelInlineError(message: String, requestId: String?) {
 }
 
 private const val TABS_KEY = "channel-tabs"
-private const val WIDE_SCREEN_MIN_WIDTH_DP = 600

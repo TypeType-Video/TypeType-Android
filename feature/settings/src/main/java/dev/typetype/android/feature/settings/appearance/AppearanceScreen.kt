@@ -88,6 +88,8 @@ fun AppearanceScreen(
                 appearanceFontItems(state, onAction)
                 appearanceSection(R.string.appearance_motion)
                 appearanceMotionItems(state, onAction)
+                appearanceSection(R.string.appearance_thumbnails)
+                appearanceThumbnailItems(state, onAction)
                 appearanceSection(R.string.tab_library)
                 appearanceLibraryItems(state, onAction)
                 item { KomiStoreAttribution() }

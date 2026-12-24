@@ -29,10 +29,10 @@ import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.EmptyState
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
 import dev.typetype.android.core.ui.components.VideoCard
-import dev.typetype.android.core.ui.components.VideoCardFormat
 import dev.typetype.android.core.ui.components.bleed
+import dev.typetype.android.core.ui.components.videoGridStyle
+import dev.typetype.android.core.ui.theme.RowCellMinWidth
 import dev.typetype.android.core.ui.theme.Space
-import dev.typetype.android.core.ui.util.windowWidthDp
 import dev.typetype.android.feature.menu.VideoMenuScope
 import dev.typetype.android.feature.menu.rememberVideoMenuScope
 
@@ -87,11 +87,11 @@ internal fun SearchResultsContent(
         return
     }
 
-    val wide = windowWidthDp() >= WIDE_SCREEN_MIN_WIDTH_DP
+    val grid = videoGridStyle()
     // Playlists sit on one shelf so they never push the videos off the first screen; alone, they are the list.
     val playlistShelf = state.playlists.isNotEmpty() && videos.isNotEmpty()
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 320.dp),
+        columns = if (videos.isEmpty()) GridCells.Adaptive(RowCellMinWidth) else grid.cells,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Space.edge, end = Space.edge, bottom = Space.lg),
         horizontalArrangement = Arrangement.spacedBy(Space.lg),
@@ -138,7 +138,7 @@ internal fun SearchResultsContent(
         items(videos, key = { "video-${it.url}" }, contentType = { "video" }) { video ->
             VideoCard(
                 video = video,
-                format = if (wide) VideoCardFormat.Large else VideoCardFormat.Row,
+                format = grid.format(),
                 onClick = { onPlayVideo(video.url) },
                 onChannelClick = { onOpenChannel(video.uploaderUrl) },
                 onMenuAction = { action -> menuScope.onAction(action, video) },
@@ -205,4 +205,3 @@ private fun SearchPaginationFooter(
 }
 
 private val SHELF_CARD_WIDTH = 204.dp
-private const val WIDE_SCREEN_MIN_WIDTH_DP = 600

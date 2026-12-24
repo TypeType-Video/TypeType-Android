@@ -19,6 +19,7 @@ import dev.typetype.android.domain.preferences.HomeLayout
 import dev.typetype.android.domain.preferences.MangaHeadlineMarker
 import dev.typetype.android.domain.preferences.MangaPaper
 import dev.typetype.android.domain.preferences.PreferencesRepository
+import dev.typetype.android.domain.preferences.ThumbnailSize
 import dev.typetype.android.domain.preferences.normalizePlaybackQuality
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -41,6 +42,7 @@ class DataStorePreferencesRepository @Inject constructor(
             appearanceTheme = prefs.enum(KEY_APPEARANCE_THEME, AppearanceTheme.TypeType),
             appearanceFont = prefs.enum(KEY_APPEARANCE_FONT, AppearanceFont.TypeType),
             appearanceMotion = prefs.enum(KEY_APPEARANCE_MOTION, AppearanceMotion.Subtle),
+            thumbnailSize = prefs.enum(KEY_THUMBNAIL_SIZE, ThumbnailSize.Standard),
             mangaPaper = prefs.enum(KEY_MANGA_PAPER, MangaPaper.Day),
             mangaHeadlineMarker = prefs.enum(KEY_MANGA_HEADLINE_MARKER, MangaHeadlineMarker.Stamp),
             mangaScreentone = prefs[KEY_MANGA_SCREENTONE] ?: true,
@@ -96,6 +98,7 @@ class DataStorePreferencesRepository @Inject constructor(
     override suspend fun setAppearanceFont(font: AppearanceFont) = store(KEY_APPEARANCE_FONT, font.name)
 
     override suspend fun setAppearanceMotion(motion: AppearanceMotion) = store(KEY_APPEARANCE_MOTION, motion.name)
+    override suspend fun setThumbnailSize(size: ThumbnailSize) = store(KEY_THUMBNAIL_SIZE, size.name)
 
     override suspend fun setMangaPaper(paper: MangaPaper) = store(KEY_MANGA_PAPER, paper.name)
 
@@ -214,6 +217,7 @@ class DataStorePreferencesRepository @Inject constructor(
         val KEY_APPEARANCE_THEME = stringPreferencesKey("appearance_theme")
         val KEY_APPEARANCE_FONT = stringPreferencesKey("appearance_font")
         val KEY_APPEARANCE_MOTION = stringPreferencesKey("appearance_motion")
+        val KEY_THUMBNAIL_SIZE = stringPreferencesKey("thumbnail_size")
         val KEY_MANGA_PAPER = stringPreferencesKey("manga_paper")
         val KEY_MANGA_HEADLINE_MARKER = stringPreferencesKey("manga_headline_marker")
         val KEY_MANGA_SCREENTONE = booleanPreferencesKey("manga_screentone")

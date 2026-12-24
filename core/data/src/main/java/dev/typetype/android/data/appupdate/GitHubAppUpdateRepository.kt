@@ -1,5 +1,6 @@
 package dev.typetype.android.data.appupdate
 
+import android.os.Build
 import dev.typetype.android.domain.appupdate.AppUpdateChannel
 import dev.typetype.android.domain.appupdate.AppUpdateCheck
 import dev.typetype.android.domain.appupdate.AppUpdateFailure
@@ -51,7 +52,13 @@ class GitHubAppUpdateRepository @Inject constructor(
             null
         }
         val appRelease = GitHubReleaseParser.release(channel, release, manifest, checksum)
-        return AppUpdatePolicy.check(channel, installedVersionName, installedVersionCode, appRelease)
+        return AppUpdatePolicy.check(
+            channel,
+            installedVersionName,
+            installedVersionCode,
+            appRelease,
+            Build.VERSION.SDK_INT,
+        )
     }
 
     override suspend fun download(

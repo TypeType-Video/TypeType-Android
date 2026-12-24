@@ -11,6 +11,7 @@ interface PreferencesRepository {
     suspend fun setAppearanceTheme(theme: AppearanceTheme)
     suspend fun setAppearanceFont(font: AppearanceFont)
     suspend fun setAppearanceMotion(motion: AppearanceMotion)
+    suspend fun setThumbnailSize(size: ThumbnailSize)
     suspend fun setMangaPaper(paper: MangaPaper)
     suspend fun setMangaHeadlineMarker(marker: MangaHeadlineMarker)
     suspend fun setMangaScreentone(enabled: Boolean)

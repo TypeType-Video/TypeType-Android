@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -20,17 +19,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AnimatedError
 import dev.typetype.android.core.ui.components.EmptyState
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
 import dev.typetype.android.core.ui.components.StayAtTop
 import dev.typetype.android.core.ui.components.VideoCard
-import dev.typetype.android.core.ui.components.VideoCardFormat
 import dev.typetype.android.core.ui.components.bleed
+import dev.typetype.android.core.ui.components.videoGridStyle
 import dev.typetype.android.core.ui.theme.Space
-import dev.typetype.android.core.ui.util.windowWidthDp
 import dev.typetype.android.domain.actions.HiddenPlace
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.subscriptions.SubscriptionFeedSelection
@@ -99,13 +96,13 @@ private fun SubscriptionsFeed(
     header: @Composable () -> Unit,
 ) {
     val gridState = rememberLazyGridState()
-    val wide = windowWidthDp() >= WIDE_SCREEN_MIN_WIDTH_DP
+    val grid = videoGridStyle()
     val entries = remember(visibleVideos) { visibleVideos.byDay() }
     val today = remember(visibleVideos) { LocalDate.now() }
     if (state.showsNewVideosAtTop) gridState.StayAtTop(visibleVideos.firstOrNull()?.id)
     NewVideosAbove(gridState, visibleVideos)
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 320.dp),
+        columns = grid.cells,
         state = gridState,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Space.edge, end = Space.edge, bottom = Space.lg),
@@ -127,7 +124,7 @@ private fun SubscriptionsFeed(
             contentType = { entry ->
                 when (entry) {
                     is FeedEntry.Day -> "day"
-                    is FeedEntry.Item -> if (wide || entry.opensDay) "large" else "row"
+                    is FeedEntry.Item -> grid.format(leads = entry.opensDay)
                 }
             },
         ) { entry ->
@@ -135,7 +132,7 @@ private fun SubscriptionsFeed(
                 is FeedEntry.Day -> DayHeader(dayLabel(entry.date, today))
                 is FeedEntry.Item -> VideoCard(
                     video = entry.video,
-                    format = if (wide || entry.opensDay) VideoCardFormat.Large else VideoCardFormat.Row,
+                    format = grid.format(leads = entry.opensDay),
                     onClick = { onPlayVideo(entry.video.url) },
                     onChannelClick = { onOpenChannel(entry.video.uploaderUrl) },
                     onMenuAction = { action -> menuScope.onAction(action, entry.video) },
@@ -163,5 +160,3 @@ private fun DayHeader(label: String) {
         modifier = Modifier.padding(top = Space.sm).semantics { heading() },
     )
 }
-
-private const val WIDE_SCREEN_MIN_WIDTH_DP = 600

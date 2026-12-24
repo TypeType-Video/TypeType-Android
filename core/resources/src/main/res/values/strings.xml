@@ -293,6 +293,13 @@
     <string name="appearance_motion_full">Full</string>
     <string name="appearance_motion_subtle">Subtle</string>
     <string name="appearance_motion_off">Off</string>
+    <string name="appearance_thumbnails">Thumbnail size</string>
+    <string name="appearance_thumbnails_small">Small</string>
+    <string name="appearance_thumbnails_small_description">Every video on a line, with a small picture</string>
+    <string name="appearance_thumbnails_standard">Normal</string>
+    <string name="appearance_thumbnails_standard_description">The first video large on a phone, columns on a tablet</string>
+    <string name="appearance_thumbnails_large">Large</string>
+    <string name="appearance_thumbnails_large_description">Every video with a large picture</string>
     <string name="appearance_preview_classic">TypeType Classic</string>
     <string name="appearance_preview_manga">TypeType Manga</string>
     <string name="appearance_preview_body">Your appearance updates instantly across the app.</string>
@@ -966,6 +973,13 @@
     <string name="updates_channel_beta">GitHub Beta</string>
     <string name="updates_channel_beta_description">Early builds that may be less stable</string>
     <string name="updates_whats_new">What’s new</string>
+    <string name="whats_new_support_text">Support TypeType</string>
+    <string name="support_github" translatable="false">GitHub</string>
+    <string name="support_github_open">Support TypeType on GitHub Sponsors</string>
+    <string name="support_kofi" translatable="false">Ko-fi</string>
+    <string name="support_kofi_open">Support TypeType on Ko-fi</string>
+    <string name="support_liberapay" translatable="false">Liberapay</string>
+    <string name="support_liberapay_open">Support TypeType on Liberapay</string>
     <string name="updates_available_title">Update available</string>
     <string name="updates_see">See the update</string>
     <string name="updates_beta_badge">Beta</string>

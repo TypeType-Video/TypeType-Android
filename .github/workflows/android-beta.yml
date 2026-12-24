@@ -48,7 +48,7 @@ env:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","stack-android"]') || 'ubuntu-latest' }}
     timeout-minutes: 50
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -182,6 +182,7 @@ jobs:
         run: |
           apk_name="dev.typetype.android_"$RELEASE_CODE".apk"
           apk_sha256="$(cut -d ' ' -f1 "artifacts/$apk_name.sha256")"
+          apk_min_sdk="$("$ANDROID_HOME/cmdline-tools/latest/bin/apkanalyzer" manifest min-sdk "artifacts/$apk_name")"
           jq -n \
             --arg channel beta \
             --arg packageName dev.typetype.android \
@@ -189,7 +190,8 @@ jobs:
             --argjson versionCode "$RELEASE_CODE" \
             --arg apkAsset "$apk_name" \
             --arg sha256 "$apk_sha256" \
-            '{schemaVersion:1,channel:$channel,packageName:$packageName,versionName:$versionName,versionCode:$versionCode,apkAsset:$apkAsset,sha256:$sha256}' \
+            --argjson minSdk "$apk_min_sdk" \
+            '{schemaVersion:1,channel:$channel,packageName:$packageName,versionName:$versionName,versionCode:$versionCode,apkAsset:$apkAsset,sha256:$sha256,minSdk:$minSdk}' \
             > artifacts/typetype-update.json
 
       - name: Upload beta APK
@@ -207,7 +209,7 @@ jobs:
   publish:
     needs: release
     if: ${{ github.event_name != 'pull_request' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ci-stack]
     timeout-minutes: 15
     permissions:
       contents: write

@@ -84,4 +84,5 @@ private fun AppPreferences.toAppearance() = TypeTypeAppearance(
     starburst = mangaStarburst,
     inkedIcons = mangaInkedIcons,
     panelTilt = mangaPanelTilt,
+    thumbnailSize = thumbnailSize,
 )

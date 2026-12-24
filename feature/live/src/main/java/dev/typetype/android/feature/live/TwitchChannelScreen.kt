@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -45,13 +44,12 @@ import dev.typetype.android.core.ui.components.EmptyState
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
 import dev.typetype.android.core.ui.components.ProfileAvatar
 import dev.typetype.android.core.ui.components.VideoCard
-import dev.typetype.android.core.ui.components.VideoCardFormat
 import dev.typetype.android.core.ui.components.VideoCardSkeleton
 import dev.typetype.android.core.ui.components.bleed
+import dev.typetype.android.core.ui.components.videoGridStyle
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.core.ui.theme.contentTitle
 import dev.typetype.android.core.ui.util.Formats
-import dev.typetype.android.core.ui.util.windowWidthDp
 import dev.typetype.android.domain.twitch.TwitchChannel
 
 @Composable
@@ -80,9 +78,9 @@ internal fun TwitchChannelContent(
     onToggleLiveAlerts: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
 ) {
-    val wide = windowWidthDp() >= WIDE_SCREEN_MIN_WIDTH_DP
+    val grid = videoGridStyle()
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 320.dp),
+        columns = grid.cells,
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = Space.edge, end = Space.edge, bottom = Space.lg),
         horizontalArrangement = Arrangement.spacedBy(Space.lg),
@@ -115,7 +113,7 @@ internal fun TwitchChannelContent(
         }
         when {
             state.isLoading -> items(SKELETONS, key = { "channel-skeleton-$it" }) {
-                VideoCardSkeleton(if (wide) VideoCardFormat.Large else VideoCardFormat.Row)
+                VideoCardSkeleton(grid.format())
             }
             state.errorMessage != null -> item(key = "channel-error", span = { GridItemSpan(maxLineSpan) }) {
                 AnimatedError(message = state.errorMessage, onRetry = onRetry)
@@ -127,12 +125,11 @@ internal fun TwitchChannelContent(
             else -> itemsIndexed(
                 items = state.videos,
                 key = { _, video -> video.url },
-                span = { index, _ -> GridItemSpan(if (index == 0) maxLineSpan else 1) },
                 contentType = { _, _ -> "channel-video" },
             ) { index, video ->
                 VideoCard(
                     video = video,
-                    format = if (index == 0 || wide) VideoCardFormat.Large else VideoCardFormat.Row,
+                    format = grid.format(leads = index == 0),
                     showChannel = false,
                     onClick = { onPlayVideo(video.url) },
                 )
@@ -217,5 +214,4 @@ private fun LiveAlertsBell(on: Boolean, onToggle: () -> Unit) {
 }
 
 private const val SKELETONS = 6
-private const val WIDE_SCREEN_MIN_WIDTH_DP = 600
 private val HEADER_HEIGHT = 64.dp

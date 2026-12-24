@@ -8,6 +8,7 @@ data class AppPreferences(
     val appearanceTheme: AppearanceTheme = AppearanceTheme.TypeType,
     val appearanceFont: AppearanceFont = AppearanceFont.TypeType,
     val appearanceMotion: AppearanceMotion = AppearanceMotion.Subtle,
+    val thumbnailSize: ThumbnailSize = ThumbnailSize.Standard,
     val mangaPaper: MangaPaper = MangaPaper.Day,
     val mangaHeadlineMarker: MangaHeadlineMarker = MangaHeadlineMarker.Stamp,
     val mangaScreentone: Boolean = true,
