@@ -966,9 +966,13 @@
     <string name="updates_channel_beta">GitHub Beta</string>
     <string name="updates_channel_beta_description">Early builds that may be less stable</string>
     <string name="updates_whats_new">What’s new</string>
-    <string name="whats_new_support_text">TypeType is my own project. If you enjoy it, you can support my work.</string>
-    <string name="whats_new_support_action">Support</string>
-    <string name="whats_new_support_open">Open the TypeType support page</string>
+    <string name="whats_new_support_text">Support TypeType</string>
+    <string name="support_github" translatable="false">GitHub</string>
+    <string name="support_github_open">Support TypeType on GitHub Sponsors</string>
+    <string name="support_kofi" translatable="false">Ko-fi</string>
+    <string name="support_kofi_open">Support TypeType on Ko-fi</string>
+    <string name="support_liberapay" translatable="false">Liberapay</string>
+    <string name="support_liberapay_open">Support TypeType on Liberapay</string>
     <string name="updates_available_title">Update available</string>
     <string name="updates_see">See the update</string>
     <string name="updates_beta_badge">Beta</string>

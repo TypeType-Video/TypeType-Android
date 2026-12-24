@@ -8,15 +8,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
@@ -24,12 +18,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -60,20 +57,24 @@ private fun WhatsNewSheet(whatsNew: WhatsNew, onClose: () -> Unit) {
     ) {
         WhatsNewContent(
             whatsNew = whatsNew,
-            onSupport = { uriHandler.openUri(SUPPORT_URL) },
+            onSupport = uriHandler::openUri,
             onClose = { scope.launch { sheet.hide() }.invokeOnCompletion { onClose() } },
         )
     }
 }
 
 @Composable
-internal fun WhatsNewContent(whatsNew: WhatsNew, onSupport: () -> Unit, onClose: () -> Unit) {
+internal fun WhatsNewContent(whatsNew: WhatsNew, onSupport: (String) -> Unit, onClose: () -> Unit) {
     val density = LocalDensity.current
     val windowHeight = with(density) { LocalWindowInfo.current.containerSize.height.toDp() }
     val roomy = density.fontScale <= 1.3f && windowHeight >= 560.dp
+    val scroll = rememberScrollState()
     Column(Modifier.fillMaxWidth().padding(start = Space.xl, end = Space.xl, bottom = Space.xl)) {
         Column(
-            Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            Modifier
+                .weight(1f, fill = false)
+                .fadeBelow(MaterialTheme.colorScheme.surface) { scroll.canScrollForward }
+                .verticalScroll(scroll),
             verticalArrangement = Arrangement.spacedBy(Space.edge),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.lg)) {
@@ -91,11 +92,11 @@ internal fun WhatsNewContent(whatsNew: WhatsNew, onSupport: () -> Unit, onClose:
                     )
                 }
             }
-            ReleaseNotesCard(whatsNew.notes, whatsNew.versionName)
+            WhatsNewNotes(whatsNew.notes, whatsNew.versionName)
             if (whatsNew.inviteSupport && !roomy) SupportInvite(onSupport, stacked = density.fontScale > 1.3f)
         }
         if (whatsNew.inviteSupport && roomy) {
-            SupportInvite(onSupport, stacked = false, modifier = Modifier.padding(top = Space.edge))
+            Column(Modifier.padding(top = Space.lg)) { SupportInvite(onSupport, stacked = false) }
         }
         Button(
             onClick = onClose,
@@ -104,42 +105,12 @@ internal fun WhatsNewContent(whatsNew: WhatsNew, onSupport: () -> Unit, onClose:
     }
 }
 
-@Composable
-private fun SupportInvite(onSupport: () -> Unit, stacked: Boolean, modifier: Modifier = Modifier) {
-    Surface(
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = modifier.fillMaxWidth(),
-    ) {
-        Column(
-            Modifier.padding(start = Space.lg, end = Space.md, top = Space.md, bottom = Space.md),
-            verticalArrangement = Arrangement.spacedBy(Space.md),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.md)) {
-                Icon(Icons.Filled.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text(
-                    stringResource(R.string.whats_new_support_text),
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.weight(1f),
-                )
-                if (!stacked) SupportButton(onSupport)
-            }
-            if (stacked) SupportButton(onSupport, Modifier.fillMaxWidth())
-        }
-    }
+private fun Modifier.fadeBelow(color: Color, visible: () -> Boolean): Modifier = drawWithContent {
+    drawContent()
+    if (!visible()) return@drawWithContent
+    val top = size.height - 40.dp.toPx()
+    drawRect(
+        Brush.verticalGradient(listOf(color.copy(alpha = 0f), color), startY = top, endY = size.height),
+        topLeft = Offset(0f, top),
+    )
 }
-
-@Composable
-private fun SupportButton(onSupport: () -> Unit, modifier: Modifier = Modifier) {
-    val openLabel = stringResource(R.string.whats_new_support_open)
-    FilledTonalButton(
-        onClick = onSupport,
-        modifier = modifier.heightIn(min = 48.dp).semantics { onClick(label = openLabel, action = null) },
-        colors = ButtonDefaults.filledTonalButtonColors(
-            containerColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.24f),
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-    ) { Text(stringResource(R.string.whats_new_support_action)) }
-}
-
-private const val SUPPORT_URL = "https://github.com/sponsors/Priveetee"
