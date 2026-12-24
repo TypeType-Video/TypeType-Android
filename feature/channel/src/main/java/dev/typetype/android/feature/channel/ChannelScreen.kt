@@ -168,22 +168,23 @@ internal fun ChannelContentGrid(
             verticalArrangement = Arrangement.spacedBy(Space.md),
         ) {
             item(span = { GridItemSpan(maxLineSpan) }, key = "channel-header") {
-                Box(Modifier.bleed(Space.edge)) {
-                    ChannelHeader(
-                        channel = channel,
-                        isSubscribed = state.isSubscribed,
-                        subscribeInFlight = state.subscribeInFlight,
-                        notificationsAvailable = state.notificationsAvailable,
-                        notificationsEnabled = state.notificationsEnabled,
-                        notificationsInFlight = state.notificationsInFlight,
-                        onToggleSubscribe = { onAction(ChannelAction.OnToggleSubscribe) },
-                        onToggleNotifications = { onAction(ChannelAction.OnToggleNotifications) },
-                        onNavigateBack = onNavigateBack,
-                    )
+                // The moderators' button rides in the same item: an item of its own, empty for everyone else, still took its gap.
+                Column {
+                    Box(Modifier.bleed(Space.edge)) {
+                        ChannelHeader(
+                            channel = channel,
+                            isSubscribed = state.isSubscribed,
+                            subscribeInFlight = state.subscribeInFlight,
+                            notificationsAvailable = state.notificationsAvailable,
+                            notificationsEnabled = state.notificationsEnabled,
+                            notificationsInFlight = state.notificationsInFlight,
+                            onToggleSubscribe = { onAction(ChannelAction.OnToggleSubscribe) },
+                            onToggleNotifications = { onAction(ChannelAction.OnToggleNotifications) },
+                            onNavigateBack = onNavigateBack,
+                        )
+                    }
+                    headerAction(channel)
                 }
-            }
-            item(span = { GridItemSpan(maxLineSpan) }, key = "channel-header-action") {
-                Box(Modifier.fillMaxWidth()) { headerAction(channel) }
             }
             if (showsError) {
                 item(span = { GridItemSpan(maxLineSpan) }, key = "channel-error") {
