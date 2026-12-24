@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
@@ -101,6 +103,7 @@ fun AppShell(
     val isShorts = currentDestination.matchesRoute(ShortsRoute)
     val navigationTabs = visibleTopLevelTabs(showShorts, showLive)
     val isTopLevel = topLevelTabs.any { currentDestination.matchesRoute(it.route) }
+    val drawsUnderStatusBar = currentDestination?.hasRoute<ChannelRoute>() == true
     val showsNavigation = !isShorts && (
         isTopLevel ||
             currentDestination?.hasRoute<ChannelRoute>() == true ||
@@ -163,10 +166,11 @@ fun AppShell(
                 Box(modifier = Modifier.weight(1f)) {
                     Scaffold(
                         modifier = Modifier.nestedScroll(topBarScroll.nestedScrollConnection),
-                        contentWindowInsets = if (isPlayerFullscreen || isShorts) {
-                            WindowInsets(0)
-                        } else {
-                            WindowInsets.systemBars
+                        contentWindowInsets = when {
+                            isPlayerFullscreen || isShorts -> WindowInsets(0)
+                            // A channel draws its banner under the status bar and keeps its own distance from it.
+                            drawsUnderStatusBar -> WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                            else -> WindowInsets.systemBars
                         },
                         topBar = {
                             if (isTopLevel && !isShorts && (!tabletLayout || appChromeVisible)) {
