@@ -1,10 +1,9 @@
 package dev.typetype.android
 
 import androidx.compose.foundation.background
-import dev.typetype.android.core.ui.components.LocalTopBarExtras
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,12 +25,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import dev.typetype.android.core.ui.components.LocalTopBarExtras
 import dev.typetype.android.core.ui.components.ProfileAvatar
 import dev.typetype.android.core.ui.theme.Space
 
@@ -49,6 +51,8 @@ internal fun AppTopBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
 ) {
     val titleStyle = MaterialTheme.typography.headlineMedium
+    // Not in sp: with very large text the longest title must still be able to shrink until it fits whole.
+    val smallest = with(LocalDensity.current) { 18.dp.toSp() }
     val extras = LocalTopBarExtras.current
     TopAppBar(
         modifier = modifier,
@@ -58,7 +62,8 @@ internal fun AppTopBar(
                     text = title,
                     style = titleStyle,
                     maxLines = 1,
-                    autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = titleStyle.fontSize),
+                    overflow = TextOverflow.Ellipsis,
+                    autoSize = TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = titleStyle.fontSize),
                     modifier = Modifier.weight(1f, fill = false).padding(start = Space.xs).semantics { heading() },
                 )
                 extras?.beside?.invoke()
