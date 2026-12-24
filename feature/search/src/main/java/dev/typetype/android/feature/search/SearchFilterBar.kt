@@ -58,7 +58,7 @@ fun SearchFilterBar(
         it.isDefault || prettifyFilterLabel(it.label).equals("all", ignoreCase = true)
     }
     val selectedContentLabel = contentOptions.firstOrNull { it.value == selectedContent }
-        ?.let { prettifyFilterLabel(it.label) }
+        ?.let { searchFilterLabel(it.label) }
         ?: stringResource(R.string.search_filter_all)
     if (contentOptions.isEmpty() && filterGroups.isEmpty()) return
 
@@ -93,13 +93,13 @@ fun SearchFilterBar(
                     InputChip(
                         selected = true,
                         onClick = { onFilterToggle(group.key, option.value) },
-                        label = { Text(prettifyFilterLabel(option.label)) },
+                        label = { Text(searchFilterLabel(option.label)) },
                         trailingIcon = {
                             Icon(
                                 Icons.Default.Close,
                                 contentDescription = stringResource(
                                     R.string.search_filter_remove,
-                                    prettifyFilterLabel(option.label),
+                                    searchFilterLabel(option.label),
                                 ),
                             )
                         },
@@ -153,7 +153,7 @@ private fun SearchContentMenu(
             }
             options.forEach { option ->
                 SearchContentMenuItem(
-                    label = prettifyFilterLabel(option.label),
+                    label = searchFilterLabel(option.label),
                     selected = selectedContent == option.value,
                 ) {
                     expanded = false
@@ -200,7 +200,7 @@ private fun SearchFiltersSheet(
         groups.forEach { group ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = prettifyFilterLabel(group.label),
+                    text = searchFilterLabel(group.label),
                     fontWeight = FontWeight.Medium,
                 )
                 FlowRow(
@@ -211,18 +211,11 @@ private fun SearchFiltersSheet(
                         FilterChip(
                             selected = isSearchFilterSelected(group, option, selected),
                             onClick = { onToggle(group.key, option.value) },
-                            label = { Text(prettifyFilterLabel(option.label)) },
+                            label = { Text(searchFilterLabel(option.label)) },
                         )
                     }
                 }
             }
         }
     }
-}
-
-internal fun prettifyFilterLabel(raw: String): String {
-    val value = raw.substringAfter(':').trim().removePrefix("sort_")
-    return value.split('_', ' ')
-        .filter(String::isNotBlank)
-        .joinToString(" ") { word -> word.lowercase().replaceFirstChar(Char::titlecase) }
 }
