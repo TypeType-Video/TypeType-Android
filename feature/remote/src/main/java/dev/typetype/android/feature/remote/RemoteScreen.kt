@@ -8,12 +8,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,7 +24,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.components.PageTopBar
 import dev.typetype.android.domain.remote.RemoteCommand
 import dev.typetype.android.domain.remote.RemoteTv
 import dev.typetype.android.domain.remote.RemoteTvScreen
@@ -56,13 +56,10 @@ fun RemoteScreen(state: RemoteUiState, onNavigateBack: () -> Unit, onAction: (Re
     val selected = state.selected
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(selected?.name ?: stringResource(R.string.remote_title)) },
-                navigationIcon = {
-                    IconButton(onClick = { if (selected != null && state.tvs.size > 1) onAction(RemoteAction.Leave) else onNavigateBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.remote_key_back))
-                    }
-                },
+            PageTopBar(
+                title = selected?.name ?: stringResource(R.string.remote_title),
+                onNavigateBack = { if (selected != null && state.tvs.size > 1) onAction(RemoteAction.Leave) else onNavigateBack() },
+                modifier = Modifier.statusBarsPadding(),
                 actions = {
                     if (selected != null) {
                         IconButton(onClick = { renaming = selected }) {
