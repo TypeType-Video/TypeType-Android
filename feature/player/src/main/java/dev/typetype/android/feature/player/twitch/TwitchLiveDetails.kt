@@ -48,7 +48,7 @@ internal fun TwitchLiveDetails(stream: Stream, login: String, onOpenChannel: (St
             value = System.currentTimeMillis()
         }
     }
-    Column(modifier = modifier.padding(horizontal = Space.lg, vertical = Space.md), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier = modifier.padding(horizontal = Space.lg, vertical = Space.md), verticalArrangement = Arrangement.spacedBy(Space.md)) {
         Text(
             text = info?.title ?: stream.title,
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -60,7 +60,7 @@ internal fun TwitchLiveDetails(stream: Stream, login: String, onOpenChannel: (St
                 text = stringResource(R.string.video_live_badge),
                 color = Color.White,
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                modifier = Modifier.background(LIVE_RED, MaterialTheme.shapes.extraSmall).padding(horizontal = 6.dp, vertical = 2.dp),
+                modifier = Modifier.background(LIVE_RED, MaterialTheme.shapes.extraSmall).padding(horizontal = Space.sm, vertical = 2.dp),
             )
             val meta = listOfNotNull(
                 stringResource(R.string.video_watching_short, Formats.count(info?.viewers ?: stream.viewCount)),
@@ -78,7 +78,7 @@ internal fun TwitchLiveDetails(stream: Stream, login: String, onOpenChannel: (St
             Row(
                 modifier = Modifier.weight(1f).clickable(role = Role.Button) { onOpenChannel(stream.uploaderUrl) },
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.md),
             ) {
                 ProfileAvatar(
                     imageUrl = state.channel?.avatarUrl ?: stream.uploaderAvatarUrl,

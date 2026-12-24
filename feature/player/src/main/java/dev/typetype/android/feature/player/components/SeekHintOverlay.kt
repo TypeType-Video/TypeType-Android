@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -113,7 +114,7 @@ private fun SeekSidePanel(side: GestureSide, seconds: Int, pulse: Long, modifier
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.sm),
         ) {
             SeekChevrons(forward = forward)
             Text(

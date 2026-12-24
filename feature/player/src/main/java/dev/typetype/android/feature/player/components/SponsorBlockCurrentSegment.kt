@@ -84,7 +84,7 @@ private fun SponsorBlockCurrentSegmentCard(
         shape = MaterialTheme.shapes.medium,
     ) {
         Row(
-            modifier = Modifier.padding(start = Space.md, end = 6.dp, top = 7.dp, bottom = 7.dp),
+            modifier = Modifier.padding(start = Space.md, end = Space.sm, top = 7.dp, bottom = 7.dp),
             horizontalArrangement = Arrangement.spacedBy(Space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {

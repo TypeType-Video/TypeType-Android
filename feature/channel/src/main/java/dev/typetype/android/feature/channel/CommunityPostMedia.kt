@@ -106,7 +106,7 @@ internal fun PostPoll(poll: CommunityPostPoll) {
                     text = poll.voteLabel,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 6.dp),
+                    modifier = Modifier.padding(start = Space.sm),
                 )
             }
         }

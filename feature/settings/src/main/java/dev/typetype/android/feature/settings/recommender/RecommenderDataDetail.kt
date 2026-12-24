@@ -111,7 +111,7 @@ private fun DataItemRow(item: DataItem, excludable: Boolean, onToggle: () -> Uni
         if (item.excluded) stringResource(R.string.algo_excluded) else null,
     ).joinToString(" · ")
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.md),
     ) {

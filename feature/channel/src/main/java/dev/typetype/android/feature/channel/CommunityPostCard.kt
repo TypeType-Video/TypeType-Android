@@ -162,7 +162,7 @@ private fun PostCount(label: String, description: String, icon: @Composable () -
             text = label,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 6.dp),
+            modifier = Modifier.padding(start = Space.sm),
         )
     }
 }

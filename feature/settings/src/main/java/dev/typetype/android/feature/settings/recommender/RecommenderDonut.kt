@@ -142,7 +142,7 @@ private fun LegendRow(
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = Space.xs),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         Box(Modifier.size(10.dp).background(color, CircleShape))
         Text(part.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))

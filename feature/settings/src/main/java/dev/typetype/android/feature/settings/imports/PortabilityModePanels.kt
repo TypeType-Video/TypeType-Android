@@ -79,7 +79,7 @@ internal fun ExportPanel(
                             if (checked) available.toSet() else emptySet(),
                         )
                     },
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Space.md),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Checkbox(
@@ -139,7 +139,7 @@ internal fun ExportPanel(
                     ) {
                         Column(
                             modifier = Modifier.padding(Space.md),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(Space.sm),
                         ) {
                             Text(stringResource(R.string.portability_export_notes), style = MaterialTheme.typography.labelMedium)
                             issues.forEach { issue ->

@@ -127,7 +127,7 @@ fun LoginScreen(
                     ),
                     color = MaterialTheme.colorScheme.onBackground,
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(Space.sm))
                 Text(
                     text = if (state.isReauthentication) {
                         stringResource(R.string.login_again_subtitle, state.instanceName)

@@ -79,7 +79,7 @@ internal fun InterestCard(
         border = BorderStroke(2.dp, border),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(start = 14.dp, top = 6.dp, bottom = Space.md), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
+        Column(modifier = Modifier.padding(start = Space.md, top = Space.sm, bottom = Space.md), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f).alpha(fade), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(group.label, style = MaterialTheme.typography.bodyLarge)
@@ -89,7 +89,7 @@ internal fun InterestCard(
             }
             val examples = group.examples.filter { !it.thumbnailUrl.isNullOrBlank() }.take(MAX_EXAMPLES)
             if (examples.isNotEmpty()) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.alpha(fade)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.sm), modifier = Modifier.alpha(fade)) {
                     examples.forEach { example ->
                         SkeletonImage(
                             imageUrl = example.thumbnailUrl.orEmpty(),
@@ -155,7 +155,7 @@ internal fun ChannelChip(channel: ProfileChannel, ignored: Boolean, onClick: () 
     val fade by animateFloatAsState(if (ignored) 0.4f else 1f, label = "channel")
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.sm),
         modifier = Modifier
             .width(76.dp)
             .alpha(fade)

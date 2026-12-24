@@ -192,7 +192,7 @@ private fun HistoryRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick, role = Role.Button)
-            .padding(horizontal = Space.sm, vertical = 10.dp),
+            .padding(horizontal = Space.sm, vertical = Space.md),
         verticalAlignment = Alignment.Top,
     ) {
         Box(
@@ -210,7 +210,7 @@ private fun HistoryRow(
             )
             VideoDurationBadge(
                 durationSeconds = item.durationSeconds,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(Space.sm),
             )
         }
         Spacer(Modifier.width(Space.md))
@@ -222,7 +222,7 @@ private fun HistoryRow(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.sm))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (avatarUrl != null) {
                     val avatarModifier = Modifier
@@ -242,7 +242,7 @@ private fun HistoryRow(
                         contentScale = ContentScale.Crop,
                         modifier = avatarModifier,
                     )
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(Space.sm))
                 }
                 Text(
                     text = item.channelName,

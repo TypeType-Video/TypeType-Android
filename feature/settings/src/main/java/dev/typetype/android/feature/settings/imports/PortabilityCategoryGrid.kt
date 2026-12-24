@@ -80,7 +80,7 @@ private fun CategoryRow(
     Row(
         modifier = Modifier.fillMaxWidth().defaultMinSize(minHeight = 64.dp)
             .clickable(enabled = enabled, role = Role.Checkbox) { onToggle(category) }
-            .padding(horizontal = Space.md, vertical = 10.dp),
+            .padding(horizontal = Space.md, vertical = Space.md),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(Space.md),
     ) {

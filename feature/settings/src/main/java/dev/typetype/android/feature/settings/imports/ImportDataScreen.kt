@@ -247,7 +247,7 @@ private fun ImportSourceCard(
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
     ) {
         Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = Space.md),
+            modifier = Modifier.padding(horizontal = Space.md, vertical = Space.md),
             verticalArrangement = Arrangement.spacedBy(Space.xs),
         ) {
             Text(

@@ -74,7 +74,7 @@ internal fun RssFeedsScreen(
             )
             LazyColumn(
                 contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(Space.md),
             ) {
                 item { RssLimitsCard(state) }
                 state.errorMessage?.let { message ->
@@ -182,7 +182,7 @@ private fun RssFeedCard(
         stringResource(if (feed.enabled) R.string.rss_enabled else R.string.rss_disabled),
     )
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
-        Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(Space.md)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(

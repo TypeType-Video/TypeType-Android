@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -52,7 +53,7 @@ internal fun PlayerLevelOverlay(
                 .background(Color.Black.copy(alpha = 0.62f), CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Canvas(modifier = Modifier.fillMaxSize().padding(10.dp)) {
+            Canvas(modifier = Modifier.fillMaxSize().padding(Space.md)) {
                 drawArc(
                     color = Color.White.copy(alpha = 0.24f),
                     startAngle = -90f,

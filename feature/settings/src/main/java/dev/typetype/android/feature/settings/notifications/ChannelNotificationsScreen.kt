@@ -177,7 +177,7 @@ private fun ChannelBellRow(channel: ChannelBell, enabled: Boolean, onToggle: () 
         modifier = Modifier
             .fillMaxWidth()
             .toggleable(value = channel.enabled, enabled = enabled, role = Role.Switch, onValueChange = { onToggle() })
-            .padding(horizontal = Space.edge, vertical = 10.dp),
+            .padding(horizontal = Space.edge, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.lg),
     ) {

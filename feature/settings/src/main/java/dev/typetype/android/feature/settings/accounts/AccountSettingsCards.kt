@@ -122,7 +122,7 @@ private fun AccountRow(
             .fillMaxWidth()
             .background(if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent)
             .clickable(enabled = !selected && !busy, onClick = onSelect)
-            .padding(start = Space.md, top = 10.dp, bottom = 10.dp, end = Space.xs),
+            .padding(start = Space.md, top = Space.md, bottom = Space.md, end = Space.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ProfileAvatar(

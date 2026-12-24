@@ -174,7 +174,7 @@ fun ShortsScreen(
                 }
                 if (state.isLoadingMore) {
                     CircularProgressIndicator(
-                        modifier = Modifier.align(Alignment.BottomEnd).padding(18.dp).size(24.dp),
+                        modifier = Modifier.align(Alignment.BottomEnd).padding(Space.lg).size(24.dp),
                         color = MaterialTheme.colorScheme.primary,
                         strokeWidth = 3.dp,
                     )
@@ -206,7 +206,7 @@ private fun ShortsInlineError(
         color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.94f),
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
     ) {
-        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = Space.sm)) {
+        Column(modifier = Modifier.padding(horizontal = Space.md, vertical = Space.sm)) {
             Text(message, style = MaterialTheme.typography.bodySmall)
             requestId?.let { RequestIdRow(requestId = it) }
             TextButton(onClick = onRetry) {

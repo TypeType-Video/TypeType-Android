@@ -154,7 +154,7 @@ fun DropdownRow(
                 Row(
                     modifier = Modifier
                         .clickable(enabled = enabled) { expanded = true }
-                        .padding(start = Space.md, top = 10.dp, bottom = 10.dp),
+                        .padding(start = Space.md, top = Space.md, bottom = Space.md),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(text = selectedDisplay, style = MaterialTheme.typography.bodySmall, color = titleColor)

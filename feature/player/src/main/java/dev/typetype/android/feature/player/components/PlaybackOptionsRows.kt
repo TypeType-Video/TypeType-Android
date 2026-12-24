@@ -63,7 +63,7 @@ fun PlaybackOptionsMenuRow(
             .fillMaxWidth()
             .clickable(onClick = onClick)
             .padding(vertical = 13.dp),
-        horizontalArrangement = Arrangement.spacedBy(18.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -114,7 +114,7 @@ fun PlaybackOptionsToggleRow(
                 onValueChange = onCheckedChange,
             )
             .padding(vertical = Space.sm),
-        horizontalArrangement = Arrangement.spacedBy(18.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

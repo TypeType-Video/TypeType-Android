@@ -73,7 +73,7 @@ internal fun ColumnScope.AppUpdateAvailableContent(
 private fun Header(failed: Boolean, beta: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.lg)) {
         AppMark()
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
             Text(
                 stringResource(if (failed) R.string.updates_failed_title else R.string.updates_available_title),
                 style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),

@@ -110,7 +110,7 @@ private fun ShareTargetRow(
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f))
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = Space.md),
+            .padding(horizontal = Space.md, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -127,7 +127,7 @@ private fun ShareTargetRow(
                 modifier = Modifier.size(28.dp),
             )
         }
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(Space.md))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = title,

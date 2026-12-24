@@ -31,7 +31,7 @@ internal fun AboutVersionsSection(
     isLoading: Boolean,
     onRefresh: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(start = Space.sm),
             verticalAlignment = Alignment.CenterVertically,

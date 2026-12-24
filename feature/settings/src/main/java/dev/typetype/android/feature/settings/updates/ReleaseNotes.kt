@@ -56,7 +56,7 @@ private fun NotesBlock(block: ReleaseNotesBlock, first: Boolean) {
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier.padding(top = if (first) 0.dp else Space.sm),
         )
-        is ReleaseNotesBlock.Bullet -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        is ReleaseNotesBlock.Bullet -> Row(horizontalArrangement = Arrangement.spacedBy(Space.md)) {
             Box(
                 Modifier
                     .padding(top = Space.sm)

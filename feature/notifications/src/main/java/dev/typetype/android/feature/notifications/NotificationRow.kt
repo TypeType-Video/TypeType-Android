@@ -112,7 +112,7 @@ internal fun NotificationRow(
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 )
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Space.sm))
                 Text(
                     text = item.liveCategory ?: item.channelName,
                     style = MaterialTheme.typography.labelMedium,

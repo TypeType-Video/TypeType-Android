@@ -63,7 +63,7 @@ internal fun SubscriptionsWaiting(wait: FeedWait, channels: List<SubscriptionSum
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 6.dp),
+            modifier = Modifier.padding(top = Space.sm),
         )
     }
 }

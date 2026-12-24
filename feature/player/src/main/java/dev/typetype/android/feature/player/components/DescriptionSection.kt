@@ -114,7 +114,7 @@ fun DescriptionSection(
                     }
                 },
                 onTimestampClick = onTimestampClick,
-                modifier = Modifier.padding(top = 10.dp),
+                modifier = Modifier.padding(top = Space.md),
             )
         }
     }

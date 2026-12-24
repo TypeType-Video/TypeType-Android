@@ -73,8 +73,8 @@ private fun GuideCard(algorithm: AlgorithmInfo, current: Boolean, onChoose: () -
         border = BorderStroke(if (current) 2.dp else 1.dp, border),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(Space.lg), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(modifier = Modifier.padding(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.md)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.md)) {
                 Icon(
                     algorithmIcon(algorithm),
                     contentDescription = null,
@@ -135,7 +135,7 @@ private fun TraitMeter(label: Int, level: Int, modifier: Modifier) {
     val levelText = stringResource(LEVEL_LABELS[clamped])
     var entered by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { entered = true }
-    Column(modifier = modifier.semantics { stateDescription = levelText }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier = modifier.semantics { stateDescription = levelText }, verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
             (1..LEVEL_LABELS.lastIndex).forEach { step ->

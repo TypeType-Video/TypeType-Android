@@ -48,7 +48,7 @@ internal fun AppUpdateChannelGroup(
     enabled: Boolean,
     onSelect: (AppUpdateChannel) -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
         Text(
             stringResource(R.string.updates_channel_label),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),

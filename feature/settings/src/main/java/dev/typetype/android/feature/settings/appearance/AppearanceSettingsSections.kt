@@ -146,7 +146,7 @@ private fun <T> AppearanceOptionRow(option: LabelledOption<T>, selected: Boolean
             onClick = onClick,
         ).padding(horizontal = Space.edge, vertical = Space.sm),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         RadioButton(selected = selected, onClick = null)
         Column(Modifier.weight(1f)) {

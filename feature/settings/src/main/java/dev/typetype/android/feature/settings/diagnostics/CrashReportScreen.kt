@@ -113,7 +113,7 @@ fun CrashReportRoute(
 
 @Composable
 private fun CrashReportIntroduction() {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         Text(
             text = stringResource(R.string.crash_report_sorry),
             style = MaterialTheme.typography.headlineSmall,

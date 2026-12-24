@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -63,7 +64,7 @@ private fun StampedSectionHeader(text: String, modifier: Modifier, starburst: Bo
         ) {
             Text(
                 text = text.uppercase(),
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                modifier = Modifier.padding(horizontal = Space.md, vertical = 5.dp),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Black,
                 letterSpacing = 1.sp,
@@ -77,7 +78,7 @@ private fun SpeedLineSectionHeader(text: String, modifier: Modifier, speedLines:
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         Text(
             text = text.uppercase(),

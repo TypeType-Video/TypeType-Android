@@ -54,7 +54,7 @@ internal fun PortabilityFormatPicker(
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = Space.md, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = Space.md, vertical = Space.md),
                 horizontalArrangement = Arrangement.spacedBy(Space.md),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

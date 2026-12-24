@@ -51,7 +51,7 @@ private fun PendingWritesStatus(count: Int) {
         modifier = Modifier
             .fillMaxWidth()
             .semantics { liveRegion = LiveRegionMode.Polite }
-            .padding(horizontal = Space.lg, vertical = 6.dp),
+            .padding(horizontal = Space.lg, vertical = Space.sm),
     )
 }
 

@@ -139,7 +139,7 @@ private fun AppHeader(versionName: String) {
                 modifier = Modifier.size(40.dp),
             )
         }
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(Space.md))
         Column {
             Text(
                 text = stringResource(R.string.about_app_name),

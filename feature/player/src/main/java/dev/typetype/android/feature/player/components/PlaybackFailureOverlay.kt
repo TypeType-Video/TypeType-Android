@@ -54,7 +54,7 @@ internal fun PlaybackFailureOverlay(
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = Space.xl, vertical = Space.lg),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.md),
         ) {
             Text(
                 text = message,

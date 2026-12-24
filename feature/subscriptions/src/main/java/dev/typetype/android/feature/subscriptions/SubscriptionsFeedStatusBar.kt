@@ -47,7 +47,7 @@ private fun ProgressStatus(label: Int) {
             text = stringResource(label),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = Space.lg, vertical = 6.dp),
+            modifier = Modifier.padding(horizontal = Space.lg, vertical = Space.sm),
         )
     }
 }
@@ -60,7 +60,7 @@ private fun FailureStatus(message: String, requestId: String?, onRetry: () -> Un
         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = Space.lg, end = Space.sm, top = 6.dp, bottom = 6.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = Space.lg, end = Space.sm, top = Space.sm, bottom = Space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {

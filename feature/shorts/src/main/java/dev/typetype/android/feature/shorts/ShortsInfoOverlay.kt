@@ -89,7 +89,7 @@ internal fun ShortsInfoOverlay(
                 modifier = Modifier
                     .weight(1f)
                     .clickable(role = Role.Button, onClick = onOpenChannel)
-                    .padding(vertical = 6.dp),
+                    .padding(vertical = Space.sm),
             ) {
                 AsyncImage(
                     model = buildImageUrl(serverBaseUrl, video.uploaderAvatarUrl),
@@ -97,7 +97,7 @@ internal fun ShortsInfoOverlay(
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.size(34.dp).clip(CircleShape),
                 )
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(Space.md))
                 Text(
                     text = video.uploaderName,
                     color = Color.White,

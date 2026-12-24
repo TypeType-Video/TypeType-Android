@@ -178,7 +178,7 @@ private fun BrowserWaitingState(state: YoutubeSessionState) {
     Column(
         modifier = Modifier.padding(Space.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         if (state.remotePhase !in setOf(YoutubeRemoteBrowserPhase.Error, YoutubeRemoteBrowserPhase.Closed)) {
             CircularProgressIndicator(color = Color.White)

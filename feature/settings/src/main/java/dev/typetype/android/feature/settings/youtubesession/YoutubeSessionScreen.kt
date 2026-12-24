@@ -119,7 +119,7 @@ fun YoutubeSessionScreen(
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
-                            verticalArrangement = Arrangement.spacedBy(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(Space.lg),
                         ) {
                             item {
                                 YoutubeSessionPrimaryContent(
@@ -176,7 +176,7 @@ private fun YoutubeSessionPrimaryContent(
     onInput: (YoutubeRemoteBrowserInput) -> Unit,
     onCancel: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.lg)) {
         Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
             Text(
                 text = stringResource(R.string.youtube_session_title),
@@ -215,7 +215,7 @@ private fun YoutubeSessionPrimaryContent(
 
 @Composable
 private fun YoutubeSessionStart(state: YoutubeSessionState, onStart: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
         when (state.availability) {
             YoutubeSessionAvailability.Checking -> Text(stringResource(R.string.youtube_session_status_loading))
             YoutubeSessionAvailability.Disabled -> Text(stringResource(R.string.youtube_session_disabled))

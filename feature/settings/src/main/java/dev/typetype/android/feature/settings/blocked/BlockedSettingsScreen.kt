@@ -203,7 +203,7 @@ private fun BlockedKeywordRow(item: BlockedKeyword, onUnblock: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Space.lg, vertical = 10.dp),
+                .padding(horizontal = Space.lg, vertical = Space.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -232,7 +232,7 @@ private fun EmptyRow(text: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Space.lg, vertical = 14.dp),
+            .padding(horizontal = Space.lg, vertical = Space.md),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(
@@ -254,7 +254,7 @@ private fun BlockedRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = Space.md, vertical = 10.dp),
+                .padding(horizontal = Space.md, vertical = Space.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(

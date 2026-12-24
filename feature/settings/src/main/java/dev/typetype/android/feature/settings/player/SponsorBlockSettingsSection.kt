@@ -156,7 +156,7 @@ private fun SponsorBlockMinimumDurationRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 14.dp, vertical = Space.sm),
+            .padding(horizontal = Space.md, vertical = Space.sm),
         verticalArrangement = Arrangement.spacedBy(Space.xs),
     ) {
         Text(

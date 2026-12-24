@@ -118,7 +118,7 @@ fun RegisterScreen(
                         letterSpacing = (-0.3).sp,
                     ),
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(Space.sm))
                 Text(
                     text = registerSubtitle(state),
                     style = MaterialTheme.typography.bodyMedium,

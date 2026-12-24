@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -21,12 +22,12 @@ internal fun CommentSkeleton(avatarSize: Dp = 36.dp) {
     val alpha = skeletonPulseAlpha()
     Row(modifier = Modifier.fillMaxWidth()) {
         TypeTypeSkeletonCircle(size = avatarSize, alpha = alpha)
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(Space.md))
         Column(modifier = Modifier.weight(1f)) {
             TypeTypeSkeletonLine(widthFraction = 0.38f, height = 12.dp, alpha = alpha)
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(Space.md))
             TypeTypeSkeletonLine(widthFraction = 1f, alpha = alpha)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(Space.sm))
             TypeTypeSkeletonLine(widthFraction = 0.7f, alpha = alpha)
         }
     }

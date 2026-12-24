@@ -180,7 +180,7 @@ internal fun LiveChatMessages(
             state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.md),
         ) {
             items(messages, key = { it.id }) { message ->
                 if (message.login != null) TwitchChatLine(message, assets, selfLogin) else LiveChatMessageRow(message)
@@ -228,7 +228,7 @@ private fun LiveChatMessageRow(message: LiveChatMessage) {
                 append(message.text)
             },
             style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.padding(start = 10.dp),
+            modifier = Modifier.padding(start = Space.md),
         )
     }
 }

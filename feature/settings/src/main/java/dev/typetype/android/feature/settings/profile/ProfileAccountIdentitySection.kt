@@ -130,7 +130,7 @@ private fun IdentityFields(
         ) {
             if (state.isIdentitySaving) {
                 CircularProgressIndicator(
-                    modifier = Modifier.padding(end = 10.dp).size(18.dp),
+                    modifier = Modifier.padding(end = Space.md).size(18.dp),
                     strokeWidth = 2.dp,
                 )
             }

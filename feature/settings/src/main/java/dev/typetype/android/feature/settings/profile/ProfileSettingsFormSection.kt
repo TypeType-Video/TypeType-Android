@@ -24,7 +24,7 @@ fun LabeledField(
     singleLine: Boolean,
     errorMessage: String? = null,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         Text(
             text = label,
             style = MaterialTheme.typography.labelLarge,

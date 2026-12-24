@@ -46,7 +46,7 @@ internal fun PrivacyFailureCard(
             .padding(horizontal = Space.lg, vertical = Space.md),
     ) {
         Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(

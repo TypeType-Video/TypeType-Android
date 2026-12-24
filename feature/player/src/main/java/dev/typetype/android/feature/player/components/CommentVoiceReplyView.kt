@@ -44,7 +44,7 @@ internal fun CommentVoiceReplyView(reply: CommentVoiceReply) {
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(horizontal = Space.md, vertical = 10.dp),
+            .padding(horizontal = Space.md, vertical = Space.md),
         verticalArrangement = Arrangement.spacedBy(Space.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -56,7 +56,7 @@ internal fun CommentVoiceReplyView(reply: CommentVoiceReply) {
                 if (playable) {
                     LinearProgressIndicator(
                         progress = { playback.progressOf(reply.url) },
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = Space.sm),
                         drawStopIndicator = {},
                     )
                 }
@@ -116,7 +116,7 @@ private fun VoiceReplyHeader(durationMs: Long) {
             text = stringResource(R.string.comments_voice_reply),
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 6.dp).weight(1f),
+            modifier = Modifier.padding(start = Space.sm).weight(1f),
         )
         if (durationMs > 0) {
             Text(

@@ -59,7 +59,7 @@ private fun ExperimentalCard(state: RecommenderSettingsState, onAction: (Recomme
                 .toggleable(value = enabled, role = Role.Switch) { onAction(RecommenderSettingsAction.SetEnabled(it)) }
                 .padding(Space.lg),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.md),
         ) {
             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
@@ -73,7 +73,7 @@ private fun ExperimentalCard(state: RecommenderSettingsState, onAction: (Recomme
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                         maxLines = 1,
-                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                        modifier = Modifier.padding(horizontal = Space.sm, vertical = 2.dp),
                     )
                 }
                 Text(

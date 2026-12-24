@@ -134,7 +134,7 @@ internal fun RecommenderFold(
                 .heightIn(min = 64.dp)
                 .clickable(role = Role.Button, onClick = onToggle)
                 .semantics { stateDescription = expandedText }
-                .padding(vertical = 10.dp),
+                .padding(vertical = Space.md),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Space.md),
         ) {

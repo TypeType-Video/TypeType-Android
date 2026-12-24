@@ -106,7 +106,7 @@ fun MiniPlayerBar(
                 .clip(MaterialTheme.shapes.small)
                 .background(Color.Transparent),
         )
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(Space.md))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
@@ -128,7 +128,7 @@ fun MiniPlayerBar(
                 imageVector = Icons.Filled.Bedtime,
                 contentDescription = sleepTimerLabel,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 6.dp),
+                modifier = Modifier.padding(horizontal = Space.sm),
             )
         }
         IconButton(onClick = { if (playPauseState.isEnabled) playPauseState.onClick() }) {

@@ -67,7 +67,7 @@ internal fun RecommenderGroup(
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = Space.xs), content = content)
+            Column(modifier = Modifier.padding(horizontal = Space.md, vertical = Space.xs), content = content)
         }
     }
 }

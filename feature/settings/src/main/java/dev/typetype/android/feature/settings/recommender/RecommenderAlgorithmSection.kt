@@ -110,7 +110,7 @@ private fun AlgorithmChoiceRow(algorithm: AlgorithmInfo, selected: Boolean, onSe
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
                 .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
-                .padding(vertical = 10.dp),
+                .padding(vertical = Space.md),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(Space.md),
         ) {

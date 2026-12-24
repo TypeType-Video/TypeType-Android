@@ -29,7 +29,7 @@ internal fun ActiveSessionPrivacyCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = Space.lg, vertical = 14.dp),
+            .padding(horizontal = Space.lg, vertical = Space.md),
         horizontalArrangement = Arrangement.spacedBy(Space.md),
         verticalAlignment = Alignment.Top,
     ) {

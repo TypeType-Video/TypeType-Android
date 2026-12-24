@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +22,6 @@ fun VideoDurationBadge(durationSeconds: Long, modifier: Modifier = Modifier) {
         modifier = modifier
             .clip(MaterialTheme.shapes.small)
             .background(Color.Black.copy(alpha = 0.82f))
-            .padding(horizontal = 6.dp, vertical = 2.dp),
+            .padding(horizontal = Space.sm, vertical = 2.dp),
     )
 }

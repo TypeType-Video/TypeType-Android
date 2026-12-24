@@ -81,7 +81,7 @@ internal fun PlayerSurfaceChrome(
                         .fillMaxWidth()
                         .then(
                             if (isFullscreen) {
-                                Modifier.padding(start = Space.md, end = Space.sm, bottom = 6.dp)
+                                Modifier.padding(start = Space.md, end = Space.sm, bottom = Space.sm)
                             } else {
                                 Modifier.padding(start = Space.xs, end = Space.xs)
                             },

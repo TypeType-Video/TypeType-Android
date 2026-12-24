@@ -54,14 +54,14 @@ fun DownloadSelectionSheet(
                 text = stringResource(R.string.download_picker_explanation),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = Space.edge).padding(bottom = 10.dp),
+                modifier = Modifier.padding(horizontal = Space.edge).padding(bottom = Space.md),
             )
             HorizontalDivider()
             Text(
                 text = stringResource(R.string.download_picker_video_section),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = Space.edge, vertical = 10.dp),
+                modifier = Modifier.padding(horizontal = Space.edge, vertical = Space.md),
             )
             DownloadSelection.VideoHeights.reversed().forEach { height ->
                 DownloadSelectionRow(

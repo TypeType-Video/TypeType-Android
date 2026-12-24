@@ -35,7 +35,7 @@ internal fun ParameterRow(
     onChange: (Any) -> Unit,
 ) {
     val changed = !parameter.isDefault(value)
-    Column(modifier = Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(vertical = Space.md), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         when (parameter) {
             is AlgorithmParameter.Toggle -> Row(verticalAlignment = Alignment.CenterVertically) {
                 ParameterTitle(parameter, showDefault, Modifier.weight(1f))

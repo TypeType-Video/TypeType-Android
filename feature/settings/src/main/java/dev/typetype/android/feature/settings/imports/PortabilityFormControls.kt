@@ -150,7 +150,7 @@ private fun ImportGuide(format: String) {
             }
             HorizontalDivider()
             steps.forEachIndexed { index, step ->
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.md)) {
                     Text("$index", style = MaterialTheme.typography.labelLarge)
                     Text(step, style = MaterialTheme.typography.bodySmall)
                 }
@@ -182,7 +182,7 @@ internal fun ReadyImportPreview(
                 )
             }
             Surface(onClick = onResetJob, shape = MaterialTheme.shapes.extraSmall) {
-                Row(modifier = Modifier.padding(horizontal = 10.dp, vertical = Space.sm), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(modifier = Modifier.padding(horizontal = Space.md, vertical = Space.sm), horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.height(14.dp))
                     Text(stringResource(R.string.portability_different_file), style = MaterialTheme.typography.labelSmall)
                 }

@@ -188,7 +188,7 @@ private fun VideoMenuMore(expanded: Boolean, onToggle: () -> Unit) {
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onToggle)
             .semantics { stateDescription = stateText }
-            .padding(horizontal = Space.edge, vertical = 14.dp),
+            .padding(horizontal = Space.edge, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -216,7 +216,7 @@ private fun VideoMenuItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = Space.edge, vertical = 14.dp),
+            .padding(horizontal = Space.edge, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

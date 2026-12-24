@@ -69,7 +69,7 @@ fun LibraryFilterBar(
                 .weight(1f)
                 .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surface)
-                .padding(horizontal = Space.md, vertical = 6.dp),
+                .padding(horizontal = Space.md, vertical = Space.sm),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -78,7 +78,7 @@ fun LibraryFilterBar(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(Space.md))
                 Box(modifier = Modifier.weight(1f)) {
                     if (query.isEmpty()) {
                         Text(

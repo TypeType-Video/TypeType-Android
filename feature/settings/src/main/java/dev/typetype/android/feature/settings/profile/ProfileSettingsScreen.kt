@@ -201,7 +201,7 @@ private fun ProfileLoadFailure(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = Space.sm),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         Text(
             text = stringResource(R.string.settings_profile_load_failed),

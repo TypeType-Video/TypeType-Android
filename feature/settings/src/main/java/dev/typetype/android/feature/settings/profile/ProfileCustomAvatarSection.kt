@@ -29,7 +29,7 @@ fun ProfileCustomAvatarSection(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = Space.xs),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         Text(
             text = stringResource(R.string.settings_profile_custom_avatar_title),
@@ -48,7 +48,7 @@ fun ProfileCustomAvatarSection(
         ) {
             if (isSaving) {
                 CircularProgressIndicator(
-                    modifier = Modifier.padding(end = 10.dp).size(18.dp),
+                    modifier = Modifier.padding(end = Space.md).size(18.dp),
                     strokeWidth = 2.dp,
                 )
             }

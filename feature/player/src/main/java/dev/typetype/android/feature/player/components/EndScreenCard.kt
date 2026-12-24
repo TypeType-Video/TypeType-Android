@@ -69,7 +69,7 @@ internal fun EndScreenCard(
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
                     .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))
-                    .padding(start = 6.dp, end = 6.dp, top = Space.md, bottom = Space.xs),
+                    .padding(start = Space.sm, end = Space.sm, top = Space.md, bottom = Space.xs),
             )
         }
     }

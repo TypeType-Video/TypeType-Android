@@ -55,7 +55,7 @@ internal fun TwitchChatHighlightsCards(
 private fun HighlightCard(onHide: () -> Unit, content: @Composable () -> Unit) {
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Row(verticalAlignment = Alignment.Top) {
-            Box(Modifier.weight(1f).padding(start = Space.md, top = 10.dp, bottom = 10.dp)) { content() }
+            Box(Modifier.weight(1f).padding(start = Space.md, top = Space.md, bottom = Space.md)) { content() }
             IconButton(onClick = onHide) {
                 Icon(Icons.Default.Close, contentDescription = stringResource(R.string.live_chat_hide_highlight))
             }
@@ -67,7 +67,7 @@ private fun HighlightCard(onHide: () -> Unit, content: @Composable () -> Unit) {
 private fun PinnedCard(pinned: TwitchPinnedMessage, onHide: () -> Unit) {
     HighlightCard(onHide) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.PushPin, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(
                     stringResource(R.string.live_chat_pinned_by, pinned.author),
@@ -85,7 +85,7 @@ private fun PollCard(poll: TwitchPoll, onHide: () -> Unit, onVote: ((String) -> 
     val total = poll.choices.sumOf { it.votes }
     val best = poll.choices.maxOfOrNull { it.votes } ?: 0
     HighlightCard(onHide) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
             Text(poll.title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
             poll.choices.forEach { choice ->
                 val percent = if (total > 0) Math.round(choice.votes * 100.0 / total).toInt() else 0

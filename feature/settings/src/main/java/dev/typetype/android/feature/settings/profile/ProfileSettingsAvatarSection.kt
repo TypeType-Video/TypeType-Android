@@ -98,7 +98,7 @@ fun EmojiPicker(
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = Space.xs),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -155,7 +155,7 @@ private fun EmojiSearchField(
         modifier = modifier
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.surfaceVariant)
-            .padding(horizontal = Space.sm, vertical = 6.dp),
+            .padding(horizontal = Space.sm, vertical = Space.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -164,7 +164,7 @@ private fun EmojiSearchField(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(16.dp),
             )
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(Space.sm))
             Box(modifier = Modifier.weight(1f)) {
                 if (query.isEmpty()) {
                     Text(
@@ -206,7 +206,7 @@ private fun EmojiCell(
                 else MaterialTheme.colorScheme.surfaceVariant,
             )
             .clickable(onClick = onClick)
-            .padding(6.dp),
+            .padding(Space.sm),
         contentAlignment = Alignment.Center,
     ) {
         val url = openMojiUrl(baseUrl, entry.code)

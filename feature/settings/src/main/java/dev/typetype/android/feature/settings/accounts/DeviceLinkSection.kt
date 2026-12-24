@@ -35,7 +35,7 @@ internal fun DeviceLinkSection(viewModel: DeviceLinkViewModel = hiltViewModel())
     val state by viewModel.state.collectAsStateWithLifecycle()
     var code by rememberSaveable { mutableStateOf("") }
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(Space.lg), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(modifier = Modifier.padding(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.md)) {
             Text(
                 text = stringResource(R.string.device_link_title),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),

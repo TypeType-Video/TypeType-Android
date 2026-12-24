@@ -72,7 +72,7 @@ internal fun PlaybackQueueControls(
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable { sheetVisible = true }
-            .padding(horizontal = 14.dp, vertical = Space.md),
+            .padding(horizontal = Space.md, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -213,7 +213,7 @@ private fun PlaybackQueueRow(
                 else MaterialTheme.colorScheme.surface,
             )
             .clickable(enabled = !isCurrent, onClick = onClick)
-            .padding(horizontal = Space.edge, vertical = 10.dp),
+            .padding(horizontal = Space.edge, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

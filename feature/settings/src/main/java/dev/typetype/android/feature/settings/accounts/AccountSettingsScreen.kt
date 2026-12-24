@@ -89,7 +89,7 @@ private fun AccountSettingsScreen(
             )
             LazyColumn(
                 contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                verticalArrangement = Arrangement.spacedBy(Space.md),
                 modifier = Modifier.weight(1f),
             ) {
                 state.errorMessage?.let { message ->

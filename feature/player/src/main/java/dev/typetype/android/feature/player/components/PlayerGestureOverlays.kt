@@ -38,7 +38,7 @@ internal fun PlaybackHintOverlay(state: PlayerGestureState) {
                 modifier = Modifier
                     .clip(MaterialTheme.shapes.extraLarge)
                     .background(Color.Black.copy(alpha = 0.68f))
-                    .padding(18.dp),
+                    .padding(Space.lg),
             ) {
                 Icon(
                     imageVector = if (playing) Icons.Filled.PlayArrow else Icons.Filled.Pause,
@@ -60,7 +60,7 @@ internal fun SpeedBoostBadge(visible: Boolean, factor: Float) {
                 .padding(top = Space.xl)
                 .clip(MaterialTheme.shapes.medium)
                 .background(Color.Black.copy(alpha = 0.65f))
-                .padding(horizontal = 14.dp, vertical = 6.dp),
+                .padding(horizontal = Space.md, vertical = Space.sm),
         ) {
             Text(
                 text = "${factor}x",
