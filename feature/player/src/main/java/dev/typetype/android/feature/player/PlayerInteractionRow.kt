@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.dislikeIcon
@@ -87,8 +88,10 @@ fun PlayerInteractionRow(
     var shareSheetOpen by remember { mutableStateOf(false) }
     val likes = likeCount.takeIf { it > 0 }?.let { Formats.count(it) }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val labelled = maxWidth >= LABELLED_MIN_WIDTH
-        val countFits = labelled || LocalDensity.current.fontScale <= COUNT_MAX_FONT_SCALE
+        val fontScale = LocalDensity.current.fontScale
+        // Words only where the longest one fits whole in its pill, at the text size in use: a cut word reads worse than none.
+        val labelled = maxWidth >= LABELLED_MIN_WIDTH * fontScale
+        val countFits = labelled || fontScale <= COUNT_MAX_FONT_SCALE
         val actions = listOf(
             PlayerActionSpec(
                 icon = likeIcon(isLiked),
@@ -219,13 +222,14 @@ internal fun PlayerActionPill(
                 color = content,
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier.clearAndSetSemantics { },
+                modifier = Modifier.clearAndSetSemantics { testTag = PLAYER_ACTION_WORD_TAG },
             )
         }
     }
 }
 
-private val LABELLED_MIN_WIDTH = 600.dp
+internal const val PLAYER_ACTION_WORD_TAG = "player-action-word"
+private val LABELLED_MIN_WIDTH = 800.dp
 private const val COUNT_MAX_FONT_SCALE = 1.3f
 private const val LIKE_WEIGHT = 1.9f
 private const val SELECTED_TINT = 0.16f

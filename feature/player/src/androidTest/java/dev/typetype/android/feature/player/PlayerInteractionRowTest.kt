@@ -3,11 +3,12 @@ package dev.typetype.android.feature.player
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -28,14 +29,14 @@ class PlayerInteractionRowTest {
         listOf("Like, 1.2K likes", "Dislike", "Save", "Download", "Share").forEach { label ->
             composeRule.onNodeWithContentDescription(label).assertIsDisplayed().assertHeightIsAtLeast(48.dp)
         }
-        composeRule.onNodeWithText("Share").assertDoesNotExist()
+        composeRule.onAllNodesWithTag(PLAYER_ACTION_WORD_TAG, useUnmergedTree = true).assertCountEquals(1)
     }
 
     @Test
     fun wideWindowNamesEveryAction() {
-        setActions(720.dp)
+        setActions(840.dp)
 
-        listOf("Dislike", "Save", "Download", "Share").forEach { composeRule.onNodeWithText(it).assertIsDisplayed() }
+        composeRule.onAllNodesWithTag(PLAYER_ACTION_WORD_TAG, useUnmergedTree = true).assertCountEquals(5)
     }
 
     @Test
