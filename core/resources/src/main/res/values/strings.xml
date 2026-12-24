@@ -235,6 +235,13 @@
     <string name="player_snackbar_download_enqueued">Download started. Find it in Library.</string>
     <string name="player_snackbar_download_failed">Download preparation failed. Check Downloads for details.</string>
     <string name="settings_title">Settings</string>
+    <string name="settings_group_account">Account</string>
+    <string name="settings_group_watching">Watching</string>
+    <string name="settings_group_device">This device</string>
+    <string name="settings_group_app">App</string>
+    <string name="settings_search_hint">Search settings</string>
+    <string name="settings_search_clear">Clear the search</string>
+    <string name="settings_search_empty">No setting matches “%1$s”</string>
     <string name="settings_back">Back</string>
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_appearance_title">Appearance</string>

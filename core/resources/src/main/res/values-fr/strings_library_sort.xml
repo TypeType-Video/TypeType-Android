@@ -210,6 +210,13 @@
     <string name="mini_player_restoring">Restauration de la lecture…</string>
     <string name="mini_player_restore_failed">Impossible de restaurer la lecture</string>
     <string name="settings_title">Réglages</string>
+    <string name="settings_group_account">Compte</string>
+    <string name="settings_group_watching">Regarder</string>
+    <string name="settings_group_device">Cet appareil</string>
+    <string name="settings_group_app">Application</string>
+    <string name="settings_search_hint">Chercher un réglage</string>
+    <string name="settings_search_clear">Effacer la recherche</string>
+    <string name="settings_search_empty">Aucun réglage ne correspond à « %1$s »</string>
     <string name="settings_back">Retour</string>
     <string name="settings_sign_out">Se déconnecter</string>
     <string name="settings_appearance_title">Apparence</string>
