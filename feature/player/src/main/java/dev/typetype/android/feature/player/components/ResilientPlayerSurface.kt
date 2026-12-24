@@ -6,15 +6,12 @@ import android.view.TextureView
 import android.view.View
 import android.widget.FrameLayout
 import androidx.annotation.OptIn
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -36,8 +33,9 @@ import androidx.media3.common.VideoSize
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
-import dev.typetype.android.feature.player.R as PlayerR
+import dev.typetype.android.core.ui.theme.Motion
 import dev.typetype.android.domain.usersettings.CaptionStyles
+import dev.typetype.android.feature.player.R as PlayerR
 import dev.typetype.android.feature.player.state.ResizeMode
 import kotlin.math.max
 
@@ -63,7 +61,7 @@ fun ResilientPlayerSurface(
         val scaleSpec: FiniteAnimationSpec<Float> = if (surfaceSnapping) {
             snap()
         } else {
-            tween(durationMillis = RESIZE_ANIMATION_MS, easing = FastOutSlowInEasing)
+            Motion.natural()
         }
         val scaleX by animateFloatAsState(
             targetValue = targetScale.x,
@@ -196,5 +194,3 @@ private fun Constraints.containerAspectRatio(): Float =
 
 private fun VideoSize.aspectRatio(): Float =
     if (width > 0 && height > 0) width * pixelWidthHeightRatio / height else 0f
-
-private const val RESIZE_ANIMATION_MS = 220

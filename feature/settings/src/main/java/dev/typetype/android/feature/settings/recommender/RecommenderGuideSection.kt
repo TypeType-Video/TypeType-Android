@@ -1,10 +1,8 @@
 package dev.typetype.android.feature.settings.recommender
 
-import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -49,6 +47,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.theme.Motion
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.recommendations.AlgorithmInfo
 
 internal fun LazyListScope.guideSection(state: RecommenderSettingsState, onAction: (RecommenderSettingsAction) -> Unit) {
@@ -141,7 +141,7 @@ private fun TraitMeter(label: Int, level: Int, modifier: Modifier) {
             (1..LEVEL_LABELS.lastIndex).forEach { step ->
                 val color by animateColorAsState(
                     if (entered && step <= clamped) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
-                    animationSpec = tween(durationMillis = 400, delayMillis = step * 90),
+                    animationSpec = Motion.fade(),
                     label = "trait",
                 )
                 Box(Modifier.width(20.dp).height(6.dp).background(color, CircleShape))

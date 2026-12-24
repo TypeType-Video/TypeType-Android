@@ -1,15 +1,12 @@
 package dev.typetype.android.feature.player.components
 
-import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -43,11 +40,13 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.typetype.android.R
+import dev.typetype.android.core.ui.theme.Motion
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.feature.player.state.GestureSide
 import dev.typetype.android.feature.player.state.PlayerGestureState
-import dev.typetype.android.R
-import kotlinx.coroutines.delay
 import kotlin.math.abs
+import kotlinx.coroutines.delay
 
 private const val SEEK_HINT_HOLD_MS = 700L
 private const val CHEVRON_CYCLE_MS = 720
@@ -66,8 +65,8 @@ internal fun SeekHintOverlay(state: PlayerGestureState) {
     }
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(tween(durationMillis = 90)),
-        exit = fadeOut(tween(durationMillis = 220)),
+        enter = fadeIn(Motion.fade()),
+        exit = fadeOut(Motion.fade()),
         modifier = Modifier.fillMaxSize(),
     ) {
         val side = state.seekHintSide.value
@@ -88,9 +87,10 @@ internal fun SeekHintOverlay(state: PlayerGestureState) {
 @Composable
 private fun SeekSidePanel(side: GestureSide, seconds: Int, pulse: Long, modifier: Modifier) {
     val bump = remember { Animatable(1f) }
+    val settle = Motion.quick<Float>()
     LaunchedEffect(pulse) {
         bump.snapTo(1.14f)
-        bump.animateTo(1f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow))
+        bump.animateTo(1f, settle)
     }
     val forward = side == GestureSide.Right
     val label = stringResource(

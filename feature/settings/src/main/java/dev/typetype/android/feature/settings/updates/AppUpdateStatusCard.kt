@@ -1,10 +1,8 @@
 package dev.typetype.android.feature.settings.updates
 
-import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -37,6 +35,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.theme.Motion
+import dev.typetype.android.core.ui.theme.Space
 
 @Composable
 internal fun AppUpdateStatusCard(
@@ -75,9 +75,10 @@ internal fun AppUpdateStatusCard(
 
 @Composable
 private fun StatusLine(state: AppUpdateUiState) {
+    val fade = Motion.fade<Float>()
     AnimatedContent(
         targetState = state.statusText(),
-        transitionSpec = { fadeIn(tween(220, delayMillis = 90)) togetherWith fadeOut(tween(90)) },
+        transitionSpec = { fadeIn(fade) togetherWith fadeOut(fade) },
         label = "update-status",
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     ) { text ->
