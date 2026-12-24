@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -20,13 +18,13 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AnimatedError
+import dev.typetype.android.core.ui.components.EmptyState
 import dev.typetype.android.core.ui.components.VideoGridSkeleton
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
 import dev.typetype.android.core.ui.components.TopBarExtras
@@ -127,7 +125,11 @@ internal fun HomeContent(
             requestId = state.errorRequestId,
             onRetry = onRetry,
         )
-        continueWatching.isEmpty() && !preparing && (!showRecommendations || visibleVideos.isEmpty()) -> HomeEmptyState(menuScope.familyListOnly)
+        continueWatching.isEmpty() && !preparing && (!showRecommendations || visibleVideos.isEmpty()) -> EmptyState(
+            title = stringResource(if (menuScope.familyListOnly) R.string.family_list_home_empty else R.string.home_empty),
+            actionLabel = stringResource(R.string.home_refresh),
+            onAction = onRetry,
+        )
         else -> PullToRefreshBox(
             isRefreshing = state.isLoading,
             onRefresh = onRetry,
@@ -218,20 +220,6 @@ private fun RefusalReason(video: Video?, recommender: HomeRecommenderState, onAc
         onExplain = { reason -> onAction(HomeAction.ExplainRefusal(video, reason)) },
         onDismiss = onDone,
     )
-}
-
-@Composable
-private fun HomeEmptyState(familyListOnly: Boolean) {
-    Box(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text = stringResource(if (familyListOnly) R.string.family_list_home_empty else R.string.home_empty),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
 }
 
 private const val WIDE_SCREEN_MIN_WIDTH_DP = 600

@@ -129,6 +129,7 @@
     <string name="home_algo_comment">Un commentaire, si vous voulez</string>
     <string name="home_algo_send">Envoyer</string>
     <string name="home_algo_thanks">Merci, votre avis a été enregistré.</string>
+    <string name="home_refresh">Actualiser</string>
     <string name="home_resume">Reprendre</string>
     <string name="home_resume_almost_done">Presque fini</string>
     <string name="home_resume_minutes">Encore %1$d min</string>

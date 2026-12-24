@@ -1489,6 +1489,7 @@
     <string name="algo_part_discovery">New creators</string>
     <string name="algo_part_trending">Trending</string>
     <string name="algo_part_recommended">Recommended</string>
+    <string name="home_refresh">Refresh</string>
     <string name="home_resume">Resume</string>
     <string name="home_resume_almost_done">Almost done</string>
     <string name="home_resume_minutes">%1$d min left</string>
