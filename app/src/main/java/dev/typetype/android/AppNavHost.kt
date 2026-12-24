@@ -190,7 +190,11 @@ fun AppNavHost(
                 LiveRouteScreen(viewModel = hiltViewModel<LiveViewModel>(), onPlayVideo = onPlayVideo, onOpenChannel = onOpenChannel)
             }
             composable<TwitchChannelRoute> {
-                TwitchChannelRouteScreen(viewModel = hiltViewModel<TwitchChannelViewModel>(), onPlayVideo = onPlayVideo)
+                TwitchChannelRouteScreen(
+                    viewModel = hiltViewModel<TwitchChannelViewModel>(),
+                    onPlayVideo = onPlayVideo,
+                    onNavigateBack = { navController.popBackStack() },
+                )
             }
             composable<SearchRoute> {
                 SearchRouteScreen(
