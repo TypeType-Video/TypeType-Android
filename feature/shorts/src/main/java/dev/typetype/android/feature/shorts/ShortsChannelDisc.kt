@@ -104,4 +104,4 @@ private enum class Mark { Follow, Followed, Busy }
 
 private val FACE = 48.dp
 private val MARK = 24.dp
-private val FOLLOWED = Color(0xFF3A3A40)
+private val FOLLOWED = Color.Black
