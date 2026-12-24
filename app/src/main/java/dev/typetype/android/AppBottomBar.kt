@@ -75,7 +75,8 @@ internal fun AppBottomBar(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
-                        .selectable(selected = selected, role = Role.Tab, onClick = { onTabClick(tab) })
+                        // The pill that slides under the chosen tab is the answer to the touch: no grey square over it.
+                        .selectable(selected, interactionSource = null, indication = null, role = Role.Tab) { onTabClick(tab) }
                         .semantics { contentDescription = label },
                     contentAlignment = Alignment.TopCenter,
                 ) {

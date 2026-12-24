@@ -77,7 +77,7 @@ internal fun AppSideRail(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(RAIL_ITEM_HEIGHT)
-                    .selectable(selected = selected, role = Role.Tab, onClick = { onTabClick(tab) })
+                    .selectable(selected, interactionSource = null, indication = null, role = Role.Tab) { onTabClick(tab) }
                     .semantics { contentDescription = label },
                 verticalArrangement = Arrangement.spacedBy(Space.xs, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally,
