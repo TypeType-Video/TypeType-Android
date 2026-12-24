@@ -28,6 +28,7 @@
     <string name="video_more_actions">Actions de la vidéo</string>
     <string name="video_open_channel_accessibility">Ouvrir la chaîne %1$s</string>
     <string name="video_open_accessibility">Ouvrir %1$s</string>
+    <string name="video_rank_accessibility">Numéro %1$d. %2$s</string>
     <string name="video_live_badge">EN DIRECT</string>
     <string name="video_replay_badge">REDIFFUSION</string>
     <string name="video_premiere_badge">PREMIÈRE</string>

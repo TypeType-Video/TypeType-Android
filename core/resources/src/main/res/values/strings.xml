@@ -1553,6 +1553,7 @@
     <string name="video_more_actions">Video actions</string>
     <string name="video_open_channel_accessibility">Open %1$s channel</string>
     <string name="video_open_accessibility">Open %1$s</string>
+    <string name="video_rank_accessibility">Number %1$d. %2$s</string>
     <string name="state_loading">Loading</string>
     <string name="state_retry">Retry</string>
     <string name="state_open_accounts">Open accounts</string>

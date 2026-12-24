@@ -51,7 +51,8 @@ fun VideoCard(
         thumbnailUrl = video.thumbnailUrl,
         durationSeconds = video.durationSeconds,
     )
-    val openDescription = stringResource(R.string.video_open_accessibility, branding.title)
+    val open = stringResource(R.string.video_open_accessibility, branding.title)
+    val openDescription = if (rank != null) stringResource(R.string.video_rank_accessibility, rank, open) else open
     val channelDescription = stringResource(R.string.video_open_channel_accessibility, video.uploaderName)
     val playbackPrewarm = rememberCardPlaybackPrewarm(video.url, video.isLive)
     val origin = LocalVideoOpenOrigin.current
