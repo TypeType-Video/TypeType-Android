@@ -1,45 +1,53 @@
 package dev.typetype.android.feature.library.playlist
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SnackbarDuration
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.toMutableStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.components.AlbumHeader
+import dev.typetype.android.core.ui.components.AlbumPinnedBar
+import dev.typetype.android.core.ui.components.EmptyState
 import dev.typetype.android.core.ui.components.LibraryFilterBar
 import dev.typetype.android.core.ui.components.LibrarySortMode
-import dev.typetype.android.core.ui.components.LocalAppSnackbarHost
-import dev.typetype.android.core.ui.components.PlaylistVideoActionsSheet
-import dev.typetype.android.core.ui.components.PlaylistVideoCard
+import dev.typetype.android.core.ui.components.albumFacts
 import dev.typetype.android.core.ui.share.ShareChooserSheet
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.library.PlaylistVideo
-import dev.typetype.android.domain.playback.toPlaybackQueueEntry
 import dev.typetype.android.feature.library.LibrarySyncStatusBar
 import dev.typetype.android.feature.library.components.rememberVideoMetas
-import dev.typetype.android.feature.menu.VideoMenuEvent
 import dev.typetype.android.feature.menu.VideoMenuHandlerViewModel
-import dev.typetype.android.feature.menu.blockVideoUrl
-import dev.typetype.android.feature.menu.removeFromPlaylist
-import dev.typetype.android.feature.menu.toggleWatchedUrl
 
 @Composable
 fun PlaylistRoute(
@@ -69,6 +77,7 @@ fun PlaylistRoute(
         onOpenChannel = onOpenChannel,
         onRetry = viewModel::retry,
         onMoveVideo = viewModel::moveVideo,
+        onMoveVideoTo = viewModel::moveVideoTo,
         onRenamePlaylist = viewModel::renamePlaylist,
         onDeletePlaylist = viewModel::deletePlaylist,
     )
@@ -92,6 +101,7 @@ internal fun PlaylistScreen(
     onMoveVideo: (videoUrl: String, direction: Int) -> Unit,
     onRenamePlaylist: (String) -> Unit,
     onDeletePlaylist: () -> Unit,
+    onMoveVideoTo: (videoUrl: String, index: Int) -> Unit = { _, _ -> },
 ) {
     var filter by rememberSaveable { mutableStateOf("") }
     var sort by rememberSaveable { mutableStateOf(LibrarySortMode.DefaultOrder) }
@@ -100,154 +110,178 @@ internal fun PlaylistScreen(
         LibrarySortMode.TitleAZ,
         LibrarySortMode.TitleZA,
     )
+    val ordered = remember(videos) { videos.sortedBy { it.position } }
     val filtered = if (filter.isBlank()) {
-        videos
+        ordered
     } else {
         val needle = filter.trim()
-        videos.filter { it.title.contains(needle, ignoreCase = true) }
+        ordered.filter { it.title.contains(needle, ignoreCase = true) }
     }
     val visible = when (sort) {
         LibrarySortMode.TitleAZ -> filtered.sortedBy { it.title.lowercase() }
         LibrarySortMode.TitleZA -> filtered.sortedByDescending { it.title.lowercase() }
-        else -> filtered.sortedBy { it.position }
+        else -> filtered
+    }
+    var filtersOpen by rememberSaveable { mutableStateOf(false) }
+    var reordering by rememberSaveable { mutableStateOf(false) }
+    val busy = isLoading || isRefreshing || isReordering || isMutationInFlight
+    val canReorder = filter.isBlank() && sort == LibrarySortMode.DefaultOrder && videos.size > 1
+    BackHandler(enabled = reordering) { reordering = false }
+
+    // The rows follow the finger at once; the playlist itself is told when the finger lets go.
+    val shown = remember(visible) { visible.toMutableStateList() }
+    val listState = rememberLazyListState()
+    val haptics = LocalHapticFeedback.current
+    val scope = rememberCoroutineScope()
+    val reorder = remember(listState, shown) {
+        PlaylistReorderState(
+            listState = listState,
+            scope = scope,
+            onLift = { haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
+            onSwap = { moving, over ->
+                val from = shown.indexOfFirst { it.id == moving }
+                val to = shown.indexOfFirst { it.id == over }
+                if (from >= 0 && to >= 0) {
+                    shown.add(to, shown.removeAt(from))
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                }
+            },
+            onDrop = { moving ->
+                val index = shown.indexOfFirst { it.id == moving }
+                shown.getOrNull(index)?.let { onMoveVideoTo(it.url, index) }
+            },
+        )
     }
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        PlaylistDetailTopBar(
+    // An empty playlist has no video to act on, and so needs nothing of the video menu.
+    val menuVm = if (videos.isEmpty()) null else hiltViewModel<VideoMenuHandlerViewModel>()
+    val watchedUrls = menuVm?.watchedUrls?.collectAsStateWithLifecycle()?.value.orEmpty()
+    if (menuVm != null) VideoMenuSnackbars(menuVm)
+    val serverBaseUrl = dev.typetype.android.core.ui.share.LocalServerBaseUrl.current
+    var pendingMenu by remember { mutableStateOf<PlaylistVideo?>(null) }
+    var shareVideoUrl by remember { mutableStateOf<String?>(null) }
+    val metas = if (videos.isEmpty()) {
+        emptyMap()
+    } else {
+        rememberVideoMetas(visible.filter { it.channelAvatarUrl.isBlank() || it.channelName.isBlank() }.map { it.url })
+    }
+
+    val moreMenu: @Composable () -> Unit = {
+        PlaylistMoreMenu(
             title = title,
-            isMutationInFlight = isMutationInFlight,
-            onNavigateBack = onNavigateBack,
+            enabled = !isMutationInFlight,
+            canReorder = canReorder,
+            canFilter = videos.isNotEmpty(),
+            onReorder = { reordering = true },
+            onFilter = { filtersOpen = !filtersOpen },
             onRename = onRenamePlaylist,
             onDelete = onDeletePlaylist,
         )
+    }
 
-        LibrarySyncStatusBar(
-            isRefreshing = isRefreshing || isReordering || isMutationInFlight,
-            errorMessage = errorMessage,
-            requestId = errorRequestId,
-            pendingWriteCount = 0,
-            failedWriteCount = 0,
-            onRetry = onRetry,
-        )
-
-        if (videos.isNotEmpty()) {
-            PlaylistPlaybackActions(
-                enabled = !isLoading && !isRefreshing && !isReordering && !isMutationInFlight,
-                onPlayAll = { onPlayQueue(title, videos.sortedBy { it.position }, false, null) },
-                onShuffle = { onPlayQueue(title, videos, true, null) },
-            )
-        }
-
-        if (isLoading) {
-            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text(
-                    text = stringResource(R.string.state_loading),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.fillMaxHeight().widthIn(max = PAGE_MAX_WIDTH),
+            contentPadding = PaddingValues(bottom = Space.lg),
+        ) {
+            item(key = "playlist-header") {
+                AlbumHeader(
+                    title = title,
+                    facts = albumFacts(videos.size, videos.sumOf { it.durationSeconds }),
+                    coverUrl = ordered.firstOrNull()?.thumbnailUrl,
+                    onPlay = { onPlayQueue(title, ordered, false, null) },
+                    onShuffle = { onPlayQueue(title, videos, true, null) },
+                    playEnabled = videos.isNotEmpty() && !busy,
+                    extra = moreMenu,
+                    actions = when {
+                        reordering -> {
+                            {
+                                FilledTonalButton(onClick = { reordering = false }) {
+                                    Text(stringResource(R.string.playlist_reorder_done))
+                                }
+                            }
+                        }
+                        videos.isEmpty() && !isLoading -> moreMenu
+                        else -> null
+                    },
+                ) {
+                    LibrarySyncStatusBar(
+                        isRefreshing = isRefreshing || isReordering || isMutationInFlight,
+                        errorMessage = errorMessage,
+                        requestId = errorRequestId,
+                        pendingWriteCount = 0,
+                        failedWriteCount = 0,
+                        onRetry = onRetry,
+                    )
+                }
             }
-            return
-        }
-
-        if (videos.isNotEmpty()) {
-            LibraryFilterBar(
-                query = filter,
-                onQueryChange = { filter = it },
-                sortOptions = sortOptions,
-                selectedSort = sort,
-                onSortChange = { sort = it },
-            )
-        }
-
-        if (visible.isEmpty()) {
-            val message = if (filter.isBlank()) {
-                stringResource(R.string.playlist_empty)
-            } else {
-                stringResource(R.string.library_filter_no_match, filter)
+            if (filtersOpen && !reordering && videos.isNotEmpty()) {
+                item(key = "playlist-filters") {
+                    LibraryFilterBar(
+                        query = filter,
+                        onQueryChange = { filter = it },
+                        sortOptions = sortOptions,
+                        selectedSort = sort,
+                        onSortChange = { sort = it },
+                    )
+                }
             }
-            Box(modifier = Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-                Text(
-                    text = message,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            return
-        }
-
-        val menuVm: VideoMenuHandlerViewModel = hiltViewModel()
-        val watchedUrls by menuVm.watchedUrls.collectAsStateWithLifecycle()
-        val snackbarHost = LocalAppSnackbarHost.current
-        LaunchedEffect(menuVm, snackbarHost) {
-            if (snackbarHost == null) return@LaunchedEffect
-            menuVm.events.collect { event ->
-                when (event) {
-                    is VideoMenuEvent.Snackbar -> snackbarHost.showSnackbar(
-                        event.message,
-                        duration = SnackbarDuration.Short,
+            when {
+                isLoading -> item(key = "playlist-loading") {
+                    val loading = stringResource(R.string.state_loading)
+                    Box(Modifier.fillMaxWidth().padding(Space.xxl), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(Modifier.semantics { contentDescription = loading })
+                    }
+                }
+                shown.isEmpty() -> item(key = "playlist-empty") {
+                    EmptyState(
+                        title = if (filter.isBlank()) {
+                            stringResource(R.string.playlist_empty)
+                        } else {
+                            stringResource(R.string.library_filter_no_match, filter)
+                        },
+                        message = stringResource(R.string.playlist_empty_hint).takeIf { filter.isBlank() },
+                    )
+                }
+                else -> items(shown, key = { it.id }, contentType = { TRACK_CONTENT_TYPE }) { video ->
+                    PlaylistTrack(
+                        video = video,
+                        isWatched = video.url in watchedUrls,
+                        meta = metas[video.url],
+                        reorder = reorder.takeIf { reordering && canReorder },
+                        reorderEnabled = !isReordering && !isMutationInFlight,
+                        onOpen = { onPlayQueue(title, visible, false, video.url) },
+                        onMenu = { pendingMenu = video },
+                        onOpenChannel = onOpenChannel,
+                        onStep = { direction -> onMoveVideo(video.url, direction) },
                     )
                 }
             }
         }
-        val serverBaseUrl = dev.typetype.android.core.ui.share.LocalServerBaseUrl.current
-        var pendingMenu by remember { mutableStateOf<PlaylistVideo?>(null) }
-        var shareVideoUrl by remember { mutableStateOf<String?>(null) }
-        val urlsMissingInfo = visible
-            .filter { it.channelAvatarUrl.isBlank() || it.channelName.isBlank() }
-            .map { it.url }
-        val metas = rememberVideoMetas(urlsMissingInfo)
-        LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 360.dp),
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+
+        AlbumPinnedBar(
+            title = title,
+            scrolled = { if (listState.firstVisibleItemIndex > 0) Int.MAX_VALUE else listState.firstVisibleItemScrollOffset },
+            onNavigateBack = onNavigateBack,
         ) {
-            items(visible, key = { it.id }) { video ->
-                PlaylistVideoCard(
-                    video = video,
-                    onClick = { onPlayQueue(title, visible, false, video.url) },
-                    onLongPress = { pendingMenu = video },
-                    isWatched = video.url in watchedUrls,
-                    meta = metas[video.url],
-                    onChannelClick = onOpenChannel,
-                    onMoreClick = { pendingMenu = video },
-                )
+            if (reordering) {
+                TextButton(onClick = { reordering = false }) { Text(stringResource(R.string.playlist_reorder_done)) }
             }
         }
 
-        pendingMenu?.let { video ->
-            val orderedVideos = videos.sortedBy { it.position }
-            val videoIndex = orderedVideos.indexOfFirst { it.url == video.url }
-            val canReorder =
-                filter.isBlank() && sort == LibrarySortMode.DefaultOrder && !isReordering
-            PlaylistVideoActionsSheet(
-                removeLabel = stringResource(R.string.playlist_action_remove_from_playlist, title),
+        pendingMenu?.takeIf { menuVm != null }?.let { video ->
+            PlaylistTrackMenu(
+                video = video,
+                playlistId = playlistId,
+                playlistTitle = title,
                 isWatched = video.url in watchedUrls,
-                canMoveUp = canReorder && videoIndex > 0,
-                canMoveDown = canReorder && videoIndex in 0 until orderedVideos.lastIndex,
-                onMoveUp = if (canReorder) {
-                    { onMoveVideo(video.url, -1) }
-                } else {
-                    null
-                },
-                onMoveDown = if (canReorder) {
-                    { onMoveVideo(video.url, 1) }
-                } else {
-                    null
-                },
-                onPlayNext = { menuVm.playNext(video.toPlaybackQueueEntry()) },
-                onAddToQueue = { menuVm.addToQueue(video.toPlaybackQueueEntry()) },
-                onRemoveFromList = { menuVm.removeFromPlaylist(playlistId, title, video.url) },
-                onToggleWatched = {
-                    menuVm.toggleWatchedUrl(
-                        videoUrl = video.url,
-                        title = video.title,
-                        thumbnail = video.thumbnailUrl,
-                        duration = video.durationSeconds,
-                        isCurrentlyWatched = video.url in watchedUrls,
-                    )
-                },
+                index = ordered.indexOfFirst { it.url == video.url },
+                lastIndex = ordered.lastIndex,
+                canStep = canReorder && !isReordering,
+                menuVm = requireNotNull(menuVm),
+                onMoveVideo = onMoveVideo,
                 onShare = { shareVideoUrl = video.url },
-                onBlockVideo = { menuVm.blockVideoUrl(video.url) },
                 onDismiss = { pendingMenu = null },
             )
         }
@@ -260,3 +294,5 @@ internal fun PlaylistScreen(
         }
     }
 }
+
+private val PAGE_MAX_WIDTH = 840.dp

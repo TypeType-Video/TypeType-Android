@@ -277,7 +277,6 @@
     <string name="playlist_action_block_video">Bloquer la vidéo</string>
     <string name="playlist_empty">Playlist vide</string>
     <string name="playlist_empty_hint">Ajoutez des vidéos depuis leur menu.</string>
-    <string name="playlist_play_all">Tout lire</string>
     <string name="playlist_shuffle">Lecture aléatoire</string>
     <string name="playlist_play">Lire</string>
     <string name="playlist_total_minutes">%1$d min</string>

@@ -1680,7 +1680,6 @@
     </plurals>
     <string name="playlist_empty">Empty playlist</string>
     <string name="playlist_empty_hint">Add videos from their menu.</string>
-    <string name="playlist_play_all">Play all</string>
     <string name="playlist_shuffle">Shuffle</string>
     <string name="playlist_play">Play</string>
     <string name="playlist_total_minutes">%1$d min</string>
