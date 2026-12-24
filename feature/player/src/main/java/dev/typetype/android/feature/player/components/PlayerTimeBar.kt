@@ -134,7 +134,7 @@ fun PlayerTimeBar(
                                     onClickLabel = stringResource(R.string.player_chapters),
                                     onClick = onOpenChapters,
                                 )
-                                .heightIn(min = if (compact) 32.dp else 40.dp)
+                                .heightIn(min = if (compact) 32.dp else 48.dp)
                                 .padding(horizontal = Space.sm),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {

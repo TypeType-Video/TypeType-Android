@@ -143,7 +143,7 @@ private fun BottomBar(
         expanded -> 64.dp
         isFullscreen -> 48.dp
         compact -> 32.dp
-        else -> 40.dp
+        else -> 48.dp
     }
     PlayerTimeBar(
         player = player,

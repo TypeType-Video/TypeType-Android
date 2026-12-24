@@ -120,7 +120,7 @@ private fun OverlayIconButton(
             when {
                 expanded -> 64.dp
                 compact -> 36.dp
-                else -> 40.dp
+                else -> 44.dp
             },
         ),
         content = content,
