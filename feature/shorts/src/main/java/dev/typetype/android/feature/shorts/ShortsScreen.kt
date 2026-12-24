@@ -4,9 +4,13 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.mandatorySystemGestures
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.CircularProgressIndicator
@@ -29,6 +33,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -115,7 +122,14 @@ fun ShortsScreen(
                     state.videos.drop(pagerState.settledPage + 1).take(SHORTS_PREFETCH_COUNT)
                 }.distinctUntilChanged().collectLatest(currentUpcomingVideosChanged)
             }
-            Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+            // The strip the system keeps for its gestures only matters when the page reaches the bottom of the screen.
+            val gestureStrip = WindowInsets.mandatorySystemGestures.asPaddingValues().calculateBottomPadding()
+            val windowHeight = LocalView.current.height
+            var reachesBottom by remember { mutableStateOf(false) }
+            Box(
+                modifier = Modifier.fillMaxSize().background(Color.Black).statusBarsPadding()
+                    .onGloballyPositioned { reachesBottom = it.boundsInWindow().bottom >= windowHeight - 1f },
+            ) {
                 VerticalPager(
                     state = pagerState,
                     key = { state.videos[it].shortIdentity() },
@@ -132,6 +146,7 @@ fun ShortsScreen(
                     }
                     ShortPage(
                         video = state.videos[page],
+                        systemStrip = if (reachesBottom) gestureStrip else 0.dp,
                         isActive = embeddedPlaybackEnabled &&
                             isSettledPage,
                         showActions = { embeddedPlaybackEnabled && isCurrentPage.value },

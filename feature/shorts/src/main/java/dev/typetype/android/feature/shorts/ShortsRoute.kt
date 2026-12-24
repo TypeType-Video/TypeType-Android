@@ -56,12 +56,17 @@ fun ShortsRoute(
     val context = LocalContext.current
     val codecSupport = playerViewModel.codecSupport
     val activity = LocalActivity.current
-    // The picture of a Short runs under the status bar: its icons stay white, whatever the theme.
+    // A Short sits in a black frame, bars included: the system icons stay white, whatever the theme.
     DisposableEffect(activity) {
         val bars = activity?.window?.let { WindowCompat.getInsetsController(it, it.decorView) }
-        val wasLight = bars?.isAppearanceLightStatusBars
+        val wasLightStatus = bars?.isAppearanceLightStatusBars
+        val wasLightNavigation = bars?.isAppearanceLightNavigationBars
         bars?.isAppearanceLightStatusBars = false
-        onDispose { if (wasLight != null) bars.isAppearanceLightStatusBars = wasLight }
+        bars?.isAppearanceLightNavigationBars = false
+        onDispose {
+            if (wasLightStatus != null) bars.isAppearanceLightStatusBars = wasLightStatus
+            if (wasLightNavigation != null) bars.isAppearanceLightNavigationBars = wasLightNavigation
+        }
     }
     val actionFailed = stringResource(R.string.snackbar_action_failed)
     val titleCopied = stringResource(R.string.shorts_title_copied)

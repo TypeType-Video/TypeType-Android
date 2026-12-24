@@ -3,10 +3,8 @@ package dev.typetype.android.feature.shorts
 import android.annotation.SuppressLint
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.mandatorySystemGestures
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -26,6 +24,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.typetype.android.R
@@ -51,6 +50,9 @@ internal fun shortsOverlayTranslationY(pageOffset: Float): Float =
 @Composable
 internal fun ShortPage(
     video: Video,
+    // The bottom strip belongs to the system when it is driven by gestures: a finger sliding along it there is taken
+    // for "switch app" and never reaches the bar. Everything sits just above that strip.
+    systemStrip: Dp,
     isActive: Boolean,
     showActions: () -> Boolean,
     embeddedPlaybackEnabled: Boolean,
@@ -81,9 +83,6 @@ internal fun ShortPage(
         durationSeconds = video.durationSeconds,
         loadEnhancements = enhanceBranding,
     )
-    // The bottom strip belongs to the system when it is driven by gestures: a finger sliding along it there is taken
-    // for "switch app" and never reaches the bar. Everything sits just above that strip.
-    val systemStrip = WindowInsets.mandatorySystemGestures.asPaddingValues().calculateBottomPadding()
     var scrubbing by remember(video.id) { mutableStateOf(false) }
     val bursts = remember(video.id) { ShortsLikeBursts() }
     // The words step aside while the bar is dragged: the picture is what is being searched.
@@ -154,7 +153,8 @@ internal fun ShortPage(
                 player = mediaController,
                 fallbackDurationMs = video.durationSeconds * 1_000L,
                 onScrubbingChanged = { scrubbing = it },
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = systemStrip),
+                // The line rests on the edge of the picture; only its marker stands above it.
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = systemStrip).offset(y = 7.dp),
             )
         }
     }

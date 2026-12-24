@@ -1,5 +1,7 @@
 package dev.typetype.android
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -52,7 +54,13 @@ internal fun AppBottomBar(
     onTabClick: (TopLevelTab) -> Unit,
     modifier: Modifier = Modifier,
     tabs: List<TopLevelTab> = topLevelTabs,
+    onPicture: Boolean = false,
 ) {
+    // Under a Short the bar joins the black frame of the picture: nothing coloured competes with it.
+    val bar by animateColorAsState(if (onPicture) Color.Black else MaterialTheme.colorScheme.background, Motion.fade(), label = "bar")
+    val chosen = if (onPicture) Color.White else MaterialTheme.colorScheme.primary
+    val idle = if (onPicture) Color.White.copy(alpha = 0.7f) else MaterialTheme.colorScheme.onSurfaceVariant
+    val pill = if (onPicture) Color.White.copy(alpha = 0.16f) else MaterialTheme.colorScheme.surfaceContainerHigh
     val selectedIndex = tabs.indexOfFirst { it.route::class.qualifiedName == selectedTabRouteQualifiedName }
     val labelCenter by animateFloatAsState(
         targetValue = (selectedIndex.coerceAtLeast(0) + 0.5f) / tabs.size.coerceAtLeast(1),
@@ -62,7 +70,7 @@ internal fun AppBottomBar(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.background)
+            .background(bar)
             .windowInsetsPadding(WindowInsets.navigationBars)
             .height(APP_BOTTOM_BAR_HEIGHT)
             .testTag(APP_BOTTOM_NAVIGATION_TAG),
@@ -86,17 +94,13 @@ internal fun AppBottomBar(
                             .width(56.dp)
                             .height(32.dp)
                             .clip(CircleShape)
-                            .background(
-                                if (selected) MaterialTheme.colorScheme.surfaceContainerHigh
-                                else MaterialTheme.colorScheme.background,
-                            ),
+                            .background(if (selected) pill else Color.Transparent),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
                             painter = painterResource(tab.iconRes),
                             contentDescription = null,
-                            tint = if (selected) MaterialTheme.colorScheme.primary
-                            else MaterialTheme.colorScheme.onSurfaceVariant,
+                            tint = if (selected) chosen else idle,
                             modifier = Modifier.size(24.dp),
                         )
                     }
@@ -110,7 +114,7 @@ internal fun AppBottomBar(
             Text(
                 text = stringResource(tab.labelRes),
                 style = style.copy(fontSize = fontSize, lineHeight = with(density) { LABEL_MAX_HEIGHT.toSp() }),
-                color = MaterialTheme.colorScheme.primary,
+                color = chosen,
                 maxLines = 1,
                 modifier = Modifier
                     .clearAndSetSemantics { }

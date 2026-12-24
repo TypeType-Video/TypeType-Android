@@ -212,6 +212,7 @@ fun AppShell(
                                     selectedTabRouteQualifiedName = selectedTabRouteQualifiedName,
                                     onTabClick = onTabClick,
                                     tabs = navigationTabs,
+                                    onPicture = isShorts,
                                     modifier = Modifier.playerChrome(phoneChromeAlpha),
                                 )
                             }
