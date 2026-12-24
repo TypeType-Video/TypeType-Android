@@ -1,9 +1,7 @@
 package dev.typetype.android.feature.shorts
 
 import android.annotation.SuppressLint
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -40,6 +38,7 @@ import dev.typetype.android.core.ui.branding.rememberVideoBranding
 import dev.typetype.android.core.ui.components.VideoMenuAction
 import dev.typetype.android.core.ui.components.VideoMenuItemState
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
+import dev.typetype.android.core.ui.theme.Motion
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.core.url.buildImageUrl
 import dev.typetype.android.domain.feed.Video
@@ -92,8 +91,8 @@ internal fun ShortPage(
     val systemStrip = WindowInsets.mandatorySystemGestures.asPaddingValues().calculateBottomPadding()
     var scrubbing by remember(video.id) { mutableStateOf(false) }
     val bursts = remember(video.id) { ShortsLikeBursts() }
-    // As on the web, the words step aside in 120 ms while the bar is dragged: the picture is what is being searched.
-    val infoAlpha by animateFloatAsState(if (scrubbing) 0f else 1f, tween(120, easing = LinearEasing), label = "info")
+    // The words step aside while the bar is dragged: the picture is what is being searched.
+    val infoAlpha by animateFloatAsState(if (scrubbing) 0f else 1f, Motion.fade(), label = "info")
     val aside by rememberStepAside(commentsOpen && isActive)
     Box(
         modifier = Modifier.fillMaxSize()

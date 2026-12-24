@@ -41,7 +41,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.compose.state.rememberProgressStateWithTickInterval
@@ -100,7 +99,7 @@ fun PlayerTimeBar(
             haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
         }
     }
-    val textStyle = MaterialTheme.typography.labelMedium.copy(fontSize = if (expanded) 16.sp else 12.sp)
+    val textStyle = MaterialTheme.typography.labelMedium.let { if (expanded) it.copy(fontSize = MaterialTheme.typography.bodyLarge.fontSize) else it }
 
     val trackHeight = when {
         expanded -> EXPANDED_TIMELINE_HEIGHT

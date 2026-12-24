@@ -1,7 +1,6 @@
 package dev.typetype.android.feature.shorts
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -35,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.ChannelAvatar
+import dev.typetype.android.core.ui.theme.Motion
 
 /** Who made the Short, at the head of the actions: the face opens the channel, the small mark under it follows it. */
 @Composable
@@ -76,9 +76,11 @@ internal fun ShortsChannelDisc(
                 .semantics { contentDescription = follow },
             contentAlignment = Alignment.Center,
         ) {
+            val quick = Motion.quick<Float>()
+            val fade = Motion.fade<Float>()
             AnimatedContent(
                 targetState = if (inFlight) Mark.Busy else if (isSubscribed) Mark.Followed else Mark.Follow,
-                transitionSpec = { (scaleIn(tween(160)) + fadeIn(tween(160))) togetherWith (scaleOut(tween(120)) + fadeOut(tween(120))) },
+                transitionSpec = { (scaleIn(quick) + fadeIn(fade)) togetherWith (scaleOut(quick) + fadeOut(fade)) },
                 label = "follow",
             ) { mark ->
                 Box(

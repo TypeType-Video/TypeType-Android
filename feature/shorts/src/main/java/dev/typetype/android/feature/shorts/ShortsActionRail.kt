@@ -1,10 +1,7 @@
 package dev.typetype.android.feature.shorts
 
-import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -29,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -46,6 +44,7 @@ import dev.typetype.android.core.ui.components.dislikeIcon
 import dev.typetype.android.core.ui.components.dislikeLabel
 import dev.typetype.android.core.ui.components.likeIcon
 import dev.typetype.android.core.ui.components.likeLabel
+import dev.typetype.android.core.ui.theme.Motion
 import dev.typetype.android.core.ui.theme.OnVideoTextShadow
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.core.ui.util.Formats
@@ -66,11 +65,12 @@ internal fun ShortsActionRail(
     modifier: Modifier = Modifier,
 ) {
     var menuVisible by remember(video.id) { mutableStateOf(false) }
-    // The web's arrival: the actions fade in over 260 ms when their Short takes the screen.
+    // The actions fade in when their Short takes the screen.
     val arrival = remember(video.id) { Animatable(0f) }
-    LaunchedEffect(arrival) { arrival.animateTo(1f, tween(ARRIVAL_MILLIS, easing = EaseOut)) }
+    val fade = Motion.fade<Float>()
+    LaunchedEffect(arrival) { arrival.animateTo(1f, fade) }
     Column(
-        modifier = modifier.graphicsLayer { alpha *= arrival.value },
+        modifier = modifier.graphicsLayer { alpha *= arrival.value.coerceIn(0f, 1f) },
         verticalArrangement = Arrangement.spacedBy(Space.lg),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -138,14 +138,15 @@ private fun ShortsActionButton(
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    // The web's motion: the disc gives way under the finger, and an action that turns on swells then settles.
-    val press by animateFloatAsState(if (pressed) 0.92f else 1f, tween(PRESS_MILLIS, easing = EaseOut), label = "press")
+    // The icon gives way under the finger, and an action that turns on swells then settles.
+    val quick = Motion.quick<Float>()
+    val press by animateFloatAsState(if (pressed) 0.92f else 1f, quick, label = "press")
     val swell = remember { Animatable(1f) }
     var wasActive by remember { mutableStateOf(active) }
     LaunchedEffect(active) {
         if (active && !wasActive) {
-            swell.animateTo(1.25f, tween(SWELL_MILLIS * 2 / 5, easing = EaseOut))
-            swell.animateTo(1f, tween(SWELL_MILLIS * 3 / 5, easing = EaseOut))
+            swell.animateTo(1.25f, quick)
+            swell.animateTo(1f, quick)
         }
         wasActive = active
     }
@@ -191,6 +192,3 @@ private fun ShortsActionButton(
 }
 
 private val ICON = 32.dp
-private const val ARRIVAL_MILLIS = 260
-private const val PRESS_MILLIS = 150
-private const val SWELL_MILLIS = 280

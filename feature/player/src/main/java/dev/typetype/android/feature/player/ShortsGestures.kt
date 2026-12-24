@@ -1,8 +1,6 @@
 package dev.typetype.android.feature.player
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.EaseOut
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -38,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.theme.Motion
 import dev.typetype.android.core.ui.theme.OnVideoDisc
 import dev.typetype.android.core.ui.theme.Space
 
@@ -96,13 +95,15 @@ internal fun ShortsTapGlyph(isPlaying: Boolean, modifier: Modifier = Modifier) {
     val leaving = remember { Animatable(0f) }
     val arriving = remember { Animatable(1f) }
     var wasPaused by remember { mutableStateOf(false) }
+    val fade = Motion.fade<Float>()
+    val quick = Motion.quick<Float>()
     LaunchedEffect(isPlaying) {
         if (isPlaying && wasPaused) {
             leaving.snapTo(1f)
-            leaving.animateTo(0f, tween(GLYPH_FADE_MILLIS, easing = EaseOut))
+            leaving.animateTo(0f, fade)
         } else if (!isPlaying) {
             arriving.snapTo(0.6f)
-            arriving.animateTo(1f, tween(GLYPH_POP_MILLIS, easing = EaseOut))
+            arriving.animateTo(1f, quick)
         }
         wasPaused = !isPlaying
     }
@@ -110,7 +111,7 @@ internal fun ShortsTapGlyph(isPlaying: Boolean, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
         modifier = modifier
             .graphicsLayer {
-                alpha = if (isPlaying) leaving.value else 1f
+                alpha = if (isPlaying) leaving.value.coerceIn(0f, 1f) else 1f
                 val scale = if (isPlaying) 1f + (1f - leaving.value) * 0.3f else arriving.value
                 scaleX = scale
                 scaleY = scale
@@ -134,5 +135,3 @@ internal fun ShortsHeldSpeedPill(modifier: Modifier = Modifier) {
 }
 
 private const val HELD_SPEED = 2f
-private const val GLYPH_FADE_MILLIS = 420
-private const val GLYPH_POP_MILLIS = 140
