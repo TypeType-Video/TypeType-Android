@@ -87,6 +87,8 @@ private fun ResumeItem(
             onDismiss = { menuVisible = false },
             state = menuScope.stateFor(video, listedIn = HiddenPlace.Continue),
             showOpenChannel = video.uploaderUrl.isNotBlank(),
+            title = video.title,
+            channel = video.uploaderName,
         )
     }
 }

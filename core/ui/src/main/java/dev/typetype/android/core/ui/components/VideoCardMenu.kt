@@ -48,8 +48,10 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.theme.Space
@@ -92,6 +94,8 @@ fun VideoCardMenu(
     state: VideoMenuItemState = VideoMenuItemState(),
     showOpenChannel: Boolean = true,
     onOpenInPlayer: (() -> Unit)? = null,
+    title: String? = null,
+    channel: String? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var more by rememberSaveable { mutableStateOf(false) }
@@ -105,6 +109,7 @@ fun VideoCardMenu(
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = Space.xl)) {
+            if (!title.isNullOrBlank()) VideoMenuSubject(title, channel)
             onOpenInPlayer?.let { open ->
                 VideoMenuItem(Icons.Filled.Fullscreen, stringResource(R.string.video_menu_open_in_player)) {
                     open()
@@ -178,6 +183,29 @@ fun VideoCardMenu(
     }
 }
 
+/** Says which video the lines below act on: the sheet hides the card it came from. */
+@Composable
+private fun VideoMenuSubject(title: String, channel: String?) {
+    Column(modifier = Modifier.padding(start = Space.edge, end = Space.edge, bottom = Space.md).semantics { heading() }) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+        if (!channel.isNullOrBlank()) {
+            Text(
+                text = channel,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
 /** The rarer lines wait behind this one and open in place, under the finger. */
 @Composable
 private fun VideoMenuMore(expanded: Boolean, onToggle: () -> Unit) {
@@ -188,7 +216,7 @@ private fun VideoMenuMore(expanded: Boolean, onToggle: () -> Unit) {
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onToggle)
             .semantics { stateDescription = stateText }
-            .padding(horizontal = Space.edge, vertical = Space.md),
+            .padding(horizontal = Space.edge, vertical = Space.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -216,7 +244,7 @@ private fun VideoMenuItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = Space.edge, vertical = Space.md),
+            .padding(horizontal = Space.edge, vertical = Space.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

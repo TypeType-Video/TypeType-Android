@@ -138,6 +138,8 @@ fun VideoCard(
             onAction = onMenuAction,
             onDismiss = { menuVisible = false },
             state = menuItemState,
+            title = video.title,
+            channel = video.uploaderName,
         )
     }
     if (availabilityVisible) {
