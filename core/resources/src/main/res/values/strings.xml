@@ -65,9 +65,6 @@
     <string name="subscription_groups_title">Groups</string>
     <string name="subscriptions_group_empty_title">No video in this group</string>
     <string name="subscriptions_group_empty_description">To put a channel in a group, press and hold it in the list of channels.</string>
-    <string name="subscriptions_view">Subscription view</string>
-    <string name="subscriptions_tab_videos">Videos</string>
-    <string name="subscriptions_tab_channels">Channels</string>
     <string name="subscriptions_channels_empty">Your subscribed channels will appear here.</string>
     <string name="subscription_groups_all">All</string>
     <string name="subscription_groups_ungrouped">Ungrouped</string>
