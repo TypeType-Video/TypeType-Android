@@ -79,7 +79,7 @@ fun PlaylistPickerSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .toggleable(value = inWatchLater, role = Role.Checkbox, onValueChange = { onToggleWatchLater() })
-                        .padding(horizontal = Space.edge, vertical = Space.md),
+                        .padding(horizontal = Space.edge, vertical = Space.lg),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
@@ -103,7 +103,7 @@ fun PlaylistPickerSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(enabled = !isInFlight) { showCreateDialog = true }
-                    .padding(horizontal = Space.edge, vertical = Space.md),
+                    .padding(horizontal = Space.edge, vertical = Space.lg),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -139,7 +139,7 @@ fun PlaylistPickerSheet(
                                 .clickable(enabled = !isInFlight) {
                                     onAddToPlaylist(playlist.id)
                                 }
-                                .padding(horizontal = Space.edge, vertical = Space.md),
+                                .padding(horizontal = Space.edge, vertical = Space.lg),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(

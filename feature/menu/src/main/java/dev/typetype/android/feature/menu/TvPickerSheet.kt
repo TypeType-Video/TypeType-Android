@@ -45,7 +45,7 @@ internal fun TvPickerSheet(tvs: List<RemoteTv>, onChoose: (RemoteTv) -> Unit, on
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(role = Role.Button) { onChoose(tv) }
-                        .padding(horizontal = Space.xl, vertical = Space.md),
+                        .padding(horizontal = Space.xl, vertical = Space.lg),
                 ) {
                     Icon(Icons.Outlined.Tv, contentDescription = null)
                     Spacer(Modifier.width(Space.lg))

@@ -182,7 +182,7 @@ private fun RssFeedCard(
         stringResource(if (feed.enabled) R.string.rss_enabled else R.string.rss_disabled),
     )
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
-        Column(modifier = Modifier.fillMaxWidth().padding(Space.md)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(Space.lg)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(

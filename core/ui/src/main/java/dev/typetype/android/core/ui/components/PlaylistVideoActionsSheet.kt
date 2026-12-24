@@ -132,7 +132,7 @@ private fun ActionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = Space.edge, vertical = Space.md),
+            .padding(horizontal = Space.edge, vertical = Space.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
