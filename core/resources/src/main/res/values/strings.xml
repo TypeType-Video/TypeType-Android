@@ -1683,8 +1683,15 @@
         <item quantity="other">%1$d videos</item>
     </plurals>
     <string name="playlist_empty">Empty playlist</string>
+    <string name="playlist_empty_hint">Add videos from their menu.</string>
     <string name="playlist_play_all">Play all</string>
     <string name="playlist_shuffle">Shuffle</string>
+    <string name="playlist_play">Play</string>
+    <string name="playlist_total_minutes">%1$d min</string>
+    <string name="playlist_total_hours">%1$d h %2$d min</string>
+    <string name="playlist_reorder">Reorder</string>
+    <string name="playlist_reorder_done">Done</string>
+    <string name="playlist_reorder_handle">Move %1$s</string>
     <string name="playback_queue_title">Playback queue</string>
     <string name="playback_queue_open">Open playback queue</string>
     <string name="playback_queue_position">%1$d of %2$d</string>
