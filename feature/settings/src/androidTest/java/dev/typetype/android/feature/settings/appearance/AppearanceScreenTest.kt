@@ -7,11 +7,13 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isSelectable
-import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
@@ -43,7 +45,7 @@ class AppearanceScreenTest {
             }
         }
 
-        composeRule.onAllNodes(hasScrollAction())[0].performScrollToIndex(11)
+        composeRule.onAllNodes(hasScrollAction())[0].performScrollToIndex(9)
         composeRule.onNode(isSelectable() and hasText("Blue"))
             .assertIsSelected()
             .assertHasClickAction()
@@ -67,8 +69,10 @@ class AppearanceScreenTest {
             }
         }
 
-        composeRule.onAllNodes(hasScrollAction())[0].performScrollToIndex(6)
-        listOf("TypeType", "Dynamic", "Nord", "Cream", "Forest", "Plum").forEach { name ->
+        composeRule.onAllNodes(hasScrollAction())[0].performScrollToIndex(4)
+        // The typography group, now in sight on the same screen, also has a "TypeType" choice.
+        composeRule.onAllNodesWithText("TypeType").onFirst().assertIsDisplayed()
+        listOf("Dynamic", "Nord", "Cream", "Forest", "Plum").forEach { name ->
             composeRule.onNodeWithText(name).assertIsDisplayed()
         }
         composeRule.onNodeWithText("Forest").performClick()
@@ -90,7 +94,7 @@ class AppearanceScreenTest {
             }
         }
 
-        composeRule.onAllNodes(hasScrollAction())[0].performScrollToIndex(11)
+        composeRule.onAllNodes(hasScrollAction())[0].performScrollToIndex(9)
         composeRule.onNode(isSelectable() and hasText("Red"))
             .assertIsNotEnabled()
     }
