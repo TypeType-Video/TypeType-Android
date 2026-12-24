@@ -71,6 +71,7 @@
     <string name="shorts_play">Lire %1$s</string>
     <string name="video_menu_open_in_player">Ouvrir dans le lecteur complet</string>
     <string name="shorts_copy_title">Copier le titre</string>
+    <string name="shorts_held_speed">2×</string>
     <string name="shorts_title_clipboard_label">Titre du Short</string>
     <string name="shorts_title_copied">Titre copié</string>
     <string name="player_rewind">Reculer</string>

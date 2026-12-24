@@ -137,6 +137,7 @@
     <string name="shorts_play">Play %1$s</string>
     <string name="video_menu_open_in_player">Open in the full player</string>
     <string name="shorts_copy_title">Copy title</string>
+    <string name="shorts_held_speed">2×</string>
     <string name="shorts_title_clipboard_label">Short title</string>
     <string name="shorts_title_copied">Title copied</string>
     <string name="player_rewind">Rewind</string>

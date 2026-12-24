@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -72,7 +73,7 @@ internal fun ShortPage(
     isSubscribed: Boolean,
     subscriptionInFlight: Boolean,
     onToggleSubscription: () -> Unit,
-    embeddedPlayback: @Composable () -> Unit,
+    embeddedPlayback: @Composable (onDoubleTap: (Offset) -> Unit) -> Unit,
 ) {
     val mediaController = LocalMediaController.current
     val serverBaseUrl = LocalServerBaseUrl.current
@@ -89,6 +90,7 @@ internal fun ShortPage(
     // for "switch app" and never reaches the bar. Everything sits just above that strip.
     val systemStrip = WindowInsets.mandatorySystemGestures.asPaddingValues().calculateBottomPadding()
     var scrubbing by remember(video.id) { mutableStateOf(false) }
+    val bursts = remember(video.id) { ShortsLikeBursts() }
     // As on the web, the words step aside in 120 ms while the bar is dragged: the picture is what is being searched.
     val infoAlpha by animateFloatAsState(if (scrubbing) 0f else 1f, tween(120, easing = LinearEasing), label = "info")
     Box(
@@ -124,7 +126,14 @@ internal fun ShortPage(
             contentScale = ContentScale.Crop,
             modifier = Modifier.fillMaxSize(),
         )
-        if (isActive) embeddedPlayback()
+        if (isActive) {
+            // Two taps like, never unlike: a second pair on a liked Short only throws another thumb.
+            embeddedPlayback { point ->
+                hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                bursts.throwAt(point)
+                if (!menuItemState.isLiked) onMenuAction(VideoMenuAction.ToggleLike)
+            }
+        }
         if (!isActive && !embeddedPlaybackEnabled) {
             FilledIconButton(
                 onClick = { onPlayVideo(video.url) },
@@ -149,6 +158,7 @@ internal fun ShortPage(
             bottomInset = systemStrip,
             modifier = Modifier.align(Alignment.BottomStart).then(overlayMotion).graphicsLayer { alpha *= infoAlpha },
         )
+        ShortsLikeBurstLayer(bursts)
         // Above the words and their veil, so the veil does not dim the actions.
         WhenShown(showActions) {
             ShortsActionRail(

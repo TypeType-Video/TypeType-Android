@@ -318,7 +318,7 @@ class ShortsScreenTest {
                         onActiveVideoChanged = onActiveVideoChanged,
                         onUpcomingVideosChanged = onUpcomingVideosChanged,
                         statsForVideo = statsForVideo,
-                        embeddedPlayback = embeddedPlayback,
+                        embeddedPlayback = { video, onAdvance, _ -> embeddedPlayback(video, onAdvance) },
                         onMenuAction = onMenuAction,
                         onShowComments = onShowComments,
                         onToggleSubscription = onToggleSubscription,

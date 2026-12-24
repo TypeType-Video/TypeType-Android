@@ -30,7 +30,7 @@ class ShortsBenchmarkActivity : ComponentActivity() {
                         onLoadMore = {},
                         embeddedPlaybackEnabled = true,
                         playbackReady = true,
-                        embeddedPlayback = { _, _ ->
+                        embeddedPlayback = { _, _, _ ->
                             Box(Modifier.fillMaxSize().background(Color.Black))
                         },
                     )

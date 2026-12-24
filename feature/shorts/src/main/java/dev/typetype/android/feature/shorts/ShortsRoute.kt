@@ -49,7 +49,7 @@ fun ShortsRoute(
     val mediaController = LocalMediaController.current
     val currentMediaId = rememberCurrentMediaId(mediaController)
     val playbackStatus = mediaController?.let { rememberPlayerPlaybackStatus(it) }
-    val menuScope = rememberVideoMenuScope(onOpenChannel)
+    val menuScope = rememberVideoMenuScope(onOpenChannel, quietLikes = true)
     val visibleState = remember(state, menuScope) {
         state.copy(videos = state.videos.filterNot(menuScope::isHidden))
     }
@@ -170,7 +170,7 @@ fun ShortsRoute(
                 likeCount = stream?.likeCount?.takeIf { it >= 0L },
             )
         },
-        embeddedPlayback = { video, onAdvance ->
+        embeddedPlayback = { video, onAdvance, onDoubleTap ->
             if (
                 playerHostState.videoUrl == video.url &&
                 playerHostState.target == PlayerHostTarget.Embedded
@@ -179,6 +179,7 @@ fun ShortsRoute(
                     videoUrl = video.url,
                     viewModel = playerViewModel,
                     onAdvance = onAdvance,
+                    onDoubleTap = onDoubleTap,
                 )
             }
         },

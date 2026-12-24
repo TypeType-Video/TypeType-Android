@@ -31,6 +31,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
@@ -69,7 +70,7 @@ fun ShortsScreen(
     statsForVideo: (Video) -> ShortsVideoStats = {
         ShortsVideoStats(it.viewCount.takeIf { count -> count >= 0L }, null)
     },
-    embeddedPlayback: @Composable (Video, onAdvance: () -> Unit) -> Unit = { _, _ -> },
+    embeddedPlayback: @Composable (Video, onAdvance: () -> Unit, onDoubleTap: (Offset) -> Unit) -> Unit = { _, _, _ -> },
     menuItemState: (Video) -> VideoMenuItemState = { VideoMenuItemState() },
     onMenuAction: (VideoMenuAction, Video) -> Unit = { _, _ -> },
     onShowComments: ((Video) -> Unit)? = null,
@@ -153,12 +154,16 @@ fun ShortsScreen(
                         isSubscribed = isSubscribed(state.videos[page]),
                         subscriptionInFlight = subscriptionInFlight(state.videos[page]),
                         onToggleSubscription = { onToggleSubscription(state.videos[page]) },
-                        embeddedPlayback = {
-                            embeddedPlayback(state.videos[page]) {
-                                if (page < state.videos.lastIndex) {
-                                    scope.launch { pagerState.animateScrollToPage(page + 1) }
-                                }
-                            }
+                        embeddedPlayback = { onDoubleTap ->
+                            embeddedPlayback(
+                                state.videos[page],
+                                {
+                                    if (page < state.videos.lastIndex) {
+                                        scope.launch { pagerState.animateScrollToPage(page + 1) }
+                                    }
+                                },
+                                onDoubleTap,
+                            )
                         },
                     )
                 }

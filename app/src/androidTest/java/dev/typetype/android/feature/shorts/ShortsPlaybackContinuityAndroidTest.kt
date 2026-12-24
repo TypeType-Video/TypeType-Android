@@ -103,7 +103,7 @@ class ShortsPlaybackContinuityAndroidTest {
                         onLoadMore = {},
                         embeddedPlaybackEnabled = true,
                         onActiveVideoChanged = { activeId.set(it?.id) },
-                        embeddedPlayback = { current, _ ->
+                        embeddedPlayback = { current, _, _ ->
                             LaunchedEffect(current.id) {
                                 controller.setMediaItem(
                                     MediaItem.Builder()
