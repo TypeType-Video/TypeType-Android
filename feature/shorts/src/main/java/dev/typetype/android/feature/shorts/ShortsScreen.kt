@@ -76,6 +76,7 @@ fun ShortsScreen(
     menuItemState: (Video) -> VideoMenuItemState = { VideoMenuItemState() },
     onMenuAction: (VideoMenuAction, Video) -> Unit = { _, _ -> },
     onShowComments: ((Video) -> Unit)? = null,
+    onPlaybackOptions: (() -> Unit)? = null,
     commentsOpen: Boolean = false,
     onCopyTitle: (String) -> Unit = {},
     isSubscribed: (Video) -> Boolean = { false },
@@ -162,6 +163,7 @@ fun ShortsScreen(
                         onShowComments = onShowComments?.let { callback ->
                             { callback(state.videos[page]) }
                         },
+                        onPlaybackOptions = onPlaybackOptions,
                         onCopyTitle = onCopyTitle,
                         isSubscribed = isSubscribed(state.videos[page]),
                         subscriptionInFlight = subscriptionInFlight(state.videos[page]),

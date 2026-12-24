@@ -62,6 +62,7 @@ internal fun ShortPage(
     stats: ShortsVideoStats,
     onMenuAction: (VideoMenuAction) -> Unit,
     onShowComments: (() -> Unit)?,
+    onPlaybackOptions: (() -> Unit)?,
     onCopyTitle: (String) -> Unit,
     isSubscribed: Boolean,
     subscriptionInFlight: Boolean,
@@ -140,6 +141,7 @@ internal fun ShortPage(
                 onOpenPlayer = { onPlayVideo(video.url) },
                 onAction = onMenuAction,
                 onShowComments = onShowComments,
+                onPlaybackOptions = onPlaybackOptions.takeIf { isActive },
                 modifier = Modifier.align(Alignment.BottomEnd)
                     .padding(end = Space.sm, bottom = RAIL_ABOVE_THE_BAR + systemStrip)
                     .then(overlayMotion)

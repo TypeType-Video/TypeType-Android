@@ -49,6 +49,8 @@ fun ShortsPlayerRoute(
     onAdvance: () -> Unit,
     modifier: Modifier = Modifier,
     onDoubleTap: (Offset) -> Unit = {},
+    optionsVisible: Boolean = false,
+    onOptionsDismiss: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -70,6 +72,8 @@ fun ShortsPlayerRoute(
                 loadSubtitleCues = viewModel.subtitleCueLoader::load,
                 onAdvance = onAdvance,
                 onDoubleTap = onDoubleTap,
+                optionsVisible = optionsVisible,
+                onOptionsDismiss = onOptionsDismiss,
                 onRetry = { viewModel.onAction(PlayerAction.OnRetry) },
                 onSelectCodec = {
                     viewModel.onAction(PlayerAction.OnSetPreferredCodec(it))
@@ -90,6 +94,8 @@ private fun ShortsPlayerSurface(
     loadSubtitleCues: LoadSubtitleCues,
     onAdvance: () -> Unit,
     onDoubleTap: (Offset) -> Unit,
+    optionsVisible: Boolean,
+    onOptionsDismiss: () -> Unit,
     onRetry: () -> Unit,
     onSelectCodec: (String) -> Unit,
     onSaveProgress: (videoUrl: String, positionMillis: Long) -> Unit,
@@ -109,7 +115,6 @@ private fun ShortsPlayerSurface(
         preferredCodec = state.preferredCodec,
     )
     val sponsorBlockPolicy = rememberSponsorBlockPlaybackPolicy(stream, state.userSettings)
-    var playbackOptionsVisible by remember(stream.id) { mutableStateOf(false) }
     var resizeMode by remember(stream.id) { mutableStateOf(ResizeMode.Crop) }
     var codecFallbackGeneration by remember(stream.id) { mutableLongStateOf(0L) }
     val playbackStatus = controller?.let {
@@ -225,16 +230,9 @@ private fun ShortsPlayerSurface(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .safeDrawingPadding()
-                .padding(top = 64.dp, end = Space.lg),
+                .padding(top = Space.sm, end = Space.lg),
         )
-        ShortsPlaybackOptionsButton(
-            onClick = { playbackOptionsVisible = true },
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .safeDrawingPadding()
-                .padding(Space.sm),
-        )
-        if (playbackOptionsVisible) {
+        if (optionsVisible) {
             PlaybackOptionsSheet(
                 player = controller,
                 stream = stream,
@@ -258,7 +256,7 @@ private fun ShortsPlayerSurface(
                 onSelectSpeed = selections::selectSpeed,
                 onSelectResizeMode = { resizeMode = it },
                 onAudioOnlyChange = {},
-                onDismiss = { playbackOptionsVisible = false },
+                onDismiss = onOptionsDismiss,
             )
         }
     }

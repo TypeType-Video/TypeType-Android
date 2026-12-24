@@ -60,6 +60,7 @@ internal fun ShortsActionRail(
     onOpenChannel: () -> Unit,
     onToggleSubscription: () -> Unit,
     onOpenPlayer: () -> Unit,
+    onPlaybackOptions: (() -> Unit)?,
     onAction: (VideoMenuAction) -> Unit,
     onShowComments: (() -> Unit)?,
     modifier: Modifier = Modifier,
@@ -123,6 +124,7 @@ internal fun ShortsActionRail(
             onDismiss = { menuVisible = false },
             state = state,
             onOpenInPlayer = onOpenPlayer,
+            onPlaybackOptions = onPlaybackOptions,
         )
     }
 }

@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.filled.WatchLater
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material.icons.outlined.AddToQueue
 import androidx.compose.material.icons.outlined.QueuePlayNext
 import androidx.compose.material.icons.outlined.Tv
@@ -94,6 +95,7 @@ fun VideoCardMenu(
     state: VideoMenuItemState = VideoMenuItemState(),
     showOpenChannel: Boolean = true,
     onOpenInPlayer: (() -> Unit)? = null,
+    onPlaybackOptions: (() -> Unit)? = null,
     title: String? = null,
     channel: String? = null,
 ) {
@@ -112,6 +114,12 @@ fun VideoCardMenu(
             if (!title.isNullOrBlank()) VideoMenuSubject(title, channel)
             onOpenInPlayer?.let { open ->
                 VideoMenuItem(Icons.Filled.Fullscreen, stringResource(R.string.video_menu_open_in_player)) {
+                    open()
+                    onDismiss()
+                }
+            }
+            onPlaybackOptions?.let { open ->
+                VideoMenuItem(Icons.Outlined.Tune, stringResource(R.string.player_playback_options)) {
                     open()
                     onDismiss()
                 }

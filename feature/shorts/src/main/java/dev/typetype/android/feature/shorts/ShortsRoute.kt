@@ -61,6 +61,7 @@ fun ShortsRoute(
     val titleCopied = stringResource(R.string.shorts_title_copied)
     val coroutineScope = rememberCoroutineScope()
     var commentsVideoUrl by remember { mutableStateOf<String?>(null) }
+    var playbackOptionsOpen by remember { mutableStateOf(false) }
     val playbackReady = playerHostState.target == PlayerHostTarget.Embedded &&
         currentMediaId == playerHostState.videoUrl &&
         playbackStatus?.playbackState == Player.STATE_READY
@@ -112,6 +113,7 @@ fun ShortsRoute(
         onShowComments = if (playerState.userSettings.hideComments) null else {
             { video -> commentsVideoUrl = video.url }
         },
+        onPlaybackOptions = { playbackOptionsOpen = true },
         commentsOpen = commentsVideoUrl != null,
         onCopyTitle = { title ->
             copyPlainText(
@@ -181,6 +183,8 @@ fun ShortsRoute(
                     viewModel = playerViewModel,
                     onAdvance = onAdvance,
                     onDoubleTap = onDoubleTap,
+                    optionsVisible = playbackOptionsOpen,
+                    onOptionsDismiss = { playbackOptionsOpen = false },
                 )
             }
         },
