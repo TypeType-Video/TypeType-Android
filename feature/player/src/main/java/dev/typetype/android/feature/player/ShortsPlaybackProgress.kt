@@ -4,6 +4,7 @@ import androidx.annotation.OptIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -24,16 +25,21 @@ fun ShortsPlaybackProgress(
     player: Player,
     fallbackDurationMs: Long,
     modifier: Modifier = Modifier,
+    onScrubbingChanged: (Boolean) -> Unit = {},
 ) {
     val progress = rememberProgressStateWithTickInterval(player, SHORTS_PROGRESS_TICK_MS)
     val durationMs = progress.durationMs.takeIf { it > 0L } ?: fallbackDurationMs.coerceAtLeast(0L)
     var scrubPositionMs by remember { mutableStateOf<Long?>(null) }
     val positionMs = scrubPositionMs ?: progress.currentPositionMs
+    val scrubbing = scrubPositionMs != null
+    LaunchedEffect(scrubbing) { onScrubbingChanged(scrubbing) }
     TimelineTrack(
         positionMs = positionMs,
         durationMs = durationMs,
         segments = emptyList(),
-        compact = false,
+        // A fine line at rest; it thickens under the finger.
+        compact = true,
+        emphasized = scrubbing,
         onScrub = { scrubPositionMs = it },
         onScrubFinished = {
             if (durationMs > 0L) player.seekTo(it)
@@ -46,7 +52,7 @@ fun ShortsPlaybackProgress(
             Formats.durationOfMillis(positionMs),
             Formats.durationOfMillis(durationMs),
         ),
-        modifier = modifier.fillMaxWidth().height(36.dp),
+        modifier = modifier.fillMaxWidth().height(32.dp),
     )
 }
 

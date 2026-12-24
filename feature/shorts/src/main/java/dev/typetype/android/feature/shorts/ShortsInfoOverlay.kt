@@ -1,6 +1,7 @@
 package dev.typetype.android.feature.shorts
 
 import android.content.res.Configuration
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -14,19 +15,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ThumbUp
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -43,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
+import dev.typetype.android.core.ui.theme.OnVideoTextShadow
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.core.url.buildImageUrl
 import dev.typetype.android.domain.feed.Video
@@ -68,9 +69,17 @@ internal fun ShortsInfoOverlay(
         onCopyTitle(title)
     }
     Column(
+        // The only veil on the picture, under the words and nowhere else.
         modifier = modifier.fillMaxWidth()
-            .padding(start = 20.dp, top = 20.dp, end = 80.dp, bottom = 52.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .background(
+                Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    0.45f to Color.Black.copy(alpha = 0.28f),
+                    1f to Color.Black.copy(alpha = 0.72f),
+                ),
+            )
+            .padding(start = Space.edge, top = 96.dp, end = 76.dp, bottom = 36.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Row(
@@ -90,6 +99,7 @@ internal fun ShortsInfoOverlay(
                 Text(
                     text = video.uploaderName,
                     color = Color.White,
+                    style = LocalTextStyle.current.copy(shadow = OnVideoTextShadow),
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -135,6 +145,7 @@ internal fun ShortsInfoOverlay(
         Text(
             text = title,
             color = Color.White,
+            style = LocalTextStyle.current.copy(shadow = OnVideoTextShadow),
             fontWeight = FontWeight.SemiBold,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
@@ -153,43 +164,12 @@ internal fun ShortsInfoOverlay(
                 Modifier
             },
         )
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            stats.viewCount?.let { views ->
-                ShortsStat(
-                    value = Formats.count(views),
-                    icon = Icons.Outlined.Visibility,
-                    contentDescription = stringResource(
-                        R.string.player_views_count,
-                        Formats.count(views),
-                    ),
-                )
-            }
-            stats.likeCount?.let { likes ->
-                ShortsStat(
-                    value = Formats.count(likes),
-                    icon = Icons.Outlined.ThumbUp,
-                    contentDescription = stringResource(
-                        R.string.player_likes_count,
-                        Formats.count(likes),
-                    ),
-                )
-            }
+        stats.viewCount?.let { views ->
+            Text(
+                text = stringResource(R.string.player_views_count, Formats.count(views)),
+                color = Color.White.copy(alpha = 0.88f),
+                style = MaterialTheme.typography.labelMedium.copy(shadow = OnVideoTextShadow),
+            )
         }
-    }
-}
-
-@Composable
-private fun ShortsStat(value: String, icon: androidx.compose.ui.graphics.vector.ImageVector, contentDescription: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            imageVector = icon,
-            contentDescription = contentDescription,
-            tint = Color.White.copy(alpha = 0.88f),
-            modifier = Modifier.size(17.dp),
-        )
-        Text(text = value, color = Color.White.copy(alpha = 0.88f))
     }
 }

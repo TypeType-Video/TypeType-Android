@@ -97,9 +97,9 @@ class ShortsScreenTest {
 
         composeRule.waitUntil { activeUrl.get() == "https://video/one" }
         composeRule.onNodeWithText("Embedded Short one").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription(
-            "Open Short one in the full player",
-        ).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Video actions").performClick()
+        composeRule.onNodeWithText("Open in the full player").assertIsDisplayed()
+        composeRule.onNodeWithText("Open in the full player").performClick()
         composeRule.onNodeWithText("Advance").performClick()
         composeRule.waitUntil(timeoutMillis = PAGE_TRANSITION_TIMEOUT_MILLIS) {
             activeUrl.get() == "https://video/two"
@@ -269,10 +269,11 @@ class ShortsScreenTest {
     fun activeShortShowsViewsAndLikes() {
         show(
             state = ShortsState(videos = listOf(video("one")), isLoading = false),
+            embeddedPlaybackEnabled = true,
             statsForVideo = { ShortsVideoStats(viewCount = 1_500, likeCount = 42) },
         )
 
-        composeRule.onNodeWithContentDescription("${Formats.count(1_500L)} views").assertIsDisplayed()
+        composeRule.onNodeWithText("${Formats.count(1_500L)} views").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("${Formats.count(42L)} likes").assertIsDisplayed()
     }
 

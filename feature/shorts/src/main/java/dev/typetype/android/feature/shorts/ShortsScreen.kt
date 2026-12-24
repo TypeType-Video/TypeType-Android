@@ -6,14 +6,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -33,21 +37,22 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AnimatedError
+import dev.typetype.android.core.ui.components.EmptyState
 import dev.typetype.android.core.ui.components.FullScreenLoader
 import dev.typetype.android.core.ui.components.RequestIdRow
 import dev.typetype.android.core.ui.components.VideoMenuAction
 import dev.typetype.android.core.ui.components.VideoMenuItemState
+import dev.typetype.android.core.ui.theme.OnVideoDisc
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.feed.shortIdentity
+import kotlin.math.absoluteValue
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlin.math.absoluteValue
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -75,14 +80,12 @@ fun ShortsScreen(
     onToggleSubscription: (Video) -> Unit = {},
 ) {
     when {
-        state.isLoading && state.videos.isEmpty() -> FullScreenLoader()
-        state.errorMessage != null && state.videos.isEmpty() -> AnimatedError(
-            message = state.errorMessage,
-            requestId = state.errorRequestId,
-            onRetry = onRefresh,
-        )
-        state.hidden -> ShortsMessage(R.string.shorts_hidden)
-        state.videos.isEmpty() -> ShortsMessage(R.string.shorts_empty)
+        state.isLoading && state.videos.isEmpty() -> ShortsAside(onNavigateBack) { FullScreenLoader() }
+        state.errorMessage != null && state.videos.isEmpty() -> ShortsAside(onNavigateBack) {
+            AnimatedError(message = state.errorMessage, requestId = state.errorRequestId, onRetry = onRefresh)
+        }
+        state.hidden -> ShortsAside(onNavigateBack) { EmptyState(title = stringResource(R.string.shorts_hidden)) }
+        state.videos.isEmpty() -> ShortsAside(onNavigateBack) { EmptyState(title = stringResource(R.string.shorts_empty)) }
         else -> {
             val pagerState = rememberPagerState(pageCount = { state.videos.size })
             val scope = rememberCoroutineScope()
@@ -154,14 +157,14 @@ fun ShortsScreen(
                         },
                     )
                 }
-                IconButton(
+                FilledIconButton(
                     onClick = onNavigateBack,
-                    modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(8.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = OnVideoDisc, contentColor = Color.White),
+                    modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(Space.sm),
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.player_back),
-                        tint = Color.White,
                     )
                 }
                 if (state.isLoadingMore) {
@@ -208,15 +211,16 @@ private fun ShortsInlineError(
     }
 }
 
+/** Shorts hide the tabs: every state that is not a video keeps a way back on screen. */
 @Composable
-private fun ShortsMessage(messageRes: Int) {
-    Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-        Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-            Text(
-                text = stringResource(messageRes),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+private fun ShortsAside(onNavigateBack: () -> Unit, content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        content()
+        IconButton(
+            onClick = onNavigateBack,
+            modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(Space.sm),
+        ) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.player_back))
         }
     }
 }

@@ -69,7 +69,7 @@
     <string name="shorts_hidden">Les Shorts sont masqués dans les réglages de contenu.</string>
     <string name="shorts_refresh">Actualiser les Shorts</string>
     <string name="shorts_play">Lire %1$s</string>
-    <string name="shorts_open_player">Ouvrir %1$s dans le lecteur complet</string>
+    <string name="video_menu_open_in_player">Ouvrir dans le lecteur complet</string>
     <string name="shorts_copy_title">Copier le titre</string>
     <string name="shorts_title_clipboard_label">Titre du Short</string>
     <string name="shorts_title_copied">Titre copié</string>

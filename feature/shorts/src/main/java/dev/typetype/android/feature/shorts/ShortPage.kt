@@ -1,7 +1,9 @@
 package dev.typetype.android.feature.shorts
 
 import android.annotation.SuppressLint
-import androidx.compose.foundation.background
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
@@ -13,15 +15,18 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -31,6 +36,7 @@ import dev.typetype.android.core.ui.branding.rememberVideoBranding
 import dev.typetype.android.core.ui.components.VideoMenuAction
 import dev.typetype.android.core.ui.components.VideoMenuItemState
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.core.url.buildImageUrl
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.feature.player.ShortsPlaybackProgress
@@ -75,6 +81,9 @@ internal fun ShortPage(
         durationSeconds = video.durationSeconds,
         loadEnhancements = enhanceBranding,
     )
+    var scrubbing by remember(video.id) { mutableStateOf(false) }
+    // As on the web, the words step aside in 120 ms while the bar is dragged: the picture is what is being searched.
+    val infoAlpha by animateFloatAsState(if (scrubbing) 0f else 1f, tween(120, easing = LinearEasing), label = "info")
     Box(
         modifier = Modifier.fillMaxSize()
             .pointerInput(video.id, video.uploaderUrl) {
@@ -109,28 +118,7 @@ internal fun ShortPage(
             modifier = Modifier.fillMaxSize(),
         )
         if (isActive) embeddedPlayback()
-        Box(
-            modifier = Modifier.fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.16f),
-                        0.55f to Color.Transparent,
-                        1f to Color.Black.copy(alpha = 0.86f),
-                    ),
-                ),
-        )
-        if (isActive) {
-            ShortsActionRail(
-                video = video,
-                state = menuItemState,
-                onOpenPlayer = { onPlayVideo(video.url) },
-                onAction = onMenuAction,
-                onShowComments = onShowComments,
-                modifier = Modifier.align(Alignment.CenterEnd)
-                    .padding(end = 12.dp)
-                    .then(overlayMotion),
-            )
-        } else if (!embeddedPlaybackEnabled) {
+        if (!isActive && !embeddedPlaybackEnabled) {
             FilledIconButton(
                 onClick = { onPlayVideo(video.url) },
                 modifier = Modifier.align(Alignment.Center).size(68.dp),
@@ -151,18 +139,32 @@ internal fun ShortPage(
             onOpenChannel = { onOpenChannel(video.uploaderUrl) },
             onCopyTitle = onCopyTitle,
             onToggleSubscription = onToggleSubscription,
-            modifier = Modifier.align(Alignment.BottomStart).then(overlayMotion),
+            modifier = Modifier.align(Alignment.BottomStart).then(overlayMotion).graphicsLayer { alpha *= infoAlpha },
         )
+        // Above the words and their veil, so the veil does not dim the actions.
+        if (isActive) {
+            ShortsActionRail(
+                video = video,
+                state = menuItemState,
+                likeCount = stats.likeCount,
+                onOpenPlayer = { onPlayVideo(video.url) },
+                onAction = onMenuAction,
+                onShowComments = onShowComments,
+                modifier = Modifier.align(Alignment.BottomEnd)
+                    .padding(end = Space.sm, bottom = RAIL_ABOVE_THE_BAR)
+                    .then(overlayMotion),
+            )
+        }
         if (isActive && mediaController != null && currentMediaId == video.url) {
             ShortsPlaybackProgress(
                 player = mediaController,
                 fallbackDurationMs = video.durationSeconds * 1_000L,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                onScrubbingChanged = { scrubbing = it },
+                modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
     }
 }
 
 private const val SHORTS_CHANNEL_SWIPE_THRESHOLD_PX = 96f
+private val RAIL_ABOVE_THE_BAR = 44.dp

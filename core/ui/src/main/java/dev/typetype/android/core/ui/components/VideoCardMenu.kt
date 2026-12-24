@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonOff
 import androidx.compose.material.icons.filled.Share
@@ -78,6 +79,7 @@ fun VideoCardMenu(
     onDismiss: () -> Unit,
     state: VideoMenuItemState = VideoMenuItemState(),
     showOpenChannel: Boolean = true,
+    onOpenInPlayer: (() -> Unit)? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     AppBottomSheet(
@@ -86,6 +88,13 @@ fun VideoCardMenu(
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+            onOpenInPlayer?.let { open ->
+                VideoMenuItem(
+                    icon = Icons.Filled.Fullscreen,
+                    label = stringResource(R.string.video_menu_open_in_player),
+                    onClick = { open(); onDismiss() },
+                )
+            }
             if (LocalPlayOnTv.current != null) {
                 VideoMenuItem(
                     icon = Icons.Outlined.Tv,
