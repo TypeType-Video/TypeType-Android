@@ -16,6 +16,7 @@
     <string name="video_menu_hide_from_continue">Retirer de « Reprendre la lecture »</string>
     <string name="video_menu_hide_from_subscriptions">Masquer des abonnements</string>
     <string name="video_menu_block_channel">Bloquer la chaîne</string>
+    <string name="video_menu_more">Plus</string>
     <string name="video_menu_share_chooser">Partager via</string>
     <string name="video_menu_share_typetype">Partager le lien TypeType</string>
     <string name="video_menu_share_source">Partager le lien %1$s</string>

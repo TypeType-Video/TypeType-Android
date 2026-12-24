@@ -1,8 +1,8 @@
 package dev.typetype.android.core.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
@@ -17,6 +19,7 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PersonOff
@@ -35,12 +38,21 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.actions.HiddenPlace
 
 sealed interface VideoMenuAction {
@@ -82,121 +94,115 @@ fun VideoCardMenu(
     onOpenInPlayer: (() -> Unit)? = null,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var more by rememberSaveable { mutableStateOf(false) }
+    val pick: (VideoMenuAction) -> Unit = { action ->
+        onAction(action)
+        onDismiss()
+    }
     AppBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = Space.xl)) {
             onOpenInPlayer?.let { open ->
-                VideoMenuItem(
-                    icon = Icons.Filled.Fullscreen,
-                    label = stringResource(R.string.video_menu_open_in_player),
-                    onClick = { open(); onDismiss() },
-                )
+                VideoMenuItem(Icons.Filled.Fullscreen, stringResource(R.string.video_menu_open_in_player)) {
+                    open()
+                    onDismiss()
+                }
             }
+            // Offered only once a TV has answered for this account: most people have none.
             if (LocalPlayOnTv.current != null) {
-                VideoMenuItem(
-                    icon = Icons.Outlined.Tv,
-                    label = stringResource(R.string.remote_play_on_tv),
-                    onClick = { onAction(VideoMenuAction.PlayOnTv); onDismiss() },
-                )
-                VideoMenuItem(
-                    icon = Icons.Outlined.QueuePlayNext,
-                    label = stringResource(R.string.remote_play_next_on_tv),
-                    onClick = { onAction(VideoMenuAction.PlayNextOnTv); onDismiss() },
-                )
-                VideoMenuItem(
-                    icon = Icons.Outlined.AddToQueue,
-                    label = stringResource(R.string.remote_add_to_tv_queue),
-                    onClick = { onAction(VideoMenuAction.AddToTvQueue); onDismiss() },
-                )
+                VideoMenuItem(Icons.Outlined.Tv, stringResource(R.string.remote_play_on_tv)) { pick(VideoMenuAction.PlayOnTv) }
+                VideoMenuItem(Icons.Outlined.QueuePlayNext, stringResource(R.string.remote_play_next_on_tv)) {
+                    pick(VideoMenuAction.PlayNextOnTv)
+                }
+                VideoMenuItem(Icons.Outlined.AddToQueue, stringResource(R.string.remote_add_to_tv_queue)) {
+                    pick(VideoMenuAction.AddToTvQueue)
+                }
+                HorizontalDivider(modifier = Modifier.padding(vertical = Space.xs))
             }
-            VideoMenuItem(
-                icon = Icons.Filled.SkipNext,
-                label = stringResource(R.string.video_menu_play_next),
-                onClick = { onAction(VideoMenuAction.PlayNext); onDismiss() },
-            )
-            VideoMenuItem(
-                icon = Icons.AutoMirrored.Filled.QueueMusic,
-                label = stringResource(R.string.video_menu_add_to_queue),
-                onClick = { onAction(VideoMenuAction.AddToQueue); onDismiss() },
-            )
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-            VideoMenuItem(
-                icon = likeIcon(state.isLiked),
-                label = likeLabel(state.isLiked),
-                onClick = { onAction(VideoMenuAction.ToggleLike); onDismiss() },
-            )
-            VideoMenuItem(
-                icon = dislikeIcon(state.isDisliked),
-                label = dislikeLabel(state.isDisliked),
-                onClick = { onAction(VideoMenuAction.ToggleDislike); onDismiss() },
-            )
+            VideoMenuItem(Icons.Filled.SkipNext, stringResource(R.string.video_menu_play_next)) { pick(VideoMenuAction.PlayNext) }
+            VideoMenuItem(Icons.AutoMirrored.Filled.QueueMusic, stringResource(R.string.video_menu_add_to_queue)) {
+                pick(VideoMenuAction.AddToQueue)
+            }
             VideoMenuItem(
                 icon = Icons.Filled.WatchLater,
                 label = stringResource(
                     if (state.isInWatchLater) R.string.video_menu_remove_from_watch_later
                     else R.string.video_menu_add_to_watch_later,
                 ),
-                onClick = { onAction(VideoMenuAction.ToggleWatchLater); onDismiss() },
-            )
-            VideoMenuItem(
-                icon = Icons.AutoMirrored.Filled.PlaylistAdd,
-                label = stringResource(R.string.video_menu_add_to_playlist),
-                onClick = { onAction(VideoMenuAction.AddToPlaylist); onDismiss() },
-            )
-            VideoMenuItem(
-                icon = if (state.isWatched) Icons.Filled.CheckCircle else Icons.Filled.CheckCircleOutline,
-                label = stringResource(
-                    if (state.isWatched) R.string.video_menu_unmark_as_watched
-                    else R.string.video_menu_mark_as_watched,
-                ),
-                onClick = { onAction(VideoMenuAction.ToggleWatched); onDismiss() },
-            )
-            VideoMenuItem(
-                icon = Icons.Filled.Download,
-                label = stringResource(R.string.video_menu_download),
-                onClick = { onAction(VideoMenuAction.Download); onDismiss() },
-            )
-            VideoMenuItem(
-                icon = Icons.Filled.Share,
-                label = stringResource(R.string.video_menu_share),
-                onClick = { onAction(VideoMenuAction.Share); onDismiss() },
-            )
-            if (showOpenChannel) {
-                VideoMenuItem(
-                    icon = Icons.Filled.Person,
-                    label = stringResource(R.string.video_menu_open_channel),
-                    onClick = { onAction(VideoMenuAction.OpenChannel); onDismiss() },
-                )
+            ) { pick(VideoMenuAction.ToggleWatchLater) }
+            VideoMenuItem(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(R.string.video_menu_add_to_playlist)) {
+                pick(VideoMenuAction.AddToPlaylist)
             }
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-            state.listedIn?.let { place ->
-                VideoMenuItem(
-                    icon = Icons.Filled.VisibilityOff,
-                    label = stringResource(
-                        when (place) {
-                            HiddenPlace.Continue -> R.string.video_menu_hide_from_continue
-                            HiddenPlace.Subscriptions -> R.string.video_menu_hide_from_subscriptions
-                        },
-                    ),
-                    onClick = { onAction(VideoMenuAction.HideFrom(place)); onDismiss() },
-                )
-            }
-            VideoMenuItem(
-                icon = Icons.Filled.Block,
-                label = stringResource(R.string.video_menu_block_video),
-                onClick = { onAction(VideoMenuAction.BlockVideo); onDismiss() },
-            )
-            if (showOpenChannel) {
-                VideoMenuItem(
-                    icon = Icons.Filled.PersonOff,
-                    label = stringResource(R.string.video_menu_block_channel),
-                    onClick = { onAction(VideoMenuAction.BlockChannel); onDismiss() },
-                )
+            VideoMenuItem(Icons.Filled.Download, stringResource(R.string.video_menu_download)) { pick(VideoMenuAction.Download) }
+            VideoMenuItem(Icons.Filled.Share, stringResource(R.string.video_menu_share)) { pick(VideoMenuAction.Share) }
+            VideoMenuMore(expanded = more, onToggle = { more = !more })
+            AnimatedVisibility(visible = more) {
+                Column {
+                    VideoMenuItem(
+                        icon = if (state.isWatched) Icons.Filled.CheckCircle else Icons.Filled.CheckCircleOutline,
+                        label = stringResource(
+                            if (state.isWatched) R.string.video_menu_unmark_as_watched
+                            else R.string.video_menu_mark_as_watched,
+                        ),
+                    ) { pick(VideoMenuAction.ToggleWatched) }
+                    if (showOpenChannel) {
+                        VideoMenuItem(Icons.Filled.Person, stringResource(R.string.video_menu_open_channel)) {
+                            pick(VideoMenuAction.OpenChannel)
+                        }
+                    }
+                    state.listedIn?.let { place ->
+                        VideoMenuItem(
+                            icon = Icons.Filled.VisibilityOff,
+                            label = stringResource(
+                                when (place) {
+                                    HiddenPlace.Continue -> R.string.video_menu_hide_from_continue
+                                    HiddenPlace.Subscriptions -> R.string.video_menu_hide_from_subscriptions
+                                },
+                            ),
+                        ) { pick(VideoMenuAction.HideFrom(place)) }
+                    }
+                    VideoMenuItem(Icons.Filled.Block, stringResource(R.string.video_menu_block_video)) {
+                        pick(VideoMenuAction.BlockVideo)
+                    }
+                    if (showOpenChannel) {
+                        VideoMenuItem(Icons.Filled.PersonOff, stringResource(R.string.video_menu_block_channel)) {
+                            pick(VideoMenuAction.BlockChannel)
+                        }
+                    }
+                }
             }
         }
+    }
+}
+
+/** The rarer lines wait behind this one and open in place, under the finger. */
+@Composable
+private fun VideoMenuMore(expanded: Boolean, onToggle: () -> Unit) {
+    val turn by animateFloatAsState(if (expanded) 180f else 0f, label = "more")
+    val stateText = stringResource(if (expanded) R.string.algo_expanded else R.string.algo_collapsed)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onToggle)
+            .semantics { stateDescription = stateText }
+            .padding(horizontal = Space.edge, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.Filled.ExpandMore,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp).rotate(turn),
+        )
+        Spacer(Modifier.width(Space.lg))
+        Text(
+            text = stringResource(R.string.video_menu_more),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 

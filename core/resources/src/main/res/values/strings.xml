@@ -1575,6 +1575,7 @@
     <string name="video_menu_hide_from_continue">Remove from Continue watching</string>
     <string name="video_menu_hide_from_subscriptions">Hide from subscriptions</string>
     <string name="video_menu_block_channel">Block channel</string>
+    <string name="video_menu_more">More</string>
     <string name="video_menu_share_chooser">Share via</string>
     <string name="video_menu_share_typetype">Share TypeType link</string>
     <string name="video_menu_share_source">Share %1$s link</string>
