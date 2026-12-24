@@ -144,12 +144,13 @@ fun PlayerContentLayout(
                     miniTopPx + miniHeightPx - videoWidthPx / placeAspect.value
                 }
                 .then(hidden)
+            val shrinking = remember(hostTransitionProgress) { derivedStateOf { hostTransitionProgress() > 0f } }
             // The video is always the first child of this one layout, so a change of mode only measures it again.
             // Moved between containers, its view left the window, lost its surface and showed black until the next
             // decoded frame: a flash in every passage to and from fullscreen.
             Layout(
                 modifier = Modifier.fillMaxSize().layoutTag(mode),
-                measurePolicy = remember(mode) { PlayerContentMeasurePolicy(mode) { placeAspect.value } },
+                measurePolicy = remember(mode) { PlayerContentMeasurePolicy(mode, { shrinking.value }) { placeAspect.value } },
                 content = {
                     viewport(
                         Modifier
@@ -220,6 +221,7 @@ private fun Modifier.layoutTag(mode: PlayerContentLayoutMode): Modifier = when (
 // Children in order: the video, what sits under it, and in two panes what sits beside it.
 private class PlayerContentMeasurePolicy(
     private val mode: PlayerContentLayoutMode,
+    private val shrinking: () -> Boolean,
     private val placeAspect: () -> Float,
 ) : MeasurePolicy {
     override fun MeasureScope.measure(measurables: List<Measurable>, constraints: Constraints): MeasureResult {
@@ -228,14 +230,15 @@ private class PlayerContentMeasurePolicy(
         val paneWidth = (width * mode.videoWidthFraction()).roundToInt()
         val aspect = if (mode == PlayerContentLayoutMode.SingleColumn) placeAspect() else VIDEO_ASPECT_RATIO
         val paneVideoHeight = (paneWidth / aspect).roundToInt()
-        // The host shrinks to the height of the mini bar: the video keeps its shape there, it is never squeezed.
+        // The host shrinks to the height of the mini bar: the video keeps its size there and is only scaled on screen.
+        // Measured again at each step, its surface was resized on every frame of the gesture.
         val videoSize = when {
             mode == PlayerContentLayoutMode.Fullscreen -> IntSize(width, height)
-            paneVideoHeight <= height -> IntSize(paneWidth, paneVideoHeight)
+            paneVideoHeight <= height || shrinking() -> IntSize(paneWidth, paneVideoHeight)
             else -> IntSize((height * aspect).roundToInt(), height)
         }
         val video = measurables[0].measure(Constraints.fixed(videoSize.width, videoSize.height))
-        val under = measurables.getOrNull(1)?.measure(Constraints.fixed(paneWidth, height - videoSize.height))
+        val under = measurables.getOrNull(1)?.measure(Constraints.fixed(paneWidth, (height - videoSize.height).coerceAtLeast(0)))
         val beside = measurables.getOrNull(2)?.measure(Constraints.fixed(width - paneWidth, height))
         return layout(width, height) {
             video.placeRelative(0, 0)
