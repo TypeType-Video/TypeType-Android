@@ -57,6 +57,7 @@ class PlayerInteractionRowTest {
                         isLiked = false,
                         isDisliked = false,
                         likeCount = 1_200,
+                        dislikeCount = -1,
                         isSaved = false,
                         shareUrl = "/watch?v=test",
                         onToggleLike = {},

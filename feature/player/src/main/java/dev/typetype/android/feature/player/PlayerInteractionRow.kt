@@ -75,6 +75,7 @@ fun PlayerInteractionRow(
     isLiked: Boolean,
     isDisliked: Boolean,
     likeCount: Long,
+    dislikeCount: Long,
     isSaved: Boolean,
     shareUrl: String,
     onToggleLike: () -> Unit,
@@ -87,11 +88,16 @@ fun PlayerInteractionRow(
     val haptics = LocalHapticFeedback.current
     var shareSheetOpen by remember { mutableStateOf(false) }
     val likes = likeCount.takeIf { it > 0 }?.let { Formats.count(it) }
+    // Known only where the instance asks Return YouTube Dislike: the server sends -1 otherwise.
+    val dislikes = dislikeCount.takeIf { it > 0 }?.let { Formats.count(it) }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val fontScale = LocalDensity.current.fontScale
         // Words only where the longest one fits whole in its pill, at the text size in use: a cut word reads worse than none.
         val labelled = maxWidth >= LABELLED_MIN_WIDTH * fontScale
         val countFits = labelled || fontScale <= COUNT_MAX_FONT_SCALE
+        // A second count widens a second pill: it shows only where the three plain pills keep a full touch target.
+        val plainWidth = (maxWidth - Space.sm * 4) / (LIKE_WEIGHT + DISLIKE_WEIGHT + 3f)
+        val dislikesFit = dislikes != null && countFits && (labelled || plainWidth >= 48.dp)
         val actions = listOf(
             PlayerActionSpec(
                 icon = likeIcon(isLiked),
@@ -105,7 +111,15 @@ fun PlayerInteractionRow(
                     onToggleLike()
                 },
             ),
-            PlayerActionSpec(dislikeIcon(isDisliked), dislikeLabel(isDisliked), selected = isDisliked, onClick = onToggleDislike),
+            PlayerActionSpec(
+                icon = dislikeIcon(isDisliked),
+                label = listOfNotNull(dislikeLabel(isDisliked), dislikes?.let { stringResource(R.string.player_dislikes_count, it) })
+                    .joinToString(),
+                text = dislikes.takeIf { dislikesFit } ?: dislikeLabel(isDisliked).takeIf { labelled },
+                selected = isDisliked,
+                weight = if (dislikesFit) DISLIKE_WEIGHT else 1f,
+                onClick = onToggleDislike,
+            ),
             PlayerActionSpec(
                 icon = if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
                 label = stringResource(R.string.action_save),
@@ -232,5 +246,6 @@ internal const val PLAYER_ACTION_WORD_TAG = "player-action-word"
 private val LABELLED_MIN_WIDTH = 800.dp
 private const val COUNT_MAX_FONT_SCALE = 1.3f
 private const val LIKE_WEIGHT = 1.9f
+private const val DISLIKE_WEIGHT = 1.6f
 private const val SELECTED_TINT = 0.16f
 private const val DISABLED_ALPHA = 0.38f

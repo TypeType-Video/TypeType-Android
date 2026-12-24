@@ -134,6 +134,7 @@ internal fun ShortPage(
                 video = video,
                 state = menuItemState,
                 likeCount = stats.likeCount,
+                dislikeCount = stats.dislikeCount,
                 isSubscribed = isSubscribed,
                 subscriptionInFlight = subscriptionInFlight,
                 onOpenChannel = { onOpenChannel(video.uploaderUrl) },

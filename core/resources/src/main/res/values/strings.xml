@@ -168,6 +168,7 @@
     <string name="player_description_show">Show the description</string>
     <string name="player_description_hide">Hide the description</string>
     <string name="player_likes_count">%1$s likes</string>
+    <string name="player_dislikes_count">%1$s dislikes</string>
     <string name="player_action_play">Resume playback</string>
     <string name="player_action_pause">Pause playback</string>
     <string name="player_state_playing">Playing</string>

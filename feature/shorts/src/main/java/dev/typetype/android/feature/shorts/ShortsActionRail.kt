@@ -55,6 +55,7 @@ internal fun ShortsActionRail(
     video: Video,
     state: VideoMenuItemState,
     likeCount: Long?,
+    dislikeCount: Long?,
     isSubscribed: Boolean,
     subscriptionInFlight: Boolean,
     onOpenChannel: () -> Unit,
@@ -86,6 +87,7 @@ internal fun ShortsActionRail(
             )
         }
         val likes = likeCount?.takeIf { it > 0L }?.let(Formats::count)
+        val dislikes = dislikeCount?.takeIf { it > 0L }?.let(Formats::count)
         ShortsActionButton(
             icon = likeIcon(state.isLiked),
             contentDescription = likeLabel(state.isLiked),
@@ -98,6 +100,8 @@ internal fun ShortsActionRail(
             icon = dislikeIcon(state.isDisliked),
             contentDescription = dislikeLabel(state.isDisliked),
             active = state.isDisliked,
+            caption = dislikes,
+            captionDescription = dislikes?.let { stringResource(R.string.player_dislikes_count, it) },
             onClick = { onAction(VideoMenuAction.ToggleDislike) },
         )
         onShowComments?.let {

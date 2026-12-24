@@ -174,6 +174,7 @@ fun ShortsRoute(
             ShortsVideoStats(
                 viewCount = stream?.viewCount?.takeIf { it >= 0L }
                     ?: video.viewCount.takeIf { it >= 0L },
+                dislikeCount = stream?.dislikeCount?.takeIf { it >= 0L },
                 likeCount = stream?.likeCount?.takeIf { it >= 0L },
             )
         },

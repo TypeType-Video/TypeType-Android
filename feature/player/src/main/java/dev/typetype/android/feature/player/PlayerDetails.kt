@@ -102,6 +102,7 @@ internal fun PlayerDetails(
                 isLiked = isLiked,
                 isDisliked = isDisliked,
                 likeCount = stream.likeCount,
+                dislikeCount = stream.dislikeCount,
                 isSaved = isInWatchLater,
                 shareUrl = videoUrl,
                 onToggleLike = { onAction(PlayerAction.OnToggleLike) },

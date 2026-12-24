@@ -90,6 +90,7 @@
     <string name="player_description_show">Afficher la description</string>
     <string name="player_description_hide">Masquer la description</string>
     <string name="player_likes_count">%1$s j\'aime</string>
+    <string name="player_dislikes_count">%1$s je n\'aime pas</string>
     <string name="player_action_play">Reprendre la lecture</string>
     <string name="player_action_pause">Mettre en pause</string>
     <string name="player_state_playing">Lecture en cours</string>
