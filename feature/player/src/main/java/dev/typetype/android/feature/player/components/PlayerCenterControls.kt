@@ -33,7 +33,6 @@ import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import androidx.media3.ui.compose.state.rememberSeekBackButtonState
 import androidx.media3.ui.compose.state.rememberSeekForwardButtonState
 import dev.typetype.android.R
-import dev.typetype.android.core.ui.util.windowWidthDp
 import dev.typetype.android.feature.player.PlayerNavigationControls
 
 // No disc behind the buttons: the veil of the controls carries the contrast. Previous and next only take their place
@@ -43,6 +42,8 @@ import dev.typetype.android.feature.player.PlayerNavigationControls
 internal fun PlayerCenterControls(
     player: Player,
     isFullscreen: Boolean,
+    // The wide row of fullscreen does not fit a phone held upright, as for a tall video: it keeps the page sizes there.
+    wide: Boolean,
     modifier: Modifier = Modifier,
     compact: Boolean = false,
     expanded: Boolean = false,
@@ -51,8 +52,6 @@ internal fun PlayerCenterControls(
     val playPauseState = rememberPlayPauseButtonState(player)
     val seekBackState = rememberSeekBackButtonState(player)
     val seekForwardState = rememberSeekForwardButtonState(player)
-    // The wide row of fullscreen does not fit a phone held upright, as for a tall video: it keeps the page sizes there.
-    val wide = windowWidthDp() >= WIDE_ROW_MIN_WIDTH_DP
     val sizes = when {
         expanded -> CenterSizes(
             spacing = 32.dp, step = 56.dp, stepIcon = 34.dp,
@@ -203,4 +202,4 @@ private fun StepIcon(icon: ImageVector, size: Dp) {
 private const val DISABLED_ALPHA = 0.45f
 private const val JUMP_NUMBER_RATIO = 0.34f
 
-private const val WIDE_ROW_MIN_WIDTH_DP = 480
+internal val WIDE_ROW_MIN_WIDTH = 480.dp

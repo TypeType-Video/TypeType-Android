@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import androidx.compose.foundation.layout.requiredSize
 import android.os.Looper
 import android.content.res.Configuration
 import androidx.compose.runtime.CompositionLocalProvider
@@ -210,8 +211,9 @@ class PlayerControlsLayoutTest {
             }
             CompositionLocalProvider(LocalConfiguration provides configuration) {
                 Box(
+                    // Required: a landscape phone is wider than the upright screen these tests run on.
                     Modifier
-                        .size(width = width, height = height)
+                        .requiredSize(width = width, height = height)
                         .testTag(PLAYER_CONTROLS_VIEWPORT_TAG),
                 ) {
                     PlayerControls(

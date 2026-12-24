@@ -1,5 +1,12 @@
 package dev.typetype.android.feature.player.components
 
+import kotlin.math.roundToInt
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.layout
 import dev.typetype.android.feature.player.state.ResizeMode
 import androidx.compose.runtime.MutableState
 import androidx.compose.foundation.background
@@ -66,6 +73,7 @@ internal fun PlayerControls(
         // One veil instead of a dark disc behind every button: light where the picture is watched, denser at the
         // bottom where the time and the bar are read.
         Box(Modifier.fillMaxSize().background(CONTROLS_VEIL))
+        var bottomHeight by remember { mutableIntStateOf(0) }
         if (!timelineScrubbing) {
             PlayerTopBar(
                 title = title,
@@ -98,9 +106,18 @@ internal fun PlayerControls(
                 player = player,
                 expanded = expandedControls,
                 isFullscreen = isFullscreen,
+                wide = maxWidth >= WIDE_ROW_MIN_WIDTH,
                 compact = compactControls,
                 navigation = navigation,
-                modifier = Modifier.align(Alignment.Center).testTag(PLAYER_CENTER_CONTROLS_TAG),
+                // Centred on the picture; on a small player it rises just enough to stay clear of the bottom row.
+                modifier = Modifier.align(Alignment.Center)
+                    .layout { measurable, constraints ->
+                        val placeable = measurable.measure(constraints)
+                        val centred = ((constraints.maxHeight - placeable.height) / 2f).roundToInt()
+                        val lift = (centred + placeable.height + bottomHeight - constraints.maxHeight).coerceAtLeast(0)
+                        layout(placeable.width, placeable.height) { placeable.place(0, -lift) }
+                    }
+                    .testTag(PLAYER_CENTER_CONTROLS_TAG),
             )
         }
         BottomBar(
@@ -119,6 +136,7 @@ internal fun PlayerControls(
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
+                .onSizeChanged { bottomHeight = it.height }
                 .testTag(PLAYER_BOTTOM_CONTROLS_TAG)
                 .padding(
                     horizontal = if (isFullscreen) Space.md else 0.dp,
