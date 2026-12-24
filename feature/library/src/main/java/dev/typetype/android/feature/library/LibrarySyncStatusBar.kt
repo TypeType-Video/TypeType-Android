@@ -1,6 +1,7 @@
 package dev.typetype.android.feature.library
 
-import android.text.format.DateUtils
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -26,7 +27,6 @@ import dev.typetype.android.core.ui.components.RequestIdRow
 @Composable
 fun LibrarySyncStatusBar(
     isRefreshing: Boolean,
-    lastSuccessfulSyncAtMillis: Long?,
     errorMessage: String?,
     requestId: String?,
     pendingWriteCount: Int,
@@ -38,7 +38,6 @@ fun LibrarySyncStatusBar(
         failedWriteCount > 0 && errorMessage != null -> FailureStatus(errorMessage, requestId, onRetry)
         pendingWriteCount > 0 -> PendingWritesStatus(pendingWriteCount)
         errorMessage != null -> FailureStatus(errorMessage, requestId, onRetry)
-        lastSuccessfulSyncAtMillis != null -> LastSuccessStatus(lastSuccessfulSyncAtMillis)
     }
 }
 
@@ -55,21 +54,19 @@ private fun PendingWritesStatus(count: Int) {
     )
 }
 
+// A refresh is quiet: a thin line, no sentence that pushes the page down and back.
 @Composable
 private fun RefreshingStatus() {
-    Column(
+    val description = stringResource(R.string.library_refreshing)
+    LinearProgressIndicator(
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { liveRegion = LiveRegionMode.Polite },
-    ) {
-        LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
-        Text(
-            text = stringResource(R.string.library_refreshing),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
-        )
-    }
+            .height(2.dp)
+            .semantics {
+                liveRegion = LiveRegionMode.Polite
+                contentDescription = description
+            },
+    )
 }
 
 @Composable
@@ -95,19 +92,4 @@ private fun FailureStatus(errorMessage: String, requestId: String?, onRetry: () 
             }
         }
     }
-}
-
-@Composable
-private fun LastSuccessStatus(timestamp: Long) {
-    val relative = DateUtils.getRelativeTimeSpanString(
-        timestamp,
-        System.currentTimeMillis(),
-        DateUtils.MINUTE_IN_MILLIS,
-    )
-    Text(
-        text = stringResource(R.string.library_last_synced, relative),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
-    )
 }

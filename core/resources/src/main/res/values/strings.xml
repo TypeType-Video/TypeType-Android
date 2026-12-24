@@ -1721,7 +1721,6 @@
     <string name="channel_no_playlists">No playlists on this channel</string>
     <string name="channel_courses_section">Courses</string>
     <string name="channel_no_courses">No courses on this channel</string>
-    <string name="library_last_synced">Updated %1$s</string>
     <string name="library_filter_toggle">Filter and sort</string>
     <string name="appearance_library_pages">One page per shelf</string>
     <string name="appearance_library_pages_description">Quick to go from one shelf to another</string>

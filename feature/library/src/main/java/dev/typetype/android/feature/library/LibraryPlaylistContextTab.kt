@@ -1,5 +1,9 @@
 package dev.typetype.android.feature.library
 
+import androidx.compose.foundation.layout.Arrangement
+import dev.typetype.android.core.ui.components.VideoCardFormat
+import dev.typetype.android.core.ui.theme.Space
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -74,10 +78,11 @@ fun PlaylistContextTab(
         .map { it.url }
     val metas = rememberVideoMetas(urlsMissingInfo)
 
+    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_MIN_WIDTH_DP
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 360.dp),
+        columns = GridCells.Adaptive(minSize = 320.dp),
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+        contentPadding = PaddingValues(horizontal = Space.xs, vertical = Space.xs),
     ) {
         items(items, key = { it.id }) { video ->
             PlaylistVideoCard(
@@ -85,6 +90,7 @@ fun PlaylistContextTab(
                 onClick = { onPlayVideo(video.url) },
                 onLongPress = { pendingMenu = video },
                 isWatched = video.url in watchedUrls,
+                format = if (wide) VideoCardFormat.Large else VideoCardFormat.Row,
                 meta = metas[video.url],
                 onChannelClick = onOpenChannel,
                 onMoreClick = { pendingMenu = video },
@@ -113,3 +119,5 @@ fun PlaylistContextTab(
         )
     }
 }
+
+private const val WIDE_SCREEN_MIN_WIDTH_DP = 600

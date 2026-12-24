@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -60,7 +61,7 @@ fun LibraryFilterBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = Space.edge, vertical = Space.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

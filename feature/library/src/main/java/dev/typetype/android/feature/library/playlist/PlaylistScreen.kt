@@ -123,7 +123,6 @@ internal fun PlaylistScreen(
 
         LibrarySyncStatusBar(
             isRefreshing = isRefreshing || isReordering || isMutationInFlight,
-            lastSuccessfulSyncAtMillis = null,
             errorMessage = errorMessage,
             requestId = errorRequestId,
             pendingWriteCount = 0,

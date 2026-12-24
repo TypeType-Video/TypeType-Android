@@ -298,7 +298,6 @@
     <string name="library_playlist_delete">Supprimer</string>
     <string name="library_playlist_delete_title">Supprimer la playlist ?</string>
     <string name="library_playlist_delete_message">Supprimer « %1$s » ? Ses vidéos restent disponibles ailleurs.</string>
-    <string name="library_last_synced">Mise à jour %1$s</string>
     <string name="library_filter_toggle">Filtrer et trier</string>
     <string name="appearance_library_pages">Une page par rayon</string>
     <string name="appearance_library_pages_description">Rapide pour passer d\'un rayon à l\'autre</string>

@@ -1,19 +1,15 @@
 package dev.typetype.android.feature.library
 
-import androidx.compose.foundation.layout.Row
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SecondaryScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 
 @Composable
@@ -23,25 +19,28 @@ fun LibraryTabs(
     tabs: List<LibraryTab> = LibraryTab.entries,
     onEditTabs: (() -> Unit)? = null,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        SecondaryScrollableTabRow(
-            selectedTabIndex = tabs.indexOf(selectedTab).coerceAtLeast(0),
-            containerColor = MaterialTheme.colorScheme.background,
-            edgePadding = 0.dp,
-            modifier = Modifier.weight(1f),
-        ) {
-            tabs.forEach { tab ->
-                Tab(
-                    selected = selectedTab == tab,
-                    onClick = { onTabSelect(tab) },
-                    text = { Text(text = libraryTabLabel(tab)) },
-                )
-            }
+    // Reordering the shelves is rare: its button rides at the end of the row instead of facing every visit.
+    SecondaryScrollableTabRow(
+        selectedTabIndex = tabs.indexOf(selectedTab).coerceAtLeast(0),
+        containerColor = MaterialTheme.colorScheme.background,
+        edgePadding = Space.xs,
+        divider = {},
+    ) {
+        tabs.forEach { tab ->
+            Tab(
+                selected = selectedTab == tab,
+                onClick = { onTabSelect(tab) },
+                text = { Text(text = libraryTabLabel(tab)) },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         if (onEditTabs != null) {
-            IconButton(onClick = onEditTabs) {
-                Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.library_sections_title))
-            }
+            Tab(
+                selected = false,
+                onClick = onEditTabs,
+                icon = { Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.library_sections_title)) },
+                unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

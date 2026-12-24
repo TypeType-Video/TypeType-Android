@@ -7,6 +7,7 @@ android {
 }
 
 dependencies {
+    implementation(libs.androidx.activity.compose)
     implementation(project(":feature:menu"))
     implementation(project(":feature:search"))
     implementation(libs.androidx.navigation.compose)

@@ -129,7 +129,6 @@ fun SubscriptionsScreen(
     Column(modifier = Modifier.fillMaxSize()) {
         LibrarySyncStatusBar(
             isRefreshing = false,
-            lastSuccessfulSyncAtMillis = null,
             errorMessage = state.syncErrorMessage,
             requestId = state.syncRequestId,
             pendingWriteCount = state.pendingWriteCount,

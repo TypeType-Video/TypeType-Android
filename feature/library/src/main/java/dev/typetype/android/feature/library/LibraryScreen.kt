@@ -10,8 +10,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.PagingData
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.FullScreenLoader
@@ -29,55 +27,6 @@ import dev.typetype.android.feature.menu.toggleWatchedUrl
 import kotlinx.coroutines.flow.Flow
 
 @Composable
-fun LibraryRoute(
-    initialTab: LibraryTab? = null,
-    onPlayVideo: (videoUrl: String) -> Unit,
-    onOpenPlaylist: (playlistId: String) -> Unit = {},
-    onOpenPublicPlaylist: (playlistUrl: String) -> Unit = {},
-    onOpenChannel: (channelUrl: String) -> Unit = {},
-    viewModel: LibraryViewModel = hiltViewModel(),
-    sectionsViewModel: LibrarySectionsViewModel = hiltViewModel(),
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    val sections by sectionsViewModel.sections.collectAsStateWithLifecycle()
-    var openedOnFirstSection by rememberSaveable { mutableStateOf(false) }
-    var editingSections by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(initialTab) {
-        initialTab?.let { viewModel.onAction(LibraryAction.OnTabSelect(it)) }
-    }
-    LaunchedEffect(sections) {
-        val visible = sections?.visibleTabs() ?: return@LaunchedEffect
-        val target = if (openedOnFirstSection || initialTab != null) viewModel.state.value.selectedTab else visible.first()
-        openedOnFirstSection = true
-        viewModel.onAction(LibraryAction.OnTabSelect(target.takeIf { it in visible } ?: visible.first()))
-    }
-    if (editingSections) {
-        sections?.let { current ->
-            LibrarySectionsDialog(
-                sections = current,
-                onDismiss = { editingSections = false },
-                onSave = {
-                    sectionsViewModel.save(it)
-                    editingSections = false
-                },
-            )
-        }
-    }
-    LibraryScreen(
-        state = state,
-        historyPagingData = viewModel.historyPagingData,
-        onPlayVideo = onPlayVideo,
-        onOpenPlaylist = onOpenPlaylist,
-        onOpenPublicPlaylist = onOpenPublicPlaylist,
-        onOpenChannel = onOpenChannel,
-        onAction = viewModel::onAction,
-        onHistoryQueryChange = viewModel::updateHistoryQuery,
-        tabs = sections?.visibleTabs() ?: LibraryTab.entries,
-        onEditTabs = { editingSections = true },
-    )
-}
-
-@Composable
 fun LibraryScreen(
     state: LibraryState,
     historyPagingData: Flow<PagingData<HistoryItem>>,
@@ -89,6 +38,9 @@ fun LibraryScreen(
     onHistoryQueryChange: (String, LibrarySortMode, HistoryDateRange?) -> Unit,
     tabs: List<LibraryTab> = LibraryTab.entries,
     onEditTabs: (() -> Unit)? = null,
+    showFilters: Boolean = false,
+    creatingPlaylist: Boolean = false,
+    onCreatingPlaylistShown: () -> Unit = {},
 ) {
     var filter by rememberSaveable(state.selectedTab) { mutableStateOf("") }
     var sort by rememberSaveable(state.selectedTab) {
@@ -100,6 +52,15 @@ fun LibraryScreen(
     var selectedHistoryDateMillis by rememberSaveable { mutableStateOf<Long?>(null) }
     val historyDateSelection = HistoryDateSelection.valueOf(historyDateSelectionName)
     val historyRange = historyDateRange(historyDateSelection, selectedHistoryDateMillis)
+    // Filters put away are filters let go: a list never stays narrowed by something no longer on screen.
+    LaunchedEffect(showFilters) {
+        if (!showFilters) {
+            filter = ""
+            sort = defaultSortFor(state.selectedTab)
+            historyDateSelectionName = HistoryDateSelection.All.name
+            selectedHistoryDateMillis = null
+        }
+    }
     LaunchedEffect(state.selectedTab, filter, sort, historyRange) {
         if (state.selectedTab == LibraryTab.History) {
             onHistoryQueryChange(filter, sort, historyRange)
@@ -121,7 +82,6 @@ fun LibraryScreen(
 
         LibrarySyncStatusBar(
             isRefreshing = state.isLoading,
-            lastSuccessfulSyncAtMillis = state.lastSuccessfulSyncAtMillis,
             errorMessage = state.errorMessage,
             requestId = state.syncRequestId,
             pendingWriteCount = state.pendingWriteCount,
@@ -129,14 +89,15 @@ fun LibraryScreen(
             onRetry = { onAction(LibraryAction.OnRetry) },
         )
 
-        LibraryFilterBar(
-            query = filter,
-            onQueryChange = { filter = it },
-            sortOptions = sortOptionsFor(state.selectedTab),
-            selectedSort = sort,
-            onSortChange = { sort = it },
-        )
-
+        if (showFilters) {
+            LibraryFilterBar(
+                query = filter,
+                onQueryChange = { filter = it },
+                sortOptions = sortOptionsFor(state.selectedTab),
+                selectedSort = sort,
+                onSortChange = { sort = it },
+            )
+        }
         val menuHandler = when (state.selectedTab) {
             LibraryTab.History,
             LibraryTab.Favorites,
@@ -149,7 +110,7 @@ fun LibraryScreen(
         val menuVm = menuHandler?.first
         val watchedUrls = menuHandler?.second.orEmpty()
 
-        if (state.selectedTab == LibraryTab.History) {
+        if (showFilters && state.selectedTab == LibraryTab.History) {
             HistoryDateFilterBar(
                 selection = historyDateSelection,
                 selectedDateMillis = selectedHistoryDateMillis,
@@ -240,6 +201,8 @@ fun LibraryScreen(
                     onAction(LibraryAction.OnRenamePlaylist(playlistId, name))
                 },
                 onDeletePlaylist = { onAction(LibraryAction.OnDeletePlaylist(it)) },
+                creating = creatingPlaylist,
+                onCreatingShown = onCreatingPlaylistShown,
             )
             LibraryTab.SavedPlaylists -> SavedPlaylistsTab(
                 playlists = sortSavedPlaylists(

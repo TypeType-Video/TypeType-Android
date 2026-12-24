@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.library
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -118,7 +119,7 @@ fun HistoryTab(
         columns = GridCells.Adaptive(minSize = 400.dp),
         state = gridState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+        contentPadding = PaddingValues(horizontal = Space.md, vertical = Space.xs),
     ) {
         items(
             count = items.itemCount,
