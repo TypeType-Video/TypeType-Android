@@ -36,7 +36,6 @@ private val SCRUBBING_THUMB_SIZE = 22.dp
 private val ICON_SIZE = 24.dp
 private val COMPACT_ICON_SIZE = 18.dp
 private val CHAPTER_GAP = 3.dp
-private val SEGMENT_STRIPE = 2.dp
 private val SCRUBBING_ICON_SIZE = 30.dp
 
 @Composable
@@ -153,8 +152,6 @@ internal fun TimelineTrack(
                 val played = progressX.coerceAtMost(end) - start
                 if (played > 0f) drawRoundRect(activeColor, Offset(start, trackTop), Size(played, trackHeight), corner)
             }
-            // SponsorBlock keeps its own colours, as a fine line under the bar: on the bar, its blue fought the accent.
-            val stripeHeight = SEGMENT_STRIPE.toPx()
             if (durationMs > 0) segments.forEach { segment ->
                 val startFraction = (segment.startMs.toFloat() / durationMs.toFloat()).coerceIn(0f, 1f)
                 val endFraction = (segment.endMs.toFloat() / durationMs.toFloat()).coerceIn(startFraction, 1f)
@@ -162,9 +159,9 @@ internal fun TimelineTrack(
                 val xEnd = endFraction * size.width
                 drawRoundRect(
                     color = sponsorBlockColorForCategory(segment.category),
-                    topLeft = Offset(xStart, trackTop + trackHeight + stripeHeight),
-                    size = Size((xEnd - xStart).coerceAtLeast(3f), stripeHeight),
-                    cornerRadius = CornerRadius(stripeHeight / 2f),
+                    topLeft = Offset(xStart, trackTop),
+                    size = Size((xEnd - xStart).coerceAtLeast(3f), trackHeight),
+                    cornerRadius = CornerRadius(trackRadius),
                 )
             }
             if (thumbIcon == SeekbarThumbIcon.Plain) drawRoundRect(
