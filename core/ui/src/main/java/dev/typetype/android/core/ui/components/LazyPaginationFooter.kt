@@ -31,14 +31,26 @@ fun LazyPaginationFooter(
         modifier = modifier.fillMaxWidth().padding(Space.md),
         contentAlignment = Alignment.Center,
     ) {
+        val offline = rememberOffline()
         when {
+            // Without a network the request only ends at its timeout: say why at once instead of turning for 45 s.
+            isLoading && offline -> Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(Space.sm),
+            ) {
+                UnpluggedTv(hole = MaterialTheme.colorScheme.background, modifier = Modifier.size(40.dp))
+                Text(
+                    text = stringResource(R.string.player_offline_title),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             isLoading -> CircularProgressIndicator()
             // The next page is asked again only by a touch: a server that refuses is never asked in a loop.
             hasError -> Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Space.sm),
             ) {
-                val offline = rememberOffline()
                 RetryWhenBackOnline(offline, onLoadMore)
                 if (offline) {
                     UnpluggedTv(hole = MaterialTheme.colorScheme.background, modifier = Modifier.size(40.dp))
