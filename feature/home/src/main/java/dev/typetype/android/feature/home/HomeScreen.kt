@@ -3,7 +3,6 @@ package dev.typetype.android.feature.home
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -14,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AnimatedError
@@ -22,8 +20,8 @@ import dev.typetype.android.core.ui.components.EmptyState
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
 import dev.typetype.android.core.ui.components.TopBarExtras
 import dev.typetype.android.core.ui.components.VideoGridSkeleton
+import dev.typetype.android.core.ui.components.videoGridStyle
 import dev.typetype.android.core.ui.theme.Space
-import dev.typetype.android.core.ui.util.windowWidthDp
 import dev.typetype.android.domain.actions.HiddenPlace
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.preferences.HomeLayout
@@ -113,7 +111,7 @@ internal fun HomeContent(
         else -> state.continueWatching.map { it.asResumeEntry() }
     }
     val showRecommendations = !state.hideHomeRecommendations
-    val wide = windowWidthDp() >= WIDE_SCREEN_MIN_WIDTH_DP
+    val grid = videoGridStyle(ranking = state.feedKind == HomeFeedKind.Trending)
     var asking by remember { mutableStateOf<Video?>(null) }
     val preparing = showRecommendations && recommender.preparing
     when {
@@ -134,7 +132,7 @@ internal fun HomeContent(
             modifier = Modifier.fillMaxSize(),
         ) {
             LazyVerticalGrid(
-                columns = GridCells.Adaptive(minSize = 320.dp),
+                columns = grid.cells,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(horizontal = Space.edge, vertical = Space.lg),
                 horizontalArrangement = Arrangement.spacedBy(Space.lg),
@@ -159,7 +157,7 @@ internal fun HomeContent(
                 if (showRecommendations && recommender.personalized && state.feedKind == HomeFeedKind.Recommended) {
                     if (state.layout == HomeLayout.Grid) {
                         recommendedGrid(
-                            recommender, visibleVideos, menuScope, onPlayVideo, onOpenChannel, onAction,
+                            recommender, visibleVideos, grid, menuScope, onPlayVideo, onOpenChannel, onAction,
                             onRefused = { asking = it },
                         )
                     } else {
@@ -190,7 +188,7 @@ internal fun HomeContent(
                         kind = state.feedKind,
                         videos = visibleVideos,
                         loading = state.isLoading || preparing,
-                        wide = wide,
+                        grid = grid,
                         menuScope = menuScope,
                         onPlayVideo = onPlayVideo,
                         onOpenChannel = onOpenChannel,
@@ -219,5 +217,3 @@ private fun RefusalReason(video: Video?, recommender: HomeRecommenderState, onAc
         onDismiss = onDone,
     )
 }
-
-private const val WIDE_SCREEN_MIN_WIDTH_DP = 600

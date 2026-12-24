@@ -67,6 +67,13 @@
     <string name="appearance_motion_full">Complètes</string>
     <string name="appearance_motion_subtle">Discrètes</string>
     <string name="appearance_motion_off">Désactivées</string>
+    <string name="appearance_thumbnails">Taille des miniatures</string>
+    <string name="appearance_thumbnails_small">Petites</string>
+    <string name="appearance_thumbnails_small_description">Chaque vidéo sur une ligne, avec une petite image</string>
+    <string name="appearance_thumbnails_standard">Normales</string>
+    <string name="appearance_thumbnails_standard_description">La première vidéo en grand sur un téléphone, des colonnes sur une tablette</string>
+    <string name="appearance_thumbnails_large">Grandes</string>
+    <string name="appearance_thumbnails_large_description">Chaque vidéo avec une grande image</string>
     <string name="appearance_preview_classic">TypeType Classique</string>
     <string name="appearance_preview_manga">TypeType Manga</string>
     <string name="appearance_preview_body">Votre apparence change tout de suite dans toute l\'app.</string>

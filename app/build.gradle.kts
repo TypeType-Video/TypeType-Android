@@ -80,7 +80,13 @@ android {
     }
 }
 
+val whatsNewAssets = tasks.register<WhatsNewAssetsTask>("whatsNewAssets") {
+    val versionName = android.defaultConfig.versionName
+    notes.from(rootProject.layout.projectDirectory.file("release-notes/v$versionName.md"))
+}
+
 androidComponents.onVariants { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(whatsNewAssets, WhatsNewAssetsTask::outputDirectory)
     if (variant.name == "benchmarkRelease" || variant.name == "nonMinifiedRelease") {
         variant.applicationId.set("dev.typetype.android.benchmark")
     }

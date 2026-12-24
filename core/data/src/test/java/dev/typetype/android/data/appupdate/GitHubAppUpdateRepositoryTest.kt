@@ -5,6 +5,7 @@ import dev.typetype.android.domain.appupdate.AppUpdateCheck
 import dev.typetype.android.domain.appupdate.AppUpdateFailure
 import dev.typetype.android.domain.appupdate.AppUpdateFailureReason
 import dev.typetype.android.domain.appupdate.AppUpdateFileDownloader
+import dev.typetype.android.domain.appupdate.AppUpdatePolicy
 import dev.typetype.android.domain.appupdate.AppUpdateRelease
 import dev.typetype.android.domain.version.AppVersion
 import java.io.File
@@ -163,6 +164,29 @@ class GitHubAppUpdateRepositoryTest {
         )
         assertEquals(11100L, parsed.versionCode)
         assertEquals(HASH, parsed.sha256)
+    }
+
+    @Test
+    fun releaseNeedingANewerAndroidIsNotOffered() {
+        val releaseDto = Json.decodeFromString<GitHubReleaseDto>(
+            stableRelease(version = "1.11.0", tag = "v1.11.0"),
+        )
+        val manifest = GitHubUpdateManifestDto(
+            schemaVersion = 1,
+            channel = "stable",
+            packageName = "dev.typetype.android",
+            versionName = "1.11.0",
+            versionCode = 11100,
+            apkAsset = "TypeType-v1.11.0.apk",
+            sha256 = HASH,
+            minSdk = 24,
+        )
+        val parsed = GitHubReleaseParser.release(AppUpdateChannel.GITHUB_STABLE, releaseDto, manifest, checksum = null)
+        fun check(deviceSdk: Int) =
+            AppUpdatePolicy.check(AppUpdateChannel.GITHUB_STABLE, "1.10.0", 11002, parsed, deviceSdk)
+
+        assertTrue(check(deviceSdk = 23) is AppUpdateCheck.UpToDate)
+        assertTrue(check(deviceSdk = 24) is AppUpdateCheck.Available)
     }
 
     private fun stableRelease(

@@ -16,7 +16,7 @@ import dev.typetype.android.core.ui.components.AnimatedError
 import dev.typetype.android.core.ui.components.EmptyState
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
 import dev.typetype.android.core.ui.components.VideoCard
-import dev.typetype.android.core.ui.components.VideoCardFormat
+import dev.typetype.android.core.ui.components.VideoGridStyle
 import dev.typetype.android.core.ui.components.bleed
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.feed.Video
@@ -30,7 +30,7 @@ import dev.typetype.android.feature.search.SearchPlaylistCard
 internal fun LazyGridScope.channelVideoItems(
     state: ChannelState,
     videos: List<Video>,
-    wide: Boolean,
+    grid: VideoGridStyle,
     menuScope: VideoMenuScope,
     onPlayVideo: (String) -> Unit,
     onAction: (ChannelAction) -> Unit,
@@ -38,11 +38,11 @@ internal fun LazyGridScope.channelVideoItems(
     itemsIndexed(
         items = videos,
         key = { _, video -> video.url },
-        contentType = { index, _ -> if (wide || index == 0) "large" else "row" },
+        contentType = { index, _ -> grid.format(leads = index == 0) },
     ) { index, video ->
         VideoCard(
             video = video,
-            format = if (wide || index == 0) VideoCardFormat.Large else VideoCardFormat.Row,
+            format = grid.format(leads = index == 0),
             onClick = { onPlayVideo(video.url) },
             onMenuAction = { action -> menuScope.onAction(action, video) },
             menuItemState = menuScope.stateFor(video),

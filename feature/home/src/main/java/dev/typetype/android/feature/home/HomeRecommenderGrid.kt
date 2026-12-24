@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.core.ui.components.VideoCard
 import dev.typetype.android.core.ui.components.VideoCardFormat
+import dev.typetype.android.core.ui.components.VideoGridStyle
 import dev.typetype.android.core.ui.components.bleed
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.feed.Video
@@ -66,6 +67,7 @@ internal fun LazyGridScope.recommendedRows(
 internal fun LazyGridScope.recommendedGrid(
     recommender: HomeRecommenderState,
     videos: List<Video>,
+    grid: VideoGridStyle,
     menuScope: VideoMenuScope,
     onPlayVideo: (String) -> Unit,
     onOpenChannel: (String) -> Unit,
@@ -77,7 +79,7 @@ internal fun LazyGridScope.recommendedGrid(
         RecommendedVideo(
             video = video,
             refusal = recommender.refused[video.url],
-            format = VideoCardFormat.Large,
+            format = if (grid.shape == VideoGridStyle.Shape.Lines) VideoCardFormat.Row else VideoCardFormat.Large,
             menuScope = menuScope,
             onPlayVideo = onPlayVideo,
             onOpenChannel = onOpenChannel,

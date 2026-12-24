@@ -19,9 +19,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.PlaylistRow
+import dev.typetype.android.core.ui.theme.RowCellMinWidth
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.publicplaylist.SavedPublicPlaylist
 
@@ -47,7 +47,7 @@ fun SavedPlaylistsTab(
         )
     } else {
         LazyVerticalGrid(
-            columns = GridCells.Adaptive(minSize = 320.dp),
+            columns = GridCells.Adaptive(minSize = RowCellMinWidth),
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(horizontal = Space.xs, vertical = Space.xs),
         ) {
