@@ -11,10 +11,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
-import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
-import androidx.compose.ui.test.swipe
 import dev.typetype.android.core.ui.components.LocalAnimatedStatePlayback
 import dev.typetype.android.core.ui.theme.TypeTypeTheme
 import dev.typetype.android.domain.feed.Video
@@ -28,27 +26,6 @@ import org.junit.Test
 class ShortsInteractionTest {
     @get:Rule
     val composeRule = createComposeRule()
-
-    @Test
-    fun horizontalSwipeLeftOpensTheShortChannelWithHapticFeedback() {
-        val openedChannel = AtomicReference<String>()
-        val hapticCount = AtomicInteger()
-        show(
-            onOpenChannel = openedChannel::set,
-            hapticFeedback = RecordingHapticFeedback(hapticCount),
-        )
-
-        composeRule.onNodeWithTag(SHORTS_PAGER_TAG).performTouchInput {
-            swipe(
-                start = center.copy(x = center.x + 180f),
-                end = center.copy(x = center.x - 180f),
-                durationMillis = 300,
-            )
-        }
-
-        composeRule.waitUntil { openedChannel.get() == "https://channel" }
-        assertEquals(1, hapticCount.get())
-    }
 
     @Test
     fun portraitTitleLongPressCopiesWithHapticFeedback() {
@@ -118,7 +95,6 @@ class ShortsInteractionTest {
 
     private fun show(
         orientation: Int = Configuration.ORIENTATION_PORTRAIT,
-        onOpenChannel: (String) -> Unit = {},
         onCopyTitle: (String) -> Unit = {},
         hapticFeedback: HapticFeedback = RecordingHapticFeedback(AtomicInteger()),
     ) {
@@ -134,7 +110,7 @@ class ShortsInteractionTest {
                         state = ShortsState(videos = listOf(video()), isLoading = false),
                         onNavigateBack = {},
                         onPlayVideo = {},
-                        onOpenChannel = onOpenChannel,
+                        onOpenChannel = {},
                         onRefresh = {},
                         onLoadMore = {},
                         onCopyTitle = onCopyTitle,

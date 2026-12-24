@@ -2,8 +2,6 @@ package dev.typetype.android.feature.shorts
 
 import android.annotation.SuppressLint
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
@@ -25,9 +23,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
@@ -45,7 +40,6 @@ import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.feature.player.ShortsPlaybackProgress
 import dev.typetype.android.feature.player.components.LocalMediaController
 import dev.typetype.android.feature.player.components.rememberCurrentMediaId
-import kotlin.math.absoluteValue
 
 internal fun shortsOverlayAlpha(pageOffset: Float): Float =
     1f - pageOffset.coerceIn(0f, 1f) * 0.62f
@@ -94,33 +88,7 @@ internal fun ShortPage(
     // The words step aside while the bar is dragged: the picture is what is being searched.
     val infoAlpha by animateFloatAsState(if (scrubbing) 0f else 1f, Motion.fade(), label = "info")
     val aside by rememberStepAside(commentsOpen && isActive)
-    Box(
-        modifier = Modifier.fillMaxSize()
-            .pointerInput(video.id, video.uploaderUrl) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(
-                        requireUnconsumed = false,
-                        pass = PointerEventPass.Initial,
-                    )
-                    var horizontalDrag = 0f
-                    var verticalDrag = 0f
-                    do {
-                        val change = awaitPointerEvent(PointerEventPass.Initial).changes
-                            .firstOrNull { it.id == down.id } ?: break
-                        val delta = change.positionChange()
-                        horizontalDrag += delta.x
-                        verticalDrag += delta.y
-                    } while (change.pressed)
-                    if (
-                        horizontalDrag <= -SHORTS_CHANNEL_SWIPE_THRESHOLD_PX &&
-                        horizontalDrag.absoluteValue > verticalDrag.absoluteValue
-                    ) {
-                        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onOpenChannel(video.uploaderUrl)
-                    }
-                }
-            },
-    ) {
+    Box(modifier = Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().steppedAside { aside }) {
             AsyncImage(
                 model = buildImageUrl(serverBaseUrl, branding.thumbnailUrl),
@@ -195,5 +163,4 @@ private fun WhenShown(shown: () -> Boolean, content: @Composable () -> Unit) {
     if (shown()) content()
 }
 
-private const val SHORTS_CHANNEL_SWIPE_THRESHOLD_PX = 96f
 private val RAIL_ABOVE_THE_BAR = 44.dp
