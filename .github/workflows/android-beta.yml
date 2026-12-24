@@ -48,7 +48,7 @@ env:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && fromJSON('["self-hosted","stack-android"]') || 'ubuntu-latest' }}
     timeout-minutes: 50
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -207,7 +207,7 @@ jobs:
   publish:
     needs: release
     if: ${{ github.event_name != 'pull_request' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, ci-stack]
     timeout-minutes: 15
     permissions:
       contents: write
