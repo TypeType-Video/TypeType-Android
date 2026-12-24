@@ -242,6 +242,7 @@ internal fun PlayerSurfaceBox(
             seekDragOverlayVisible = gestureState.seekDragOverlayActive.value,
             seekDragPositionMs = gestureState.seekDragTargetMs.longValue,
             fineSeeking = gestureState.fineSeeking.value,
+            pictureSize = gestureState.resizeMode,
             isFullscreen = isFullscreen,
             isInPip = isInPip,
             controlsAllowedByProgress = controlsAllowedByProgress,

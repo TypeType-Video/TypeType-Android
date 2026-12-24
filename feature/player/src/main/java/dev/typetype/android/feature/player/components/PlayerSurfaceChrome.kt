@@ -1,5 +1,7 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.feature.player.state.ResizeMode
+import androidx.compose.runtime.MutableState
 import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -33,6 +35,7 @@ internal fun PlayerSurfaceChrome(
     seekDragOverlayVisible: Boolean,
     seekDragPositionMs: Long,
     fineSeeking: Boolean,
+    pictureSize: MutableState<ResizeMode>,
     isFullscreen: Boolean,
     isInPip: Boolean,
     controlsAllowedByProgress: Boolean,
@@ -104,6 +107,7 @@ internal fun PlayerSurfaceChrome(
                 onNavigateBack = onNavigateBack,
                 onOpenOptions = onOpenOptions,
                 onOpenChapters = onOpenChapters,
+                pictureSize = pictureSize,
                 onEnterPip = onEnterPip,
                 onToggleFullscreen = onToggleFullscreen,
                 isFullscreen = isFullscreen,

@@ -12,6 +12,12 @@ enum class GestureSide { Left, Right }
 enum class DragMode { None, Brightness, Volume, Seek, FullscreenEnter, FullscreenExit }
 enum class ResizeMode { Fit, Crop, Stretch }
 
+fun ResizeMode.next(): ResizeMode = when (this) {
+    ResizeMode.Fit -> ResizeMode.Stretch
+    ResizeMode.Stretch -> ResizeMode.Crop
+    ResizeMode.Crop -> ResizeMode.Fit
+}
+
 @Stable
 class PlayerGestureState {
     val seekHintSide: MutableState<GestureSide> = mutableStateOf(GestureSide.Right)

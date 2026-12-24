@@ -1,5 +1,7 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.feature.player.state.ResizeMode
+import androidx.compose.runtime.MutableState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -44,6 +46,7 @@ internal fun PlayerControls(
     onNavigateBack: () -> Unit,
     onOpenOptions: () -> Unit = {},
     onOpenChapters: () -> Unit = {},
+    pictureSize: MutableState<ResizeMode>? = null,
     onEnterPip: () -> Unit = {},
     onToggleFullscreen: () -> Unit = {},
     isFullscreen: Boolean = false,
@@ -68,6 +71,8 @@ internal fun PlayerControls(
                 title = title,
                 onNavigateBack = onNavigateBack,
                 onOpenOptions = onOpenOptions,
+                onOpenChapters = onOpenChapters.takeIf { chapters.isNotEmpty() },
+                pictureSize = pictureSize,
                 onEnterPip = onEnterPip,
                 isFullscreen = isFullscreen,
                 isPipAvailable = isPipAvailable,

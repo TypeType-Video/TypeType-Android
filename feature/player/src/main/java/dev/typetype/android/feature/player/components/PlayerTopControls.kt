@@ -1,5 +1,13 @@
 package dev.typetype.android.feature.player.components
 
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.material.icons.filled.Crop
+import androidx.compose.material.icons.filled.FitScreen
+import androidx.compose.material.icons.automirrored.filled.List
+import dev.typetype.android.feature.player.state.next
+import dev.typetype.android.feature.player.state.ResizeMode
+import androidx.compose.runtime.MutableState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -29,7 +37,7 @@ import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.core.ui.theme.contentTitle
 
 // On the page the arrow points down, where the player goes when it is put away; in fullscreen it leaves fullscreen.
-// Chapters open from their name on the time bar and the picture size lives in the options: two buttons less here.
+// Fullscreen keeps the picture size and the chapters one touch away; on the page they stay in the options and on the time bar.
 @Composable
 internal fun PlayerTopBar(
     title: String,
@@ -39,6 +47,8 @@ internal fun PlayerTopBar(
     isFullscreen: Boolean,
     isPipAvailable: Boolean,
     modifier: Modifier = Modifier,
+    onOpenChapters: (() -> Unit)? = null,
+    pictureSize: MutableState<ResizeMode>? = null,
     compact: Boolean = false,
     expanded: Boolean = false,
 ) {
@@ -95,6 +105,26 @@ internal fun PlayerTopBar(
                 )
             }
         }
+        if (isFullscreen && pictureSize != null) {
+            OverlayIconButton({ pictureSize.value = pictureSize.value.next() }, compact = compact, expanded = expanded) {
+                Icon(
+                    imageVector = pictureSize.value.icon(),
+                    contentDescription = stringResource(R.string.playback_options_image),
+                    modifier = Modifier.size(iconSize),
+                    tint = Color.White,
+                )
+            }
+        }
+        if (isFullscreen && onOpenChapters != null) {
+            OverlayIconButton(onOpenChapters, compact = compact, expanded = expanded) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.List,
+                    contentDescription = stringResource(R.string.player_chapters),
+                    modifier = Modifier.size(iconSize),
+                    tint = Color.White,
+                )
+            }
+        }
         OverlayIconButton(onOpenOptions, compact = compact, expanded = expanded) {
             Icon(
                 imageVector = Icons.Filled.Settings,
@@ -125,4 +155,10 @@ private fun OverlayIconButton(
         ),
         content = content,
     )
+}
+
+private fun ResizeMode.icon(): ImageVector = when (this) {
+    ResizeMode.Fit -> Icons.Filled.FitScreen
+    ResizeMode.Crop -> Icons.Filled.Crop
+    ResizeMode.Stretch -> Icons.Filled.AspectRatio
 }
