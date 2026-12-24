@@ -179,9 +179,11 @@ fun AppShell(
                     AppSideRail(selectedTabRouteQualifiedName, onTabClick, tabs = navigationTabs)
                 }
                 Box(modifier = Modifier.weight(1f)) {
+                    val showsTopBar = isTopLevel && !isShorts && (!tabletLayout || appChromeVisible)
                     Scaffold(
+                        // Without its bar the connection would still take the first part of every scroll: a Short then rests off its page.
                         modifier = Modifier
-                            .nestedScroll(topBarScroll.nestedScrollConnection)
+                            .then(if (showsTopBar) Modifier.nestedScroll(topBarScroll.nestedScrollConnection) else Modifier)
                             .keyboardFocusUnlessCovered(playerHostState.target == PlayerHostTarget.Expanded),
                         contentWindowInsets = when {
                             isPlayerFullscreen -> WindowInsets(0)
@@ -190,7 +192,7 @@ fun AppShell(
                             else -> WindowInsets.systemBars
                         },
                         topBar = {
-                            if (isTopLevel && !isShorts && (!tabletLayout || appChromeVisible)) {
+                            if (showsTopBar) {
                                 AppTopBar(
                                     title = selectedTab?.let { stringResource(it.labelRes) }.orEmpty(),
                                     onOpenSearch = onOpenSearch,
