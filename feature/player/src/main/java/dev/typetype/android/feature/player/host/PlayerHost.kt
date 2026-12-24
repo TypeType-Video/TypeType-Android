@@ -203,10 +203,18 @@ fun PlayerHost(
         var failed by remember(state.videoUrl) { mutableStateOf(false) }
         val leavePage = { if (failed) onClosePlayback() else controller.collapseExpanded() }
 
+        PlayerKeyboardShortcuts(
+            player = mediaController,
+            enabled = hasVideo && state.target == PlayerHostTarget.Expanded && !isInPip,
+            isFullscreen = isFullscreen,
+            onFullscreenChange = requestFullscreen,
+        )
         if (hasVideo) {
             Box(Modifier.fillMaxSize().dimmedBehindEntrance(opening, state.videoUrl))
             PlayerHostMotionLayout(
-                modifier = Modifier.playerEntrance(opening, state.videoUrl, viewport, with(density) { 64.dp.toPx() }),
+                modifier = Modifier
+                    .playerEntrance(opening, state.videoUrl, viewport, with(density) { 64.dp.toPx() })
+                    .takesKeyboardFocus(state.target == PlayerHostTarget.Expanded),
                 backEnabled = state.target == PlayerHostTarget.Expanded && !isFullscreen && !isInPip,
                 onBack = leavePage,
                 target = state.target,
