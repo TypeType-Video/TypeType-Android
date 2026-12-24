@@ -85,18 +85,32 @@ internal fun TimelineTrack(
             }
             .pointerInput(durationMs) {
                 var lastTargetMs = positionMs
-                detectDragGestures(
-                    onDragStart = { offset ->
-                        lastTargetMs = offset.x.toPositionMs(size.width.toFloat(), durationMs)
-                        onScrub(lastTargetMs)
-                    },
-                    onDrag = { change, _ ->
-                        lastTargetMs = change.position.x.toPositionMs(size.width.toFloat(), durationMs)
-                        onScrub(lastTargetMs)
-                    },
-                    onDragEnd = { onScrubFinished(lastTargetMs) },
-                    onDragCancel = onScrubCancelled,
-                )
+                var held = false
+                try {
+                    detectDragGestures(
+                        onDragStart = { offset ->
+                            held = true
+                            lastTargetMs = offset.x.toPositionMs(size.width.toFloat(), durationMs)
+                            onScrub(lastTargetMs)
+                        },
+                        onDrag = { change, _ ->
+                            lastTargetMs = change.position.x.toPositionMs(size.width.toFloat(), durationMs)
+                            onScrub(lastTargetMs)
+                        },
+                        onDragEnd = {
+                            held = false
+                            onScrubFinished(lastTargetMs)
+                        },
+                        onDragCancel = {
+                            held = false
+                            onScrubCancelled()
+                        },
+                    )
+                } finally {
+                    // A drag cut short without a word (the duration arriving mid-drag restarts this block) must not
+                    // leave the bar held at the finger's last place.
+                    if (held) onScrubCancelled()
+                }
             }
     } else {
         modifier
