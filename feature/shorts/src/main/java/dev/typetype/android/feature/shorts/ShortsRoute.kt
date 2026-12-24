@@ -141,8 +141,12 @@ fun ShortsRoute(
             if (video == null) {
                 mediaController?.pause()
             } else {
-                if (playerHostController.state.value.videoUrl != video.url) {
+                val host = playerHostController.state.value
+                if (host.videoUrl != video.url) {
                     mediaController?.pause()
+                } else if (host.target != PlayerHostTarget.Embedded) {
+                    // The same video was waiting in the mini player: taking the screen as a Short starts it.
+                    mediaController?.play()
                 }
                 playerHostController.openEmbeddedVideo(
                     url = video.url,
