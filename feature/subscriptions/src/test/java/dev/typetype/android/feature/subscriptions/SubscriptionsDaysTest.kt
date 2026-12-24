@@ -3,6 +3,7 @@ package dev.typetype.android.feature.subscriptions
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.subscriptions.SubscriptionSummary
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -50,6 +51,26 @@ class SubscriptionsDaysTest {
 
         assertEquals(listOf("live", "morning", "night"), rail.filter { it.fresh }.map { it.channel.name })
         assertEquals(listOf("old", "seen"), rail.filterNot { it.fresh }.map { it.channel.name })
+    }
+
+    @Test
+    fun aVideoDatedByItsDayKeepsThatDayWestOfGreenwich() {
+        val entries = listOf(video("a", at(24, 0))).byDay(ZoneId.of("America/Los_Angeles"))
+
+        assertEquals(listOf("day 2026-12-24", "a large"), entries.map(::describe))
+    }
+
+    @Test
+    fun aChannelFollowedByItsHandleIsMatchedByItsName() {
+        val followed = SubscriptionSummary("https://www.video.example/@handle", "Handle", "", 0L)
+        val rail = railChannels(
+            channels = listOf(channel("old"), followed),
+            videos = listOf(video("v", at(24, 9), channel = "Handle")),
+            isWatched = { false },
+            nowMillis = at(24, 12),
+        )
+
+        assertEquals(listOf("Handle"), rail.filter { it.fresh }.map { it.channel.name })
     }
 
     private fun describe(entry: FeedEntry): String = when (entry) {

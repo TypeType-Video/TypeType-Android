@@ -9,6 +9,7 @@ import dev.typetype.android.domain.feed.Video
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -31,7 +32,12 @@ internal fun List<Video>.byDay(zone: ZoneId = ZoneId.systemDefault()): List<Feed
     var opens = true
     for (video in this) {
         val millis = video.publishedMillis()
-        val date = if (millis > 0L) Instant.ofEpochMilli(millis).atZone(zone).toLocalDate() else null
+        // A day sent as midnight UTC is that day everywhere: read in the zone of the phone it would slip to the eve.
+        val date = when {
+            millis <= 0L -> null
+            millis.isDateOnly() -> Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+            else -> Instant.ofEpochMilli(millis).atZone(zone).toLocalDate()
+        }
         if (date != null && (current == null || date.isBefore(current))) {
             current = date
             opens = true
