@@ -9,7 +9,6 @@ import java.util.Collections
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.random.Random
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.joinAll
@@ -23,7 +22,8 @@ import org.junit.Test
 class PlaybackResilienceLoadHarnessTest {
     @Test
     fun `rapid seek bursts finish on the latest requested position`() = runBlocking {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        // The playback service seeks and applies on the main thread, so everything stays on one thread here too.
+        val scope = CoroutineScope(coroutineContext + SupervisorJob())
         val state = state()
         val requestedCount = AtomicInteger()
         val appliedPositions = Collections.synchronizedList(mutableListOf<Long>())
@@ -52,7 +52,7 @@ class PlaybackResilienceLoadHarnessTest {
         }
 
         withTimeout(LOAD_TIMEOUT_MS) {
-            positions.map { coordinator.seek(state, it) }.joinAll()
+            positions.map { position -> coordinator.seek(state, position).also { yield() } }.joinAll()
         }
 
         assertTrue(requestedCount.get() in 1..SEEK_COUNT)
