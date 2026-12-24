@@ -25,7 +25,9 @@ import dev.typetype.android.feature.settings.about.LicensesScreen
 import dev.typetype.android.feature.settings.appearance.AppearanceRoute as AppearanceScreen
 import dev.typetype.android.feature.settings.imports.PortabilityRoute as ImportDataRouteScreen
 import dev.typetype.android.feature.settings.notifications.ChannelNotificationsRoute as ChannelNotificationsRouteScreen
+import dev.typetype.android.feature.player.components.CaptionStylePreview
 import dev.typetype.android.feature.settings.notifications.PushNotificationsRoute as PushNotificationsRouteScreen
+import dev.typetype.android.feature.settings.player.PlayerSettingsRoute as PlayerSettingsRouteScreen
 import dev.typetype.android.feature.settings.rss.RssFeedsRoute as RssFeedsRouteScreen
 
 internal fun NavGraphBuilder.settingsDestinations(
@@ -57,6 +59,12 @@ internal fun NavGraphBuilder.settingsDestinations(
             onSignOut = onSignOut,
         )
         }
+    }
+    composable<PlayerSettingsRoute> {
+        PlayerSettingsRouteScreen(
+            onNavigateBack = { navController.popBackStack() },
+            captionPreview = { CaptionStylePreview(it) },
+        )
     }
     composable<LicensesRoute> {
         LicensesScreen(

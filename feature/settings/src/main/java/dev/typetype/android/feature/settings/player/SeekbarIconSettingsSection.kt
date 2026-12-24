@@ -31,6 +31,7 @@ import coil3.compose.AsyncImage
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.DropdownRow
 import dev.typetype.android.core.ui.components.SettingsSectionHeader
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.usersettings.SEEKBAR_ICON_CUSTOM
 import dev.typetype.android.domain.usersettings.SEEKBAR_ICON_MEDIA_TYPES
 import dev.typetype.android.domain.usersettings.SEEKBAR_ICON_NONE
@@ -45,7 +46,8 @@ internal fun SeekbarIconSettingsSection(viewModel: SeekbarIconSettingsViewModel 
     val pickImage = { picker.launch(SEEKBAR_ICON_MEDIA_TYPES.toTypedArray()) }
     val hasCustom = state.customUrl != null
     Column {
-        SettingsSectionHeader(stringResource(R.string.settings_seekbar_icon_title))
+        SettingsSectionHeader(stringResource(R.string.settings_player_section_seekbar))
+        SeekbarIconPreview(icon = state.icon, customUrl = state.customUrl)
         DropdownRow(
             title = stringResource(R.string.settings_seekbar_icon_title),
             subtitle = stringResource(R.string.settings_seekbar_icon_subtitle),
@@ -59,8 +61,8 @@ internal fun SeekbarIconSettingsSection(viewModel: SeekbarIconSettingsViewModel 
             enabled = !state.busy,
         )
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(Space.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TextButton(onClick = pickImage, enabled = !state.busy) {
@@ -80,24 +82,23 @@ internal fun SeekbarIconSettingsSection(viewModel: SeekbarIconSettingsViewModel 
             text = stringResource(R.string.settings_seekbar_icon_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 8.dp),
+            modifier = Modifier.padding(horizontal = Space.xs),
         )
         state.error?.let { error ->
             Text(
                 text = stringResource(error.messageRes()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                modifier = Modifier.padding(horizontal = Space.xs, vertical = Space.xs),
             )
         }
-        SeekbarIconPreview(icon = state.icon, customUrl = state.customUrl)
     }
 }
 
 @Composable
 private fun SeekbarIconPreview(icon: String, customUrl: String?) {
     BoxWithConstraints(
-        modifier = Modifier.fillMaxWidth().height(40.dp).padding(horizontal = 8.dp),
+        modifier = Modifier.fillMaxWidth().height(48.dp).padding(horizontal = Space.xs),
         contentAlignment = Alignment.CenterStart,
     ) {
         val trackShape = RoundedCornerShape(2.dp)

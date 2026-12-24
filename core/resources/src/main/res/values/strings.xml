@@ -413,6 +413,11 @@
     <string name="settings_player_hide_upcoming_playlist">Hide upcoming playlist videos</string>
     <string name="settings_player_hide_upcoming_playlist_subtitle">Hide the next titles and thumbnails of a playlist queue by default</string>
     <string name="settings_player_section_playback">Playback</string>
+    <string name="settings_player_section_quality">Quality</string>
+    <string name="settings_player_section_up_next">Up next</string>
+    <string name="settings_player_section_seekbar">Progress bar</string>
+    <string name="settings_player_caption_sample">This is how subtitles look</string>
+    <string name="settings_player_caption_preview">Subtitle preview</string>
     <string name="settings_seekbar_icon_title">Progress bar icon</string>
     <string name="settings_seekbar_icon_subtitle">Rides along the progress bar, on every device you sign in to</string>
     <string name="settings_seekbar_icon_typetype" translatable="false">TypeType</string>

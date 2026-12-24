@@ -1,13 +1,9 @@
 package dev.typetype.android.feature.settings.player
 
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.DropdownRow
 import dev.typetype.android.core.ui.components.SettingsSectionHeader
@@ -25,11 +21,10 @@ import dev.typetype.android.domain.usersettings.resolvedTextShadow
 internal fun LazyListScope.captionStyleSettingsItems(
     state: PlayerSettingsState,
     onAction: (PlayerSettingsAction) -> Unit,
+    preview: @Composable (CaptionStyles) -> Unit = {},
 ) {
-    item { Spacer(Modifier.size(4.dp)) }
-    item {
-        SettingsSectionHeader(stringResource(R.string.settings_player_caption_appearance))
-    }
+    item { SettingsSectionHeader(stringResource(R.string.settings_player_caption_appearance)) }
+    item(key = "caption-preview", contentType = "caption-preview") { preview(state.captionStyles) }
     captionDropdown(
         titleRes = R.string.settings_player_caption_font,
         options = FONT_OPTIONS,
