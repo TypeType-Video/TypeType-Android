@@ -76,6 +76,7 @@ fun StreamErrorState(
     onRetry: (() -> Unit)? = null,
     retryLabel: String? = null,
     onBack: (() -> Unit)? = null,
+    offline: Boolean = rememberOffline(),
 ) {
     val ctx = LocalPlatformContext.current
     val repeatCount = if (LocalAnimatedStatePlayback.current) Int.MAX_VALUE else 0
@@ -93,16 +94,20 @@ fun StreamErrorState(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(Space.lg),
         ) {
-            AsyncImage(
-                model = ImageRequest.Builder(ctx)
-                    .data(illustrationRes)
-                    .repeatCount(repeatCount)
-                    .build(),
-                contentDescription = null,
-                modifier = Modifier
-                    .size(200.dp)
-                    .clip(RoundedCornerShape(Radius.card)),
-            )
+            if (offline) {
+                UnpluggedTv(hole = MaterialTheme.colorScheme.background, modifier = Modifier.size(120.dp))
+            } else {
+                AsyncImage(
+                    model = ImageRequest.Builder(ctx)
+                        .data(illustrationRes)
+                        .repeatCount(repeatCount)
+                        .build(),
+                    contentDescription = null,
+                    modifier = Modifier
+                        .size(200.dp)
+                        .clip(RoundedCornerShape(Radius.card)),
+                )
+            }
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(Space.xs),
@@ -157,12 +162,16 @@ fun AnimatedError(
     requestId: String? = null,
     onRetry: (() -> Unit)? = null,
 ) {
+    // Without a connection the reason is known: say it, instead of a failure that sounds like the app's fault.
+    val offline = rememberOffline()
+    if (onRetry != null) RetryWhenBackOnline(offline, onRetry)
     StreamErrorState(
-        title = stringResource(R.string.state_something_went_wrong),
-        message = message,
+        title = stringResource(if (offline) R.string.player_offline_title else R.string.state_something_went_wrong),
+        message = if (offline) stringResource(R.string.state_offline_hint) else message,
         modifier = modifier,
         requestId = requestId,
         onRetry = onRetry,
+        offline = offline,
     )
 }
 

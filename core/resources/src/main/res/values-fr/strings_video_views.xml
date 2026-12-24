@@ -228,7 +228,6 @@
     <string name="search_playlist_type">Playlist</string>
     <string name="search_did_you_mean">Vouliez-vous dire %1$s ?</string>
     <string name="search_showing_results_for">Résultats pour %1$s</string>
-    <string name="search_load_more_retry">Impossible de charger la suite. Réessayez</string>
     <string name="search_recent_searches">Recherches récentes</string>
     <string name="search_clear_all">Effacer tout l\'historique de recherche</string>
     <string name="search_no_results">Aucun résultat pour « %1$s »</string>

@@ -57,6 +57,8 @@
     </plurals>
     <string name="state_loading">Chargement</string>
     <string name="state_retry">Réessayer</string>
+    <string name="state_more_failed">La suite n\'a pas pu être chargée.</string>
+    <string name="state_offline_hint">Vérifiez la connexion, puis réessayez.</string>
     <string name="state_open_accounts">Ouvrir les comptes</string>
     <string name="state_go_back">Revenir</string>
     <string name="state_authentication_expired_message">Votre session a expiré.</string>

@@ -38,6 +38,12 @@ fun TestCardTv(hole: Color, modifier: Modifier = Modifier) {
     }
 }
 
+// Something broke: the picture is gone and the set looks for a signal.
+@Composable
+fun SnowTv(hole: Color, modifier: Modifier = Modifier) {
+    WaitingTv(channels = emptyList(), noSignal = true, hole = hole, modifier = modifier)
+}
+
 // No connection: the screen is off, the antenna hangs, the plug lies on the floor.
 @Composable
 fun UnpluggedTv(hole: Color, modifier: Modifier = Modifier) {
