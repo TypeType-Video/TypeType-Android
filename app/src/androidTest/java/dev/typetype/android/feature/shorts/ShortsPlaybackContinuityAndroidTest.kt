@@ -95,7 +95,6 @@ class ShortsPlaybackContinuityAndroidTest {
                         state = ShortsState(
                             videos = videos,
                             isLoading = false,
-                            autoplayEnabled = true,
                         ),
                         onPlayVideo = {},
                         onOpenChannel = {},

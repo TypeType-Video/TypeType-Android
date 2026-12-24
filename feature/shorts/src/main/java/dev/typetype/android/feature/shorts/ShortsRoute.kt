@@ -144,7 +144,7 @@ fun ShortsRoute(
                 }
                 playerHostController.openEmbeddedVideo(
                     url = video.url,
-                    autoplay = state.autoplayEnabled,
+                    autoplay = true,
                     returnPositionMillis = mediaController?.currentPosition?.coerceAtLeast(0L),
                     returnPlayWhenReady = mediaController?.playWhenReady == true,
                 )

@@ -47,7 +47,7 @@ class ShortsViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             userSettingsRepository.observe()
-                .map { ShortsConfiguration(it.defaultService, it.hideShorts, it.autoplay) }
+                .map { ShortsConfiguration(it.defaultService, it.hideShorts) }
                 .distinctUntilChanged()
                 .collect { configuration ->
                     service = configuration.service
@@ -55,13 +55,8 @@ class ShortsViewModel @Inject constructor(
                         loadJob?.cancel()
                         loadMoreJob?.cancel()
                         continuation = null
-                        _state.value = ShortsState(
-                            isLoading = false,
-                            hidden = true,
-                            autoplayEnabled = configuration.autoplay,
-                        )
+                        _state.value = ShortsState(isLoading = false, hidden = true)
                     } else {
-                        _state.update { it.copy(autoplayEnabled = configuration.autoplay) }
                         refresh()
                     }
                 }
@@ -192,7 +187,6 @@ class ShortsViewModel @Inject constructor(
 private data class ShortsConfiguration(
     val service: Int,
     val hidden: Boolean,
-    val autoplay: Boolean,
 )
 
 private class ShortsPlaybackPreload(
