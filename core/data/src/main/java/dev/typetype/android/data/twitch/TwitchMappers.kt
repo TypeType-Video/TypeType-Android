@@ -103,7 +103,7 @@ internal fun twitchPlaylistUrl(apiBaseUrl: String, reference: String?): String? 
     return runCatching { URI(apiBaseUrl).resolve(trimmed).toString() }.getOrNull()
 }
 
-// java.time is not there before API 26 and the app supports API 23: Twitch sends UTC times like 2026-11-17T18:06:44Z.
+// java.time is not there before API 26 and the app supports API 24: Twitch sends UTC times like 2026-11-17T18:06:44Z.
 internal fun twitchMillis(value: String): Long {
     val match = UTC_TIME.matchEntire(value.trim()) ?: return 0L
     val (year, month, day, hour, minute, second) = match.destructured

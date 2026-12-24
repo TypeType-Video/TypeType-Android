@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.components
 
+import android.os.Build
 import androidx.annotation.RawRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -30,3 +31,6 @@ private val sharedPicker = ReactionPicker()
 @RawRes
 @Composable
 fun rememberReaction(kind: ReactionKind): Int = remember(kind) { sharedPicker.pick(kind) }
+
+// Android only decodes animated WebP from version 9. Before it the app's own TV stands in, so a wait or a failure is never blank.
+internal val reactionsPlay: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P

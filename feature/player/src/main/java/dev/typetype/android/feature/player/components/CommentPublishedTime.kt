@@ -1,6 +1,6 @@
 package dev.typetype.android.feature.player.components
 
-import android.text.format.DateUtils
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.domain.comments.Comment
 
 internal fun formatCommentPublishedTime(
@@ -9,12 +9,7 @@ internal fun formatCommentPublishedTime(
 ): String {
     val publishedAt = comment.publishedAtMillis?.takeIf { it > 0L }
         ?: return normalizeCommentPublishedTime(comment.publishedTime)
-    return DateUtils.getRelativeTimeSpanString(
-        publishedAt,
-        nowMillis,
-        DateUtils.SECOND_IN_MILLIS,
-        DateUtils.FORMAT_ABBREV_RELATIVE,
-    ).toString()
+    return Formats.ago(publishedAt, nowMillis)
 }
 
 internal fun normalizeCommentPublishedTime(raw: String): String {

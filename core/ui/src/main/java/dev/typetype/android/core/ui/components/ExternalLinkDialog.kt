@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -36,7 +37,7 @@ fun ExternalLinkDialog(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(Space.sm))
                 Text(
                     text = url,
                     style = MaterialTheme.typography.bodySmall,

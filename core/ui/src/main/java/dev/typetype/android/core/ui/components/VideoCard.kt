@@ -1,47 +1,26 @@
 package dev.typetype.android.core.ui.components
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.branding.rememberVideoBranding
+import dev.typetype.android.core.ui.player.LocalVideoOpenOrigin
 import dev.typetype.android.core.ui.prewarm.cardPlaybackPrewarm
 import dev.typetype.android.core.ui.prewarm.rememberCardPlaybackPrewarm
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.feed.VideoAvailability
 import dev.typetype.android.domain.feed.VideoBadgeStatus
@@ -49,125 +28,110 @@ import dev.typetype.android.domain.feed.availabilityAt
 import dev.typetype.android.domain.feed.badgeStatusAt
 import dev.typetype.android.domain.feed.releaseTimeMillis
 
+/** The video card of every list, in one of three formats. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun VideoCard(
     video: Video,
     modifier: Modifier = Modifier,
+    format: VideoCardFormat = VideoCardFormat.Large,
     onMenuAction: ((VideoMenuAction) -> Unit)? = null,
     menuItemState: VideoMenuItemState = VideoMenuItemState(),
     onClick: () -> Unit = {},
     onChannelClick: (() -> Unit)? = null,
+    rank: Int? = null,
+    action: (@Composable () -> Unit)? = null,
+    showChannel: Boolean = true,
+    details: List<String>? = null,
 ) {
     var menuVisible by remember { mutableStateOf(false) }
     var availabilityVisible by remember { mutableStateOf(false) }
     val availability = video.availabilityAt(System.currentTimeMillis())
-    val metadata = video.metadataText()
     val branding = rememberVideoBranding(
         sourceUrl = video.url,
         title = video.title,
         thumbnailUrl = video.thumbnailUrl,
         durationSeconds = video.durationSeconds,
     )
-    val openDescription = stringResource(R.string.video_open_accessibility, branding.title)
+    val open = stringResource(R.string.video_open_accessibility, branding.title)
+    val openDescription = if (rank != null) stringResource(R.string.video_rank_accessibility, rank, open) else open
+    val channelDescription = stringResource(R.string.video_open_channel_accessibility, video.uploaderName)
     val playbackPrewarm = rememberCardPlaybackPrewarm(video.url, video.isLive)
+    val origin = LocalVideoOpenOrigin.current
+    val place = rememberThumbnailPlace()
+    val cornerPx = imageCornerPx(format)
+    val menuButton = onMenuAction != null && format != VideoCardFormat.Small
 
-    Column(
+    VideoCardLayout(
+        format = format,
+        title = branding.title,
+        // A list that says something else than the views and the age (the day a video was watched) gives its own lines.
+        details = details ?: (listOfNotNull(video.uploaderName.takeIf { showChannel && it.isNotBlank() }) + video.metadata()),
         modifier = modifier
             .cardPlaybackPrewarm(playbackPrewarm)
-            .fillMaxWidth()
-            .semantics { contentDescription = openDescription }
+            .semantics {
+                contentDescription = openDescription
+                if (onChannelClick != null) {
+                    customActions = listOf(
+                        CustomAccessibilityAction(channelDescription) {
+                            onChannelClick()
+                            true
+                        },
+                    )
+                }
+            }
             .combinedClickable(
                 onClick = {
-                    if (availability == VideoAvailability.Playable) onClick() else availabilityVisible = true
+                    if (availability == VideoAvailability.Playable) {
+                        place.markOn(origin, branding.thumbnailUrl, branding.title, cornerPx)
+                        onClick()
+                    } else {
+                        availabilityVisible = true
+                    }
                 },
                 onLongClick = if (onMenuAction != null) ({ menuVisible = true }) else null,
                 role = Role.Button,
             ),
-    ) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f)
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-        ) {
-            SkeletonImage(
-                imageUrl = branding.thumbnailUrl,
-                contentDescription = null,
-                crossfadeMillis = 200,
-                modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
-            )
-            if (menuItemState.isWatched) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(16f / 9f)
-                        .background(Color.Black.copy(alpha = 0.45f)),
-                )
-                WatchedBadge(modifier = Modifier.align(Alignment.TopEnd).padding(8.dp))
-            }
-            VideoThumbnailBadges(
-                video = video,
-                edgePadding = 8.dp,
-            )
-            if (!menuItemState.isWatched) {
-                WatchProgressBar(menuItemState.progressFraction, Modifier.align(Alignment.BottomStart))
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        Row(verticalAlignment = Alignment.Top) {
-            val avatarModifier = Modifier
-                .let {
-                    if (onChannelClick != null) {
-                        it.combinedClickable(onClick = onChannelClick, role = Role.Button)
-                    } else {
-                        it
-                    }
-                }
-            ChannelAvatar(
-                avatarUrl = video.uploaderAvatarUrl,
-                name = video.uploaderName,
-                size = 36.dp,
-                contentDescription = if (onChannelClick != null) {
-                    stringResource(R.string.video_open_channel_accessibility, video.uploaderName)
-                } else {
-                    null
-                },
-                modifier = avatarModifier,
-            )
-            Spacer(Modifier.width(10.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f)) {
-                Text(
-                    text = branding.title,
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                    color = MaterialTheme.colorScheme.onBackground,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                Text(
-                    text = video.uploaderName,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+        avatar = if (format == VideoCardFormat.Large && showChannel) {
+            {
+                ChannelAvatar(
+                    avatarUrl = video.uploaderAvatarUrl,
+                    name = video.uploaderName,
+                    size = 36.dp,
+                    contentDescription = channelDescription.takeIf { onChannelClick != null },
                     modifier = if (onChannelClick != null) {
                         Modifier.combinedClickable(onClick = onChannelClick, role = Role.Button)
                     } else {
                         Modifier
                     },
                 )
-                metadata?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
-            if (onMenuAction != null) {
-                VideoMoreActionsButton(onClick = { menuVisible = true })
+        } else {
+            null
+        },
+        trailing = if (action != null || menuButton) {
+            {
+                action?.invoke()
+                if (menuButton) VideoMoreActionsButton(onClick = { menuVisible = true })
             }
+        } else {
+            null
+        },
+        rank = rank.takeIf { format == VideoCardFormat.Row },
+    ) { imageModifier ->
+        VideoCardThumbnail(
+            imageUrl = branding.thumbnailUrl,
+            format = format,
+            watched = menuItemState.isWatched,
+            progressFraction = menuItemState.progressFraction,
+            place = place,
+            modifier = imageModifier,
+        ) {
+            VideoThumbnailBadges(
+                video = video,
+                edgePadding = if (format == VideoCardFormat.Large) 8.dp else 4.dp,
+                compact = format != VideoCardFormat.Large,
+            )
         }
     }
 
@@ -176,6 +140,8 @@ fun VideoCard(
             onAction = onMenuAction,
             onDismiss = { menuVisible = false },
             state = menuItemState,
+            title = video.title,
+            channel = video.uploaderName,
         )
     }
     if (availabilityVisible) {
@@ -187,60 +153,32 @@ fun VideoCard(
 }
 
 @Composable
-private fun WatchedBadge(modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier
-            .clip(MaterialTheme.shapes.small)
-            .background(Color.Black.copy(alpha = 0.7f))
-            .padding(horizontal = 8.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(
-            imageVector = Icons.Filled.Visibility,
-            contentDescription = null,
-            tint = Color.White,
-            modifier = Modifier.size(14.dp),
-        )
-        Spacer(Modifier.width(4.dp))
-        Text(
-            text = stringResource(R.string.watched_indicator),
-            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-            color = Color.White,
-        )
-    }
-}
-
-@Composable
-private fun Video.metadataText(): String? {
+private fun Video.metadata(): List<String> {
     val nowMillis = System.currentTimeMillis()
     val scheduledAt = releaseTimeMillis()?.takeIf { it > nowMillis }
     val badge = badgeStatusAt(nowMillis)
     val views = when {
-        viewCount >= 0L && badge == VideoBadgeStatus.Live -> stringResource(R.string.video_watching_short, formatViews(viewCount))
-        viewCount >= 0L -> stringResource(
-            R.string.video_views_short,
-            formatViews(viewCount),
-        )
+        viewCount >= 0L && badge == VideoBadgeStatus.Live ->
+            stringResource(R.string.video_watching_short, Formats.count(viewCount))
+        viewCount >= 0L -> stringResource(R.string.video_views_short, Formats.count(viewCount))
         scheduledAt != null &&
             (badge == VideoBadgeStatus.Premiere || badge == VideoBadgeStatus.Upcoming) ->
-            stringResource(R.string.video_premieres_at, formatPublishedDate(scheduledAt))
+            stringResource(R.string.video_premieres_at, Formats.ago(scheduledAt))
         else -> stringResource(R.string.video_views_hidden_by_provider)
     }
-    val published = releaseTimeMillis()?.takeIf { scheduledAt == null }?.let(::formatPublishedDate)
-    return listOfNotNull(views, published).takeIf { it.isNotEmpty() }?.joinToString(" · ")
+    val started = releaseTimeMillis()?.takeIf { scheduledAt == null }
+    // A live says how long it has been on, which is what tells a fresh one from one about to end.
+    val published = when {
+        started == null -> null
+        badge == VideoBadgeStatus.Live -> stringResource(R.string.video_live_since, elapsed((nowMillis - started) / 60_000))
+        else -> Formats.ago(started)
+    }
+    return listOfNotNull(views, published)
 }
 
-private fun formatViews(views: Long): String = when {
-    views >= 1_000_000_000 -> "%.1fB".format(views / 1_000_000_000.0)
-    views >= 1_000_000 -> "%.1fM".format(views / 1_000_000.0)
-    views >= 1_000 -> "%.1fK".format(views / 1_000.0)
-    else -> views.toString()
+@Composable
+private fun elapsed(minutes: Long): String = if (minutes < 60) {
+    stringResource(R.string.playlist_total_minutes, minutes.toInt().coerceAtLeast(1))
+} else {
+    stringResource(R.string.playlist_total_hours, (minutes / 60).toInt(), (minutes % 60).toInt())
 }
-
-private fun formatPublishedDate(timestampMillis: Long): String =
-    DateUtils.getRelativeTimeSpanString(
-        timestampMillis,
-        System.currentTimeMillis(),
-        DateUtils.MINUTE_IN_MILLIS,
-        DateUtils.FORMAT_ABBREV_RELATIVE,
-    ).toString()

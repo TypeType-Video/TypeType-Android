@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -115,7 +116,7 @@ fun PlayerSubtitleOverlay(
         modifier = modifier
             .fillMaxSize()
             .windowInsetsPadding(WindowInsets.navigationBarsIgnoringVisibility)
-            .padding(horizontal = 24.dp)
+            .padding(horizontal = Space.xl)
             .padding(bottom = if (controlsVisible) 132.dp else 34.dp)
             .semantics { this.text = AnnotatedString(text) },
     )

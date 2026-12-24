@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.about
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -16,25 +17,24 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
-import dev.typetype.android.core.ui.components.SectionHeader
 import dev.typetype.android.core.ui.components.KomiStoreAttribution
+import dev.typetype.android.core.ui.components.SectionHeader
 import dev.typetype.android.feature.settings.SettingsDetailTopBar
 
 @Composable
@@ -52,11 +52,11 @@ fun AboutScreen(
                 onNavigateBack = onNavigateBack,
             )
             LazyColumn(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
+                verticalArrangement = Arrangement.spacedBy(Space.sm),
             ) {
                 item { AppHeader(viewModel.versionName) }
-                item { Spacer(Modifier.size(8.dp)) }
+                item { Spacer(Modifier.size(Space.sm)) }
                 item { SectionHeader(stringResource(R.string.about_section_app)) }
                 item {
                     InfoCard {
@@ -71,7 +71,7 @@ fun AboutScreen(
                         )
                     }
                 }
-                item { Spacer(Modifier.size(8.dp)) }
+                item { Spacer(Modifier.size(Space.sm)) }
                 item {
                     InfoCard {
                         LicenseEntry(
@@ -88,7 +88,7 @@ fun AboutScreen(
                     )
                 }
                 if (state.serverBaseUrl.isNotBlank()) {
-                    item { Spacer(Modifier.size(8.dp)) }
+                    item { Spacer(Modifier.size(Space.sm)) }
                     item { SectionHeader(stringResource(R.string.about_section_server)) }
                     item {
                         InfoCard {
@@ -123,7 +123,7 @@ fun AboutScreen(
 @Composable
 private fun AppHeader(versionName: String) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(vertical = Space.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -139,7 +139,7 @@ private fun AppHeader(versionName: String) {
                 modifier = Modifier.size(40.dp),
             )
         }
-        Spacer(Modifier.width(14.dp))
+        Spacer(Modifier.width(Space.md))
         Column {
             Text(
                 text = stringResource(R.string.about_app_name),
@@ -173,7 +173,7 @@ private fun LicenseEntry(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.lg, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -182,7 +182,6 @@ private fun LicenseEntry(
             color = MaterialTheme.colorScheme.onSurface,
         )
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable
@@ -190,7 +189,7 @@ private fun InfoRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.lg, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -207,5 +206,4 @@ private fun InfoRow(label: String, value: String) {
             overflow = TextOverflow.Ellipsis,
         )
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }

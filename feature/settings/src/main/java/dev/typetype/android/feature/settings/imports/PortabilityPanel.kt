@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.imports
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -45,7 +46,7 @@ internal fun PortabilityPanel(
     onDownloadArtifact: () -> Unit,
     onDownloadReport: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.edge)) {
         Row(horizontalArrangement = Arrangement.spacedBy(1.dp)) {
             PortabilityScreenMode.entries.forEach { mode ->
                 val active = state.mode == mode
@@ -60,9 +61,9 @@ internal fun PortabilityPanel(
                     shape = MaterialTheme.shapes.extraSmall,
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp),
+                        modifier = Modifier.padding(horizontal = Space.md),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(Space.sm),
                     ) {
                         Icon(
                             imageVector = if (mode == PortabilityScreenMode.Import) {
@@ -91,7 +92,7 @@ internal fun PortabilityPanel(
         if (state.isLoadingFormats) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.md),
             ) {
                 CircularProgressIndicator(modifier = Modifier.height(18.dp))
                 Text(stringResource(R.string.portability_loading_formats), style = MaterialTheme.typography.bodyMedium)
@@ -140,7 +141,7 @@ internal fun PortabilityPanel(
 
 @Composable
 internal fun SectionHeader(icon: @Composable () -> Unit, title: Int, subtitle: Int) {
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.md)) {
         icon()
         Column {
             Text(stringResource(title), style = MaterialTheme.typography.titleMedium)

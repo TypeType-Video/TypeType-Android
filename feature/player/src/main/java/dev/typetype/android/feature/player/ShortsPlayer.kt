@@ -1,43 +1,32 @@
 package dev.typetype.android.feature.player
 
 import androidx.activity.compose.LocalActivity
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Refresh
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.media3.common.Player
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.preferences.RECOMMENDED_CODEC_KEY
 import dev.typetype.android.domain.stream.StreamPlaybackContract
 import dev.typetype.android.feature.player.components.LocalMediaController
@@ -59,11 +48,15 @@ fun ShortsPlayerRoute(
     viewModel: PlayerViewModel,
     onAdvance: () -> Unit,
     modifier: Modifier = Modifier,
+    onDoubleTap: (Offset) -> Unit = {},
+    optionsVisible: Boolean = false,
+    onOptionsDismiss: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         when {
-            state.videoUrl != videoUrl || state.isLoading -> CircularProgressIndicator()
+            // The poster of the Short is already on screen: a ring in its middle would only hide it.
+            state.videoUrl != videoUrl || state.isLoading -> ShortsLoadingLine(Modifier.align(Alignment.BottomCenter))
             state.error != null || state.stream == null -> FilledIconButton(
                 onClick = { viewModel.onAction(PlayerAction.OnRetry) },
             ) {
@@ -78,6 +71,9 @@ fun ShortsPlayerRoute(
                 codecSupport = viewModel.codecSupport,
                 loadSubtitleCues = viewModel.subtitleCueLoader::load,
                 onAdvance = onAdvance,
+                onDoubleTap = onDoubleTap,
+                optionsVisible = optionsVisible,
+                onOptionsDismiss = onOptionsDismiss,
                 onRetry = { viewModel.onAction(PlayerAction.OnRetry) },
                 onSelectCodec = {
                     viewModel.onAction(PlayerAction.OnSetPreferredCodec(it))
@@ -97,6 +93,9 @@ private fun ShortsPlayerSurface(
     codecSupport: PlaybackCodecSupport,
     loadSubtitleCues: LoadSubtitleCues,
     onAdvance: () -> Unit,
+    onDoubleTap: (Offset) -> Unit,
+    optionsVisible: Boolean,
+    onOptionsDismiss: () -> Unit,
     onRetry: () -> Unit,
     onSelectCodec: (String) -> Unit,
     onSaveProgress: (videoUrl: String, positionMillis: Long) -> Unit,
@@ -116,7 +115,6 @@ private fun ShortsPlayerSurface(
         preferredCodec = state.preferredCodec,
     )
     val sponsorBlockPolicy = rememberSponsorBlockPlaybackPolicy(stream, state.userSettings)
-    var playbackOptionsVisible by remember(stream.id) { mutableStateOf(false) }
     var resizeMode by remember(stream.id) { mutableStateOf(ResizeMode.Crop) }
     var codecFallbackGeneration by remember(stream.id) { mutableLongStateOf(0L) }
     val playbackStatus = controller?.let {
@@ -183,22 +181,11 @@ private fun ShortsPlayerSurface(
     ShortsEndedEffect(controller, onAdvance)
 
     if (controller == null || playbackStatus == null || currentMediaId != state.videoUrl) {
-        CircularProgressIndicator()
+        Box(Modifier.fillMaxSize()) { ShortsLoadingLine(Modifier.align(Alignment.BottomCenter)) }
         return
     }
-    val toggleDescription = stringResource(R.string.player_play_pause)
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .semantics { contentDescription = toggleDescription }
-            .clickable(
-                interactionSource = remember { MutableInteractionSource() },
-                indication = null,
-                role = Role.Button,
-            ) {
-                if (controller.isPlaying) controller.pause() else controller.play()
-            },
-    ) {
+    var held by remember(stream.id) { mutableStateOf(false) }
+    ShortGestureBox(controller, selections.selectedSpeed, onDoubleTap, onHold = { held = it }) {
         ShortsVideoSurface(
             player = controller,
             resizeMode = resizeMode,
@@ -213,29 +200,12 @@ private fun ShortsPlayerSurface(
             captionStyles = state.userSettings.captionStyles,
             modifier = Modifier.fillMaxSize(),
         )
-        AnimatedVisibility(
-            visible = playbackStatus.isBuffering,
-            enter = fadeIn(),
-            exit = fadeOut(),
-            modifier = Modifier.align(Alignment.Center),
-        ) {
-            CircularProgressIndicator()
+        if (playbackStatus.isBuffering) ShortsLoadingLine(Modifier.align(Alignment.BottomCenter))
+        if (playbackStatus.error == null && !playbackStatus.isBuffering) {
+            ShortsTapGlyph(isPlaying = playbackStatus.isPlaying, modifier = Modifier.align(Alignment.Center))
         }
-        if (
-            playbackStatus.error == null &&
-            !playbackStatus.isPlaying &&
-            !playbackStatus.isBuffering
-        ) {
-            FilledIconButton(
-                onClick = controller::play,
-                modifier = Modifier.align(Alignment.Center).size(68.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.PlayArrow,
-                    contentDescription = stringResource(R.string.shorts_play, stream.title),
-                    modifier = Modifier.size(38.dp),
-                )
-            }
+        if (held) {
+            ShortsHeldSpeedPill(Modifier.align(Alignment.TopCenter).safeDrawingPadding().padding(top = Space.md))
         }
         playbackStatus.error?.let {
             FilledIconButton(
@@ -256,16 +226,9 @@ private fun ShortsPlayerSurface(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .safeDrawingPadding()
-                .padding(top = 64.dp, end = 16.dp),
+                .padding(top = Space.sm, end = Space.lg),
         )
-        ShortsPlaybackOptionsButton(
-            onClick = { playbackOptionsVisible = true },
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .safeDrawingPadding()
-                .padding(12.dp),
-        )
-        if (playbackOptionsVisible) {
+        if (optionsVisible) {
             PlaybackOptionsSheet(
                 player = controller,
                 stream = stream,
@@ -289,37 +252,8 @@ private fun ShortsPlayerSurface(
                 onSelectSpeed = selections::selectSpeed,
                 onSelectResizeMode = { resizeMode = it },
                 onAudioOnlyChange = {},
-                onDismiss = { playbackOptionsVisible = false },
+                onDismiss = onOptionsDismiss,
             )
         }
-    }
-}
-
-@Composable
-internal fun ShortsPlaybackOptionsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    FilledIconButton(onClick = onClick, modifier = modifier) {
-        Icon(
-            imageVector = Icons.Filled.Settings,
-            contentDescription = stringResource(R.string.player_playback_options),
-        )
-    }
-}
-
-@Composable
-private fun ShortsEndedEffect(player: Player?, onAdvance: () -> Unit) {
-    val currentOnAdvance by rememberUpdatedState(onAdvance)
-    DisposableEffect(player) {
-        var advancedMediaId: String? = null
-        val listener = object : Player.Listener {
-            override fun onPlaybackStateChanged(playbackState: Int) {
-                if (playbackState != Player.STATE_ENDED) return
-                val mediaId = player?.currentMediaItem?.mediaId ?: return
-                if (mediaId == advancedMediaId) return
-                advancedMediaId = mediaId
-                currentOnAdvance()
-            }
-        }
-        player?.addListener(listener)
-        onDispose { player?.removeListener(listener) }
     }
 }

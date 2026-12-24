@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -38,6 +39,9 @@ import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import coil3.compose.AsyncImage
 import dev.typetype.android.R
+import dev.typetype.android.domain.comments.CommentsClosedException
+import androidx.compose.ui.text.style.TextAlign
+import androidx.annotation.StringRes
 import dev.typetype.android.core.ui.error.rememberUserErrorMapper
 import dev.typetype.android.core.ui.richtext.RichMarkupText
 import dev.typetype.android.core.ui.richtext.richMarkupPlainText
@@ -66,7 +70,7 @@ internal fun CommentBody(
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         )
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(Space.md))
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -77,7 +81,7 @@ internal fun CommentBody(
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (comment.uploaderVerified) {
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(Space.xs))
                     Icon(
                         imageVector = Icons.Filled.CheckCircle,
                         contentDescription = null,
@@ -85,14 +89,14 @@ internal fun CommentBody(
                         modifier = Modifier.size(12.dp),
                     )
                 }
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Space.sm))
                 Text(
                     text = formatCommentPublishedTime(comment),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.xs))
             if (comment.text.isNotBlank()) {
                 ExpandableCommentText(
                     text = text,
@@ -102,12 +106,12 @@ internal fun CommentBody(
             }
             CommentMedia(
                 comment = comment,
-                modifier = Modifier.padding(top = if (comment.text.isNotBlank()) 8.dp else 2.dp),
+                modifier = Modifier.padding(top = if (comment.text.isNotBlank()) Space.sm else 2.dp),
             )
             Spacer(Modifier.height(2.dp))
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.md),
             ) {
                 if (comment.likeCount >= 0) {
                     val likeLabel = comment.textualLikeCount.ifBlank { comment.likeCount.toString() }
@@ -155,7 +159,7 @@ private fun ExpandableCommentText(
         if (needsTruncation) {
             TextButton(
                 onClick = { expanded = !expanded },
-                contentPadding = PaddingValues(horizontal = 4.dp),
+                contentPadding = PaddingValues(horizontal = Space.xs),
                 modifier = Modifier.padding(top = 2.dp),
             ) {
                 Text(
@@ -172,20 +176,13 @@ private fun ExpandableCommentText(
 internal fun FooterState(items: LazyPagingItems<Comment>) {
     val state = items.loadState
     when {
-        state.append.endOfPaginationReached && items.itemCount == 0 -> Box(
-            modifier = Modifier.fillMaxWidth().padding(24.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = stringResource(R.string.comments_empty),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        state.append.endOfPaginationReached && items.itemCount == 0 -> EmptyComments(R.string.comments_empty)
+        (state.refresh as? LoadState.Error)?.error is CommentsClosedException ->
+            EmptyComments(R.string.comments_closed)
         state.refresh is LoadState.Loading -> CommentSkeletons(count = 4)
         state.append is LoadState.Loading -> CommentSkeletons(count = 2)
         state.refresh is LoadState.Error || state.append is LoadState.Error -> Column(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = Space.md),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val failure = (state.refresh as? LoadState.Error ?: state.append as? LoadState.Error)?.error
@@ -202,11 +199,26 @@ internal fun FooterState(items: LazyPagingItems<Comment>) {
 }
 
 @Composable
+private fun EmptyComments(@StringRes sentence: Int) {
+    Box(
+        modifier = Modifier.fillMaxWidth().padding(Space.xl),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(sentence),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+@Composable
 private fun CommentSkeletons(count: Int) {
     Column(modifier = Modifier.fillMaxWidth()) {
         repeat(count) {
             CommentSkeleton()
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(Space.lg))
         }
     }
 }

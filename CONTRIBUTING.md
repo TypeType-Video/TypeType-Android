@@ -84,7 +84,7 @@ jobs.
 
 ## Android compatibility
 
-TypeType Android supports Android 6.0 through Android 17, API 23 through API 37.
+TypeType Android supports Android 7.0 through Android 17, API 24 through API 37.
 Many contributors only have a recent phone, which is fine. Please use an
 emulator for older versions when your change touches platform behavior.
 
@@ -141,7 +141,7 @@ in the pull request so another contributor can help. Useful checks include:
 - Compose navigation and accessibility tests for interface changes
 - Media3 playback and physical codec checks for player changes
 - install, launch, upgrade, and process-recreation checks for lifecycle changes
-- API 23 and API 37 checks when platform compatibility can be affected
+- API 24 and API 37 checks when platform compatibility can be affected
 - no-Google-services checks for authentication, playback, or background work
 
 If a Gradle task reports `NO-SOURCE`, it did not run a test suite.

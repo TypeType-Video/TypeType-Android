@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,7 +29,7 @@ import androidx.paging.compose.LazyPagingItems
 import dev.typetype.android.R
 import dev.typetype.android.domain.comments.Comment
 
-internal val CommentsListPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
+internal val CommentsListPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm)
 
 @Composable
 internal fun CommentsList(
@@ -51,7 +52,7 @@ internal fun CommentsList(
                     onUrlClick = onUrlClick,
                     onTimestampClick = onTimestampClick,
                 )
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(Space.md))
             }
         }
         item {
@@ -76,11 +77,11 @@ internal fun CommentRow(
             onTimestampClick = onTimestampClick,
         )
         if (comment.replyCount > 0 && comment.repliesPage != null) {
-            Spacer(Modifier.height(4.dp))
+            Spacer(Modifier.height(Space.xs))
             Row(
                 modifier = Modifier
                     .clickable { replies.toggle(comment) }
-                    .padding(start = 46.dp, top = 4.dp, bottom = 4.dp, end = 8.dp),
+                    .padding(start = 46.dp, top = Space.xs, bottom = Space.xs, end = Space.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -90,7 +91,7 @@ internal fun CommentRow(
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.size(18.dp),
                 )
-                Spacer(Modifier.width(4.dp))
+                Spacer(Modifier.width(Space.xs))
                 Text(
                     text = pluralStringResource(
                         R.plurals.comments_replies_count,

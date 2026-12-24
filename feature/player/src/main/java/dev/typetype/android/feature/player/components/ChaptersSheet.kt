@@ -1,5 +1,15 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.theme.Radius
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -12,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -24,12 +33,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AppBottomSheet
+import dev.typetype.android.core.ui.components.tallSheetFraction
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.core.url.buildImageUrl
 import dev.typetype.android.domain.stream.Chapter
 
@@ -42,29 +52,36 @@ fun ChaptersSheet(
     onDismiss: () -> Unit,
 ) {
     val serverBaseUrl = LocalServerBaseUrl.current
-    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = false)
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     AppBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
+        // Opens on the chapter being watched, one row lower so the previous one shows there is more above.
+        val current = chapters.indexOfLast { it.startMs <= currentPositionMs }.coerceAtLeast(0)
         LazyColumn(
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            state = rememberLazyListState(initialFirstVisibleItemIndex = current),
+            modifier = Modifier.fillMaxHeight(tallSheetFraction()),
+            contentPadding = PaddingValues(horizontal = Space.sm, vertical = Space.sm),
         ) {
             item {
                 Text(
                     text = stringResource(R.string.player_chapters),
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = Space.md, vertical = Space.sm),
                 )
             }
-            items(chapters, key = { it.startMs }, contentType = { "chapter" }) { chapter ->
-                val isCurrent = isChapterActive(chapter, chapters, currentPositionMs)
+            itemsIndexed(
+                items = chapters,
+                key = { _, chapter -> chapter.startMs },
+                contentType = { _, _ -> "chapter" },
+            ) { index, chapter ->
                 ChapterRow(
                     chapter = chapter,
                     serverBaseUrl = serverBaseUrl,
-                    isCurrent = isCurrent,
+                    isCurrent = index == current,
                     onClick = { onChapterClick(chapter) },
                 )
             }
@@ -82,8 +99,11 @@ private fun ChapterRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .background(if (isCurrent) MaterialTheme.colorScheme.primary.copy(alpha = 0.16f) else Color.Transparent)
             .clickable(onClick = onClick)
-            .padding(vertical = 8.dp),
+            .semantics { selected = isCurrent }
+            .padding(horizontal = Space.md, vertical = Space.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val previewUrl = chapter.previewUrl
@@ -92,7 +112,7 @@ private fun ChapterRow(
                 modifier = Modifier
                     .width(96.dp)
                     .aspectRatio(16f / 9f)
-                    .clip(RoundedCornerShape(8.dp))
+                    .clip(RoundedCornerShape(Radius.image))
                     .background(MaterialTheme.colorScheme.surfaceVariant),
             ) {
                 AsyncImage(
@@ -102,43 +122,23 @@ private fun ChapterRow(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-            Spacer(Modifier.size(12.dp))
+            Spacer(Modifier.size(Space.md))
         }
-        androidx.compose.foundation.layout.Column(modifier = Modifier.weight(1f)) {
+        Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = formatChapterTime(chapter.startMs),
-                style = MaterialTheme.typography.labelSmall,
+                text = Formats.durationOfMillis(chapter.startMs),
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Text(
                 text = chapter.title,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = if (isCurrent) FontWeight.SemiBold else FontWeight.Normal,
-                ),
-                color = if (isCurrent) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurface
-                },
+                style = if (isCurrent) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
 }
 
-private fun isChapterActive(
-    chapter: Chapter,
-    all: List<Chapter>,
-    positionMs: Long,
-): Boolean {
-    val index = all.indexOf(chapter)
-    val nextStart = all.getOrNull(index + 1)?.startMs ?: Long.MAX_VALUE
-    return positionMs >= chapter.startMs && positionMs < nextStart
-}
-
-private fun formatChapterTime(ms: Long): String {
-    val total = ms / 1000
-    val h = total / 3600
-    val m = (total % 3600) / 60
-    val s = total % 60
-    return if (h > 0) "%d:%02d:%02d".format(h, m, s) else "%d:%02d".format(m, s)
-}
+// Same share of the screen as the comments: the video stays in sight above the list.

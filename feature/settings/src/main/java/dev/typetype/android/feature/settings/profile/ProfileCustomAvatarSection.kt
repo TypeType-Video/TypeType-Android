@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.profile
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,8 +28,8 @@ fun ProfileCustomAvatarSection(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+            .padding(vertical = Space.xs),
+        verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         Text(
             text = stringResource(R.string.settings_profile_custom_avatar_title),
@@ -47,7 +48,7 @@ fun ProfileCustomAvatarSection(
         ) {
             if (isSaving) {
                 CircularProgressIndicator(
-                    modifier = Modifier.padding(end = 10.dp).size(18.dp),
+                    modifier = Modifier.padding(end = Space.md).size(18.dp),
                     strokeWidth = 2.dp,
                 )
             }

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.home
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -42,8 +43,8 @@ internal fun HomePageFeedback(
     onSend: (String) -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.xs).semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(Space.sm),
     ) {
         when (verdict) {
             PageVerdict.Thanked -> Text(
@@ -63,7 +64,7 @@ internal fun HomePageFeedback(
             PageVerdict.AskingWhy -> {
                 var comment by rememberSaveable { mutableStateOf("") }
                 Text(stringResource(R.string.home_algo_page_why), style = MaterialTheme.typography.bodyMedium)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     PageRefusalReason.entries.forEach { option ->
                         FilterChip(
                             selected = reason == option,

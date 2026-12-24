@@ -9,6 +9,7 @@ import dev.typetype.android.core.ui.navigation.LibraryLandingRoute
 import dev.typetype.android.core.ui.navigation.LibraryRoute
 import dev.typetype.android.core.ui.navigation.PlaylistRoute
 import dev.typetype.android.core.ui.navigation.PublicPlaylistRoute
+import dev.typetype.android.core.ui.navigation.StorageSettingsRoute
 import dev.typetype.android.feature.library.LibraryRoute as LibraryRouteScreen
 import dev.typetype.android.feature.library.LibraryTab
 
@@ -47,6 +48,7 @@ private fun LibraryScreenDestination(
     LibraryRouteScreen(
         initialTab = initialTab,
         onPlayVideo = onPlayVideo,
+        onOpenDownloads = { navController.navigate(StorageSettingsRoute) },
         onOpenPlaylist = { playlistId ->
             navController.navigate(PlaylistRoute(playlistId = playlistId))
         },

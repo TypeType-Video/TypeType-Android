@@ -1,8 +1,5 @@
 package dev.typetype.android.feature.home
 
-import androidx.compose.ui.semantics.ProgressBarRangeInfo
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -53,9 +50,8 @@ class HomeScreenStateTest {
             ),
         )
 
-        composeRule.onNodeWithText("CONTINUE WATCHING").assertIsDisplayed()
         composeRule.onNodeWithText("Continue title").assertIsDisplayed()
-        composeRule.onNodeWithText("RECOMMENDED").assertIsDisplayed()
+        composeRule.onNodeWithText("Recommended").assertIsDisplayed()
         composeRule.onNodeWithText("Recommended title").assertIsDisplayed()
     }
 
@@ -63,7 +59,7 @@ class HomeScreenStateTest {
     fun aPageBeingBuiltShowsPlaceholdersInsteadOfAnEmptyHome() {
         show(HomeState(recommender = HomeRecommenderState(preparing = true)))
 
-        composeRule.onNodeWithText("RECOMMENDED").assertIsDisplayed()
+        composeRule.onNodeWithText("Your home page is being prepared. It will show up by itself.").assertIsDisplayed()
         composeRule.onNodeWithText("Nothing here yet").assertDoesNotExist()
     }
 
@@ -75,7 +71,7 @@ class HomeScreenStateTest {
     }
 
     @Test
-    fun continueWatchingExposesProgressAndOpensTheStableVideoUrl() {
+    fun theResumeStripSaysWhatIsLeftAndOpensTheStableVideoUrl() {
         val opened = AtomicReference<String>()
         show(
             state = HomeState(
@@ -85,12 +81,7 @@ class HomeScreenStateTest {
             onPlayVideo = opened::set,
         )
 
-        composeRule.onNode(
-            SemanticsMatcher.expectValue(
-                SemanticsProperties.ProgressBarRangeInfo,
-                ProgressBarRangeInfo(0.5f, 0f..1f),
-            ),
-        ).assertIsDisplayed()
+        composeRule.onNodeWithText("1 min left").assertIsDisplayed()
         composeRule.onNodeWithText("Continue title").performClick()
 
         assertEquals("https://video.example/continue", opened.get())

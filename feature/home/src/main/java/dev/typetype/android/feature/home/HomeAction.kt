@@ -17,4 +17,6 @@ sealed interface HomeAction {
     data class ChoosePageReason(val reason: PageRefusalReason) : HomeAction
     data class SendPageVerdict(val comment: String) : HomeAction
     data class SetLayout(val layout: HomeLayout) : HomeAction
+    data object LoadServices : HomeAction
+    data class SetService(val service: Int) : HomeAction
 }

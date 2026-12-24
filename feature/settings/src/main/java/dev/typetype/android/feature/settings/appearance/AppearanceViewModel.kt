@@ -34,6 +34,8 @@ class AppearanceViewModel @Inject constructor(
                 is AppearanceAction.SelectTheme -> preferencesRepository.setAppearanceTheme(action.theme)
                 is AppearanceAction.SelectFont -> preferencesRepository.setAppearanceFont(action.font)
                 is AppearanceAction.SelectMotion -> preferencesRepository.setAppearanceMotion(action.motion)
+                is AppearanceAction.SelectLibraryPresentation ->
+                    preferencesRepository.setLibraryPresentation(action.presentation)
                 is AppearanceAction.SelectMangaPaper -> preferencesRepository.setMangaPaper(action.paper)
                 is AppearanceAction.SelectHeadlineMarker ->
                     preferencesRepository.setMangaHeadlineMarker(action.marker)

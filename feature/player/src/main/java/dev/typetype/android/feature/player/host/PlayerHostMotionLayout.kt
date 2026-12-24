@@ -1,6 +1,12 @@
 package dev.typetype.android.feature.player.host
 
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.runtime.rememberCoroutineScope
+import dev.typetype.android.core.ui.theme.Motion
+import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.gestures.AnchoredDraggableDefaults
 import androidx.compose.foundation.gestures.AnchoredDraggableState
 import androidx.compose.foundation.gestures.DraggableAnchors
@@ -56,8 +62,12 @@ fun PlayerHostMotionLayout(
     miniContentEnabled: Boolean,
     onTargetSettled: (PlayerHostTarget) -> Unit,
     onProgressChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
     onDragAnchorCrossed: () -> Unit = {},
     onDragSettled: () -> Unit = {},
+    backEnabled: Boolean = false,
+    onBack: () -> Unit = {},
+    corner: MiniCorner? = null,
     miniContent: @Composable () -> Unit,
     expandedContent: @Composable (() -> Float) -> Unit,
 ) {
@@ -75,6 +85,8 @@ fun PlayerHostMotionLayout(
         derivedStateOf { transitionProgress.floatValue > 0.001f }
     }
     val surfaceColor = MaterialTheme.colorScheme.surface
+    val cardColor = MaterialTheme.colorScheme.surfaceContainerHigh
+    val edgeColor = MaterialTheme.colorScheme.outlineVariant
     val interactionSource = remember { MutableInteractionSource() }
     val isDragged by interactionSource.collectIsDraggedAsState()
     var dragSettlementPending by remember { mutableStateOf(false) }
@@ -83,15 +95,17 @@ fun PlayerHostMotionLayout(
             isDragged || transitionProgress.floatValue > 0.001f
         }
     }
-    val flingBehavior = AnchoredDraggableDefaults.flingBehavior(anchoredState)
+    val settle = Motion.natural<Float>()
+    val scope = rememberCoroutineScope()
+    val flingBehavior = AnchoredDraggableDefaults.flingBehavior(anchoredState, animationSpec = settle)
     val nestedScrollConnection = remember(anchoredState, dragEnabled, flingBehavior) {
         playerHostNestedScrollConnection(anchoredState, flingBehavior, dragEnabled)
     }
     LaunchedEffect(anchors, requestStamp) {
         val requestedTarget = target.draggableTarget()
         anchoredState.updateAnchors(anchors, requestedTarget)
-        if (anchoredState.currentValue != requestedTarget) {
-            anchoredState.animateTo(requestedTarget)
+        if (anchoredState.currentValue != requestedTarget || anchoredState.offset != anchors.positionOf(requestedTarget)) {
+            anchoredState.animateTo(requestedTarget, settle)
         }
     }
     LaunchedEffect(anchoredState) {
@@ -139,14 +153,16 @@ fun PlayerHostMotionLayout(
     }
 
     Box(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .playerHostGeometry(
                 state = anchoredState,
                 miniAnchorPx = miniAnchorPx,
                 containerHeightPx = containerHeightPx,
                 miniHeightPx = miniHeightPx,
+                corner = corner,
             )
+            .then(if (corner == null) Modifier else Modifier.roundedTowardsCorner(corner) { transitionProgress.floatValue })
             .testTag(PLAYER_HOST_OVERLAY_TAG)
             .nestedScroll(nestedScrollConnection)
             .anchoredDraggable(
@@ -160,14 +176,18 @@ fun PlayerHostMotionLayout(
                 drawRect(
                     lerp(
                         start = Color.Black,
-                        stop = surfaceColor,
+                        stop = if (corner == null) surfaceColor else cardColor,
                         fraction = transitionProgress.floatValue,
                     ),
                 )
+                if (corner != null) drawCardEdge(corner, edgeColor, transitionProgress.floatValue)
             }
     ) {
         CompositionLocalProvider(LocalPlayerSurfaceSnapping provides viewportSnapping) {
-            expandedContent { transitionProgress.floatValue }
+            // The page is the same child either way: turning a tablet must not rebuild the player.
+            Box(if (corner == null) Modifier.matchParentSize() else Modifier.keepPageWidth(corner), propagateMinConstraints = true) {
+                expandedContent { transitionProgress.floatValue }
+            }
             if (miniContentEnabled && miniContentVisible) {
                 Box(
                     modifier = Modifier.graphicsLayer {
@@ -180,13 +200,29 @@ fun PlayerHostMotionLayout(
             }
         }
     }
+    // Declared after the page so it is asked before the page's own back handlers, like the handler it replaces.
+    PredictiveBackHandler(enabled = backEnabled) { swipe ->
+        try {
+            swipe.collect { event ->
+                val peek = miniAnchorPx * BACK_PEEK * FastOutSlowInEasing.transform(event.progress)
+                anchoredState.anchoredDrag { dragTo(peek) }
+            }
+            onBack()
+        } catch (cancelled: CancellationException) {
+            scope.launch { anchoredState.animateTo(PlayerHostTarget.Expanded, settle) }
+            throw cancelled
+        }
+    }
 }
+
+private const val BACK_PEEK = 0.3f
 
 private fun Modifier.playerHostGeometry(
     state: AnchoredDraggableState<PlayerHostTarget>,
     miniAnchorPx: Float,
     containerHeightPx: Float,
     miniHeightPx: Float,
+    corner: MiniCorner?,
 ): Modifier = layout { measurable, constraints ->
     val transition = playerHostTransition(
         offsetPx = state.offset,
@@ -195,11 +231,12 @@ private fun Modifier.playerHostGeometry(
         miniHeightPx = miniHeightPx,
         isAnimationRunning = state.isAnimationRunning,
     )
-    val placeable = measurable.measure(
-        Constraints.fixed(constraints.maxWidth, transition.heightPx),
-    )
-    layout(placeable.width, placeable.height) {
-        placeable.placeRelative(IntOffset(0, transition.offsetPx))
+    val fullWidth = constraints.maxWidth
+    val width = corner?.widthAt(transition.progress, fullWidth) ?: fullWidth
+    val placeable = measurable.measure(Constraints.fixed(width, transition.heightPx))
+    layout(fullWidth, placeable.height) {
+        val x = corner?.startAt(transition.progress, fullWidth) ?: 0
+        placeable.placeRelative(IntOffset(x, transition.offsetPx))
     }
 }
 

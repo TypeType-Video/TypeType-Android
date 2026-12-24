@@ -1,7 +1,7 @@
 package dev.typetype.android.feature.notifications
 
-import android.text.format.DateUtils
 import android.text.format.DateFormat
+import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +33,7 @@ import coil3.compose.AsyncImage
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.branding.rememberVideoBranding
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.core.url.buildImageUrl
 import dev.typetype.android.domain.notifications.NotificationItem
 import java.util.Date
@@ -54,14 +54,14 @@ internal fun NotificationRow(
     Row(
         modifier = modifier
             .clickable(role = Role.Button, onClick = onOpenVideo)
-            .padding(horizontal = 4.dp, vertical = 10.dp),
+            .padding(vertical = Space.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
                 .width(120.dp)
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(MaterialTheme.shapes.small)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
             contentAlignment = Alignment.Center,
         ) {
@@ -81,18 +81,21 @@ internal fun NotificationRow(
                 )
             }
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Space.md))
         Column(
             modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(5.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.xs),
         ) {
-            Text(
-                text = notificationLabel(item),
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            // A list of new videos does not need to say "new video" on every line: only what differs is said.
+            notificationLabel(item)?.let { label ->
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                    color = if (item.isTwitchLive) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             Text(
                 text = if (item.isTwitchLive) item.title else branding.title,
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -109,7 +112,7 @@ internal fun NotificationRow(
                         .clip(CircleShape)
                         .background(MaterialTheme.colorScheme.surfaceVariant),
                 )
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(Space.sm))
                 Text(
                     text = item.liveCategory ?: item.channelName,
                     style = MaterialTheme.typography.labelMedium,
@@ -129,9 +132,9 @@ internal fun NotificationRow(
 }
 
 @Composable
-private fun notificationLabel(item: NotificationItem): String =
+private fun notificationLabel(item: NotificationItem): String? =
     when {
-        item.type == "subscription_new_video" -> stringResource(R.string.notifications_new_video)
+        item.type == "subscription_new_video" -> null
         item.isTwitchLive -> stringResource(R.string.notifications_twitch_live, item.channelName)
         else -> item.title
     }

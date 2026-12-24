@@ -1,11 +1,5 @@
 package dev.typetype.android
 
-import dev.typetype.android.core.ui.navigation.LiveRoute
-import dev.typetype.android.core.ui.navigation.TwitchChannelRoute
-import dev.typetype.android.feature.live.TwitchChannelRouteScreen
-import dev.typetype.android.feature.live.TwitchChannelViewModel
-import dev.typetype.android.feature.live.LiveRouteScreen
-import dev.typetype.android.feature.live.LiveViewModel
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
@@ -22,29 +16,30 @@ import androidx.navigation.compose.rememberNavController
 import dev.typetype.android.core.ui.branding.DeArrowBrandingViewModel
 import dev.typetype.android.core.ui.branding.LocalDeArrowBranding
 import dev.typetype.android.core.ui.navigation.AboutRoute
-import dev.typetype.android.core.ui.navigation.AppUpdatesRoute
 import dev.typetype.android.core.ui.navigation.AccountsRoute
-import dev.typetype.android.core.ui.navigation.LinkedAccountsRoute
 import dev.typetype.android.core.ui.navigation.AddServerRoute
+import dev.typetype.android.core.ui.navigation.AppUpdatesRoute
 import dev.typetype.android.core.ui.navigation.AppearanceRoute
 import dev.typetype.android.core.ui.navigation.BlockedSettingsRoute
 import dev.typetype.android.core.ui.navigation.ContentSettingsRoute
 import dev.typetype.android.core.ui.navigation.DiagnosticsRoute
 import dev.typetype.android.core.ui.navigation.HomeRoute
 import dev.typetype.android.core.ui.navigation.LicensesRoute
+import dev.typetype.android.core.ui.navigation.LinkedAccountsRoute
+import dev.typetype.android.core.ui.navigation.LiveRoute
 import dev.typetype.android.core.ui.navigation.LoginRoute
 import dev.typetype.android.core.ui.navigation.NotificationsRoute
-import dev.typetype.android.core.ui.navigation.RemoteRoute
-import dev.typetype.android.core.ui.navigation.PlayerSettingsRoute
 import dev.typetype.android.core.ui.navigation.PlaylistRoute
 import dev.typetype.android.core.ui.navigation.PrivacySettingsRoute
 import dev.typetype.android.core.ui.navigation.ProfileSettingsRoute
 import dev.typetype.android.core.ui.navigation.PublicPlaylistRoute
+import dev.typetype.android.core.ui.navigation.RemoteRoute
 import dev.typetype.android.core.ui.navigation.SearchRoute
 import dev.typetype.android.core.ui.navigation.SettingsRoute
 import dev.typetype.android.core.ui.navigation.ShortsRoute
 import dev.typetype.android.core.ui.navigation.StorageSettingsRoute
 import dev.typetype.android.core.ui.navigation.SubscriptionsRoute
+import dev.typetype.android.core.ui.navigation.TwitchChannelRoute
 import dev.typetype.android.core.ui.prewarm.LocalPlaybackPrewarm
 import dev.typetype.android.core.ui.prewarm.LocalSettledCardPrefetch
 import dev.typetype.android.core.ui.prewarm.PlaybackPrewarm
@@ -55,23 +50,26 @@ import dev.typetype.android.domain.playback.toPlaybackQueueEntry
 import dev.typetype.android.feature.home.HomeRoute as HomeRouteScreen
 import dev.typetype.android.feature.home.HomeViewModel
 import dev.typetype.android.feature.library.playlist.PlaylistRoute as PlaylistRouteScreen
+import dev.typetype.android.feature.live.LiveRouteScreen
+import dev.typetype.android.feature.live.LiveViewModel
+import dev.typetype.android.feature.live.TwitchChannelRouteScreen
+import dev.typetype.android.feature.live.TwitchChannelViewModel
 import dev.typetype.android.feature.notifications.rememberNotificationBadge
 import dev.typetype.android.feature.player.PlayerViewModel
 import dev.typetype.android.feature.player.components.LocalPlaybackRecovery
 import dev.typetype.android.feature.search.SearchRoute as SearchRouteScreen
 import dev.typetype.android.feature.settings.about.AboutScreen
-import dev.typetype.android.feature.settings.updates.AppUpdatesScreen
-import dev.typetype.android.feature.settings.updates.AppUpdatesViewModel
 import dev.typetype.android.feature.settings.accounts.AccountSettingsRoute as AccountSettingsRouteScreen
 import dev.typetype.android.feature.settings.appearance.AppearanceRoute as AppearanceRouteScreen
 import dev.typetype.android.feature.settings.blocked.BlockedSettingsRoute as BlockedSettingsRouteScreen
 import dev.typetype.android.feature.settings.content.ContentSettingsRoute as ContentSettingsRouteScreen
-import dev.typetype.android.feature.settings.linkedaccounts.LinkedAccountsRoute as LinkedAccountsRouteScreen
-import dev.typetype.android.feature.settings.recommender.RecommenderSettingsRoute as RecommenderSettingsRouteScreen
 import dev.typetype.android.feature.settings.diagnostics.DiagnosticsRoute as DiagnosticsRouteScreen
-import dev.typetype.android.feature.settings.player.PlayerSettingsRoute as PlayerSettingsRouteScreen
+import dev.typetype.android.feature.settings.linkedaccounts.LinkedAccountsRoute as LinkedAccountsRouteScreen
 import dev.typetype.android.feature.settings.privacy.PrivacySettingsRoute as PrivacySettingsRouteScreen
+import dev.typetype.android.feature.settings.recommender.RecommenderSettingsRoute as RecommenderSettingsRouteScreen
 import dev.typetype.android.feature.settings.storage.StorageSettingsRoute as StorageSettingsRouteScreen
+import dev.typetype.android.feature.settings.updates.AppUpdatesScreen
+import dev.typetype.android.feature.settings.updates.AppUpdatesViewModel
 import dev.typetype.android.feature.shorts.ShortsRoute as ShortsRouteScreen
 import dev.typetype.android.feature.subscriptions.SubscriptionsRoute as SubscriptionsRouteScreen
 import dev.typetype.android.services.PlaybackRecoveryState
@@ -190,7 +188,11 @@ fun AppNavHost(
                 LiveRouteScreen(viewModel = hiltViewModel<LiveViewModel>(), onPlayVideo = onPlayVideo, onOpenChannel = onOpenChannel)
             }
             composable<TwitchChannelRoute> {
-                TwitchChannelRouteScreen(viewModel = hiltViewModel<TwitchChannelViewModel>(), onPlayVideo = onPlayVideo)
+                TwitchChannelRouteScreen(
+                    viewModel = hiltViewModel<TwitchChannelViewModel>(),
+                    onPlayVideo = onPlayVideo,
+                    onNavigateBack = { navController.popBackStack() },
+                )
             }
             composable<SearchRoute> {
                 SearchRouteScreen(
@@ -206,7 +208,6 @@ fun AppNavHost(
             }
             composable<ShortsRoute> {
                 ShortsRouteScreen(
-                    onNavigateBack = { navController.popBackStack() },
                     onPlayVideo = onPlayVideo,
                     onOpenChannel = onOpenChannel,
                     playerHostController = playerHostController,
@@ -277,11 +278,6 @@ fun AppNavHost(
             }
             composable<dev.typetype.android.core.ui.navigation.RecommenderSettingsRoute> {
                 RecommenderSettingsRouteScreen(onNavigateBack = { navController.popBackStack() })
-            }
-            composable<PlayerSettingsRoute> {
-                PlayerSettingsRouteScreen(
-                    onNavigateBack = { navController.popBackStack() },
-                )
             }
             composable<StorageSettingsRoute> {
                 StorageSettingsRouteScreen(

@@ -4,7 +4,6 @@ import androidx.activity.ComponentActivity
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import dev.typetype.android.R
 import org.junit.Rule
@@ -28,8 +27,7 @@ class DescriptionSectionCountTest {
     fun zeroViewCountRemainsVisible() {
         setDescription(viewCount = 0)
 
-        composeRule.onNodeWithText("0").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription(
+        composeRule.onNodeWithText(
             composeRule.activity.getString(R.string.player_views_count, "0"),
         ).assertIsDisplayed()
     }
@@ -40,7 +38,6 @@ class DescriptionSectionCountTest {
                 DescriptionSection(
                     title = "Test video",
                     viewCount = viewCount,
-                    likeCount = 0,
                     releaseDateMillis = 0,
                     description = "",
                     videoUrl = "https://www.youtube.com/watch?v=test",

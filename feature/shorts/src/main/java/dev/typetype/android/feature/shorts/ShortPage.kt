@@ -1,11 +1,10 @@
 package dev.typetype.android.feature.shorts
 
 import android.annotation.SuppressLint
-import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.awaitEachGesture
-import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
@@ -13,17 +12,19 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import dev.typetype.android.R
@@ -31,12 +32,13 @@ import dev.typetype.android.core.ui.branding.rememberVideoBranding
 import dev.typetype.android.core.ui.components.VideoMenuAction
 import dev.typetype.android.core.ui.components.VideoMenuItemState
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
+import dev.typetype.android.core.ui.theme.Motion
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.core.url.buildImageUrl
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.feature.player.ShortsPlaybackProgress
 import dev.typetype.android.feature.player.components.LocalMediaController
 import dev.typetype.android.feature.player.components.rememberCurrentMediaId
-import kotlin.math.absoluteValue
 
 internal fun shortsOverlayAlpha(pageOffset: Float): Float =
     1f - pageOffset.coerceIn(0f, 1f) * 0.62f
@@ -48,7 +50,11 @@ internal fun shortsOverlayTranslationY(pageOffset: Float): Float =
 @Composable
 internal fun ShortPage(
     video: Video,
+    // The bottom strip belongs to the system when it is driven by gestures: a finger sliding along it there is taken
+    // for "switch app" and never reaches the bar. Everything sits just above that strip.
+    systemStrip: Dp,
     isActive: Boolean,
+    showActions: () -> Boolean,
     embeddedPlaybackEnabled: Boolean,
     enhanceBranding: Boolean,
     overlayMotion: Modifier,
@@ -58,11 +64,13 @@ internal fun ShortPage(
     stats: ShortsVideoStats,
     onMenuAction: (VideoMenuAction) -> Unit,
     onShowComments: (() -> Unit)?,
+    onPlaybackOptions: (() -> Unit)?,
     onCopyTitle: (String) -> Unit,
     isSubscribed: Boolean,
     subscriptionInFlight: Boolean,
     onToggleSubscription: () -> Unit,
-    embeddedPlayback: @Composable () -> Unit,
+    commentsOpen: Boolean = false,
+    embeddedPlayback: @Composable (onDoubleTap: (Offset) -> Unit) -> Unit,
 ) {
     val mediaController = LocalMediaController.current
     val serverBaseUrl = LocalServerBaseUrl.current
@@ -75,62 +83,29 @@ internal fun ShortPage(
         durationSeconds = video.durationSeconds,
         loadEnhancements = enhanceBranding,
     )
-    Box(
-        modifier = Modifier.fillMaxSize()
-            .pointerInput(video.id, video.uploaderUrl) {
-                awaitEachGesture {
-                    val down = awaitFirstDown(
-                        requireUnconsumed = false,
-                        pass = PointerEventPass.Initial,
-                    )
-                    var horizontalDrag = 0f
-                    var verticalDrag = 0f
-                    do {
-                        val change = awaitPointerEvent(PointerEventPass.Initial).changes
-                            .firstOrNull { it.id == down.id } ?: break
-                        val delta = change.positionChange()
-                        horizontalDrag += delta.x
-                        verticalDrag += delta.y
-                    } while (change.pressed)
-                    if (
-                        horizontalDrag <= -SHORTS_CHANNEL_SWIPE_THRESHOLD_PX &&
-                        horizontalDrag.absoluteValue > verticalDrag.absoluteValue
-                    ) {
-                        hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onOpenChannel(video.uploaderUrl)
-                    }
-                }
-            },
-    ) {
-        AsyncImage(
-            model = buildImageUrl(serverBaseUrl, branding.thumbnailUrl),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
-        if (isActive) embeddedPlayback()
-        Box(
-            modifier = Modifier.fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        0f to Color.Black.copy(alpha = 0.16f),
-                        0.55f to Color.Transparent,
-                        1f to Color.Black.copy(alpha = 0.86f),
-                    ),
-                ),
-        )
-        if (isActive) {
-            ShortsActionRail(
-                video = video,
-                state = menuItemState,
-                onOpenPlayer = { onPlayVideo(video.url) },
-                onAction = onMenuAction,
-                onShowComments = onShowComments,
-                modifier = Modifier.align(Alignment.CenterEnd)
-                    .padding(end = 12.dp)
-                    .then(overlayMotion),
+    var scrubbing by remember(video.id) { mutableStateOf(false) }
+    val bursts = remember(video.id) { ShortsLikeBursts() }
+    // The words step aside while the bar is dragged: the picture is what is being searched.
+    val infoAlpha by animateFloatAsState(if (scrubbing) 0f else 1f, Motion.fade(), label = "info")
+    val aside by rememberStepAside(commentsOpen && isActive)
+    Box(modifier = Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().steppedAside { aside }) {
+            AsyncImage(
+                model = buildImageUrl(serverBaseUrl, branding.thumbnailUrl),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
             )
-        } else if (!embeddedPlaybackEnabled) {
+            if (isActive) {
+                // Two taps like, never unlike: a second pair on a liked Short only throws another thumb.
+                embeddedPlayback { point ->
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                    bursts.throwAt(point)
+                    if (!menuItemState.isLiked) onMenuAction(VideoMenuAction.ToggleLike)
+                }
+            }
+        }
+        if (!isActive && !embeddedPlaybackEnabled) {
             FilledIconButton(
                 onClick = { onPlayVideo(video.url) },
                 modifier = Modifier.align(Alignment.Center).size(68.dp),
@@ -146,23 +121,49 @@ internal fun ShortPage(
             video = video,
             title = branding.title,
             stats = stats,
-            isSubscribed = isSubscribed,
-            subscriptionInFlight = subscriptionInFlight,
             onOpenChannel = { onOpenChannel(video.uploaderUrl) },
             onCopyTitle = onCopyTitle,
-            onToggleSubscription = onToggleSubscription,
-            modifier = Modifier.align(Alignment.BottomStart).then(overlayMotion),
+            bottomInset = systemStrip,
+            modifier = Modifier.align(Alignment.BottomStart).then(overlayMotion).graphicsLayer { alpha *= infoAlpha * (1f - aside) },
         )
-        if (isActive && mediaController != null && currentMediaId == video.url) {
+        ShortsLikeBurstLayer(bursts)
+        // Above the words and their veil, so the veil does not dim the actions.
+        WhenShown(showActions) {
+            ShortsActionRail(
+                video = video,
+                state = menuItemState,
+                likeCount = stats.likeCount,
+                dislikeCount = stats.dislikeCount,
+                isSubscribed = isSubscribed,
+                subscriptionInFlight = subscriptionInFlight,
+                onOpenChannel = { onOpenChannel(video.uploaderUrl) },
+                onToggleSubscription = onToggleSubscription,
+                onOpenPlayer = { onPlayVideo(video.url) },
+                onAction = onMenuAction,
+                onShowComments = onShowComments,
+                onPlaybackOptions = onPlaybackOptions.takeIf { isActive },
+                modifier = Modifier.align(Alignment.BottomEnd)
+                    .padding(end = Space.sm, bottom = RAIL_ABOVE_THE_BAR + systemStrip)
+                    .then(overlayMotion)
+                    .graphicsLayer { alpha *= 1f - aside },
+            )
+        }
+        if (isActive && mediaController != null && currentMediaId == video.url && aside == 0f) {
             ShortsPlaybackProgress(
                 player = mediaController,
                 fallbackDurationMs = video.durationSeconds * 1_000L,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                onScrubbingChanged = { scrubbing = it },
+                // The line rests on the edge of the picture; only its marker stands above it.
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = systemStrip).offset(y = 7.dp),
             )
         }
     }
 }
 
-private const val SHORTS_CHANNEL_SWIPE_THRESHOLD_PX = 96f
+/** Its own scope, so that showing the actions mid-swipe composes them and nothing else of the page. */
+@Composable
+private fun WhenShown(shown: () -> Boolean, content: @Composable () -> Unit) {
+    if (shown()) content()
+}
+
+private val RAIL_ABOVE_THE_BAR = 44.dp

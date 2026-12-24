@@ -4,13 +4,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material3.Button
@@ -23,12 +23,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.ChannelAvatar
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
+import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.core.url.buildImageUrl
 
 @Composable
@@ -53,18 +54,18 @@ fun UploaderCard(
             name = name,
             size = 40.dp,
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Space.md))
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = name,
-                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+                    style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (verified) {
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(Space.xs))
                     Icon(
                         imageVector = Icons.Filled.CheckCircle,
                         contentDescription = null,
@@ -75,50 +76,40 @@ fun UploaderCard(
             }
             if (subscriberCount >= 0) {
                 Text(
-                    text = stringResource(R.string.uploader_subscribers_short, formatCompact(subscriberCount)),
-                    style = MaterialTheme.typography.labelSmall,
+                    text = stringResource(R.string.uploader_subscribers_short, Formats.count(subscriberCount)),
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
         if (onSubscribeClick != null) {
             val onSubscribe = onSubscribeClick
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Space.sm))
             Button(
                 onClick = onSubscribe,
                 enabled = !subscriptionInFlight,
-                shape = RoundedCornerShape(20.dp),
+                shape = MaterialTheme.shapes.extraLarge,
                 colors = ButtonDefaults.buttonColors(
                     containerColor = if (isSubscribed) {
-                        MaterialTheme.colorScheme.surfaceVariant
+                        MaterialTheme.colorScheme.surfaceContainerHigh
                     } else {
-                        MaterialTheme.colorScheme.onBackground
+                        MaterialTheme.colorScheme.primary
                     },
                     contentColor = if (isSubscribed) {
                         MaterialTheme.colorScheme.onSurfaceVariant
                     } else {
-                        MaterialTheme.colorScheme.background
+                        MaterialTheme.colorScheme.onPrimary
                     },
                 ),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    horizontal = 16.dp,
-                    vertical = 6.dp,
-                ),
+                contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
             ) {
                 Text(
                     text = stringResource(
                         if (isSubscribed) R.string.channel_subscribed else R.string.channel_subscribe,
                     ),
-                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    style = MaterialTheme.typography.labelLarge,
                 )
             }
         }
     }
-}
-
-private fun formatCompact(value: Long): String = when {
-    value >= 1_000_000_000 -> "%.1fB".format(value / 1_000_000_000.0)
-    value >= 1_000_000 -> "%.1fM".format(value / 1_000_000.0)
-    value >= 1_000 -> "%.1fK".format(value / 1_000.0)
-    else -> value.toString()
 }

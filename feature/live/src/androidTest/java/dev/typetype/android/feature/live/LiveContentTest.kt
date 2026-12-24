@@ -1,10 +1,12 @@
 package dev.typetype.android.feature.live
 
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.typetype.android.core.ui.components.LocalAnimatedStatePlayback
@@ -14,6 +16,7 @@ import dev.typetype.android.domain.twitch.TwitchCategory
 import dev.typetype.android.domain.twitch.TwitchChannel
 import java.util.concurrent.atomic.AtomicReference
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -26,7 +29,7 @@ class LiveContentTest {
         val opened = AtomicReference<String>()
         show(LiveState(videos = listOf(video())), onPlayVideo = opened::set)
 
-        composeRule.onNodeWithText("LIVE NOW ON TWITCH").assertIsDisplayed()
+        composeRule.onNodeWithText("Live now on Twitch").assertIsDisplayed()
         composeRule.onNodeWithText("Building a castle").performClick()
 
         assertEquals("https://www.twitch.tv/space", opened.get())
@@ -44,23 +47,67 @@ class LiveContentTest {
     }
 
     @Test
-    fun categoriesFilterAndFoundChannelsOpenTheirPage() {
+    fun aCategoryIsChosenInTheFiltersAndAFoundChannelOpensItsPage() {
         val category = AtomicReference<String>()
         val channel = AtomicReference<String>()
         val state = LiveState(
             videos = listOf(video()),
-            categories = listOf(TwitchCategory(id = "509658", name = "Just Chatting", slug = "just-chatting", boxArtUrl = null, viewers = null)),
+            categories = listOf(justChatting()),
             query = "spa",
             channels = listOf(TwitchChannel("space", "Space", null, "", null, 0, live = video())),
         )
         show(state, onOpenChannel = channel::set, onSelectCategory = category::set)
 
-        composeRule.onNodeWithText("Just Chatting").performClick()
         composeRule.onNodeWithText("Live now").assertIsDisplayed()
         composeRule.onAllNodesWithText("Space").onFirst().performClick()
+        composeRule.onNodeWithContentDescription("Filters").performClick()
+        composeRule.onNodeWithText("Just Chatting").performClick()
 
         assertEquals("just-chatting", category.get())
         assertEquals("https://www.twitch.tv/space", channel.get())
+    }
+
+    @Test
+    fun theChannelSearchWaitsBehindItsButton() {
+        show(LiveState(videos = listOf(video())))
+
+        composeRule.onNodeWithText("Search Twitch channels").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Search Twitch channels").performClick()
+        composeRule.onNodeWithText("Search Twitch channels").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Close search").assertIsDisplayed()
+    }
+
+    @Test
+    fun whatNarrowsTheListIsShownAndRemovedWhereItIsRead() {
+        val category = AtomicReference<String?>("unset")
+        val state = LiveState(videos = listOf(video()), categories = listOf(justChatting()), category = "just-chatting")
+        show(state, onSelectCategory = category::set)
+
+        composeRule.onNodeWithContentDescription("Filters (1)").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Remove Just Chatting filter").performClick()
+
+        assertEquals(null, category.get())
+    }
+
+    @Test
+    fun aFollowedLiveLeadsThePageAndIsNotRepeatedBelow() {
+        show(LiveState(followed = listOf(video()), videos = listOf(video(), video("moon", "Landing on the moon"))))
+
+        composeRule.onAllNodesWithText("Building a castle").assertCountEquals(1)
+        val followed = composeRule.onNodeWithText("Building a castle").fetchSemanticsNode().boundsInRoot
+        val header = composeRule.onNodeWithText("Live now on Twitch").fetchSemanticsNode().boundsInRoot
+        assertTrue(followed.bottom < header.top)
+    }
+
+    @Test
+    fun noLiveSaysSoAndOffersToDropTheFilters() {
+        var cleared = false
+        show(LiveState(languages = listOf("FR")), onClearLanguages = { cleared = true })
+
+        composeRule.onNodeWithText("No live right now").assertIsDisplayed()
+        composeRule.onNodeWithText("Reset").performClick()
+
+        assertTrue(cleared)
     }
 
     private fun show(
@@ -69,6 +116,7 @@ class LiveContentTest {
         onRetry: () -> Unit = {},
         onOpenChannel: (String) -> Unit = {},
         onSelectCategory: (String?) -> Unit = {},
+        onClearLanguages: () -> Unit = {},
     ) {
         composeRule.setContent {
             CompositionLocalProvider(LocalAnimatedStatePlayback provides false) {
@@ -80,19 +128,23 @@ class LiveContentTest {
                         onOpenChannel = onOpenChannel,
                         onLoadMore = {},
                         onSelectCategory = onSelectCategory,
+                        onClearLanguages = onClearLanguages,
                     )
                 }
             }
         }
     }
 
-    private fun video() = Video(
-        id = "https://www.twitch.tv/space",
-        url = "https://www.twitch.tv/space",
-        title = "Building a castle",
+    private fun justChatting() =
+        TwitchCategory(id = "509658", name = "Just Chatting", slug = "just-chatting", boxArtUrl = null, viewers = null)
+
+    private fun video(login: String = "space", title: String = "Building a castle") = Video(
+        id = "https://www.twitch.tv/$login",
+        url = "https://www.twitch.tv/$login",
+        title = title,
         thumbnailUrl = "",
         uploaderName = "Space",
-        uploaderUrl = "https://www.twitch.tv/space",
+        uploaderUrl = "https://www.twitch.tv/$login",
         uploaderAvatarUrl = "",
         uploaderVerified = false,
         durationSeconds = 0L,

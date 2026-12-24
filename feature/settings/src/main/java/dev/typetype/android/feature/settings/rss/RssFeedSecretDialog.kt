@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.rss
 
+import dev.typetype.android.core.ui.theme.Space
 import android.content.Intent
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,7 +35,7 @@ internal fun RssFeedSecretDialog(
                 Text(stringResource(R.string.rss_secret_notice))
                 Text(
                     text = url,
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = Space.md),
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = FontFamily.Monospace,
                     maxLines = 4,

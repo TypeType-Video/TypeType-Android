@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.remote
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -8,12 +9,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -24,7 +25,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.components.PageTopBar
 import dev.typetype.android.domain.remote.RemoteCommand
 import dev.typetype.android.domain.remote.RemoteTv
 import dev.typetype.android.domain.remote.RemoteTvScreen
@@ -56,13 +57,10 @@ fun RemoteScreen(state: RemoteUiState, onNavigateBack: () -> Unit, onAction: (Re
     val selected = state.selected
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(selected?.name ?: stringResource(R.string.remote_title)) },
-                navigationIcon = {
-                    IconButton(onClick = { if (selected != null && state.tvs.size > 1) onAction(RemoteAction.Leave) else onNavigateBack() }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.remote_key_back))
-                    }
-                },
+            PageTopBar(
+                title = selected?.name ?: stringResource(R.string.remote_title),
+                onNavigateBack = { if (selected != null && state.tvs.size > 1) onAction(RemoteAction.Leave) else onNavigateBack() },
+                modifier = Modifier.statusBarsPadding(),
                 actions = {
                     if (selected != null) {
                         IconButton(onClick = { renaming = selected }) {
@@ -91,7 +89,7 @@ fun RemoteScreen(state: RemoteUiState, onNavigateBack: () -> Unit, onAction: (Re
 @Composable
 private fun TvList(state: RemoteUiState, onAction: (RemoteAction) -> Unit, onRename: (RemoteTv) -> Unit, modifier: Modifier) {
     PullToRefreshBox(isRefreshing = state.loading, onRefresh = { onAction(RemoteAction.Refresh) }, modifier = modifier.fillMaxSize()) {
-        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
+        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = Space.sm)) {
             if (state.pendingVideoUrl != null && state.tvs.isNotEmpty()) {
                 item { Hint(stringResource(R.string.remote_pending)) }
             }
@@ -109,8 +107,8 @@ private fun TvList(state: RemoteUiState, onAction: (RemoteAction) -> Unit, onRen
             }
             if (!state.loading && state.tvs.isEmpty()) {
                 item {
-                    Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Outlined.Tv, contentDescription = null, modifier = Modifier.padding(bottom = 16.dp))
+                    Column(Modifier.fillMaxWidth().padding(Space.xxl), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Outlined.Tv, contentDescription = null, modifier = Modifier.padding(bottom = Space.lg))
                         val title = if (state.failed) R.string.remote_failed else R.string.remote_none_title
                         Text(stringResource(title), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                         if (!state.failed) Hint(stringResource(R.string.remote_none_body))
@@ -129,9 +127,9 @@ private fun Controller(state: RemoteUiState, tv: RemoteTv, onAction: (RemoteActi
             .fillMaxSize()
             .volumeKeys { onAction(RemoteAction.Send(RemoteCommand.Press(it))) }
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = Space.edge, vertical = Space.md),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
         Text(stringResource(tv.screen.label()), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         when {
@@ -155,7 +153,7 @@ private fun Hint(text: String) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.xl, vertical = Space.sm),
     )
 }
 

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.livechat
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -10,7 +11,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.PushPin
@@ -42,8 +43,8 @@ internal fun TwitchChatHighlightsCards(
     onVote: ((pollId: String, choiceId: String) -> Unit)? = null,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.lg),
+        verticalArrangement = Arrangement.spacedBy(Space.sm),
     ) {
         highlights.pinned?.let { PinnedCard(it, onHide = { onHide(it.id) }) }
         highlights.poll?.let { poll -> PollCard(poll, onHide = { onHide(poll.id) }, onVote = onVote?.let { vote -> { choice -> vote(poll.id, choice) } }) }
@@ -52,9 +53,9 @@ internal fun TwitchChatHighlightsCards(
 
 @Composable
 private fun HighlightCard(onHide: () -> Unit, content: @Composable () -> Unit) {
-    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Row(verticalAlignment = Alignment.Top) {
-            Box(Modifier.weight(1f).padding(start = 12.dp, top = 10.dp, bottom = 10.dp)) { content() }
+            Box(Modifier.weight(1f).padding(start = Space.md, top = Space.md, bottom = Space.md)) { content() }
             IconButton(onClick = onHide) {
                 Icon(Icons.Default.Close, contentDescription = stringResource(R.string.live_chat_hide_highlight))
             }
@@ -66,7 +67,7 @@ private fun HighlightCard(onHide: () -> Unit, content: @Composable () -> Unit) {
 private fun PinnedCard(pinned: TwitchPinnedMessage, onHide: () -> Unit) {
     HighlightCard(onHide) {
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Outlined.PushPin, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(
                     stringResource(R.string.live_chat_pinned_by, pinned.author),
@@ -84,7 +85,7 @@ private fun PollCard(poll: TwitchPoll, onHide: () -> Unit, onVote: ((String) -> 
     val total = poll.choices.sumOf { it.votes }
     val best = poll.choices.maxOfOrNull { it.votes } ?: 0
     HighlightCard(onHide) {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
             Text(poll.title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
             poll.choices.forEach { choice ->
                 val percent = if (total > 0) Math.round(choice.votes * 100.0 / total).toInt() else 0
@@ -108,7 +109,7 @@ private fun PollRow(label: String, percent: Int, leading: Boolean, onVote: (() -
     Column(if (onVote != null) semantics.clickable(onClickLabel = voteLabel, onClick = onVote) else semantics) {
         Text(label, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Box(
-            Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp))
+            Modifier.fillMaxWidth().height(4.dp).clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
             Box(Modifier.fillMaxWidth(percent / 100f).fillMaxHeight().background(fill))

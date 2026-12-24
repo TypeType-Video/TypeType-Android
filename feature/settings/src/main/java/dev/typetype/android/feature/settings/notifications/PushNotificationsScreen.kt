@@ -1,10 +1,10 @@
 package dev.typetype.android.feature.settings.notifications
 
+import dev.typetype.android.core.ui.theme.Space
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -18,10 +18,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,9 +34,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.TypeTypeSwitch
@@ -98,7 +96,10 @@ internal fun PushNotificationsScreen(
             )
             ChannelsRow(onClick = onOpenChannels)
             TwitchLiveAlertsSection()
-            StatusRow(label = stringResource(statusLabel(state.status)))
+            // Off is what the switch already says: a line of its own only read as an orphan word.
+            if (state.status != PushRegistrationStatus.Disabled) {
+                StatusRow(label = stringResource(statusLabel(state.status)))
+            }
             var hasDistributor by remember { mutableStateOf(UnifiedPush.getDistributors(context).isNotEmpty()) }
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
                 hasDistributor = UnifiedPush.getDistributors(context).isNotEmpty()
@@ -110,7 +111,7 @@ internal fun PushNotificationsScreen(
                 text = stringResource(R.string.push_local_fallback),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(20.dp, 4.dp),
+                modifier = Modifier.padding(Space.edge, Space.xs),
             )
             if (state.capabilityEnabled && state.deviceCount > 0) {
                 StatusRow(
@@ -125,7 +126,7 @@ internal fun PushNotificationsScreen(
                     text = stringResource(R.string.push_error_generic),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(20.dp, 12.dp),
+                    modifier = Modifier.padding(Space.edge, Space.md),
                 )
             }
         }
@@ -141,9 +142,9 @@ private fun PushToggleRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = state.capabilityEnabled && !state.inFlight, onClick = onToggle)
-            .padding(20.dp, 12.dp),
+            .padding(Space.edge, Space.md),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -161,7 +162,6 @@ private fun PushToggleRow(
             onCheckedChange = null,
         )
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable
@@ -170,7 +170,7 @@ private fun ChannelsRow(onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(20.dp, 12.dp),
+            .padding(Space.edge, Space.md),
     ) {
         Text(
             text = stringResource(R.string.push_channels_title),
@@ -182,7 +182,6 @@ private fun ChannelsRow(onClick: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable
@@ -191,9 +190,8 @@ private fun StatusRow(label: String) {
         text = label,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(20.dp, 12.dp),
+        modifier = Modifier.padding(Space.edge, Space.md),
     )
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable
@@ -202,9 +200,9 @@ private fun DistributorRow(hasDistributor: Boolean) {
     Text(
         text = stringResource(R.string.push_install_hint),
         style = MaterialTheme.typography.bodyMedium,
-        modifier = Modifier.padding(20.dp, 12.dp),
+        modifier = Modifier.padding(Space.edge, Space.md),
     )
-    Row(modifier = Modifier.padding(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(modifier = Modifier.padding(horizontal = Space.edge), horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
         TextButton(onClick = { context.startActivity(Intent(Intent.ACTION_VIEW, SUNUP_URL.toUri())) }) {
             Text(stringResource(R.string.push_get_sunup))
         }
@@ -220,7 +218,6 @@ private fun DistributorRow(hasDistributor: Boolean) {
             }
         }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable
@@ -232,7 +229,7 @@ private fun BatteryHintRow() {
         text = stringResource(R.string.push_battery_hint),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(20.dp, 12.dp),
+        modifier = Modifier.padding(Space.edge, Space.md),
     )
     TextButton(
         onClick = {
@@ -240,11 +237,10 @@ private fun BatteryHintRow() {
                 Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS),
             )
         },
-        modifier = Modifier.padding(horizontal = 20.dp),
+        modifier = Modifier.padding(horizontal = Space.edge),
     ) {
         Text(stringResource(R.string.push_battery_open_settings))
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 private const val SUNUP_URL = "https://unifiedpush.org/users/distributors/sunup/"

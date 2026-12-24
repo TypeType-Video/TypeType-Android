@@ -37,4 +37,6 @@ interface PreferencesRepository {
     suspend fun setDanmakuSpeed(speed: Float)
     suspend fun setDanmakuSize(size: Float)
     suspend fun setHomeLayout(layout: HomeLayout)
+
+    suspend fun setLibraryPresentation(presentation: LibraryPresentation)
 }

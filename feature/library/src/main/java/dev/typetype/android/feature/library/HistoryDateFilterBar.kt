@@ -1,20 +1,15 @@
 package dev.typetype.android.feature.library
 
-import androidx.compose.foundation.background
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import dev.typetype.android.core.ui.theme.Space
+import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.DeleteSweep
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -26,18 +21,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import java.time.Instant
 import java.time.LocalDate
@@ -61,42 +48,37 @@ internal fun HistoryDateFilterBar(
         HistoryDateSelection.ThisWeek to stringResource(R.string.library_history_this_week),
         HistoryDateSelection.ThisMonth to stringResource(R.string.library_history_this_month),
     )
-    Column {
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            items(options, key = { it.first.name }) { (option, label) ->
-                HistoryFilterOption(
-                    selected = selection == option,
-                    onClick = {
-                        onSelectionChange(
-                            if (selection == option) HistoryDateSelection.All else option,
-                            null,
-                        )
-                    },
-                    label = label,
-                )
-            }
-            item(key = "specific-date") {
-                HistoryFilterOption(
-                    selected = selection == HistoryDateSelection.SpecificDay,
-                    onClick = { showDatePicker = true },
-                    icon = Icons.Outlined.CalendarMonth,
-                    label = selectedDateMillis?.takeIf {
-                        selection == HistoryDateSelection.SpecificDay
-                    }?.let(::formatHistoryDate)
-                        ?: stringResource(R.string.library_history_choose_date),
-                )
-            }
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = Space.edge),
+        horizontalArrangement = Arrangement.spacedBy(Space.sm),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        items(options, key = { it.first.name }) { (option, label) ->
+            FilterChip(
+                selected = selection == option,
+                onClick = { onSelectionChange(if (selection == option) HistoryDateSelection.All else option, null) },
+                label = { Text(label) },
+            )
+        }
+        item(key = "specific-date") {
+            FilterChip(
+                selected = selection == HistoryDateSelection.SpecificDay,
+                onClick = { showDatePicker = true },
+                leadingIcon = { Icon(Icons.Outlined.CalendarMonth, contentDescription = null) },
+                label = {
+                    Text(
+                        selectedDateMillis?.takeIf { selection == HistoryDateSelection.SpecificDay }
+                            ?.let(::formatHistoryDate)
+                            ?: stringResource(R.string.library_history_choose_date),
+                    )
+                },
+            )
         }
         if (canClearHistory) {
-            TextButton(
-                onClick = { showClearConfirmation = true },
-                modifier = Modifier.align(Alignment.End),
-            ) {
-                Icon(Icons.Outlined.DeleteSweep, contentDescription = null)
-                Text(stringResource(R.string.library_history_clear_all))
+            item(key = "clear") {
+                TextButton(onClick = { showClearConfirmation = true }) {
+                    Text(stringResource(R.string.library_history_clear_all), color = MaterialTheme.colorScheme.error)
+                }
             }
         }
     }
@@ -155,41 +137,6 @@ internal fun HistoryDateFilterBar(
                     Text(stringResource(R.string.action_cancel))
                 }
             },
-        )
-    }
-}
-
-@Composable
-private fun HistoryFilterOption(
-    selected: Boolean,
-    label: String,
-    icon: ImageVector? = null,
-    onClick: () -> Unit,
-) {
-    Column(
-        modifier = Modifier.selectable(
-            selected = selected,
-            role = Role.RadioButton,
-            onClick = onClick,
-        ).padding(horizontal = 12.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            icon?.let { Icon(it, contentDescription = null) }
-            Text(
-                text = label,
-                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
-            )
-        }
-        Spacer(
-            Modifier.fillMaxWidth().height(2.dp).background(
-                if (selected) MaterialTheme.colorScheme.primary else Color.Transparent,
-            ),
         )
     }
 }

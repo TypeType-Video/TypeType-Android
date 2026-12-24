@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -101,11 +102,11 @@ private fun ServiceRowLayout(
                 .fillMaxWidth()
                 .defaultMinSize(minHeight = 64.dp)
                 .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-                .padding(horizontal = 14.dp, vertical = 10.dp),
+                .padding(horizontal = Space.md, vertical = Space.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             mark()
-            Spacer(Modifier.width(14.dp))
+            Spacer(Modifier.width(Space.md))
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
@@ -114,7 +115,6 @@ private fun ServiceRowLayout(
             )
             RadioMark(selected)
         }
-        SettingsRowDivider()
     }
 }
 

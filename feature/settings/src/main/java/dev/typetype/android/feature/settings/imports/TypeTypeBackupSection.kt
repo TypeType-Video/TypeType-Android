@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.imports
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -62,13 +63,13 @@ internal fun TypeTypeBackupSection(
                 onClick = onExport,
                 enabled = state.canExportTypeType,
                 isLoading = state.isExportingTypeType,
-                modifier = Modifier.padding(top = 12.dp),
+                modifier = Modifier.padding(top = Space.md),
             )
             if (state.typeTypeExportComplete) {
                 Text(
                     text = stringResource(R.string.settings_backup_export_complete),
                     color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(top = 8.dp),
+                    modifier = Modifier.padding(top = Space.sm),
                 )
             }
         }
@@ -83,7 +84,7 @@ internal fun TypeTypeBackupSection(
             text = stringResource(R.string.settings_backup_replace_warning),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = Space.sm),
         )
     }
 }
@@ -137,7 +138,7 @@ private fun TypeTypeRestoreSummaryCard(
         TypeTypeSecondaryButton(
             text = stringResource(R.string.settings_backup_done),
             onClick = onReset,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = Space.sm),
         )
     }
 }

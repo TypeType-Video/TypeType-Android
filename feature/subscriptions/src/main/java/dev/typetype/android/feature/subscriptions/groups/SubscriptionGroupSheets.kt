@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.subscriptions.groups
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -46,15 +47,15 @@ internal fun ManageGroupsSheet(viewModel: SubscriptionGroupsViewModel, onDismiss
     var renaming by remember { mutableStateOf<SubscriptionGroup?>(null) }
     var deleting by remember { mutableStateOf<SubscriptionGroup?>(null) }
     AppBottomSheet(onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = Space.xl)) {
             SheetTitle(stringResource(R.string.subscription_groups_manage), busy = state.busy)
             state.groups.forEach { group ->
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(start = Space.edge, end = Space.sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(group.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
+                        Text(group.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = Space.sm))
                         Text(
                             text = listOfNotNull(
                                 pluralStringResource(
@@ -90,7 +91,7 @@ internal fun ManageGroupsSheet(viewModel: SubscriptionGroupsViewModel, onDismiss
                     text = stringResource(R.string.subscription_groups_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = Space.edge, vertical = Space.sm),
                 )
             }
             NewGroupButton(enabled = !state.busy, onClick = { creating = true })
@@ -138,10 +139,10 @@ internal fun ChannelGroupsSheet(
     var creating by remember { mutableStateOf(false) }
     val memberOf = state.editedChannelGroupIds
     AppBottomSheet(onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = Space.xl)) {
             SheetTitle(stringResource(R.string.subscription_groups_for_channel, channelName), busy = state.busy)
             if (memberOf == null && state.errorMessage == null) {
-                CircularProgressIndicator(modifier = Modifier.padding(20.dp))
+                CircularProgressIndicator(modifier = Modifier.padding(Space.edge))
             } else {
                 state.groups.forEach { group ->
                     val checked = memberOf.orEmpty().contains(group.id)
@@ -154,11 +155,11 @@ internal fun ChannelGroupsSheet(
                                 role = Role.Checkbox,
                                 onValueChange = { viewModel.setMember(group.id, it) },
                             )
-                            .padding(horizontal = 12.dp),
+                            .padding(horizontal = Space.md),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Checkbox(checked = checked, onCheckedChange = null)
-                        Text(group.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
+                        Text(group.name, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = Space.sm))
                     }
                 }
             }
@@ -177,7 +178,7 @@ internal fun ChannelGroupsSheet(
 @Composable
 private fun SheetTitle(text: String, busy: Boolean) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.edge, vertical = Space.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -191,9 +192,9 @@ private fun SheetTitle(text: String, busy: Boolean) {
 
 @Composable
 private fun NewGroupButton(enabled: Boolean, onClick: () -> Unit) {
-    TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.padding(horizontal = 8.dp)) {
+    TextButton(onClick = onClick, enabled = enabled, modifier = Modifier.padding(horizontal = Space.sm)) {
         Icon(Icons.Filled.Add, contentDescription = null)
-        Text(stringResource(R.string.subscription_groups_new), modifier = Modifier.padding(start = 8.dp))
+        Text(stringResource(R.string.subscription_groups_new), modifier = Modifier.padding(start = Space.sm))
     }
 }
 
@@ -204,6 +205,6 @@ private fun ErrorLine(message: String?) {
         text = message,
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.error,
-        modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+        modifier = Modifier.padding(horizontal = Space.edge, vertical = Space.xs),
     )
 }

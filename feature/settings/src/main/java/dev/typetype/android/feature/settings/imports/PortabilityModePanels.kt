@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.imports
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -44,7 +45,7 @@ internal fun ExportPanel(
     onDownloadArtifact: () -> Unit,
     onDownloadReport: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.edge)) {
         SectionHeader(icon = {
             Icon(Icons.Filled.Download, contentDescription = null)
         }, title = R.string.portability_export_title, subtitle = R.string.portability_export_description)
@@ -78,7 +79,7 @@ internal fun ExportPanel(
                             if (checked) available.toSet() else emptySet(),
                         )
                     },
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Space.md),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Checkbox(
@@ -106,13 +107,13 @@ internal fun ExportPanel(
                     Surface(
                         shape = MaterialTheme.shapes.extraSmall,
                         color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = Space.md),
                     ) {
                         Text(
                             stringResource(R.string.portability_export_partial_warning),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(12.dp),
+                            modifier = Modifier.padding(Space.md),
                         )
                     }
                 }
@@ -137,8 +138,8 @@ internal fun ExportPanel(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(
-                            modifier = Modifier.padding(12.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                            modifier = Modifier.padding(Space.md),
+                            verticalArrangement = Arrangement.spacedBy(Space.sm),
                         ) {
                             Text(stringResource(R.string.portability_export_notes), style = MaterialTheme.typography.labelMedium)
                             issues.forEach { issue ->
@@ -147,7 +148,7 @@ internal fun ExportPanel(
                         }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                     PanelButton(
                         text = stringResource(R.string.portability_download_export),
                         enabled = !state.isSavingArtifact,
@@ -180,7 +181,7 @@ internal fun ImportPanel(
     onResetJob: () -> Unit,
     onDownloadReport: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.edge)) {
         SectionHeader(icon = {
             Icon(Icons.Filled.UploadFile, contentDescription = null)
         }, title = R.string.portability_import_title, subtitle = R.string.portability_import_description)
@@ -206,7 +207,7 @@ internal fun ImportPanel(
             else -> {
                 PortabilityJobCard(job, state.isCancelling, onCancelJob)
                 if (job.state.isTerminalUiState()) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                         PanelButton(
                             stringResource(R.string.portability_start_another_import),
                             onClick = onResetJob,

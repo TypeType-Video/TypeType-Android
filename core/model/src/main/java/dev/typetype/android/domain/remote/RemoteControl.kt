@@ -71,6 +71,9 @@ sealed interface RemoteTvEvent {
 enum class RemoteSendResult { Sent, Offline, TooFast, Failed }
 
 interface RemoteControlRepository {
+    /** True once a TV has answered for this account; it costs no request. */
+    val tvKnown: Flow<Boolean>
+
     suspend fun tvs(): Result<List<RemoteTv>>
 
     suspend fun send(deviceId: String, command: RemoteCommand): RemoteSendResult

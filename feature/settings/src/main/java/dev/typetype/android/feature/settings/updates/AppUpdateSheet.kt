@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.updates
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -107,18 +108,18 @@ internal fun AppUpdateSheetContent(versionName: String, state: AppUpdateUiState,
         Modifier
             .fillMaxWidth()
             .animateContentSize()
-            .padding(start = 24.dp, end = 24.dp, bottom = 24.dp, top = if (state.status.isDownloading()) 28.dp else 0.dp),
+            .padding(start = Space.xl, end = Space.xl, bottom = Space.xl, top = if (state.status.isDownloading()) 28.dp else 0.dp),
     ) {
         if (state.status.isDownloading()) {
             AppUpdateDownloadContent(release, state)
             OutlinedButton(
                 onClick = actions.onCancel,
-                modifier = Modifier.padding(top = 20.dp).fillMaxWidth().heightIn(min = 56.dp),
+                modifier = Modifier.padding(top = Space.edge).fillMaxWidth().heightIn(min = 56.dp),
             ) { Text(stringResource(R.string.action_cancel), style = MaterialTheme.typography.titleMedium) }
         } else {
             Column(
                 Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(20.dp),
+                verticalArrangement = Arrangement.spacedBy(Space.edge),
             ) { AppUpdateAvailableContent(versionName, release, state, actions.onIncludeBeta) }
             AvailableActions(state, actions)
         }
@@ -130,14 +131,14 @@ private fun ColumnScope.AvailableActions(state: AppUpdateUiState, actions: AppUp
     Button(
         onClick = actions.onUpdate,
         enabled = !state.status.isChecking(),
-        modifier = Modifier.padding(top = 20.dp).fillMaxWidth().heightIn(min = 56.dp),
+        modifier = Modifier.padding(top = Space.edge).fillMaxWidth().heightIn(min = 56.dp),
     ) {
         Text(
             stringResource(if (state.status == AppUpdateUiStatus.FAILED) R.string.updates_retry else R.string.updates_now),
             style = MaterialTheme.typography.titleMedium,
         )
     }
-    Row(Modifier.padding(top = 8.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(Modifier.padding(top = Space.sm).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
         val half = Modifier.weight(1f).heightIn(min = 48.dp)
         FilledTonalButton(
             onClick = actions.onIgnore,

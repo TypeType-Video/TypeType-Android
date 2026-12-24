@@ -2,8 +2,8 @@ package dev.typetype.android.feature.home
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import dev.typetype.android.core.ui.components.LocalAnimatedStatePlayback
@@ -25,7 +25,6 @@ class HomeLayoutTest {
     fun rowsShowTheirCategoryTitles() {
         show(HomeLayout.Rows)
 
-        composeRule.onNodeWithText("By category").assertIsSelected()
         composeRule.onNodeWithText("Space row").assertIsDisplayed()
         composeRule.onNodeWithText("First video").assertIsDisplayed()
     }
@@ -34,19 +33,26 @@ class HomeLayoutTest {
     fun gridShowsTheVideosWithoutCategoryTitles() {
         show(HomeLayout.Grid)
 
-        composeRule.onNodeWithText("As usual").assertIsSelected()
         composeRule.onNodeWithText("Space row").assertDoesNotExist()
         composeRule.onNodeWithText("First video").assertIsDisplayed()
     }
 
     @Test
-    fun choosingALayoutSendsIt() {
-        val chosen = AtomicReference<HomeAction>()
-        show(HomeLayout.Rows, onAction = chosen::set)
+    fun theLayoutButtonGivesTheOtherLayout() {
+        val chosen = AtomicReference<HomeLayout>()
+        composeRule.setContent { TypeTypeTheme { HomeLayoutButton(HomeLayout.Rows, chosen::set) } }
 
-        composeRule.onNodeWithText("As usual").performClick()
+        composeRule.onNodeWithContentDescription("Home layout: switch to “As usual”").performClick()
 
-        assertEquals(HomeAction.SetLayout(HomeLayout.Grid), chosen.get())
+        assertEquals(HomeLayout.Grid, chosen.get())
+    }
+
+    @Test
+    fun begunVideosWaitInTheResumeStripNotOnAShelf() {
+        show(HomeLayout.Rows)
+
+        composeRule.onNodeWithText("Finish these").assertDoesNotExist()
+        composeRule.onNodeWithText("Half watched").assertIsDisplayed()
     }
 
     @Test
