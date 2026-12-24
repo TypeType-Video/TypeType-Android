@@ -2,6 +2,7 @@ package dev.typetype.android.feature.home
 
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -18,6 +19,7 @@ import dev.typetype.android.domain.actions.HiddenPlace
 import dev.typetype.android.core.ui.components.ResumeCard
 import dev.typetype.android.core.ui.components.VideoCardMenu
 import dev.typetype.android.feature.menu.VideoMenuScope
+import dev.typetype.android.core.ui.components.bleed
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.library.HistoryItem
@@ -42,8 +44,9 @@ internal fun HomeResume(
     val listState = rememberLazyListState()
     val width = if (entries.size == 1) 1f else PEEKING_WIDTH
     LazyRow(
-        modifier = modifier,
+        modifier = modifier.bleed(Space.edge),
         state = listState,
+        contentPadding = PaddingValues(horizontal = Space.edge),
         horizontalArrangement = Arrangement.spacedBy(Space.md),
         flingBehavior = rememberSnapFlingBehavior(listState),
     ) {

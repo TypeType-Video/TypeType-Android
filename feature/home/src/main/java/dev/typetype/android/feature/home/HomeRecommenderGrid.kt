@@ -2,6 +2,7 @@ package dev.typetype.android.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -14,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.core.ui.components.VideoCard
 import dev.typetype.android.core.ui.components.VideoCardFormat
+import dev.typetype.android.core.ui.components.bleed
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.feature.menu.VideoMenuScope
@@ -37,7 +39,11 @@ internal fun LazyGridScope.recommendedRows(
         item(key = "row-${row.id}", span = { GridItemSpan(maxLineSpan) }, contentType = "recommended-row") {
             Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
                 HomeShelfHeader(title = row.title, reason = stringResource(reasonLabel(row.reason)))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.md)) {
+                LazyRow(
+                    modifier = Modifier.bleed(Space.edge),
+                    contentPadding = PaddingValues(horizontal = Space.edge),
+                    horizontalArrangement = Arrangement.spacedBy(Space.md),
+                ) {
                     items(listed, key = { it.url }, contentType = { "row-video" }) { video ->
                         RecommendedVideo(
                             video = video,
