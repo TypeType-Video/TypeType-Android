@@ -36,19 +36,21 @@ class DownloadArtifactManager @Inject constructor(
         return manager().enqueue(request)
     }
 
-    fun status(downloadId: Long): Pair<DownloadStatus, Int?> =
+    fun status(downloadId: Long): Pair<DownloadStatus, Int?> = state(downloadId).let { it.status to it.percent }
+
+    /** Status, progress and weight in one question to the system. */
+    fun state(downloadId: Long): DownloadArtifactState =
         manager().query(DownloadManager.Query().setFilterById(downloadId))?.use { cursor ->
-            if (!cursor.moveToFirst()) {
-                DownloadStatus.Failed to null
-            } else {
-                DownloadManagerCursorReader.status(
-                    cursor = cursor,
-                    statusIndex = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS),
-                    bytesIndex = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR),
-                    totalIndex = cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES),
-                )
-            }
-        } ?: (DownloadStatus.Failed to null)
+            if (!cursor.moveToFirst()) return@use null
+            val totalIndex = cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES)
+            val (status, percent) = DownloadManagerCursorReader.status(
+                cursor = cursor,
+                statusIndex = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS),
+                bytesIndex = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR),
+                totalIndex = totalIndex,
+            )
+            DownloadArtifactState(status, percent, DownloadManagerCursorReader.totalBytes(cursor, totalIndex))
+        } ?: DownloadArtifactState(DownloadStatus.Failed, null, null)
 
     fun open(downloadId: Long) {
         val uri = manager().getUriForDownloadedFile(downloadId) ?: error("Download is not ready")
@@ -66,3 +68,5 @@ class DownloadArtifactManager @Inject constructor(
     private fun manager(): DownloadManager =
         context.getSystemService(DownloadManager::class.java) ?: error("Download manager unavailable")
 }
+
+data class DownloadArtifactState(val status: DownloadStatus, val percent: Int?, val bytes: Long?)

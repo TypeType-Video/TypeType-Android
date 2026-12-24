@@ -226,10 +226,10 @@ class AndroidDownloadRepository @Inject constructor(
             .build()
 
     private fun DownloadEntity.toItem(): DownloadItem {
-        val artifactStatus = systemDownloadId?.let(artifactManager::status)
+        val artifact = systemDownloadId?.let(artifactManager::state)
         val mappedStatus = when (status) {
             STATUS_RUNNING -> DownloadStatus.Running to progressPercent
-            STATUS_ENQUEUED -> artifactStatus ?: (DownloadStatus.Pending to null)
+            STATUS_ENQUEUED -> artifact?.let { it.status to it.percent } ?: (DownloadStatus.Pending to null)
             STATUS_FAILED -> DownloadStatus.Failed to null
             STATUS_CANCELLED -> DownloadStatus.Cancelled to null
             else -> DownloadStatus.Pending to progressPercent
@@ -248,6 +248,7 @@ class AndroidDownloadRepository @Inject constructor(
                 else -> errorMessage.toDownloadFailure()
             },
             createdAtMillis = createdAtMillis,
+            sizeBytes = artifact?.bytes,
         )
     }
 
