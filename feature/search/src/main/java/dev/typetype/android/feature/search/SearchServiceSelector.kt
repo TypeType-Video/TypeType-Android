@@ -1,12 +1,6 @@
 package dev.typetype.android.feature.search
 
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -52,47 +46,44 @@ private val SEARCH_SERVICES = listOf(
     ),
 )
 
+/** The services as chips, laid in the flow of the filter sheet. */
 @Composable
 internal fun SearchServiceSelector(
     service: Int,
     pluginServices: List<PluginService>,
     onServiceSelect: (Int) -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
-            .padding(horizontal = 12.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        SEARCH_SERVICES.forEach { candidate ->
-            val label = stringResource(candidate.labelRes)
-            FilterChip(
-                selected = service == candidate.id,
-                onClick = { onServiceSelect(candidate.id) },
-                leadingIcon = {
-                    Icon(
-                        painter = painterResource(candidate.iconRes),
-                        contentDescription = null,
-                        tint = candidate.brandColor,
-                        modifier = Modifier.size(18.dp),
-                    )
-                },
-                label = { Text(label) },
-            )
-        }
-        pluginServices.forEach { candidate ->
-            FilterChip(
-                selected = service == candidate.serviceId,
-                onClick = { onServiceSelect(candidate.serviceId) },
-                leadingIcon = {
-                    PluginServiceMark(
-                        iconUrl = candidate.iconUrl,
-                        modifier = Modifier.size(18.dp).clip(MaterialTheme.shapes.extraSmall),
-                    )
-                },
-                label = { Text(candidate.name) },
-            )
-        }
+    SEARCH_SERVICES.forEach { candidate ->
+        FilterChip(
+            selected = service == candidate.id,
+            onClick = { onServiceSelect(candidate.id) },
+            leadingIcon = {
+                Icon(
+                    painter = painterResource(candidate.iconRes),
+                    contentDescription = null,
+                    tint = candidate.brandColor,
+                    modifier = Modifier.size(18.dp),
+                )
+            },
+            label = { Text(stringResource(candidate.labelRes)) },
+        )
+    }
+    pluginServices.forEach { candidate ->
+        FilterChip(
+            selected = service == candidate.serviceId,
+            onClick = { onServiceSelect(candidate.serviceId) },
+            leadingIcon = {
+                PluginServiceMark(
+                    iconUrl = candidate.iconUrl,
+                    modifier = Modifier.size(18.dp).clip(MaterialTheme.shapes.extraSmall),
+                )
+            },
+            label = { Text(candidate.name) },
+        )
     }
 }
+
+@Composable
+internal fun searchServiceName(service: Int, pluginServices: List<PluginService>): String? =
+    SEARCH_SERVICES.firstOrNull { it.id == service }?.let { stringResource(it.labelRes) }
+        ?: pluginServices.firstOrNull { it.serviceId == service }?.name

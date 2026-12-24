@@ -181,6 +181,8 @@
     </plurals>
     <string name="search_failed">Impossible de terminer cette recherche</string>
     <string name="search_placeholder">Rechercher des vidéos…</string>
+    <string name="search_placeholder_on">Rechercher sur %1$s…</string>
+    <string name="search_filters_where">Où chercher</string>
     <string name="search_section_playlists">Playlists</string>
     <string name="search_section_videos">Vidéos</string>
     <string name="search_history_clear">Effacer</string>
