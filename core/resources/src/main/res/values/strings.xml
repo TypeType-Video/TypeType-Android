@@ -107,9 +107,13 @@
     <string name="tab_live">Live</string>
     <string name="live_popular">Live now on Twitch</string>
     <string name="live_filters">Filters</string>
+    <string name="live_filters_count">Filters (%1$d)</string>
     <string name="live_filters_reset">Reset</string>
     <string name="live_filter_category">Category</string>
     <string name="live_filter_remove">Remove %1$s filter</string>
+    <string name="live_search_close">Close search</string>
+    <string name="live_empty">No live right now</string>
+    <string name="live_empty_filtered">Nothing matches these filters.</string>
     <string name="video_live_since">for %1$s</string>
     <string name="live_load_failed">Twitch lives could not be loaded</string>
     <string name="twitch_channel_videos">Videos</string>
@@ -118,17 +122,11 @@
     <string name="live_search_channels">Search Twitch channels</string>
     <string name="live_channel_live_now">Live now</string>
     <string name="live_channel_live_description">%1$s, live now</string>
-    <string name="live_followed_replays">Past broadcasts of followed channels</string>
-    <string name="live_followed_channels">Followed channels</string>
+    <string name="live_followed_replays">Replays</string>
     <string name="live_category_all">All</string>
     <string name="live_languages_all">All languages</string>
     <string name="live_languages_title">Languages</string>
     <string name="live_language_other">Other</string>
-    <plurals name="live_languages_count">
-        <item quantity="one">%d language</item>
-        <item quantity="other">%d languages</item>
-    </plurals>
-    <string name="live_followed">Followed channels live</string>
     <string name="twitch_channel_follow">Follow</string>
     <string name="twitch_channel_following">Following</string>
     <string name="twitch_live_for">Live for %1$s</string>

@@ -39,6 +39,7 @@ import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AppBottomSheet
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.twitch.TWITCH_LANGUAGES
+import dev.typetype.android.domain.twitch.TWITCH_LANGUAGE_OTHER
 import java.util.Locale
 
 /** Everything that narrows the lives, in one place: what is played or talked about, then the language spoken. */
@@ -157,4 +158,11 @@ private fun rememberLanguageNames(): Map<String, String> {
     val locale = ConfigurationCompat.getLocales(LocalConfiguration.current)[0] ?: Locale.ENGLISH
     val other = stringResource(R.string.live_language_other)
     return remember(locale, other) { TWITCH_LANGUAGES.associateWith { languageName(it, locale, other) } }
+}
+
+internal fun languageName(code: String, locale: Locale, other: String): String {
+    if (code == TWITCH_LANGUAGE_OTHER) return other
+    val tag = if (code == "ASL") "ase" else code.replace('_', '-')
+    val name = Locale.forLanguageTag(tag).getDisplayName(locale)
+    return if (name.isBlank() || name.equals(tag, ignoreCase = true)) code else name.replaceFirstChar { it.titlecase(locale) }
 }
