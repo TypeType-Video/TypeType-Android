@@ -27,11 +27,10 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.components.SettingsSectionHeader
 import dev.typetype.android.core.ui.theme.Space
 
 @Composable
@@ -57,14 +56,7 @@ internal fun SettingsSearchField(query: String, onQuery: (String) -> Unit) {
 
 @Composable
 internal fun GroupTitle(text: String) {
-    Text(
-        text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier
-            .padding(start = Space.edge, end = Space.edge, top = Space.lg, bottom = Space.xs)
-            .semantics { heading() },
-    )
+    SettingsSectionHeader(text, Modifier.padding(horizontal = Space.lg))
 }
 
 @Composable

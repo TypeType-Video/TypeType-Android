@@ -35,14 +35,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.core.ui.theme.Space
 
+/** The group title of every settings page: the one of the rest of the app, which the Manga style draws its own way. */
 @Composable
-fun SettingsSectionHeader(text: String) {
-    Text(
+fun SettingsSectionHeader(text: String, modifier: Modifier = Modifier) {
+    SectionHeader(
         text = text,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier
-            .padding(start = Space.xs, end = Space.xs, top = Space.lg, bottom = Space.xs)
+        modifier = modifier
+            .padding(start = Space.xs, end = Space.xs, top = Space.xl, bottom = Space.sm)
             .semantics { heading() },
     )
 }

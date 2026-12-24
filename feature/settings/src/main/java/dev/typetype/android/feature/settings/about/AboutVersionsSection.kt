@@ -10,7 +10,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,6 +20,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.components.SectionHeader
 import dev.typetype.android.domain.version.ComponentVersion
 import dev.typetype.android.domain.version.ComponentVersions
 
@@ -35,10 +35,8 @@ internal fun AboutVersionsSection(
             modifier = Modifier.fillMaxWidth().padding(start = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
+            SectionHeader(
                 text = stringResource(R.string.about_section_versions),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f),
             )
             IconButton(onClick = onRefresh, enabled = !isLoading) {
@@ -79,7 +77,6 @@ private fun VersionRow(labelRes: Int, version: ComponentVersion?, isLoading: Boo
             else -> VersionDetails(version)
         }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }
 
 @Composable
