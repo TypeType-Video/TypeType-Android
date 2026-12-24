@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.EmptyState
+import dev.typetype.android.core.ui.components.PlaylistCover
 import dev.typetype.android.core.ui.components.PlaylistVideoCard
 import dev.typetype.android.core.ui.components.StayAtTop
 import dev.typetype.android.core.ui.components.VideoCardFormat
