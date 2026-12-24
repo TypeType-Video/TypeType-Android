@@ -6,17 +6,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.VerticalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -46,7 +39,6 @@ import dev.typetype.android.core.ui.components.FullScreenLoader
 import dev.typetype.android.core.ui.components.RequestIdRow
 import dev.typetype.android.core.ui.components.VideoMenuAction
 import dev.typetype.android.core.ui.components.VideoMenuItemState
-import dev.typetype.android.core.ui.theme.OnVideoDisc
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.feed.shortIdentity
@@ -60,7 +52,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun ShortsScreen(
     state: ShortsState,
-    onNavigateBack: () -> Unit,
     onPlayVideo: (String) -> Unit,
     onOpenChannel: (String) -> Unit,
     onRefresh: () -> Unit,
@@ -84,12 +75,12 @@ fun ShortsScreen(
     onToggleSubscription: (Video) -> Unit = {},
 ) {
     when {
-        state.isLoading && state.videos.isEmpty() -> ShortsAside(onNavigateBack) { FullScreenLoader() }
-        state.errorMessage != null && state.videos.isEmpty() -> ShortsAside(onNavigateBack) {
+        state.isLoading && state.videos.isEmpty() -> ShortsAside { FullScreenLoader() }
+        state.errorMessage != null && state.videos.isEmpty() -> ShortsAside {
             AnimatedError(message = state.errorMessage, requestId = state.errorRequestId, onRetry = onRefresh)
         }
-        state.hidden -> ShortsAside(onNavigateBack) { EmptyState(title = stringResource(R.string.shorts_hidden)) }
-        state.videos.isEmpty() -> ShortsAside(onNavigateBack) { EmptyState(title = stringResource(R.string.shorts_empty)) }
+        state.hidden -> ShortsAside { EmptyState(title = stringResource(R.string.shorts_hidden)) }
+        state.videos.isEmpty() -> ShortsAside { EmptyState(title = stringResource(R.string.shorts_empty)) }
         else -> {
             val pagerState = rememberPagerState(pageCount = { state.videos.size })
             val scope = rememberCoroutineScope()
@@ -183,16 +174,6 @@ fun ShortsScreen(
                         },
                     )
                 }
-                FilledIconButton(
-                    onClick = onNavigateBack,
-                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = OnVideoDisc, contentColor = Color.White),
-                    modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(Space.sm),
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.player_back),
-                    )
-                }
                 if (state.isLoadingMore) {
                     CircularProgressIndicator(
                         modifier = Modifier.align(Alignment.BottomEnd).padding(Space.lg).size(24.dp),
@@ -237,18 +218,9 @@ private fun ShortsInlineError(
     }
 }
 
-/** Shorts hide the tabs: every state that is not a video keeps a way back on screen. */
 @Composable
-private fun ShortsAside(onNavigateBack: () -> Unit, content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        content()
-        IconButton(
-            onClick = onNavigateBack,
-            modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(Space.sm),
-        ) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.player_back))
-        }
-    }
+private fun ShortsAside(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { content() }
 }
 
 const val SHORTS_PAGER_TAG = "shorts-pager"

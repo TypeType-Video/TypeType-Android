@@ -208,7 +208,6 @@ fun AppNavHost(
             }
             composable<ShortsRoute> {
                 ShortsRouteScreen(
-                    onNavigateBack = { navController.popBackStack() },
                     onPlayVideo = onPlayVideo,
                     onOpenChannel = onOpenChannel,
                     playerHostController = playerHostController,

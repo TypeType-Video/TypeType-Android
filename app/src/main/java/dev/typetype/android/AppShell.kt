@@ -1,6 +1,5 @@
 package dev.typetype.android
 
-import dev.typetype.android.core.ui.navigation.HomeRoute
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
@@ -47,6 +46,7 @@ import dev.typetype.android.core.ui.components.LocalPlayOnTv
 import dev.typetype.android.core.ui.components.LocalTopBarExtras
 import dev.typetype.android.core.ui.components.TopBarExtras
 import dev.typetype.android.core.ui.navigation.ChannelRoute
+import dev.typetype.android.core.ui.navigation.HomeRoute
 import dev.typetype.android.core.ui.navigation.NotificationsRoute
 import dev.typetype.android.core.ui.navigation.PlaylistRoute
 import dev.typetype.android.core.ui.navigation.PodcastRoute
@@ -108,7 +108,7 @@ fun AppShell(
         currentDestination?.hasRoute<PlaylistRoute>() == true ||
         currentDestination?.hasRoute<PublicPlaylistRoute>() == true ||
         currentDestination?.hasRoute<PodcastRoute>() == true
-    val showsNavigation = !isShorts && (
+    val showsNavigation = (
         isTopLevel ||
             currentDestination?.hasRoute<ChannelRoute>() == true ||
             currentDestination?.hasRoute<TwitchChannelRoute>() == true ||
@@ -184,9 +184,9 @@ fun AppShell(
                             .nestedScroll(topBarScroll.nestedScrollConnection)
                             .keyboardFocusUnlessCovered(playerHostState.target == PlayerHostTarget.Expanded),
                         contentWindowInsets = when {
-                            isPlayerFullscreen || isShorts -> WindowInsets(0)
-                            // A channel or a playlist draws its picture under the status bar and keeps its own distance from it.
-                            drawsUnderStatusBar -> WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                            isPlayerFullscreen -> WindowInsets(0)
+                            // A channel, a playlist or a Short draws its picture under the status bar and keeps its own distance from it.
+                            drawsUnderStatusBar || isShorts -> WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
                             else -> WindowInsets.systemBars
                         },
                         topBar = {

@@ -23,7 +23,6 @@ class ShortsBenchmarkActivity : ComponentActivity() {
                 TypeTypeTheme {
                     ShortsScreen(
                         state = ShortsState(videos = VIDEOS, isLoading = false),
-                        onNavigateBack = {},
                         onPlayVideo = {},
                         onOpenChannel = {},
                         onRefresh = {},

@@ -24,7 +24,6 @@ import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.awaitCancellation
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -277,23 +276,9 @@ class ShortsScreenTest {
         composeRule.onNodeWithContentDescription("${Formats.count(42L)} likes").assertIsDisplayed()
     }
 
-    @Test
-    fun backButtonIsAvailableOverTheShort() {
-        val navigatedBack = AtomicBoolean()
-
-        show(
-            state = ShortsState(videos = listOf(video("one")), isLoading = false),
-            onNavigateBack = { navigatedBack.set(true) },
-        )
-
-        composeRule.onNodeWithContentDescription("Back").performClick()
-        assertTrue(navigatedBack.get())
-    }
-
     private fun show(
         state: ShortsState,
         onPlayVideo: (String) -> Unit = {},
-        onNavigateBack: () -> Unit = {},
         onOpenChannel: (String) -> Unit = {},
         embeddedPlaybackEnabled: Boolean = false,
         onActiveVideoChanged: (Video?) -> Unit = {},
@@ -309,7 +294,6 @@ class ShortsScreenTest {
                 TypeTypeTheme {
                     ShortsScreen(
                         state = state,
-                        onNavigateBack = onNavigateBack,
                         onPlayVideo = onPlayVideo,
                         onOpenChannel = onOpenChannel,
                         onRefresh = {},

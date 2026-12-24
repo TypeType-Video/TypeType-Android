@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.shorts
 
+import androidx.core.view.WindowCompat
 import androidx.activity.compose.LocalActivity
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
@@ -22,7 +23,6 @@ import dev.typetype.android.core.ui.player.PlayerHostController
 import dev.typetype.android.core.ui.player.PlayerHostTarget
 import dev.typetype.android.feature.menu.rememberVideoMenuScope
 import dev.typetype.android.feature.player.PlayerChannelActionsViewModel
-import dev.typetype.android.feature.player.PlayerFullscreenEffect
 import dev.typetype.android.feature.player.PlayerViewModel
 import dev.typetype.android.feature.player.ShortsPlayerRoute
 import dev.typetype.android.feature.player.components.CommentsSheet
@@ -34,7 +34,6 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun ShortsRoute(
-    onNavigateBack: () -> Unit,
     onPlayVideo: (String) -> Unit,
     onOpenChannel: (String) -> Unit,
     playerHostController: PlayerHostController,
@@ -57,6 +56,13 @@ fun ShortsRoute(
     val context = LocalContext.current
     val codecSupport = playerViewModel.codecSupport
     val activity = LocalActivity.current
+    // The picture of a Short runs under the status bar: its icons stay white, whatever the theme.
+    DisposableEffect(activity) {
+        val bars = activity?.window?.let { WindowCompat.getInsetsController(it, it.decorView) }
+        val wasLight = bars?.isAppearanceLightStatusBars
+        bars?.isAppearanceLightStatusBars = false
+        onDispose { if (wasLight != null) bars.isAppearanceLightStatusBars = wasLight }
+    }
     val actionFailed = stringResource(R.string.snackbar_action_failed)
     val titleCopied = stringResource(R.string.shorts_title_copied)
     val coroutineScope = rememberCoroutineScope()
@@ -65,12 +71,6 @@ fun ShortsRoute(
     val playbackReady = playerHostState.target == PlayerHostTarget.Embedded &&
         currentMediaId == playerHostState.videoUrl &&
         playbackStatus?.playbackState == Player.STATE_READY
-
-    PlayerFullscreenEffect(
-        activity = activity,
-        isFullscreen = true,
-        locksLandscape = false,
-    )
 
     LaunchedEffect(channelActionsViewModel, snackbarHost, actionFailed) {
         channelActionsViewModel.events.collect {
@@ -89,7 +89,6 @@ fun ShortsRoute(
 
     ShortsScreen(
         state = visibleState,
-        onNavigateBack = onNavigateBack,
         onPlayVideo = { url ->
             if (
                 playerHostState.videoUrl == url &&
@@ -174,8 +173,8 @@ fun ShortsRoute(
             ShortsVideoStats(
                 viewCount = stream?.viewCount?.takeIf { it >= 0L }
                     ?: video.viewCount.takeIf { it >= 0L },
-                dislikeCount = stream?.dislikeCount?.takeIf { it >= 0L },
                 likeCount = stream?.likeCount?.takeIf { it >= 0L },
+                dislikeCount = stream?.dislikeCount?.takeIf { it >= 0L },
             )
         },
         embeddedPlayback = { video, onAdvance, onDoubleTap ->

@@ -69,7 +69,6 @@ class ShortsInteractionTest {
                             videos = listOf(video("one"), video("two"), video("three")),
                             isLoading = false,
                         ),
-                        onNavigateBack = {},
                         onPlayVideo = {},
                         onOpenChannel = {},
                         onRefresh = {},
@@ -108,7 +107,6 @@ class ShortsInteractionTest {
                 TypeTypeTheme {
                     ShortsScreen(
                         state = ShortsState(videos = listOf(video()), isLoading = false),
-                        onNavigateBack = {},
                         onPlayVideo = {},
                         onOpenChannel = {},
                         onRefresh = {},
