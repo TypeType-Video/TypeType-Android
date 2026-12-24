@@ -37,4 +37,5 @@ class VideoOpenOrigin {
     }
 }
 
-val LocalVideoOpenOrigin = staticCompositionLocalOf<VideoOpenOrigin> { error("No VideoOpenOrigin provided") }
+// Outside the shell of the app nobody takes the mark: a card there simply opens without the flight.
+val LocalVideoOpenOrigin = staticCompositionLocalOf { VideoOpenOrigin() }
