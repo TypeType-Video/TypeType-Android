@@ -139,8 +139,9 @@
     <string name="notifications_title">Notifications</string>
     <string name="notifications_mark_all_read">Tout marquer comme lu</string>
     <string name="notifications_empty">Pas encore de notifications</string>
+    <string name="notifications_empty_hint">Les nouvelles vidéos des chaînes dont la cloche est activée arrivent ici.</string>
+    <string name="notifications_choose_channels">Choisir les chaînes</string>
     <string name="notifications_load_failed">Impossible de charger les notifications</string>
-    <string name="notifications_new_video">Nouvelle vidéo</string>
     <string name="notifications_scheduled_for">Prévu %1$s</string>
     <string name="notifications_mark_read_failed">Impossible de marquer les notifications comme lues</string>
     <plurals name="notifications_unread_count">
