@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.livechat
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -51,7 +52,7 @@ internal fun TwitchVodChatPanel(videoUrl: String, channelUrl: String?, player: P
         }
     }
     Column(modifier = modifier) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+        Column(modifier = Modifier.padding(horizontal = Space.lg, vertical = Space.sm)) {
             Text(
                 text = stringResource(R.string.vod_chat_title),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),

@@ -79,7 +79,7 @@ fun VideoGridSkeleton(
             .fillMaxSize()
             .semantics { this.contentDescription = description },
         contentPadding = PaddingValues(horizontal = horizontalPadding, vertical = verticalPadding),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.lg),
         verticalArrangement = Arrangement.spacedBy(verticalSpacing),
         userScrollEnabled = false,
     ) {

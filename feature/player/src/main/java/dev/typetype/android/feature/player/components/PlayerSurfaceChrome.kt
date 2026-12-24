@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -80,9 +81,9 @@ internal fun PlayerSurfaceChrome(
                         .fillMaxWidth()
                         .then(
                             if (isFullscreen) {
-                                Modifier.padding(start = 12.dp, end = 8.dp, bottom = 6.dp)
+                                Modifier.padding(start = Space.md, end = Space.sm, bottom = 6.dp)
                             } else {
-                                Modifier.padding(start = 4.dp, end = 4.dp)
+                                Modifier.padding(start = Space.xs, end = Space.xs)
                             },
                         ),
                 )

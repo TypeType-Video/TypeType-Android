@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -68,7 +69,7 @@ internal fun EndScreenCard(
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
                     .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))
-                    .padding(start = 6.dp, end = 6.dp, top = 12.dp, bottom = 4.dp),
+                    .padding(start = 6.dp, end = 6.dp, top = Space.md, bottom = Space.xs),
             )
         }
     }

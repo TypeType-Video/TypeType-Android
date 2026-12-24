@@ -92,7 +92,7 @@ fun PlaylistVideoCard(
         ) {
             VideoDurationBadge(
                 durationSeconds = video.durationSeconds,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(if (format == VideoCardFormat.Large) 8.dp else 4.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(if (format == VideoCardFormat.Large) Space.sm else Space.xs),
             )
         }
     }

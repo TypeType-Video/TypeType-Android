@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -99,7 +100,7 @@ fun MiniPlayerBar(
     ) {
         Box(
             modifier = Modifier
-                .padding(start = 8.dp)
+                .padding(start = Space.sm)
                 .width(80.dp)
                 .aspectRatio(16f / 9f)
                 .clip(MaterialTheme.shapes.small)

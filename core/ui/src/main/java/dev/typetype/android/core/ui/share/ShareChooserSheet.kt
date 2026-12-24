@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.share
 
+import dev.typetype.android.core.ui.theme.Space
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -48,8 +49,8 @@ fun ShareChooserSheet(
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 28.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = Space.edge, end = Space.edge, bottom = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(Space.sm),
         ) {
             Text(
                 text = stringResource(R.string.video_menu_share_sheet_title),
@@ -59,7 +60,7 @@ fun ShareChooserSheet(
                 text = stringResource(R.string.video_menu_share_sheet_description),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(bottom = 8.dp),
+                modifier = Modifier.padding(bottom = Space.sm),
             )
             choices.forEach { choice ->
                 ShareTargetRow(
@@ -109,7 +110,7 @@ private fun ShareTargetRow(
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.42f))
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

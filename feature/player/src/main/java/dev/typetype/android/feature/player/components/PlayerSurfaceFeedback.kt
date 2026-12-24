@@ -28,7 +28,7 @@ internal fun BoxScope.PlayerSurfaceFeedback(
     PipPlaybackStateOverlay(
         visible = isInPip,
         isPlaying = isPlaying,
-        modifier = Modifier.align(Alignment.BottomStart).padding(8.dp),
+        modifier = Modifier.align(Alignment.BottomStart).padding(Space.sm),
     )
     // The notice never covers a button: in the page it sits at the start and steps aside for the back arrow,
     // in fullscreen it sits at the end and drops under the top bar.

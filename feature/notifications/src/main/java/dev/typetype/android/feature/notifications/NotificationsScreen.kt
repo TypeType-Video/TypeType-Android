@@ -122,7 +122,7 @@ private fun NotificationList(
     ) {
         state.actionErrorMessage?.let { message ->
             item(key = "action-error") {
-                Column(modifier = Modifier.fillMaxWidth().padding(8.dp)) {
+                Column(modifier = Modifier.fillMaxWidth().padding(Space.sm)) {
                     Text(message, color = MaterialTheme.colorScheme.error)
                     state.actionErrorRequestId?.let { RequestIdRow(requestId = it) }
                 }

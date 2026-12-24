@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -64,7 +65,7 @@ internal fun SponsorBlockPlaybackFeedback(
     Column(
         modifier = modifier,
         horizontalAlignment = alignment,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.sm),
     ) {
         SponsorBlockCurrentSegment(player = player, policy = policy, visible = visible)
         SponsorBlockSkipNotice(
@@ -95,8 +96,8 @@ internal fun SponsorBlockSkipNotice(
             shape = MaterialTheme.shapes.medium,
         ) {
             Row(
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(horizontal = Space.md, vertical = 9.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(

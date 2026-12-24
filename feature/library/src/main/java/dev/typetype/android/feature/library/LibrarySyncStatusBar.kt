@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.library
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +51,7 @@ private fun PendingWritesStatus(count: Int) {
         modifier = Modifier
             .fillMaxWidth()
             .semantics { liveRegion = LiveRegionMode.Polite }
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = Space.lg, vertical = 6.dp),
     )
 }
 
@@ -79,8 +80,8 @@ private fun FailureStatus(errorMessage: String, requestId: String?, onRetry: () 
             .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth().padding(start = Space.lg, end = Space.sm, top = Space.sm, bottom = Space.sm),
+            horizontalArrangement = Arrangement.spacedBy(Space.sm),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {

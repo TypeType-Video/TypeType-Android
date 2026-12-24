@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.livechat
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -81,7 +82,7 @@ internal fun TwitchChatComposer(videoUrl: String, viewModel: TwitchChatComposerV
     if (!state.available) return
     var text by rememberSaveable(videoUrl) { mutableStateOf("") }
     val send = { viewModel.send(text) { text = "" } }
-    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = Modifier.fillMaxWidth().padding(horizontal = Space.lg, vertical = Space.sm), verticalAlignment = Alignment.CenterVertically) {
         OutlinedTextField(
             value = text,
             onValueChange = { text = it.take(MAX_LENGTH) },

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
@@ -50,7 +51,7 @@ fun PlaybackOptionsMainPage(
 ) {
     // What people change while watching comes first; the codec is a diagnosis tool and closes the list.
     LazyColumn(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.md),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         item {

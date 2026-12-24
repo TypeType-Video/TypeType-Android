@@ -51,7 +51,7 @@ internal fun SubscriptionGroupFilter(
         LazyRow(
             modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(horizontal = Space.edge),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.sm),
         ) {
             item(key = "all") {
                 FilterChip(

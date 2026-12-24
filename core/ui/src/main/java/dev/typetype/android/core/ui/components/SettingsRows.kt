@@ -154,11 +154,11 @@ fun DropdownRow(
                 Row(
                     modifier = Modifier
                         .clickable(enabled = enabled) { expanded = true }
-                        .padding(start = 12.dp, top = 10.dp, bottom = 10.dp),
+                        .padding(start = Space.md, top = 10.dp, bottom = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(text = selectedDisplay, style = MaterialTheme.typography.bodySmall, color = titleColor)
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(Space.xs))
                     Icon(
                         imageVector = Icons.Filled.ExpandMore,
                         contentDescription = null,

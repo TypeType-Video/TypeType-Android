@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.remote
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -88,7 +89,7 @@ fun RemoteScreen(state: RemoteUiState, onNavigateBack: () -> Unit, onAction: (Re
 @Composable
 private fun TvList(state: RemoteUiState, onAction: (RemoteAction) -> Unit, onRename: (RemoteTv) -> Unit, modifier: Modifier) {
     PullToRefreshBox(isRefreshing = state.loading, onRefresh = { onAction(RemoteAction.Refresh) }, modifier = modifier.fillMaxSize()) {
-        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
+        LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = Space.sm)) {
             if (state.pendingVideoUrl != null && state.tvs.isNotEmpty()) {
                 item { Hint(stringResource(R.string.remote_pending)) }
             }
@@ -106,8 +107,8 @@ private fun TvList(state: RemoteUiState, onAction: (RemoteAction) -> Unit, onRen
             }
             if (!state.loading && state.tvs.isEmpty()) {
                 item {
-                    Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(Icons.Outlined.Tv, contentDescription = null, modifier = Modifier.padding(bottom = 16.dp))
+                    Column(Modifier.fillMaxWidth().padding(Space.xxl), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(Icons.Outlined.Tv, contentDescription = null, modifier = Modifier.padding(bottom = Space.lg))
                         val title = if (state.failed) R.string.remote_failed else R.string.remote_none_title
                         Text(stringResource(title), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
                         if (!state.failed) Hint(stringResource(R.string.remote_none_body))
@@ -126,9 +127,9 @@ private fun Controller(state: RemoteUiState, tv: RemoteTv, onAction: (RemoteActi
             .fillMaxSize()
             .volumeKeys { onAction(RemoteAction.Send(RemoteCommand.Press(it))) }
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp),
+            .padding(horizontal = Space.edge, vertical = Space.md),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
         Text(stringResource(tv.screen.label()), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
         when {
@@ -152,7 +153,7 @@ private fun Hint(text: String) {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.xl, vertical = Space.sm),
     )
 }
 

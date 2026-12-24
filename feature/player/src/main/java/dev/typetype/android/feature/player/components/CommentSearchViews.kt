@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -53,7 +54,7 @@ internal fun CommentsHeader(
 ) {
     var searching by rememberSaveable { mutableStateOf(false) }
     Row(
-        modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        modifier = modifier.fillMaxWidth().padding(start = Space.lg, end = Space.xs, top = Space.xs, bottom = Space.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (searching) {
@@ -128,7 +129,7 @@ internal fun CommentSearchResults(
                 onUrlClick = onUrlClick,
                 onTimestampClick = onTimestampClick,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Space.md))
         }
         item(key = "search-footer") {
             CommentSearchFooter(
@@ -146,7 +147,7 @@ private fun CommentSearchFooter(state: CommentSearchState, onSearchFurther: () -
         state.isLoading -> Column {
             repeat(2) {
                 CommentSkeleton()
-                Spacer(Modifier.height(16.dp))
+                Spacer(Modifier.height(Space.lg))
             }
         }
         state.failed -> Column(horizontalAlignment = Alignment.Start) {
@@ -159,10 +160,10 @@ private fun CommentSearchFooter(state: CommentSearchState, onSearchFurther: () -
             TextButton(onClick = onRetry) { Text(stringResource(R.string.state_retry)) }
         }
         else -> FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.md),
+            verticalArrangement = Arrangement.spacedBy(Space.sm),
             itemVerticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(vertical = Space.sm),
         ) {
             Text(
                 text = if (state.comments.isEmpty()) {

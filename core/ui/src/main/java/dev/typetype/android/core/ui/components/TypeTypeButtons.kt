@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -43,7 +44,7 @@ fun TypeTypePrimaryButton(
                 color = MaterialTheme.colorScheme.onPrimary,
             )
         } else {
-            Text(text = text, modifier = Modifier.padding(vertical = 4.dp))
+            Text(text = text, modifier = Modifier.padding(vertical = Space.xs))
         }
     }
 }
@@ -82,6 +83,6 @@ fun TypeTypeSecondaryButton(
         shape = MaterialTheme.shapes.medium,
         border = BorderStroke(if (appearance.isManga) 2.dp else 1.dp, MaterialTheme.colorScheme.outline),
     ) {
-        Text(text = text, modifier = Modifier.padding(vertical = 4.dp))
+        Text(text = text, modifier = Modifier.padding(vertical = Space.xs))
     }
 }

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.livechat
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -42,8 +43,8 @@ internal fun TwitchChatHighlightsCards(
     onVote: ((pollId: String, choiceId: String) -> Unit)? = null,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.lg),
+        verticalArrangement = Arrangement.spacedBy(Space.sm),
     ) {
         highlights.pinned?.let { PinnedCard(it, onHide = { onHide(it.id) }) }
         highlights.poll?.let { poll -> PollCard(poll, onHide = { onHide(poll.id) }, onVote = onVote?.let { vote -> { choice -> vote(poll.id, choice) } }) }
@@ -54,7 +55,7 @@ internal fun TwitchChatHighlightsCards(
 private fun HighlightCard(onHide: () -> Unit, content: @Composable () -> Unit) {
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Row(verticalAlignment = Alignment.Top) {
-            Box(Modifier.weight(1f).padding(start = 12.dp, top = 10.dp, bottom = 10.dp)) { content() }
+            Box(Modifier.weight(1f).padding(start = Space.md, top = 10.dp, bottom = 10.dp)) { content() }
             IconButton(onClick = onHide) {
                 Icon(Icons.Default.Close, contentDescription = stringResource(R.string.live_chat_hide_highlight))
             }

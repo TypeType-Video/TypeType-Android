@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.livechat
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -111,7 +112,7 @@ internal fun LiveChatPanel(videoUrl: String, modifier: Modifier) {
 @Composable
 private fun LiveChatHeader(status: LiveChatStatus, onRetry: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.lg, vertical = Space.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -178,7 +179,7 @@ internal fun LiveChatMessages(
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+            contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(messages, key = { it.id }) { message ->
@@ -192,10 +193,10 @@ internal fun LiveChatMessages(
                     following = true
                     scope.launch { listState.scrollToItem(messages.lastIndex) }
                 },
-                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp),
+                modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Space.sm),
             ) {
                 Icon(Icons.Filled.ArrowDownward, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(stringResource(R.string.live_chat_newest), modifier = Modifier.padding(start = 8.dp))
+                Text(stringResource(R.string.live_chat_newest), modifier = Modifier.padding(start = Space.sm))
             }
         }
     }

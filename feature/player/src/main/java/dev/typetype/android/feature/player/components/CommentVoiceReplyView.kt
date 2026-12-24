@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -43,14 +44,14 @@ internal fun CommentVoiceReplyView(reply: CommentVoiceReply) {
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = Space.md, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (playable) {
                 VoiceReplyButton(state = state, onClick = { playback.toggle(reply.url) })
             }
-            Column(modifier = Modifier.weight(1f).padding(start = if (playable) 12.dp else 0.dp)) {
+            Column(modifier = Modifier.weight(1f).padding(start = if (playable) Space.md else 0.dp)) {
                 VoiceReplyHeader(durationMs = reply.durationMs)
                 if (playable) {
                     LinearProgressIndicator(
@@ -64,7 +65,7 @@ internal fun CommentVoiceReplyView(reply: CommentVoiceReply) {
                         text = rememberUserErrorMapper().message(playback?.failure, R.string.comments_voice_reply_failed),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(top = 4.dp),
+                        modifier = Modifier.padding(top = Space.xs),
                     )
                 }
             }

@@ -248,7 +248,7 @@ private fun PinnedSectionTabs(gridState: LazyGridState, tabsIndex: Int, sectionT
 
 @Composable
 private fun ChannelInlineError(message: String, requestId: String?) {
-    Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+    Column(modifier = Modifier.padding(horizontal = Space.md, vertical = Space.sm)) {
         Text(message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
         requestId?.let { RequestIdRow(requestId = it) }
     }

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.twitch
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -47,14 +48,14 @@ internal fun TwitchLiveDetails(stream: Stream, login: String, onOpenChannel: (St
             value = System.currentTimeMillis()
         }
     }
-    Column(modifier = modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(modifier = modifier.padding(horizontal = Space.lg, vertical = Space.md), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(
             text = info?.title ?: stream.title,
             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             Text(
                 text = stringResource(R.string.video_live_badge),
                 color = Color.White,
@@ -72,7 +73,7 @@ internal fun TwitchLiveDetails(stream: Stream, login: String, onOpenChannel: (St
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.md)) {
             val name = state.channel?.displayName ?: stream.uploaderName
             Row(
                 modifier = Modifier.weight(1f).clickable(role = Role.Button) { onOpenChannel(stream.uploaderUrl) },

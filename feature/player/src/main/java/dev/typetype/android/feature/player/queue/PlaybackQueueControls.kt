@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.queue
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -71,7 +72,7 @@ internal fun PlaybackQueueControls(
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable { sheetVisible = true }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = 14.dp, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -79,7 +80,7 @@ internal fun PlaybackQueueControls(
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
         )
-        Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
+        Column(modifier = Modifier.weight(1f).padding(horizontal = Space.md)) {
             Text(
                 text = state.title.ifBlank { stringResource(R.string.playback_queue_title) },
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
@@ -141,7 +142,7 @@ private fun PlaybackQueueSheet(
     onDismiss: () -> Unit,
 ) {
     AppBottomSheet(onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = Space.xl)) {
             PlaybackQueueSheetHeader(
                 state = state,
                 upcomingHidden = upcomingHidden,
@@ -149,7 +150,7 @@ private fun PlaybackQueueSheet(
                 onShuffle = onShuffle,
                 onCycleRepeat = onCycleRepeat,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Space.md))
             HorizontalDivider()
             LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
                 itemsIndexed(
@@ -169,7 +170,7 @@ private fun PlaybackQueueSheet(
             }
             if (state.failedVideoUrl != null) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Space.edge, vertical = Space.sm),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
@@ -212,7 +213,7 @@ private fun PlaybackQueueRow(
                 else MaterialTheme.colorScheme.surface,
             )
             .clickable(enabled = !isCurrent, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = Space.edge, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -237,11 +238,11 @@ private fun PlaybackQueueRow(
                         .align(Alignment.Center)
                         .clip(MaterialTheme.shapes.large)
                         .background(MaterialTheme.colorScheme.primary)
-                        .padding(4.dp),
+                        .padding(Space.xs),
                 )
             }
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Space.md))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = branding.title,

@@ -49,7 +49,7 @@ internal fun PlayerDetailsSkeleton(modifier: Modifier = Modifier, title: String?
 
 @Composable
 private fun TitleSkeleton(alpha: Float) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         TypeTypeSkeletonLine(widthFraction = 1f, height = 18.dp, alpha = alpha)
         TypeTypeSkeletonLine(widthFraction = 0.72f, height = 18.dp, alpha = alpha)
     }
@@ -60,7 +60,7 @@ private fun UploaderSkeleton(alpha: Float) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         TypeTypeSkeletonCircle(size = 40.dp, alpha = alpha)
         Column(
@@ -88,7 +88,7 @@ private fun ActionRowSkeleton(alpha: Float) {
 
 @Composable
 private fun DescriptionSkeleton(alpha: Float) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         TypeTypeSkeletonLine(widthFraction = 1f, alpha = alpha)
         TypeTypeSkeletonLine(widthFraction = 0.86f, alpha = alpha)
         TypeTypeSkeletonLine(widthFraction = 0.52f, alpha = alpha)

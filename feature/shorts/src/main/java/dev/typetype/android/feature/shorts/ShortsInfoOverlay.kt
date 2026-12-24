@@ -108,7 +108,7 @@ internal fun ShortsInfoOverlay(
                 )
             }
             if (video.uploaderUrl.isNotBlank()) {
-                Spacer(Modifier.width(8.dp))
+                Spacer(Modifier.width(Space.sm))
                 Button(
                     onClick = onToggleSubscription,
                     enabled = !subscriptionInFlight,
@@ -123,7 +123,7 @@ internal fun ShortsInfoOverlay(
                         disabledContainerColor = Color.White.copy(alpha = 0.18f),
                         disabledContentColor = Color.White,
                     ),
-                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    contentPadding = PaddingValues(horizontal = Space.md),
                     modifier = Modifier.height(36.dp),
                 ) {
                     if (subscriptionInFlight) {

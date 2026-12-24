@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.setup.login
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -89,7 +90,7 @@ fun LoginScreen(
         Box(modifier = Modifier.fillMaxSize()) {
             IconButton(
                 onClick = { onAction(LoginAction.OnBackClick) },
-                modifier = Modifier.padding(8.dp),
+                modifier = Modifier.padding(Space.sm),
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -100,12 +101,12 @@ fun LoginScreen(
             Column(
                 modifier = Modifier
                     .fillMaxHeight()
-                    .padding(horizontal = 24.dp)
+                    .padding(horizontal = Space.xl)
                     .widthIn(max = 480.dp)
                     .fillMaxWidth()
                     .align(Alignment.Center)
                     .imePadding()
-                    .padding(top = 72.dp, bottom = 24.dp)
+                    .padding(top = 72.dp, bottom = Space.xl)
                     .verticalScroll(scrollState),
                 verticalArrangement = Arrangement.Top,
             ) {
@@ -114,7 +115,7 @@ fun LoginScreen(
                     painter = painterResource(R.drawable.ic_typetype_brand),
                     contentDescription = stringResource(R.string.about_app_name),
                 )
-                Spacer(Modifier.height(24.dp))
+                Spacer(Modifier.height(Space.xl))
                 Text(
                     text = stringResource(
                         if (state.isReauthentication) R.string.login_again_title
@@ -168,7 +169,7 @@ fun LoginScreen(
                             isLoading = state.isSubmitting,
                         )
                     }
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(Space.lg))
                 }
                 if (state.localLoginEnabled) {
                     TypeTypeTextField(
@@ -181,7 +182,7 @@ fun LoginScreen(
                             imeAction = ImeAction.Next,
                         ),
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(Space.md))
                     TypeTypeTextField(
                         value = state.password,
                         onValueChange = { onAction(LoginAction.OnPasswordChange(it)) },
@@ -196,7 +197,7 @@ fun LoginScreen(
                         ),
                         visualTransformation = PasswordVisualTransformation(),
                     )
-                    Spacer(Modifier.height(20.dp))
+                    Spacer(Modifier.height(Space.edge))
                     TypeTypePrimaryButton(
                         text = stringResource(
                             if (state.isReauthentication) R.string.login_again_title
@@ -206,7 +207,7 @@ fun LoginScreen(
                         enabled = !state.isSubmitting,
                         isLoading = state.isSubmitting,
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(Space.md))
                     Box(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center,
@@ -230,7 +231,7 @@ fun LoginScreen(
                     )
                 }
                 state.errorMessage?.let { error ->
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(Space.md))
                     Text(
                         text = error,
                         style = MaterialTheme.typography.bodySmall,
@@ -239,7 +240,7 @@ fun LoginScreen(
                     state.errorRequestId?.let { RequestIdRow(requestId = it) }
                 }
                 if (state.registrationAllowed && !state.isReauthentication) {
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(Space.lg))
                     Box(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center,
@@ -252,7 +253,7 @@ fun LoginScreen(
                     }
                 }
                 if (state.guestAllowed) {
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(Space.lg))
                     Box(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center,

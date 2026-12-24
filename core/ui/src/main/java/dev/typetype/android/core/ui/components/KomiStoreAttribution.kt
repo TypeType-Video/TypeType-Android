@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +18,7 @@ import dev.typetype.android.R
 @Composable
 fun KomiStoreAttribution(modifier: Modifier = Modifier) {
     val uriHandler = LocalUriHandler.current
-    Column(modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp)) {
+    Column(modifier = modifier.fillMaxWidth().padding(horizontal = Space.edge, vertical = Space.lg)) {
         Text(
             text = stringResource(R.string.third_party_notice_title),
             style = MaterialTheme.typography.titleSmall,
@@ -27,14 +28,14 @@ fun KomiStoreAttribution(modifier: Modifier = Modifier) {
             text = stringResource(R.string.third_party_komi_store_description),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 4.dp),
+            modifier = Modifier.padding(top = Space.xs),
         )
         Text(
             text = stringResource(R.string.third_party_komi_store_name),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.primary,
             modifier = Modifier
-                .padding(top = 4.dp)
+                .padding(top = Space.xs)
                 .clickable(role = Role.Button) {
                     uriHandler.openUri(KOMI_STORE_URL)
                 },

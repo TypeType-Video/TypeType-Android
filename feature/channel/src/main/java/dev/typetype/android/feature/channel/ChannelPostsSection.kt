@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.channel
 
+import dev.typetype.android.core.ui.theme.Space
 import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,12 +72,12 @@ internal fun LazyGridScope.channelPostsItems(
 ) {
     when {
         state.isLoading && state.posts.isEmpty() -> item(span = { GridItemSpan(maxLineSpan) }) {
-            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().padding(Space.xl), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator()
             }
         }
         state.failed && state.posts.isEmpty() -> item(span = { GridItemSpan(maxLineSpan) }) {
-            Column(Modifier.fillMaxWidth().padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxWidth().padding(Space.xl), horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = state.errorMessage ?: stringResource(R.string.channel_posts_load_failed),
                     style = MaterialTheme.typography.bodyMedium,
@@ -86,7 +87,7 @@ internal fun LazyGridScope.channelPostsItems(
             }
         }
         state.loaded && state.posts.isEmpty() -> item(span = { GridItemSpan(maxLineSpan) }) {
-            Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().padding(Space.xl), contentAlignment = Alignment.Center) {
                 Text(
                     text = stringResource(R.string.channel_no_posts),
                     style = MaterialTheme.typography.bodyMedium,
@@ -106,7 +107,7 @@ internal fun LazyGridScope.channelPostsItems(
                 post = post,
                 onPlayVideo = onPlayVideo,
                 onUrlClick = actions.onUrlClick,
-                modifier = Modifier.widthIn(max = 680.dp).padding(horizontal = 8.dp, vertical = 8.dp),
+                modifier = Modifier.widthIn(max = 680.dp).padding(horizontal = Space.sm, vertical = Space.sm),
             )
         }
     }

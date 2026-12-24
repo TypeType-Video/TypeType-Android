@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +34,7 @@ import dev.typetype.android.R
 @Composable
 fun PlaybackOptionsPageHeader(title: String, onBack: () -> Unit) {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = Space.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onBack) {
@@ -112,7 +113,7 @@ fun PlaybackOptionsToggleRow(
                 role = Role.Switch,
                 onValueChange = onCheckedChange,
             )
-            .padding(vertical = 8.dp),
+            .padding(vertical = Space.sm),
         horizontalArrangement = Arrangement.spacedBy(18.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -156,7 +157,7 @@ fun PlaybackOptionsRadioRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onSelect)
-            .padding(vertical = 12.dp),
+            .padding(vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -184,7 +185,7 @@ fun PlaybackOptionsRadioRow(
                 tint = MaterialTheme.colorScheme.primary,
             )
         } else {
-            Spacer(modifier = Modifier.width(24.dp))
+            Spacer(modifier = Modifier.width(Space.xl))
         }
     }
 }
@@ -195,6 +196,6 @@ fun PlaybackOptionsHint(text: String) {
         text = text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 12.dp),
+        modifier = Modifier.padding(start = Space.lg, top = Space.sm, bottom = Space.md),
     )
 }

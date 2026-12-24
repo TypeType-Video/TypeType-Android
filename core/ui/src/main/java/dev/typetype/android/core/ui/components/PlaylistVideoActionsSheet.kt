@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -57,7 +58,7 @@ fun PlaylistVideoActionsSheet(
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+        Column(modifier = Modifier.verticalScroll(rememberScrollState()).padding(bottom = Space.xl)) {
             ActionRow(
                 icon = Icons.Filled.SkipNext,
                 label = stringResource(R.string.video_menu_play_next),
@@ -68,7 +69,7 @@ fun PlaylistVideoActionsSheet(
                 label = stringResource(R.string.video_menu_add_to_queue),
                 onClick = { onAddToQueue(); onDismiss() },
             )
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            HorizontalDivider(modifier = Modifier.padding(vertical = Space.xs))
             if (onMoveUp != null && onMoveDown != null) {
                 ActionRow(
                     icon = Icons.Filled.KeyboardArrowUp,
@@ -82,7 +83,7 @@ fun PlaylistVideoActionsSheet(
                     onClick = { onMoveDown(); onDismiss() },
                     enabled = canMoveDown,
                 )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                HorizontalDivider(modifier = Modifier.padding(vertical = Space.xs))
             }
             ActionRow(
                 icon = Icons.Filled.RemoveCircleOutline,
@@ -90,7 +91,7 @@ fun PlaylistVideoActionsSheet(
                 onClick = { onRemoveFromList(); onDismiss() },
                 emphasized = true,
             )
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            HorizontalDivider(modifier = Modifier.padding(vertical = Space.xs))
             ActionRow(
                 icon = if (isWatched) Icons.Filled.CheckCircle else Icons.Filled.CheckCircleOutline,
                 label = stringResource(
@@ -104,7 +105,7 @@ fun PlaylistVideoActionsSheet(
                 label = stringResource(R.string.playlist_action_share),
                 onClick = { onShare(); onDismiss() },
             )
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            HorizontalDivider(modifier = Modifier.padding(vertical = Space.xs))
             ActionRow(
                 icon = Icons.Filled.Block,
                 label = stringResource(R.string.playlist_action_block_video),
@@ -131,7 +132,7 @@ private fun ActionRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(enabled = enabled, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = Space.edge, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -140,7 +141,7 @@ private fun ActionRow(
             tint = tint,
             modifier = Modifier.size(22.dp),
         )
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(Space.lg))
         Text(
             text = label,
             style = MaterialTheme.typography.bodyLarge,

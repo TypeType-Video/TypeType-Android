@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -56,7 +57,7 @@ internal fun SpeedBoostBadge(visible: Boolean, factor: Float) {
         Box(
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 24.dp)
+                .padding(top = Space.xl)
                 .clip(MaterialTheme.shapes.medium)
                 .background(Color.Black.copy(alpha = 0.65f))
                 .padding(horizontal = 14.dp, vertical = 6.dp),

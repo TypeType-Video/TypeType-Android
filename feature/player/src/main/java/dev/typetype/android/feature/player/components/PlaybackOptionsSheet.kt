@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
@@ -268,7 +269,7 @@ private fun PickerPage(
     onSelect: (String?) -> Unit,
 ) {
     LazyColumn(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         item { PlaybackOptionsPageHeader(title = title, onBack = onBack) }

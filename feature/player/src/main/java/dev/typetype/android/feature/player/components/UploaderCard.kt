@@ -54,7 +54,7 @@ fun UploaderCard(
             name = name,
             size = 40.dp,
         )
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Space.md))
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -65,7 +65,7 @@ fun UploaderCard(
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (verified) {
-                    Spacer(Modifier.width(4.dp))
+                    Spacer(Modifier.width(Space.xs))
                     Icon(
                         imageVector = Icons.Filled.CheckCircle,
                         contentDescription = null,
@@ -84,7 +84,7 @@ fun UploaderCard(
         }
         if (onSubscribeClick != null) {
             val onSubscribe = onSubscribeClick
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Space.sm))
             Button(
                 onClick = onSubscribe,
                 enabled = !subscriptionInFlight,

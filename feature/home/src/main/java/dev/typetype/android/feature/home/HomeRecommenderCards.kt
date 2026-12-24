@@ -50,13 +50,13 @@ internal fun HomeWelcomeCard(onEnable: () -> Unit, onLater: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.padding(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                 Icon(Icons.Outlined.AutoAwesome, contentDescription = null)
                 Text(stringResource(R.string.home_algo_welcome_title), style = MaterialTheme.typography.titleMedium)
             }
             Text(stringResource(R.string.home_algo_welcome_text), style = MaterialTheme.typography.bodyMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                 Button(onClick = onEnable) { Text(stringResource(R.string.home_algo_welcome_enable)) }
                 TextButton(onClick = onLater) { Text(stringResource(R.string.home_algo_welcome_later)) }
             }
@@ -71,7 +71,7 @@ internal fun HomePreparingBanner() {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
-            .padding(horizontal = 4.dp)
+            .padding(horizontal = Space.xs)
             .semantics { liveRegion = LiveRegionMode.Polite },
     )
 }

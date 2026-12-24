@@ -69,7 +69,7 @@ fun LibraryFilterBar(
                 .weight(1f)
                 .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surface)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .padding(horizontal = Space.md, vertical = 6.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -118,7 +118,7 @@ fun LibraryFilterBar(
         }
 
         if (sortOptions.isNotEmpty()) {
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Space.sm))
             SortMenu(
                 options = sortOptions,
                 selected = selectedSort,

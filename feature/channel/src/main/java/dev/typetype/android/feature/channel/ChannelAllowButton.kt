@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.channel
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -83,7 +84,7 @@ internal fun ChannelAllowButton(channel: Channel, viewModel: ChannelAllowViewMod
         Icon(if (state.allowed) Icons.Filled.Check else Icons.Outlined.FamilyRestroom, contentDescription = null)
         Text(
             text = stringResource(if (state.allowed) R.string.channel_allowed else R.string.channel_allow),
-            modifier = Modifier.padding(start = 8.dp),
+            modifier = Modifier.padding(start = Space.sm),
         )
     }
 }

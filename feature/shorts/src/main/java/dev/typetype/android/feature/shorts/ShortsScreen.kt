@@ -185,7 +185,7 @@ fun ShortsScreen(
                             ?: stringResource(R.string.shorts_load_more_failed),
                         requestId = state.errorRequestId,
                         onRetry = if (state.errorMessage != null) onRefresh else onLoadMore,
-                        modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
+                        modifier = Modifier.align(Alignment.TopStart).padding(Space.md),
                     )
                 }
             }
@@ -206,7 +206,7 @@ private fun ShortsInlineError(
         color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.94f),
         contentColor = MaterialTheme.colorScheme.onErrorContainer,
     ) {
-        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)) {
+        Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = Space.sm)) {
             Text(message, style = MaterialTheme.typography.bodySmall)
             requestId?.let { RequestIdRow(requestId = it) }
             TextButton(onClick = onRetry) {

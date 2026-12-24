@@ -141,7 +141,7 @@ fun HistoryTab(
         }
         if (isLoadingMore) {
             item(key = "history-load-more", span = { GridItemSpan(maxLineSpan) }) {
-                Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxWidth().padding(Space.lg), contentAlignment = Alignment.Center) {
                     AnimatedLoader(size = 56.dp)
                 }
             }
@@ -192,7 +192,7 @@ private fun HistoryRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick, role = Role.Button)
-            .padding(horizontal = 8.dp, vertical = 10.dp),
+            .padding(horizontal = Space.sm, vertical = 10.dp),
         verticalAlignment = Alignment.Top,
     ) {
         Box(
@@ -213,7 +213,7 @@ private fun HistoryRow(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
             )
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Space.md))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = branding.title,

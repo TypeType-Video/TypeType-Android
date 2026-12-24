@@ -240,7 +240,7 @@ internal fun PlayerSeekScrubOverlay(
                 .align(Alignment.Center)
                 .fillMaxWidth()
                 .height(if (expanded) 72.dp else if (isFullscreen) 52.dp else 40.dp)
-                .padding(horizontal = 4.dp),
+                .padding(horizontal = Space.xs),
         )
     }
 }

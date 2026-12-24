@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.channel
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -54,7 +55,7 @@ internal fun PostImages(images: List<String>) {
                 .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         )
-        else -> LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        else -> LazyRow(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
             items(images, key = { it }) { url ->
                 AsyncImage(
                     model = buildImageUrl(serverBaseUrl, url),
@@ -74,7 +75,7 @@ internal fun PostImages(images: List<String>) {
 @Composable
 internal fun PostPoll(poll: CommunityPostPoll) {
     val serverBaseUrl = LocalServerBaseUrl.current
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         poll.choices.forEach { choice ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -94,7 +95,7 @@ internal fun PostPoll(poll: CommunityPostPoll) {
                 Text(
                     text = choice.text,
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    modifier = Modifier.padding(horizontal = Space.lg, vertical = Space.md),
                 )
             }
         }
@@ -152,7 +153,7 @@ internal fun PostVideo(video: CommunityPostVideo, onPlay: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.padding(horizontal = Space.lg, vertical = Space.md),
         )
     }
 }

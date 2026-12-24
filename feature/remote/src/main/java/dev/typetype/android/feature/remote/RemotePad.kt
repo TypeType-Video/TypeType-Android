@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.remote
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -53,12 +54,12 @@ internal fun RemotePad(onKey: (RemoteKey) -> Unit, modifier: Modifier = Modifier
     Column(
         modifier = modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
         if (!compact) Touchpad(onKey = press)
         val arrow = if (compact) 52.dp else 64.dp
         PadKey(Icons.Filled.KeyboardArrowUp, R.string.remote_key_up, arrow) { press(RemoteKey.Up) }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.md), verticalAlignment = Alignment.CenterVertically) {
             PadKey(Icons.AutoMirrored.Filled.KeyboardArrowLeft, R.string.remote_key_left, arrow) { press(RemoteKey.Left) }
             Surface(
                 onClick = { press(RemoteKey.Ok) },
@@ -73,7 +74,7 @@ internal fun RemotePad(onKey: (RemoteKey) -> Unit, modifier: Modifier = Modifier
             PadKey(Icons.AutoMirrored.Filled.KeyboardArrowRight, R.string.remote_key_right, arrow) { press(RemoteKey.Right) }
         }
         PadKey(Icons.Filled.KeyboardArrowDown, R.string.remote_key_down, arrow) { press(RemoteKey.Down) }
-        Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.xxl)) {
             PadKey(Icons.AutoMirrored.Filled.ArrowBack, R.string.remote_key_back, arrow) { press(RemoteKey.Back) }
             PadKey(Icons.Filled.Home, R.string.remote_key_home, arrow) { press(RemoteKey.Home) }
         }
@@ -125,7 +126,7 @@ private fun Touchpad(onKey: (RemoteKey) -> Unit) {
             text = description,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(16.dp),
+            modifier = Modifier.padding(Space.lg),
         )
     }
 }

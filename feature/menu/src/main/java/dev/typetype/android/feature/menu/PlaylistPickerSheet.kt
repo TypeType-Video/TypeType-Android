@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.menu
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -65,12 +66,12 @@ fun PlaylistPickerSheet(
         sheetState = sheetState,
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = Space.xl)) {
             Text(
                 text = stringResource(if (inWatchLater != null) R.string.action_save else R.string.playlist_picker_title),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
+                modifier = Modifier.padding(horizontal = Space.edge, vertical = Space.md),
             )
             HorizontalDivider()
             if (inWatchLater != null) {
@@ -78,7 +79,7 @@ fun PlaylistPickerSheet(
                     modifier = Modifier
                         .fillMaxWidth()
                         .toggleable(value = inWatchLater, role = Role.Checkbox, onValueChange = { onToggleWatchLater() })
-                        .padding(horizontal = 20.dp, vertical = 14.dp),
+                        .padding(horizontal = Space.edge, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(
@@ -86,7 +87,7 @@ fun PlaylistPickerSheet(
                         contentDescription = null,
                         tint = if (inWatchLater) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    Spacer(Modifier.width(16.dp))
+                    Spacer(Modifier.width(Space.lg))
                     Text(
                         text = stringResource(R.string.library_tab_watch_later),
                         style = MaterialTheme.typography.bodyLarge,
@@ -102,7 +103,7 @@ fun PlaylistPickerSheet(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clickable(enabled = !isInFlight) { showCreateDialog = true }
-                    .padding(horizontal = 20.dp, vertical = 14.dp),
+                    .padding(horizontal = Space.edge, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -110,7 +111,7 @@ fun PlaylistPickerSheet(
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                 )
-                Spacer(Modifier.width(16.dp))
+                Spacer(Modifier.width(Space.lg))
                 Text(
                     text = stringResource(R.string.playlist_picker_create_new),
                     style = MaterialTheme.typography.bodyLarge,
@@ -123,12 +124,12 @@ fun PlaylistPickerSheet(
                     text = stringResource(R.string.playlist_picker_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(20.dp),
+                    modifier = Modifier.padding(Space.edge),
                 )
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxWidth().height(360.dp),
-                    contentPadding = PaddingValues(vertical = 4.dp),
+                    contentPadding = PaddingValues(vertical = Space.xs),
                     verticalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     items(playlists, key = { it.id }) { playlist ->
@@ -138,7 +139,7 @@ fun PlaylistPickerSheet(
                                 .clickable(enabled = !isInFlight) {
                                     onAddToPlaylist(playlist.id)
                                 }
-                                .padding(horizontal = 20.dp, vertical = 12.dp),
+                                .padding(horizontal = Space.edge, vertical = Space.md),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Icon(
@@ -146,7 +147,7 @@ fun PlaylistPickerSheet(
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-                            Spacer(Modifier.width(16.dp))
+                            Spacer(Modifier.width(Space.lg))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = playlist.name,

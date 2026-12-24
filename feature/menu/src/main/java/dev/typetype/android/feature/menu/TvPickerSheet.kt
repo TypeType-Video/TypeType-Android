@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.menu
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,11 +33,11 @@ internal fun TvPickerSheet(tvs: List<RemoteTv>, onChoose: (RemoteTv) -> Unit, on
         sheetState = rememberModalBottomSheetState(),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        Column(Modifier.padding(bottom = 24.dp)) {
+        Column(Modifier.padding(bottom = Space.xl)) {
             Text(
                 text = stringResource(R.string.remote_choose),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp),
+                modifier = Modifier.padding(horizontal = Space.xl, vertical = Space.md),
             )
             tvs.forEach { tv ->
                 Row(
@@ -44,10 +45,10 @@ internal fun TvPickerSheet(tvs: List<RemoteTv>, onChoose: (RemoteTv) -> Unit, on
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable(role = Role.Button) { onChoose(tv) }
-                        .padding(horizontal = 24.dp, vertical = 14.dp),
+                        .padding(horizontal = Space.xl, vertical = 14.dp),
                 ) {
                     Icon(Icons.Outlined.Tv, contentDescription = null)
-                    Spacer(Modifier.width(16.dp))
+                    Spacer(Modifier.width(Space.lg))
                     Text(tv.name, style = MaterialTheme.typography.bodyLarge)
                 }
             }
