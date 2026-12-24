@@ -22,8 +22,8 @@ android {
 
     defaultConfig {
         applicationId = "dev.typetype.android"
-        versionCode = 11145
-        versionName = "1.17.0-beta.1"
+        versionCode = 11146
+        versionName = "1.17.0-beta.2"
     }
 
     signingConfigs {
@@ -33,6 +33,8 @@ android {
                 storePassword = keystoreProperties["storePassword"] as String
                 keyAlias = keystoreProperties["keyAlias"] as String
                 keyPassword = keystoreProperties["keyPassword"] as String
+                // A minimum of Android 7 drops the JAR signature, which the F-Droid sync reads the certificate from.
+                enableV1Signing = true
             }
         }
     }
