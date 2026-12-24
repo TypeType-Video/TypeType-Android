@@ -115,7 +115,8 @@ private fun CardDetails(lines: List<String>, large: Boolean) {
             text = line,
             style = if (large) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            // A large card carries everything on one joined line: a long channel name wraps rather than cut the rest off.
+            maxLines = if (large) 2 else 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 2.dp),
         )

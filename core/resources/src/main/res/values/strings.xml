@@ -106,6 +106,7 @@
     <string name="tab_library">Library</string>
     <string name="tab_live">Live</string>
     <string name="live_popular">Live now on Twitch</string>
+    <string name="video_live_since">for %1$s</string>
     <string name="live_load_failed">Twitch lives could not be loaded</string>
     <string name="twitch_channel_videos">Videos</string>
     <string name="twitch_channel_clips">Clips</string>

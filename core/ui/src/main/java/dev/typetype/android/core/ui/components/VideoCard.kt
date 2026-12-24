@@ -162,6 +162,19 @@ private fun Video.metadata(): List<String> {
             stringResource(R.string.video_premieres_at, Formats.ago(scheduledAt))
         else -> stringResource(R.string.video_views_hidden_by_provider)
     }
-    val published = releaseTimeMillis()?.takeIf { scheduledAt == null }?.let { Formats.ago(it) }
+    val started = releaseTimeMillis()?.takeIf { scheduledAt == null }
+    // A live says how long it has been on, which is what tells a fresh one from one about to end.
+    val published = when {
+        started == null -> null
+        badge == VideoBadgeStatus.Live -> stringResource(R.string.video_live_since, elapsed((nowMillis - started) / 60_000))
+        else -> Formats.ago(started)
+    }
     return listOfNotNull(views, published)
+}
+
+@Composable
+private fun elapsed(minutes: Long): String = if (minutes < 60) {
+    stringResource(R.string.playlist_total_minutes, minutes.toInt().coerceAtLeast(1))
+} else {
+    stringResource(R.string.playlist_total_hours, (minutes / 60).toInt(), (minutes % 60).toInt())
 }

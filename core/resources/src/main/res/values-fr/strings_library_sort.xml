@@ -14,6 +14,7 @@
     <string name="tab_library">Bibliothèque</string>
     <string name="tab_live">Direct</string>
     <string name="live_popular">En direct sur Twitch</string>
+    <string name="video_live_since">depuis %1$s</string>
     <string name="live_load_failed">Impossible de charger les lives Twitch</string>
     <string name="live_search_channels">Rechercher des chaînes Twitch</string>
     <string name="live_channel_live_now">En direct</string>
