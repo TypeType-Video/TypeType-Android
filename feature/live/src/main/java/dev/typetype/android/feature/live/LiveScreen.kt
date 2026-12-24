@@ -17,7 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -26,11 +25,11 @@ import dev.typetype.android.core.ui.components.AnimatedError
 import dev.typetype.android.core.ui.components.EmptyState
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
 import dev.typetype.android.core.ui.components.StayAtTop
-import dev.typetype.android.core.ui.components.VideoCard
 import dev.typetype.android.core.ui.components.VideoCardFormat
 import dev.typetype.android.core.ui.components.VideoCardSkeleton
 import dev.typetype.android.core.ui.components.bleed
 import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.util.windowWidthDp
 
 @Composable
 fun LiveRouteScreen(
@@ -70,7 +69,7 @@ internal fun LiveContent(
 ) {
     var searchOpen by rememberSaveable { mutableStateOf(state.query.isNotBlank()) }
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
-    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_MIN_WIDTH_DP
+    val wide = windowWidthDp() >= WIDE_SCREEN_MIN_WIDTH_DP
     // Without a followed live, the poster is the first live of Twitch.
     val posterFromTwitch = state.followed.isEmpty()
     // A followed channel that is live is shown once, above: not again among the lives of Twitch, nor as the

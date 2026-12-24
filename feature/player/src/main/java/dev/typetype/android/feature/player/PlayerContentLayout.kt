@@ -1,46 +1,48 @@
 package dev.typetype.android.feature.player
 
-import dev.typetype.android.feature.player.components.rememberAmbientGlow
-import dev.typetype.android.feature.player.components.ambientGlow
-import dev.typetype.android.feature.player.components.PlayerAmbience
-import dev.typetype.android.feature.player.components.LocalPlayerAmbience
-import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.animation.core.Animatable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.composed
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.TransformOrigin
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasurePolicy
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntSize
-import kotlin.math.abs
-import kotlin.math.roundToInt
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.core.ui.theme.Motion
+import dev.typetype.android.core.ui.util.windowHeightDp
+import dev.typetype.android.feature.player.components.LocalPlayerAmbience
+import dev.typetype.android.feature.player.components.PlayerAmbience
+import dev.typetype.android.feature.player.components.ambientGlow
+import dev.typetype.android.feature.player.components.rememberAmbientGlow
 import dev.typetype.android.feature.player.host.isTabletScreen
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 internal const val PLAYER_SINGLE_COLUMN_LAYOUT_TAG = "player_single_column_layout"
 internal const val PLAYER_TWO_PANE_LAYOUT_TAG = "player_two_pane_layout"
@@ -92,7 +94,9 @@ fun PlayerContentLayout(
     val ambience = remember { PlayerAmbience() }
     val glow by rememberAmbientGlow(ambience)
     val glowStrength = { 1f - hostTransitionProgress() }
-    val screenHeightDp = LocalConfiguration.current.screenHeightDp
+    // The share of a tall video is counted on the height left between the system bars, as before the window size was read.
+    val bars = WindowInsets.systemBars.asPaddingValues()
+    val screenHeightDp = windowHeightDp() - (bars.calculateTopPadding() + bars.calculateBottomPadding()).value
     val growth = Motion.natural<Float>()
     // The place of the video starts wide, as the loading page shows it, and grows once a tall video is known.
     val placeAspect = remember { Animatable(VIDEO_ASPECT_RATIO) }
@@ -144,7 +148,7 @@ fun PlayerContentLayout(
             // Moved between containers, its view left the window, lost its surface and showed black until the next
             // decoded frame: a flash in every passage to and from fullscreen.
             Layout(
-                modifier = Modifier.fillMaxSize().then(mode.layoutTag()),
+                modifier = Modifier.fillMaxSize().layoutTag(mode),
                 measurePolicy = remember(mode) { PlayerContentMeasurePolicy(mode) { placeAspect.value } },
                 content = {
                     viewport(
@@ -207,10 +211,10 @@ private fun PlayerContentLayoutMode.videoWidthFraction(): Float = when (this) {
     else -> 1f
 }
 
-private fun PlayerContentLayoutMode.layoutTag(): Modifier = when (this) {
-    PlayerContentLayoutMode.Fullscreen -> Modifier
-    PlayerContentLayoutMode.SingleColumn -> Modifier.testTag(PLAYER_SINGLE_COLUMN_LAYOUT_TAG)
-    PlayerContentLayoutMode.TwoPane -> Modifier.testTag(PLAYER_TWO_PANE_LAYOUT_TAG)
+private fun Modifier.layoutTag(mode: PlayerContentLayoutMode): Modifier = when (mode) {
+    PlayerContentLayoutMode.Fullscreen -> this
+    PlayerContentLayoutMode.SingleColumn -> testTag(PLAYER_SINGLE_COLUMN_LAYOUT_TAG)
+    PlayerContentLayoutMode.TwoPane -> testTag(PLAYER_TWO_PANE_LAYOUT_TAG)
 }
 
 // Children in order: the video, what sits under it, and in two panes what sits beside it.

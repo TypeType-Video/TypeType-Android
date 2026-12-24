@@ -32,7 +32,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -52,6 +51,7 @@ import dev.typetype.android.core.ui.components.bleed
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.core.ui.theme.contentTitle
 import dev.typetype.android.core.ui.util.Formats
+import dev.typetype.android.core.ui.util.windowWidthDp
 import dev.typetype.android.domain.twitch.TwitchChannel
 
 @Composable
@@ -80,7 +80,7 @@ internal fun TwitchChannelContent(
     onToggleLiveAlerts: () -> Unit = {},
     onNavigateBack: () -> Unit = {},
 ) {
-    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_MIN_WIDTH_DP
+    val wide = windowWidthDp() >= WIDE_SCREEN_MIN_WIDTH_DP
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 320.dp),
         modifier = Modifier.fillMaxSize(),

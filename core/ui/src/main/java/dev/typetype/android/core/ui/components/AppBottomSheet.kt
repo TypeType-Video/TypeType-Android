@@ -18,6 +18,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import dev.typetype.android.core.ui.util.windowHeightDp
 
 /**
  * A bottom sheet that stops under the status bar. ModalBottomSheet pads its content by the part of that bar it
@@ -34,9 +35,8 @@ fun AppBottomSheet(
     properties: ModalBottomSheetProperties = ModalBottomSheetProperties(),
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val configuration = LocalConfiguration.current
-    val phoneHeldSideways = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE &&
-        configuration.screenHeightDp < SIDE_PANEL_BELOW_HEIGHT_DP
+    val phoneHeldSideways = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE &&
+        windowHeightDp() < SIDE_PANEL_BELOW_HEIGHT_DP
     if (phoneHeldSideways) {
         AppSidePanel(onDismissRequest, dismissible = sheetGesturesEnabled, containerColor = containerColor) {
             CompositionLocalProvider(LocalSheetOnTheSide provides true) { content() }

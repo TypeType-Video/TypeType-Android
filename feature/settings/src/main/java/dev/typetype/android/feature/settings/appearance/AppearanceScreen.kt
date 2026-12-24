@@ -12,7 +12,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -20,6 +19,7 @@ import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.KomiStoreAttribution
 import dev.typetype.android.core.ui.components.SettingsSectionHeader
 import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.util.windowHeightDp
 import dev.typetype.android.domain.preferences.AppPreferences
 import dev.typetype.android.domain.preferences.AppearanceMode
 import dev.typetype.android.domain.preferences.AppearancePersonality
@@ -46,7 +46,7 @@ fun AppearanceScreen(
     onNavigateBack: () -> Unit,
 ) {
     // The preview stays in sight while a choice is made; a window too low for that lets it scroll with the rest.
-    val pinned = LocalConfiguration.current.screenHeightDp >= PINNED_PREVIEW_MIN_HEIGHT_DP
+    val pinned = windowHeightDp() >= PINNED_PREVIEW_MIN_HEIGHT_DP
     val preview = @Composable { AppearancePreview(state, Modifier.padding(horizontal = Space.edge, vertical = Space.sm)) }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
         Column(modifier = Modifier.fillMaxSize()) {

@@ -1,9 +1,5 @@
 package dev.typetype.android.feature.library
 
-import androidx.compose.foundation.layout.Arrangement
-import dev.typetype.android.core.ui.components.VideoCardFormat
-import dev.typetype.android.core.ui.theme.Space
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -17,16 +13,17 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.LocalAppSnackbarHost
 import dev.typetype.android.core.ui.components.PlaylistVideoActionsSheet
 import dev.typetype.android.core.ui.components.PlaylistVideoCard
+import dev.typetype.android.core.ui.components.VideoCardFormat
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
 import dev.typetype.android.core.ui.share.ShareChooserSheet
+import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.util.windowWidthDp
 import dev.typetype.android.domain.library.PlaylistVideo
 import dev.typetype.android.feature.library.components.rememberVideoMetas
 import dev.typetype.android.feature.menu.VideoMenuEvent
@@ -78,7 +75,7 @@ fun PlaylistContextTab(
         .map { it.url }
     val metas = rememberVideoMetas(urlsMissingInfo)
 
-    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_MIN_WIDTH_DP
+    val wide = windowWidthDp() >= WIDE_SCREEN_MIN_WIDTH_DP
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 320.dp),
         modifier = Modifier.fillMaxSize(),

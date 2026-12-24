@@ -30,7 +30,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
@@ -44,6 +43,7 @@ import dev.typetype.android.core.ui.components.FullScreenLoader
 import dev.typetype.android.core.ui.components.RequestIdRow
 import dev.typetype.android.core.ui.components.bleed
 import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.util.windowWidthDp
 import dev.typetype.android.domain.channel.Channel
 import dev.typetype.android.feature.menu.VideoMenuScope
 import dev.typetype.android.feature.menu.rememberVideoMenuScope
@@ -151,7 +151,7 @@ internal fun ChannelContentGrid(
     menuScope.TrackProgress(visibleVideos)
     val gridState = rememberLazyGridState()
     val tabsScroll = rememberScrollState()
-    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_MIN_WIDTH_DP
+    val wide = windowWidthDp() >= WIDE_SCREEN_MIN_WIDTH_DP
     val showsError = state.errorMessage != null && !state.loadMoreError
     val filtersOpen = searchExpanded && state.tab == ChannelTab.Videos
     val sectionTabs: @Composable () -> Unit = {

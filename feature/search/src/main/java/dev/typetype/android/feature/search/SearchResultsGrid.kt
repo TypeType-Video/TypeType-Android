@@ -20,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -33,6 +32,7 @@ import dev.typetype.android.core.ui.components.VideoCard
 import dev.typetype.android.core.ui.components.VideoCardFormat
 import dev.typetype.android.core.ui.components.bleed
 import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.util.windowWidthDp
 import dev.typetype.android.feature.menu.VideoMenuScope
 import dev.typetype.android.feature.menu.rememberVideoMenuScope
 
@@ -87,7 +87,7 @@ internal fun SearchResultsContent(
         return
     }
 
-    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_MIN_WIDTH_DP
+    val wide = windowWidthDp() >= WIDE_SCREEN_MIN_WIDTH_DP
     // Playlists sit on one shelf so they never push the videos off the first screen; alone, they are the list.
     val playlistShelf = state.playlists.isNotEmpty() && videos.isNotEmpty()
     LazyVerticalGrid(

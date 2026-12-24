@@ -1,23 +1,17 @@
 package dev.typetype.android.feature.home
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import dev.typetype.android.domain.actions.HiddenPlace
-import dev.typetype.android.domain.feed.Video
-import dev.typetype.android.core.ui.theme.Space
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -25,9 +19,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AnimatedError
 import dev.typetype.android.core.ui.components.EmptyState
-import dev.typetype.android.core.ui.components.VideoGridSkeleton
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
 import dev.typetype.android.core.ui.components.TopBarExtras
+import dev.typetype.android.core.ui.components.VideoGridSkeleton
+import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.util.windowWidthDp
+import dev.typetype.android.domain.actions.HiddenPlace
+import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.preferences.HomeLayout
 import dev.typetype.android.feature.menu.VideoMenuScope
 import dev.typetype.android.feature.menu.rememberVideoMenuScope
@@ -115,7 +113,7 @@ internal fun HomeContent(
         else -> state.continueWatching.map { it.asResumeEntry() }
     }
     val showRecommendations = !state.hideHomeRecommendations
-    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_MIN_WIDTH_DP
+    val wide = windowWidthDp() >= WIDE_SCREEN_MIN_WIDTH_DP
     var asking by remember { mutableStateOf<Video?>(null) }
     val preparing = showRecommendations && recommender.preparing
     when {

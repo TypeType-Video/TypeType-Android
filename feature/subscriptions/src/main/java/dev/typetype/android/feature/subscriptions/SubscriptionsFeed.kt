@@ -17,7 +17,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -31,6 +30,7 @@ import dev.typetype.android.core.ui.components.VideoCard
 import dev.typetype.android.core.ui.components.VideoCardFormat
 import dev.typetype.android.core.ui.components.bleed
 import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.util.windowWidthDp
 import dev.typetype.android.domain.actions.HiddenPlace
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.subscriptions.SubscriptionFeedSelection
@@ -99,7 +99,7 @@ private fun SubscriptionsFeed(
     header: @Composable () -> Unit,
 ) {
     val gridState = rememberLazyGridState()
-    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_MIN_WIDTH_DP
+    val wide = windowWidthDp() >= WIDE_SCREEN_MIN_WIDTH_DP
     val entries = remember(visibleVideos) { visibleVideos.byDay() }
     val today = remember(visibleVideos) { LocalDate.now() }
     if (state.showsNewVideosAtTop) gridState.StayAtTop(visibleVideos.firstOrNull()?.id)

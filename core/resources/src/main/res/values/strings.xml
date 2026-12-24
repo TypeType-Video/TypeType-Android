@@ -1548,8 +1548,8 @@
     <string name="home_refresh">Refresh</string>
     <string name="home_resume">Resume</string>
     <string name="home_resume_almost_done">Almost done</string>
-    <string name="home_resume_minutes">%1$d min left</string>
-    <string name="home_resume_hours">%1$d h %2$02d left</string>
+    <string name="home_resume_minutes" tools:ignore="PluralsCandidate">%1$d min left</string>
+    <string name="home_resume_hours" tools:ignore="PluralsCandidate">%1$d h %2$02d left</string>
     <string name="library_tab_history">History</string>
     <string name="library_tab_favorites">Liked videos</string>
     <string name="library_tab_watch_later">Watch Later</string>

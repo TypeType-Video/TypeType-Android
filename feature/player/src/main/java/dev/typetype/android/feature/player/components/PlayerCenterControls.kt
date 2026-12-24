@@ -19,7 +19,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -34,6 +33,7 @@ import androidx.media3.ui.compose.state.rememberPlayPauseButtonState
 import androidx.media3.ui.compose.state.rememberSeekBackButtonState
 import androidx.media3.ui.compose.state.rememberSeekForwardButtonState
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.util.windowWidthDp
 import dev.typetype.android.feature.player.PlayerNavigationControls
 
 // No disc behind the buttons: the veil of the controls carries the contrast. Previous and next only take their place
@@ -52,7 +52,7 @@ internal fun PlayerCenterControls(
     val seekBackState = rememberSeekBackButtonState(player)
     val seekForwardState = rememberSeekForwardButtonState(player)
     // The wide row of fullscreen does not fit a phone held upright, as for a tall video: it keeps the page sizes there.
-    val wide = LocalConfiguration.current.screenWidthDp >= WIDE_ROW_MIN_WIDTH_DP
+    val wide = windowWidthDp() >= WIDE_ROW_MIN_WIDTH_DP
     val sizes = when {
         expanded -> CenterSizes(
             spacing = 32.dp, step = 56.dp, stepIcon = 34.dp,
