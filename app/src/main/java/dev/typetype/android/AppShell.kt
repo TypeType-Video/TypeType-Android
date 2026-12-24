@@ -1,5 +1,6 @@
 package dev.typetype.android
 
+import dev.typetype.android.core.ui.navigation.HomeRoute
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
@@ -198,6 +199,7 @@ fun AppShell(
                                     avatarUrl = avatarUrl,
                                     avatarFallbackLetter = avatarFallbackLetter,
                                     scrollBehavior = topBarScroll,
+                                    brand = selectedTab?.route == HomeRoute,
                                     modifier = if (tabletLayout) Modifier else Modifier.playerChrome(phoneChromeAlpha),
                                 )
                             }

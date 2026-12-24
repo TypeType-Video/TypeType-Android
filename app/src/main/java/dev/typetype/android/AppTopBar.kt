@@ -25,7 +25,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -49,6 +51,7 @@ internal fun AppTopBar(
     avatarFallbackLetter: String?,
     modifier: Modifier = Modifier,
     scrollBehavior: TopAppBarScrollBehavior? = null,
+    brand: Boolean = false,
 ) {
     val titleStyle = MaterialTheme.typography.headlineMedium
     // Not in sp: with very large text the longest title must still be able to shrink until it fits whole.
@@ -58,13 +61,22 @@ internal fun AppTopBar(
         modifier = modifier,
         title = {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // Home is where the app signs: its tab already says "Home", so the title gives way to the name.
+                if (brand) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_typetype_brand),
+                        contentDescription = null,
+                        tint = Color.Unspecified,
+                        modifier = Modifier.padding(start = Space.xs).size(30.dp),
+                    )
+                }
                 Text(
-                    text = title,
+                    text = if (brand) stringResource(R.string.app_name) else title,
                     style = titleStyle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     autoSize = TextAutoSize.StepBased(minFontSize = smallest, maxFontSize = titleStyle.fontSize),
-                    modifier = Modifier.weight(1f, fill = false).padding(start = Space.xs).semantics { heading() },
+                    modifier = Modifier.weight(1f, fill = false).padding(start = if (brand) Space.sm else Space.xs).semantics { heading() },
                 )
                 extras?.beside?.invoke()
             }
