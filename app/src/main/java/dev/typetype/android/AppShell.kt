@@ -103,7 +103,8 @@ fun AppShell(
     val isShorts = currentDestination.matchesRoute(ShortsRoute)
     val navigationTabs = visibleTopLevelTabs(showShorts, showLive)
     val isTopLevel = topLevelTabs.any { currentDestination.matchesRoute(it.route) }
-    val drawsUnderStatusBar = currentDestination?.hasRoute<ChannelRoute>() == true
+    val drawsUnderStatusBar = currentDestination?.hasRoute<ChannelRoute>() == true ||
+        currentDestination?.hasRoute<PublicPlaylistRoute>() == true
     val showsNavigation = !isShorts && (
         isTopLevel ||
             currentDestination?.hasRoute<ChannelRoute>() == true ||
@@ -168,7 +169,7 @@ fun AppShell(
                         modifier = Modifier.nestedScroll(topBarScroll.nestedScrollConnection),
                         contentWindowInsets = when {
                             isPlayerFullscreen || isShorts -> WindowInsets(0)
-                            // A channel draws its banner under the status bar and keeps its own distance from it.
+                            // A channel or a playlist draws its picture under the status bar and keeps its own distance from it.
                             drawsUnderStatusBar -> WindowInsets.systemBars.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
                             else -> WindowInsets.systemBars
                         },
