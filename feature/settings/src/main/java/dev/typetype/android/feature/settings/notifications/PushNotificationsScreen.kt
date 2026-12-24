@@ -96,7 +96,10 @@ internal fun PushNotificationsScreen(
             )
             ChannelsRow(onClick = onOpenChannels)
             TwitchLiveAlertsSection()
-            StatusRow(label = stringResource(statusLabel(state.status)))
+            // Off is what the switch already says: a line of its own only read as an orphan word.
+            if (state.status != PushRegistrationStatus.Disabled) {
+                StatusRow(label = stringResource(statusLabel(state.status)))
+            }
             var hasDistributor by remember { mutableStateOf(UnifiedPush.getDistributors(context).isNotEmpty()) }
             LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
                 hasDistributor = UnifiedPush.getDistributors(context).isNotEmpty()
