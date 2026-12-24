@@ -1,5 +1,7 @@
 package dev.typetype.android.core.ui.components
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -39,6 +41,16 @@ fun AnimatedLoader(
     modifier: Modifier = Modifier,
     size: Dp = 96.dp,
 ) {
+    if (!reactionsPlay) {
+        val loading = stringResource(R.string.state_loading)
+        WaitingTv(
+            channels = emptyList(),
+            noSignal = false,
+            hole = MaterialTheme.colorScheme.background,
+            modifier = modifier.size(size).semantics { contentDescription = loading },
+        )
+        return
+    }
     val ctx = LocalPlatformContext.current
     val repeatCount = if (LocalAnimatedStatePlayback.current) Int.MAX_VALUE else 0
     AsyncImage(
@@ -56,7 +68,8 @@ fun FullScreenLoader(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(Color.Black),
+            // The reactions are drawn on black; the TV that stands in for them is drawn on the page.
+            .background(if (reactionsPlay) Color.Black else MaterialTheme.colorScheme.background),
         contentAlignment = Alignment.Center,
     ) {
         AnimatedLoader(size = 120.dp)
@@ -96,6 +109,8 @@ fun StreamErrorState(
         ) {
             if (offline) {
                 UnpluggedTv(hole = MaterialTheme.colorScheme.background, modifier = Modifier.size(120.dp))
+            } else if (!reactionsPlay) {
+                SnowTv(hole = MaterialTheme.colorScheme.background, modifier = Modifier.size(120.dp))
             } else {
                 AsyncImage(
                     model = ImageRequest.Builder(ctx)
