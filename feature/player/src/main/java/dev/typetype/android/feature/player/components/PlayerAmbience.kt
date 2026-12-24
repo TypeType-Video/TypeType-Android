@@ -1,6 +1,5 @@
 package dev.typetype.android.feature.player.components
 
-import android.graphics.Bitmap
 import android.view.TextureView
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.snap
@@ -21,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.createBitmap
 import androidx.media3.common.Player
 import dev.typetype.android.core.ui.theme.LocalTypeTypeAppearance
 import dev.typetype.android.domain.preferences.AppearanceMotion
@@ -42,7 +42,7 @@ internal fun PlayerAmbienceSampler(player: Player, surface: TextureView?) {
     val ambience = LocalPlayerAmbience.current ?: return
     LaunchedEffect(player, surface, ambience) {
         surface ?: return@LaunchedEffect
-        val copy = Bitmap.createBitmap(SAMPLE_WIDTH, SAMPLE_HEIGHT, Bitmap.Config.ARGB_8888)
+        val copy = createBitmap(SAMPLE_WIDTH, SAMPLE_HEIGHT)
         val pixels = IntArray(SAMPLE_WIDTH * SAMPLE_HEIGHT)
         try {
             while (isActive) {

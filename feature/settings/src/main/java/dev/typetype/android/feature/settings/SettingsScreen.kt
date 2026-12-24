@@ -54,10 +54,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.EmptyState
@@ -157,7 +156,7 @@ fun SettingsScreen(
 @Composable
 private fun rememberSettingsHits(query: String, groups: List<SettingsGroup>): List<SettingsHit> {
     if (query.isBlank()) return emptyList()
-    val resources = LocalContext.current.resources
+    val resources = LocalResources.current
     val pages = groups.flatMap { it.entries }.map { entry ->
         SearchablePage(
             title = resources.getString(entry.titleRes),

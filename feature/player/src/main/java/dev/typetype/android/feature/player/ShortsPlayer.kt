@@ -185,11 +185,7 @@ private fun ShortsPlayerSurface(
         return
     }
     var held by remember(stream.id) { mutableStateOf(false) }
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(rememberShortGestures(controller, selections.selectedSpeed, onDoubleTap) { held = it }),
-    ) {
+    ShortGestureBox(controller, selections.selectedSpeed, onDoubleTap, onHold = { held = it }) {
         ShortsVideoSurface(
             player = controller,
             resizeMode = resizeMode,

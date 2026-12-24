@@ -4,7 +4,9 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -45,18 +47,19 @@ import dev.typetype.android.core.ui.theme.Space
  * down plays at double speed until it lifts.
  */
 @Composable
-internal fun rememberShortGestures(
+internal fun ShortGestureBox(
     player: Player,
     restingSpeed: Float,
     onDoubleTap: (Offset) -> Unit,
     onHold: (Boolean) -> Unit,
-): Modifier {
+    content: @Composable BoxScope.() -> Unit,
+) {
     val label = stringResource(R.string.player_play_pause)
     val speed by rememberUpdatedState(restingSpeed)
     val doubleTap by rememberUpdatedState(onDoubleTap)
     val hold by rememberUpdatedState(onHold)
     val toggle = { if (player.isPlaying) player.pause() else player.play() }
-    return Modifier
+    val gestures = Modifier
         .semantics {
             contentDescription = label
             role = Role.Button
@@ -87,6 +90,7 @@ internal fun rememberShortGestures(
                 },
             )
         }
+    Box(modifier = Modifier.fillMaxSize().then(gestures), content = content)
 }
 
 /** Paused, a quiet arrow waits on the picture; when playback resumes it swells and fades. Nothing shows at the start. */
