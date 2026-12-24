@@ -1,28 +1,23 @@
 package dev.typetype.android
 
 import androidx.compose.foundation.background
-import dev.typetype.android.core.ui.components.LocalTopBarExtras
-import dev.typetype.android.core.ui.components.TopBarExtras
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -34,8 +29,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,6 +41,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import dev.typetype.android.core.ui.components.LocalAppSnackbarHost
 import dev.typetype.android.core.ui.components.LocalPlayOnTv
+import dev.typetype.android.core.ui.components.LocalTopBarExtras
+import dev.typetype.android.core.ui.components.TopBarExtras
 import dev.typetype.android.core.ui.navigation.ChannelRoute
 import dev.typetype.android.core.ui.navigation.NotificationsRoute
 import dev.typetype.android.core.ui.navigation.PlaylistRoute
@@ -55,8 +53,8 @@ import dev.typetype.android.core.ui.navigation.ShortsRoute
 import dev.typetype.android.core.ui.navigation.TwitchChannelRoute
 import dev.typetype.android.core.ui.player.LocalVideoOpenOrigin
 import dev.typetype.android.core.ui.player.PlayerHostController
-import dev.typetype.android.core.ui.player.VideoOpenOrigin
 import dev.typetype.android.core.ui.player.PlayerHostTarget
+import dev.typetype.android.core.ui.player.VideoOpenOrigin
 import dev.typetype.android.feature.player.components.LocalMediaController
 import dev.typetype.android.feature.player.components.rememberMediaController
 import dev.typetype.android.feature.player.host.PlayerHost
@@ -119,7 +117,6 @@ fun AppShell(
     )
     var selectedTabRoute by rememberSaveable { mutableStateOf<String?>(null) }
     var isPlayerFullscreen by rememberSaveable { mutableStateOf(false) }
-    var bottomNavigationHeight by remember { mutableStateOf(0.dp) }
     val density = LocalDensity.current
     val imeVisible = WindowInsets.ime.getBottom(density) > 0
     val appNavigationVisible = shouldShowAppNavigation(
@@ -165,7 +162,18 @@ fun AppShell(
         BoxWithConstraints(modifier = modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
             val tabletLayout =
                 minOf(maxWidth, maxHeight) >= WIDE_NAVIGATION_THRESHOLD
+            val onTabClick = { tab: TopLevelTab ->
+                if (tabletLayout && playerHostState.target == PlayerHostTarget.Expanded) {
+                    playerHostController.minimize()
+                }
+                navController.navigateTopLevel(tab.route, selectedTabRouteQualifiedName)
+                selectedTabRoute = tab.route::class.qualifiedName
+            }
             Row(modifier = Modifier.fillMaxSize()) {
+                // On the side the tabs stay when the keyboard opens: nothing rides up with it.
+                if (tabletLayout && showsNavigation && !isPlayerFullscreen) {
+                    AppSideRail(selectedTabRouteQualifiedName, onTabClick, tabs = navigationTabs)
+                }
                 Box(modifier = Modifier.weight(1f)) {
                     Scaffold(
                         modifier = Modifier.nestedScroll(topBarScroll.nestedScrollConnection),
@@ -190,19 +198,12 @@ fun AppShell(
                             }
                         },
                         bottomBar = {
-                            if (appNavigationVisible) {
+                            if (!tabletLayout && appNavigationVisible) {
                                 AppBottomBar(
                                     selectedTabRouteQualifiedName = selectedTabRouteQualifiedName,
-                                    onTabClick = { tab: TopLevelTab ->
-                                        if (tabletLayout && playerHostState.target == PlayerHostTarget.Expanded) {
-                                            playerHostController.minimize()
-                                        }
-                                        navController.navigateTopLevel(tab.route, selectedTabRouteQualifiedName)
-                                        selectedTabRoute = tab.route::class.qualifiedName
-                                    },
+                                    onTabClick = onTabClick,
                                     tabs = navigationTabs,
-                                    modifier = (if (tabletLayout) Modifier else Modifier.playerChrome(phoneChromeAlpha))
-                                        .onSizeChanged { bottomNavigationHeight = with(density) { it.height.toDp() } },
+                                    modifier = Modifier.playerChrome(phoneChromeAlpha),
                                 )
                             }
                         },
@@ -218,13 +219,7 @@ fun AppShell(
                     }
                     PlayerHost(
                         controller = playerHostController,
-                        reserveNavigationBarInset = (!tabletLayout && !imeVisible) ||
-                            !showsNavigation || isPlayerFullscreen,
-                        modifier = Modifier.padding(
-                            bottom = if (tabletLayout && appNavigationVisible) bottomNavigationHeight else 0.dp,
-                        ).consumeWindowInsets(PaddingValues(
-                            bottom = if (tabletLayout && appNavigationVisible) bottomNavigationHeight else 0.dp,
-                        )),
+                        reserveNavigationBarInset = !imeVisible || !showsNavigation || isPlayerFullscreen,
                         bottomBarHeightDp = if (
                             !tabletLayout && appNavigationVisible
                         ) {
