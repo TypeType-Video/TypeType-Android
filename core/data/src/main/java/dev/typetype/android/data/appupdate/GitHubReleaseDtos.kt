@@ -30,4 +30,5 @@ internal data class GitHubUpdateManifestDto(
     val versionCode: Long,
     val apkAsset: String,
     val sha256: String,
+    val minSdk: Int? = null,
 )

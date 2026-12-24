@@ -6,7 +6,9 @@ object AppUpdatePolicy {
         installedVersionName: String,
         installedVersionCode: Long,
         release: AppUpdateRelease,
+        deviceSdk: Int,
     ): AppUpdateCheck {
+        if (release.minSdk?.let { it > deviceSdk } == true) return AppUpdateCheck.UpToDate
         release.versionCode?.let { candidateCode ->
             return when {
                 candidateCode > installedVersionCode -> AppUpdateCheck.Available(release)

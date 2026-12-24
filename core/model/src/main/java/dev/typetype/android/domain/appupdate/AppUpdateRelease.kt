@@ -10,4 +10,5 @@ data class AppUpdateRelease(
     val apkUrl: String,
     val sha256: String,
     val apkSizeBytes: Long,
+    val minSdk: Int? = null,
 )
