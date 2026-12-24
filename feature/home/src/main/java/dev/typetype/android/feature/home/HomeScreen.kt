@@ -13,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import dev.typetype.android.domain.actions.HiddenPlace
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.ui.platform.LocalConfiguration
@@ -104,10 +105,16 @@ internal fun HomeContent(
     val recommender = state.recommender.withContinueRow(keptInContinue)
     val visibleVideos = state.videos.filterNot(menuScope::isHidden)
     menuScope.TrackProgress(visibleVideos)
-    val continueWatching = if (state.hideContinueWatching || recommender.hasContinueRow()) {
-        emptyList()
-    } else {
-        state.continueWatching
+    // With the recommender, the server says which begun videos are worth going back to; without it, the history does.
+    val continueWatching = when {
+        state.hideContinueWatching -> emptyList()
+        recommender.hasContinueRow() -> {
+            val begun = recommender.continuedUrls()
+            visibleVideos.filter { it.url in begun }.map { video ->
+                ResumeEntry(video, menuScope.stateFor(video, HiddenPlace.Continue).progressFraction)
+            }
+        }
+        else -> state.continueWatching.map { it.asResumeEntry() }
     }
     val showRecommendations = !state.hideHomeRecommendations
     val wide = LocalConfiguration.current.screenWidthDp >= WIDE_SCREEN_MIN_WIDTH_DP
@@ -143,7 +150,7 @@ internal fun HomeContent(
                 }
                 if (continueWatching.isNotEmpty()) {
                     item(key = "continue-watching", span = { GridItemSpan(maxLineSpan) }) {
-                        HomeResume(items = continueWatching, menuScope = menuScope, onPlayVideo = onPlayVideo)
+                        HomeResume(entries = continueWatching, menuScope = menuScope, onPlayVideo = onPlayVideo)
                     }
                 }
                 if (preparing) {

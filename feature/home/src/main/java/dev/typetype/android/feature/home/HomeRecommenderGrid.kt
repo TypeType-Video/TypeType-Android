@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import dev.typetype.android.core.ui.components.VideoCard
 import dev.typetype.android.core.ui.components.VideoCardFormat
 import dev.typetype.android.core.ui.theme.Space
-import dev.typetype.android.domain.actions.HiddenPlace
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.feature.menu.VideoMenuScope
 
@@ -30,7 +29,8 @@ internal fun LazyGridScope.recommendedRows(
     onRefused: (Video) -> Unit,
 ) {
     val byUrl = videos.associateBy { it.url }
-    val shelves = recommender.rows.mapNotNull { row ->
+    // The videos already begun wait in the resume strip, above the shelves.
+    val shelves = recommender.rows.filterNot { it.reason == CONTINUE_REASON }.mapNotNull { row ->
         row.videoUrls.mapNotNull(byUrl::get).takeIf { it.isNotEmpty() }?.let { row to it }
     }
     shelves.forEachIndexed { index, (row, listed) ->
@@ -49,7 +49,6 @@ internal fun LazyGridScope.recommendedRows(
                             onAction = onAction,
                             onRefused = onRefused,
                             modifier = Modifier.width(if (index == 0) FIRST_SHELF_CARD_WIDTH else SHELF_CARD_WIDTH),
-                            listedIn = HiddenPlace.Continue.takeIf { row.reason == CONTINUE_REASON },
                         )
                     }
                 }
@@ -67,8 +66,8 @@ internal fun LazyGridScope.recommendedGrid(
     onAction: (HomeAction) -> Unit,
     onRefused: (Video) -> Unit,
 ) {
-    val continued = recommender.rows.filter { it.reason == CONTINUE_REASON }.flatMapTo(mutableSetOf()) { it.videoUrls }
-    gridItems(recommender.flatVideos(videos), key = { "grid-${it.url}" }, contentType = { "grid-video" }) { video ->
+    val listed = recommender.flatVideos(videos).filterNot { it.url in recommender.continuedUrls() }
+    gridItems(listed, key = { "grid-${it.url}" }, contentType = { "grid-video" }) { video ->
         RecommendedVideo(
             video = video,
             refusal = recommender.refused[video.url],
@@ -78,7 +77,6 @@ internal fun LazyGridScope.recommendedGrid(
             onOpenChannel = onOpenChannel,
             onAction = onAction,
             onRefused = onRefused,
-            listedIn = HiddenPlace.Continue.takeIf { video.url in continued },
         )
     }
 }
@@ -94,7 +92,6 @@ private fun RecommendedVideo(
     onAction: (HomeAction) -> Unit,
     onRefused: (Video) -> Unit,
     modifier: Modifier = Modifier,
-    listedIn: HiddenPlace? = null,
 ) {
     if (refusal != null) {
         RefusedVideo(
@@ -110,7 +107,7 @@ private fun RecommendedVideo(
             onClick = { onPlayVideo(video.url) },
             onChannelClick = { onOpenChannel(video.uploaderUrl) },
             onMenuAction = { action -> menuScope.onAction(action, video) },
-            menuItemState = menuScope.stateFor(video, listedIn),
+            menuItemState = menuScope.stateFor(video),
             action = {
                 NotForMeButton(
                     onClick = {
@@ -127,6 +124,9 @@ internal fun HomeRecommenderState.flatVideos(videos: List<Video>): List<Video> {
     val byUrl = videos.associateBy { it.url }
     return rows.flatMap { it.videoUrls }.distinct().mapNotNull(byUrl::get)
 }
+
+internal fun HomeRecommenderState.continuedUrls(): Set<String> =
+    if (!personalized) emptySet() else rows.filter { it.reason == CONTINUE_REASON }.flatMapTo(mutableSetOf()) { it.videoUrls }
 
 internal fun HomeRecommenderState.hasContinueRow(): Boolean =
     personalized && rows.any { it.reason == CONTINUE_REASON }

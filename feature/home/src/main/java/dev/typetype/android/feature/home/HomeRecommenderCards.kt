@@ -8,9 +8,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import dev.typetype.android.core.ui.components.AppBottomSheet
 import dev.typetype.android.core.ui.theme.Radius
 import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.theme.contentTitle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -81,7 +83,14 @@ internal fun HomeShelfHeader(title: String, modifier: Modifier = Modifier, reaso
         if (reason != null) {
             Text(reason, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
         }
-        Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onBackground)
+        // A shelf the server names carries channel names: it keeps the reading letter. The app's own word is wide.
+        Text(
+            text = title,
+            style = if (reason != null) MaterialTheme.typography.contentTitle else MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 
