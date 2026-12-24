@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -60,7 +59,7 @@ internal fun TwitchLiveDetails(stream: Stream, login: String, onOpenChannel: (St
                 text = stringResource(R.string.video_live_badge),
                 color = Color.White,
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                modifier = Modifier.background(LIVE_RED, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
+                modifier = Modifier.background(LIVE_RED, MaterialTheme.shapes.extraSmall).padding(horizontal = 6.dp, vertical = 2.dp),
             )
             val meta = listOfNotNull(
                 stringResource(R.string.video_watching_short, Formats.count(info?.viewers ?: stream.viewCount)),

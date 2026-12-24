@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
@@ -98,7 +97,7 @@ private fun Touchpad(onKey: (RemoteKey) -> Unit) {
             .widthIn(max = 420.dp)
             .fillMaxWidth()
             .aspectRatio(1.6f)
-            .background(MaterialTheme.colorScheme.surfaceVariant, RoundedCornerShape(24.dp))
+            .background(MaterialTheme.colorScheme.surfaceVariant, MaterialTheme.shapes.extraLarge)
             .semantics { contentDescription = description }
             .pointerInput(Unit) { detectTapGestures(onTap = { onKey(RemoteKey.Ok) }) }
             .pointerInput(step) {

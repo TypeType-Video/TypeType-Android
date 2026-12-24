@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.PushPin
@@ -52,7 +52,7 @@ internal fun TwitchChatHighlightsCards(
 
 @Composable
 private fun HighlightCard(onHide: () -> Unit, content: @Composable () -> Unit) {
-    Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Row(verticalAlignment = Alignment.Top) {
             Box(Modifier.weight(1f).padding(start = 12.dp, top = 10.dp, bottom = 10.dp)) { content() }
             IconButton(onClick = onHide) {
@@ -108,7 +108,7 @@ private fun PollRow(label: String, percent: Int, leading: Boolean, onVote: (() -
     Column(if (onVote != null) semantics.clickable(onClickLabel = voteLabel, onClick = onVote) else semantics) {
         Text(label, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
         Box(
-            Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp))
+            Modifier.fillMaxWidth().height(4.dp).clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
             Box(Modifier.fillMaxWidth(percent / 100f).fillMaxHeight().background(fill))

@@ -14,7 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -101,13 +101,13 @@ private fun SeekbarIconPreview(icon: String, customUrl: String?) {
         modifier = Modifier.fillMaxWidth().height(48.dp).padding(horizontal = Space.xs),
         contentAlignment = Alignment.CenterStart,
     ) {
-        val trackShape = RoundedCornerShape(2.dp)
+        val trackShape = CircleShape
         Box(Modifier.fillMaxWidth().height(4.dp).background(MaterialTheme.colorScheme.outlineVariant, trackShape))
         Box(Modifier.fillMaxWidth(0.4f).height(4.dp).background(MaterialTheme.colorScheme.primary, trackShape))
         val iconModifier = Modifier.offset(x = maxWidth * 0.4f - 14.dp).size(28.dp)
         when {
             icon == SEEKBAR_ICON_NONE -> Box(
-                iconModifier.padding(7.dp).background(MaterialTheme.colorScheme.onSurface, RoundedCornerShape(50)),
+                iconModifier.padding(7.dp).background(MaterialTheme.colorScheme.onSurface, CircleShape),
             )
             icon == SEEKBAR_ICON_CUSTOM && customUrl != null -> AsyncImage(
                 model = customUrl,

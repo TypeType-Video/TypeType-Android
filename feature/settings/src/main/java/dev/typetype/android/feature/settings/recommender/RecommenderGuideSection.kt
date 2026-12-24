@@ -18,7 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -143,7 +143,7 @@ private fun TraitMeter(label: Int, level: Int, modifier: Modifier) {
                     animationSpec = tween(durationMillis = 400, delayMillis = step * 90),
                     label = "trait",
                 )
-                Box(Modifier.width(20.dp).height(6.dp).background(color, RoundedCornerShape(3.dp)))
+                Box(Modifier.width(20.dp).height(6.dp).background(color, CircleShape))
             }
         }
         Text(levelText, style = MaterialTheme.typography.bodyMedium)
