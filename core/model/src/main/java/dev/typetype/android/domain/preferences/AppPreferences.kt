@@ -34,4 +34,5 @@ data class AppPreferences(
     val danmakuSpeed: Float = 1f,
     val danmakuSize: Float = 1f,
     val homeLayout: HomeLayout = HomeLayout.Rows,
+    val libraryPresentation: LibraryPresentation = LibraryPresentation.Pages,
 )

@@ -264,7 +264,6 @@
     </plurals>
     <string name="library_refresh_failed">Impossible d\'actualiser la bibliothèque</string>
     <string name="library_refreshing">Actualisation de la bibliothèque</string>
-    <string name="library_last_synced">Mise à jour %1$s</string>
     <string name="library_changes_sync_failed">Certaines modifications de la bibliothèque n\'ont pas pu être synchronisées.</string>
     <string name="library_tab_history">Historique</string>
     <string name="library_tab_favorites">Vidéos aimées</string>
@@ -299,6 +298,14 @@
     <string name="library_playlist_delete">Supprimer</string>
     <string name="library_playlist_delete_title">Supprimer la playlist ?</string>
     <string name="library_playlist_delete_message">Supprimer « %1$s » ? Ses vidéos restent disponibles ailleurs.</string>
+    <string name="library_last_synced">Mise à jour %1$s</string>
+    <string name="library_filter_toggle">Filtrer et trier</string>
+    <string name="appearance_library_pages">Une page par rayon</string>
+    <string name="appearance_library_pages_description">Rapide pour passer d\'un rayon à l\'autre</string>
+    <string name="appearance_library_shelves">Tout sur une page</string>
+    <string name="appearance_library_shelves_description">L\'historique d\'abord, les autres rayons dessous</string>
+    <string name="library_shelf_see_all">Tout voir</string>
+    <string name="library_shelf_open">Ouvrir %1$s</string>
     <string name="library_filter_placeholder">Filtrer les vidéos…</string>
     <string name="library_filter_clear">Effacer le filtre</string>
     <string name="library_filter_no_match">Aucun résultat pour « %1$s »</string>

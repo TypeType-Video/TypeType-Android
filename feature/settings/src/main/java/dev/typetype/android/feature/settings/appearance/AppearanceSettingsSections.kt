@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.appearance
 
+import dev.typetype.android.domain.preferences.LibraryPresentation
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -52,6 +53,10 @@ private val personalityOptions = listOf(
     LabelledOption(AppearancePersonality.Classic, R.string.appearance_classic, R.string.appearance_classic_description),
     LabelledOption(AppearancePersonality.Manga, R.string.appearance_manga, R.string.appearance_manga_description),
 )
+private val libraryOptions = listOf(
+    LabelledOption(LibraryPresentation.Pages, R.string.appearance_library_pages, R.string.appearance_library_pages_description),
+    LabelledOption(LibraryPresentation.Shelves, R.string.appearance_library_shelves, R.string.appearance_library_shelves_description),
+)
 private val modeOptions = listOf(
     LabelledOption(AppearanceMode.System, R.string.appearance_system),
     LabelledOption(AppearanceMode.Light, R.string.appearance_light),
@@ -97,6 +102,11 @@ fun androidx.compose.foundation.lazy.LazyListScope.appearancePersonalityItems(
 ) = options(personalityOptions, state.appearancePersonality) {
     onAction(AppearanceAction.SelectPersonality(it))
 }
+
+fun androidx.compose.foundation.lazy.LazyListScope.appearanceLibraryItems(
+    state: AppPreferences,
+    onAction: (AppearanceAction) -> Unit,
+) = options(libraryOptions, state.libraryPresentation) { onAction(AppearanceAction.SelectLibraryPresentation(it)) }
 
 fun androidx.compose.foundation.lazy.LazyListScope.appearanceModeItems(
     state: AppPreferences,

@@ -1,5 +1,6 @@
 package dev.typetype.android.data.preferences
 
+import dev.typetype.android.domain.preferences.LibraryPresentation
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -75,6 +76,7 @@ class DataStorePreferencesRepository @Inject constructor(
             danmakuSpeed = (prefs[KEY_DANMAKU_SPEED] ?: 1f).coerceIn(0.5f, 2f),
             danmakuSize = (prefs[KEY_DANMAKU_SIZE] ?: 1f).coerceIn(0.5f, 2f),
             homeLayout = prefs.enum(KEY_HOME_LAYOUT, HomeLayout.Rows),
+            libraryPresentation = prefs.enum(KEY_LIBRARY_PRESENTATION, LibraryPresentation.Pages),
         )
     }
 
@@ -193,6 +195,9 @@ class DataStorePreferencesRepository @Inject constructor(
 
     override suspend fun setHomeLayout(layout: HomeLayout) = store(KEY_HOME_LAYOUT, layout.name)
 
+    override suspend fun setLibraryPresentation(presentation: LibraryPresentation) =
+        store(KEY_LIBRARY_PRESENTATION, presentation.name)
+
     private suspend fun store(key: Preferences.Key<String>, value: String) {
         dataStore.edit { it[key] = value }
     }
@@ -234,6 +239,7 @@ class DataStorePreferencesRepository @Inject constructor(
         val KEY_DANMAKU_SPEED = floatPreferencesKey("player_danmaku_speed")
         val KEY_DANMAKU_SIZE = floatPreferencesKey("player_danmaku_size")
         val KEY_HOME_LAYOUT = stringPreferencesKey("home_layout")
+        val KEY_LIBRARY_PRESENTATION = stringPreferencesKey("library_presentation")
         const val DEFAULT_AUTOPLAY_COUNTDOWN_SECONDS = 10
         const val MAX_AUTOPLAY_COUNTDOWN_SECONDS = 60
         val ALLOWED_DOUBLE_TAP_SEEK_SECONDS = setOf(5, 10, 15, 20, 30)

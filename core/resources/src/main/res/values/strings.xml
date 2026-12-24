@@ -93,7 +93,6 @@
     </plurals>
     <string name="library_refresh_failed">Couldn\'t refresh the library</string>
     <string name="library_refreshing">Refreshing library</string>
-    <string name="library_last_synced">Updated %1$s</string>
     <string name="library_changes_sync_failed">Some library changes could not sync.</string>
     <plurals name="library_changes_syncing">
         <item quantity="one">Syncing %d change</item>
@@ -1722,6 +1721,14 @@
     <string name="channel_no_playlists">No playlists on this channel</string>
     <string name="channel_courses_section">Courses</string>
     <string name="channel_no_courses">No courses on this channel</string>
+    <string name="library_last_synced">Updated %1$s</string>
+    <string name="library_filter_toggle">Filter and sort</string>
+    <string name="appearance_library_pages">One page per shelf</string>
+    <string name="appearance_library_pages_description">Quick to go from one shelf to another</string>
+    <string name="appearance_library_shelves">Everything on one page</string>
+    <string name="appearance_library_shelves_description">The history first, the other shelves below</string>
+    <string name="library_shelf_see_all">See all</string>
+    <string name="library_shelf_open">Open %1$s</string>
     <string name="library_filter_placeholder">Filter videos…</string>
     <string name="library_filter_clear">Clear filter</string>
     <string name="library_filter_no_match">No matches for \"%1$s\"</string>
