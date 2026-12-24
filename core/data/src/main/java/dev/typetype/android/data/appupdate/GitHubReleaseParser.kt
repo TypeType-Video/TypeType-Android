@@ -77,6 +77,7 @@ internal object GitHubReleaseParser {
             apkUrl = apk.browserDownloadUrl,
             sha256 = digest.lowercase(),
             apkSizeBytes = apk.size,
+            minSdk = manifest?.minSdk,
         )
     }
 
