@@ -70,6 +70,7 @@ import dev.typetype.android.feature.settings.recommender.RecommenderSettingsRout
 import dev.typetype.android.feature.settings.storage.StorageSettingsRoute as StorageSettingsRouteScreen
 import dev.typetype.android.feature.settings.updates.AppUpdatesScreen
 import dev.typetype.android.feature.settings.updates.AppUpdatesViewModel
+import dev.typetype.android.feature.settings.updates.WhatsNewViewModel
 import dev.typetype.android.feature.shorts.ShortsRoute as ShortsRouteScreen
 import dev.typetype.android.feature.subscriptions.SubscriptionsRoute as SubscriptionsRouteScreen
 import dev.typetype.android.services.PlaybackRecoveryState
@@ -96,6 +97,7 @@ fun AppNavHost(
     val deArrowViewModel = hiltViewModel<DeArrowBrandingViewModel>()
     val playerViewModel = hiltViewModel<PlayerViewModel>()
     val updatesViewModel = hiltViewModel<AppUpdatesViewModel>()
+    val whatsNewViewModel = hiltViewModel<WhatsNewViewModel>()
     val deArrowSettings by deArrowViewModel.settings.collectAsStateWithLifecycle()
     val deArrowEnvironment = rememberDeArrowEnvironment(deArrowViewModel, deArrowSettings)
     val onPlayVideo: (String) -> Unit = { videoUrl ->
@@ -103,7 +105,7 @@ fun AppNavHost(
     }
 
     MainNavigationEffect(mainViewModel, navController, playerHostController)
-    AppUpdatePrompt(updatesViewModel, playerHostController)
+    AppUpdatePrompt(updatesViewModel, whatsNewViewModel, playerHostController)
 
     val onOpenChannel: (String) -> Unit = { channelUrl ->
         navController.navigateToChannel(channelUrl)

@@ -25,9 +25,6 @@ import dev.typetype.android.domain.appupdate.AppUpdateRelease
 
 @Composable
 internal fun ReleaseNotes(release: AppUpdateRelease) {
-    val blocks = remember(release.releaseNotes, release.versionName) {
-        parseReleaseNotes(release.releaseNotes).dropRepeatedTitle(release.versionName)
-    }
     Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         Text(
             stringResource(R.string.updates_whats_new),
@@ -35,14 +32,20 @@ internal fun ReleaseNotes(release: AppUpdateRelease) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = Space.xs),
         )
-        Surface(
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            Column(Modifier.padding(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
-                blocks.forEachIndexed { index, block -> NotesBlock(block, first = index == 0) }
-            }
+        ReleaseNotesCard(release.releaseNotes, release.versionName)
+    }
+}
+
+@Composable
+internal fun ReleaseNotesCard(notes: String, versionName: String) {
+    val blocks = remember(notes, versionName) { parseReleaseNotes(notes).dropRepeatedTitle(versionName) }
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
+            blocks.forEachIndexed { index, block -> NotesBlock(block, first = index == 0) }
         }
     }
 }

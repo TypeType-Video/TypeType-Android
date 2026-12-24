@@ -143,6 +143,9 @@
     <string name="updates_channel_beta">GitHub bêta</string>
     <string name="updates_channel_beta_description">Versions en avance, parfois moins stables</string>
     <string name="updates_whats_new">Nouveautés</string>
+    <string name="whats_new_support_text">TypeType est mon projet. Si vous l’aimez, vous pouvez soutenir mon travail.</string>
+    <string name="whats_new_support_action">Soutenir</string>
+    <string name="whats_new_support_open">Ouvrir la page de soutien de TypeType</string>
     <string name="updates_available_title">Mise à jour disponible</string>
     <string name="updates_see">Voir la mise à jour</string>
     <string name="updates_beta_badge">Bêta</string>
