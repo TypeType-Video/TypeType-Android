@@ -38,6 +38,7 @@ import dev.typetype.android.domain.preferences.AppearanceTheme
 import dev.typetype.android.domain.preferences.LibraryPresentation
 import dev.typetype.android.domain.preferences.MangaHeadlineMarker
 import dev.typetype.android.domain.preferences.MangaPaper
+import dev.typetype.android.domain.preferences.ThumbnailSize
 
 private data class LabelledOption<T>(val value: T, val title: Int, val subtitle: Int? = null)
 private data class AccentSwatch(val accent: AccentColor, val label: Int, val color: Color)
@@ -78,6 +79,11 @@ private val motionOptions = listOf(
     LabelledOption(AppearanceMotion.Subtle, R.string.appearance_motion_subtle),
     LabelledOption(AppearanceMotion.Off, R.string.appearance_motion_off),
 )
+private val thumbnailOptions = listOf(
+    LabelledOption(ThumbnailSize.Small, R.string.appearance_thumbnails_small, R.string.appearance_thumbnails_small_description),
+    LabelledOption(ThumbnailSize.Standard, R.string.appearance_thumbnails_standard, R.string.appearance_thumbnails_standard_description),
+    LabelledOption(ThumbnailSize.Large, R.string.appearance_thumbnails_large, R.string.appearance_thumbnails_large_description),
+)
 private val accents = listOf(
     AccentSwatch(AccentColor.System, R.string.accent_system, Color(0xFF8AB4F8)),
     AccentSwatch(AccentColor.Red, R.string.accent_red, Color(0xFFEF4444)),
@@ -100,6 +106,11 @@ fun androidx.compose.foundation.lazy.LazyListScope.appearanceLibraryItems(
     state: AppPreferences,
     onAction: (AppearanceAction) -> Unit,
 ) = options(libraryOptions, state.libraryPresentation) { onAction(AppearanceAction.SelectLibraryPresentation(it)) }
+
+fun androidx.compose.foundation.lazy.LazyListScope.appearanceThumbnailItems(
+    state: AppPreferences,
+    onAction: (AppearanceAction) -> Unit,
+) = options(thumbnailOptions, state.thumbnailSize) { onAction(AppearanceAction.SelectThumbnailSize(it)) }
 
 fun androidx.compose.foundation.lazy.LazyListScope.appearanceModeItems(
     state: AppPreferences,

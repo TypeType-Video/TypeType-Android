@@ -293,6 +293,13 @@
     <string name="appearance_motion_full">Full</string>
     <string name="appearance_motion_subtle">Subtle</string>
     <string name="appearance_motion_off">Off</string>
+    <string name="appearance_thumbnails">Thumbnail size</string>
+    <string name="appearance_thumbnails_small">Small</string>
+    <string name="appearance_thumbnails_small_description">Every video on a line, with a small picture</string>
+    <string name="appearance_thumbnails_standard">Normal</string>
+    <string name="appearance_thumbnails_standard_description">The first video large on a phone, columns on a tablet</string>
+    <string name="appearance_thumbnails_large">Large</string>
+    <string name="appearance_thumbnails_large_description">Every video with a large picture</string>
     <string name="appearance_preview_classic">TypeType Classic</string>
     <string name="appearance_preview_manga">TypeType Manga</string>
     <string name="appearance_preview_body">Your appearance updates instantly across the app.</string>

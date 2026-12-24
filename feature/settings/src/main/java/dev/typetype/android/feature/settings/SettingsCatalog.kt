@@ -42,6 +42,7 @@ internal val settingsInsidePages: Map<Int, List<Int>> = mapOf(
         R.string.appearance_amoled,
         R.string.appearance_typography,
         R.string.appearance_motion,
+        R.string.appearance_thumbnails,
         R.string.tab_library,
     ),
     R.string.settings_content_title to listOf(

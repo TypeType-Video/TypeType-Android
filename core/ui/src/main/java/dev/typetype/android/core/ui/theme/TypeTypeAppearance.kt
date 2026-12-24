@@ -5,6 +5,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import dev.typetype.android.domain.preferences.AppearanceMotion
 import dev.typetype.android.domain.preferences.AppearancePersonality
 import dev.typetype.android.domain.preferences.MangaHeadlineMarker
+import dev.typetype.android.domain.preferences.ThumbnailSize
 
 @Immutable
 data class TypeTypeAppearance(
@@ -16,6 +17,7 @@ data class TypeTypeAppearance(
     val starburst: Boolean,
     val inkedIcons: Boolean,
     val panelTilt: Boolean,
+    val thumbnailSize: ThumbnailSize = ThumbnailSize.Standard,
 ) {
     val isManga: Boolean get() = personality == AppearancePersonality.Manga
 
