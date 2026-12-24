@@ -112,6 +112,7 @@ fun ShortsRoute(
         onShowComments = if (playerState.userSettings.hideComments) null else {
             { video -> commentsVideoUrl = video.url }
         },
+        commentsOpen = commentsVideoUrl != null,
         onCopyTitle = { title ->
             copyPlainText(
                 context = context,

@@ -73,6 +73,7 @@ internal fun ShortPage(
     isSubscribed: Boolean,
     subscriptionInFlight: Boolean,
     onToggleSubscription: () -> Unit,
+    commentsOpen: Boolean = false,
     embeddedPlayback: @Composable (onDoubleTap: (Offset) -> Unit) -> Unit,
 ) {
     val mediaController = LocalMediaController.current
@@ -93,6 +94,7 @@ internal fun ShortPage(
     val bursts = remember(video.id) { ShortsLikeBursts() }
     // As on the web, the words step aside in 120 ms while the bar is dragged: the picture is what is being searched.
     val infoAlpha by animateFloatAsState(if (scrubbing) 0f else 1f, tween(120, easing = LinearEasing), label = "info")
+    val aside by rememberStepAside(commentsOpen && isActive)
     Box(
         modifier = Modifier.fillMaxSize()
             .pointerInput(video.id, video.uploaderUrl) {
@@ -120,18 +122,20 @@ internal fun ShortPage(
                 }
             },
     ) {
-        AsyncImage(
-            model = buildImageUrl(serverBaseUrl, branding.thumbnailUrl),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize(),
-        )
-        if (isActive) {
-            // Two taps like, never unlike: a second pair on a liked Short only throws another thumb.
-            embeddedPlayback { point ->
-                hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
-                bursts.throwAt(point)
-                if (!menuItemState.isLiked) onMenuAction(VideoMenuAction.ToggleLike)
+        Box(Modifier.fillMaxSize().steppedAside { aside }) {
+            AsyncImage(
+                model = buildImageUrl(serverBaseUrl, branding.thumbnailUrl),
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+            if (isActive) {
+                // Two taps like, never unlike: a second pair on a liked Short only throws another thumb.
+                embeddedPlayback { point ->
+                    hapticFeedback.performHapticFeedback(HapticFeedbackType.LongPress)
+                    bursts.throwAt(point)
+                    if (!menuItemState.isLiked) onMenuAction(VideoMenuAction.ToggleLike)
+                }
             }
         }
         if (!isActive && !embeddedPlaybackEnabled) {
@@ -153,7 +157,7 @@ internal fun ShortPage(
             onOpenChannel = { onOpenChannel(video.uploaderUrl) },
             onCopyTitle = onCopyTitle,
             bottomInset = systemStrip,
-            modifier = Modifier.align(Alignment.BottomStart).then(overlayMotion).graphicsLayer { alpha *= infoAlpha },
+            modifier = Modifier.align(Alignment.BottomStart).then(overlayMotion).graphicsLayer { alpha *= infoAlpha * (1f - aside) },
         )
         ShortsLikeBurstLayer(bursts)
         // Above the words and their veil, so the veil does not dim the actions.
@@ -171,10 +175,11 @@ internal fun ShortPage(
                 onShowComments = onShowComments,
                 modifier = Modifier.align(Alignment.BottomEnd)
                     .padding(end = Space.sm, bottom = RAIL_ABOVE_THE_BAR + systemStrip)
-                    .then(overlayMotion),
+                    .then(overlayMotion)
+                    .graphicsLayer { alpha *= 1f - aside },
             )
         }
-        if (isActive && mediaController != null && currentMediaId == video.url) {
+        if (isActive && mediaController != null && currentMediaId == video.url && aside == 0f) {
             ShortsPlaybackProgress(
                 player = mediaController,
                 fallbackDurationMs = video.durationSeconds * 1_000L,

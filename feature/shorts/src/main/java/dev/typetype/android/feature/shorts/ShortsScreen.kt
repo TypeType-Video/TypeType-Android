@@ -25,9 +25,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,6 +76,7 @@ fun ShortsScreen(
     menuItemState: (Video) -> VideoMenuItemState = { VideoMenuItemState() },
     onMenuAction: (VideoMenuAction, Video) -> Unit = { _, _ -> },
     onShowComments: ((Video) -> Unit)? = null,
+    commentsOpen: Boolean = false,
     onCopyTitle: (String) -> Unit = {},
     isSubscribed: (Video) -> Boolean = { false },
     subscriptionInFlight: (Video) -> Boolean = { false },
@@ -89,6 +92,15 @@ fun ShortsScreen(
         else -> {
             val pagerState = rememberPagerState(pageCount = { state.videos.size })
             val scope = rememberCoroutineScope()
+            // A Short that ends while its comments are read waits: the next one comes when the sheet closes.
+            val readingComments by rememberUpdatedState(commentsOpen)
+            var nextAfterComments by remember { mutableStateOf<Int?>(null) }
+            LaunchedEffect(commentsOpen) {
+                val next = nextAfterComments ?: return@LaunchedEffect
+                if (commentsOpen) return@LaunchedEffect
+                nextAfterComments = null
+                if (pagerState.currentPage == next - 1) pagerState.animateScrollToPage(next)
+            }
             val currentLoadMore by rememberUpdatedState(onLoadMore)
             val currentActiveVideoChanged by rememberUpdatedState(onActiveVideoChanged)
             val currentUpcomingVideosChanged by rememberUpdatedState(onUpcomingVideosChanged)
@@ -154,12 +166,14 @@ fun ShortsScreen(
                         isSubscribed = isSubscribed(state.videos[page]),
                         subscriptionInFlight = subscriptionInFlight(state.videos[page]),
                         onToggleSubscription = { onToggleSubscription(state.videos[page]) },
+                        commentsOpen = commentsOpen,
                         embeddedPlayback = { onDoubleTap ->
                             embeddedPlayback(
                                 state.videos[page],
                                 {
                                     if (page < state.videos.lastIndex) {
-                                        scope.launch { pagerState.animateScrollToPage(page + 1) }
+                                        if (readingComments) nextAfterComments = page + 1
+                                        else scope.launch { pagerState.animateScrollToPage(page + 1) }
                                     }
                                 },
                                 onDoubleTap,
