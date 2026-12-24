@@ -151,7 +151,7 @@ private fun ImportGuide(format: String) {
             HorizontalDivider()
             steps.forEachIndexed { index, step ->
                 Row(horizontalArrangement = Arrangement.spacedBy(Space.md)) {
-                    Text("$index", style = MaterialTheme.typography.labelLarge)
+                    Text("${index + 1}", style = MaterialTheme.typography.labelLarge)
                     Text(step, style = MaterialTheme.typography.bodySmall)
                 }
             }
