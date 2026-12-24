@@ -1,12 +1,12 @@
 package dev.typetype.android.feature.setup.login
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
@@ -19,10 +19,10 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,23 +30,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
-import dev.typetype.android.core.ui.components.SectionHeader
+import dev.typetype.android.core.ui.components.RequestIdRow
 import dev.typetype.android.core.ui.components.TypeTypeAuthBackdrop
 import dev.typetype.android.core.ui.components.TypeTypePrimaryButton
 import dev.typetype.android.core.ui.components.TypeTypeSecondaryButton
 import dev.typetype.android.core.ui.components.TypeTypeTextField
 import dev.typetype.android.core.ui.components.TypeTypeTextLink
-import dev.typetype.android.core.ui.components.RequestIdRow
 import dev.typetype.android.feature.setup.auth.rememberOidcAuthLauncher
 import kotlinx.coroutines.flow.collectLatest
 
@@ -111,15 +110,11 @@ fun LoginScreen(
                 verticalArrangement = Arrangement.Top,
             ) {
                 Image(
-                    modifier = Modifier
-                        .size(76.dp)
-                        .align(Alignment.CenterHorizontally),
+                    modifier = Modifier.size(56.dp),
                     painter = painterResource(R.drawable.ic_typetype_brand),
                     contentDescription = stringResource(R.string.about_app_name),
                 )
-                Spacer(Modifier.height(20.dp))
-                SectionHeader(text = stringResource(R.string.setup_section))
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(24.dp))
                 Text(
                     text = stringResource(
                         if (state.isReauthentication) R.string.login_again_title

@@ -40,7 +40,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.RequestIdRow
-import dev.typetype.android.core.ui.components.SectionHeader
 import dev.typetype.android.core.ui.components.TypeTypeCard
 import dev.typetype.android.core.ui.components.TypeTypePrimaryButton
 import dev.typetype.android.core.ui.components.TypeTypeSecondaryButton
@@ -108,8 +107,6 @@ fun RegisterScreen(
                     .verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.Top,
             ) {
-                SectionHeader(text = stringResource(R.string.setup_section))
-                Spacer(Modifier.height(8.dp))
                 Text(
                     text = stringResource(
                         if (state.bootstrapAvailable) R.string.register_admin_title
