@@ -1727,7 +1727,6 @@
         <item quantity="one">%1$d subscriber</item>
         <item quantity="other">%1$d subscribers</item>
     </plurals>
-    <string name="channel_videos_section">Videos</string>
     <string name="channel_no_videos">No videos available</string>
     <string name="channel_tab_videos">Videos</string>
     <string name="channel_tab_live">Live</string>
@@ -1746,16 +1745,13 @@
     <string name="channel_sort_oldest">Oldest</string>
     <string name="channel_search_label">Search this channel</string>
     <string name="channel_search_clear">Clear channel search</string>
-    <string name="channel_search_action">Search</string>
     <string name="channel_search_results_for">Results for “%1$s”</string>
     <string name="channel_search_back_to_all">All videos</string>
     <string name="channel_section">Channel section</string>
     <string name="channel_video_order">Video order</string>
-    <string name="channel_live_section">Live</string>
+    <string name="channel_filter_toggle">Sort and search this channel</string>
     <string name="channel_no_live">No live streams available</string>
-    <string name="channel_playlists_section">Playlists</string>
     <string name="channel_no_playlists">No playlists on this channel</string>
-    <string name="channel_courses_section">Courses</string>
     <string name="channel_no_courses">No courses on this channel</string>
     <string name="library_filter_toggle">Filter and sort</string>
     <string name="appearance_library_pages">One page per shelf</string>

@@ -79,7 +79,6 @@ internal fun ChannelAllowButton(channel: Channel, viewModel: ChannelAllowViewMod
     FilledTonalButton(
         onClick = { viewModel.allow(channel) },
         enabled = !state.allowed && !state.busy,
-        modifier = Modifier.padding(horizontal = 8.dp),
     ) {
         Icon(if (state.allowed) Icons.Filled.Check else Icons.Outlined.FamilyRestroom, contentDescription = null)
         Text(

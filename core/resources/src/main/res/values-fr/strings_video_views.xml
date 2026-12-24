@@ -142,7 +142,6 @@
     <string name="channel_podcasts_section">Podcasts</string>
     <string name="channel_subscribe">S\'abonner</string>
     <string name="channel_subscribed">Abonné</string>
-    <string name="channel_videos_section">Vidéos</string>
     <string name="channel_no_videos">Aucune vidéo disponible</string>
     <string name="channel_tab_videos">Vidéos</string>
     <string name="channel_tab_live">Live</string>
@@ -161,16 +160,13 @@
     <string name="channel_sort_oldest">Plus anciennes</string>
     <string name="channel_search_label">Rechercher dans cette chaîne</string>
     <string name="channel_search_clear">Effacer la recherche dans la chaîne</string>
-    <string name="channel_search_action">Rechercher</string>
     <string name="channel_search_results_for">Résultats pour « %1$s »</string>
     <string name="channel_search_back_to_all">Toutes les vidéos</string>
     <string name="channel_section">Section de la chaîne</string>
     <string name="channel_video_order">Ordre des vidéos</string>
-    <string name="channel_live_section">Live</string>
+    <string name="channel_filter_toggle">Trier et chercher dans la chaîne</string>
     <string name="channel_no_live">Aucun direct disponible</string>
-    <string name="channel_playlists_section">Playlists</string>
     <string name="channel_no_playlists">Aucune playlist sur cette chaîne</string>
-    <string name="channel_courses_section">Cours</string>
     <string name="channel_no_courses">Aucun cours sur cette chaîne</string>
     <string name="channel_notifications_enable">Activer les notifications de nouvelles vidéos</string>
     <string name="channel_notifications_disable">Désactiver les notifications de nouvelles vidéos</string>

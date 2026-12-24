@@ -89,7 +89,7 @@ class ChannelScreenStateTest {
     }
 
     @Test
-    fun discoveryUsesCompactSectionAndSortMenus() {
+    fun sectionsAreTabsAndTheOrderWaitsBehindOneButton() {
         val actions = mutableListOf<ChannelAction>()
         showContent(
             ChannelState(
@@ -101,10 +101,9 @@ class ChannelScreenStateTest {
         )
 
         composeRule.onNodeWithContentDescription("Channel section").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Video order").assertIsDisplayed()
-        composeRule.onNodeWithText("Search this channel").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Channel section").performClick()
         composeRule.onNode(hasText("Videos") and isSelected()).assertIsSelected()
+        composeRule.onNodeWithContentDescription("Video order").assertDoesNotExist()
+        composeRule.onNodeWithText("Search this channel").assertDoesNotExist()
         composeRule.onNodeWithText("Live").performClick()
 
         assertTrue(actions.contains(ChannelAction.OnSelectTab(ChannelTab.Live)))
@@ -113,8 +112,6 @@ class ChannelScreenStateTest {
     @Test
     fun coursesSectionIsHiddenWhenTheChannelHasNoCourses() {
         showContent(ChannelState(isLoading = false, channel = channel(), supportsYouTubeDiscovery = true))
-
-        composeRule.onNodeWithContentDescription("Channel section").performClick()
 
         composeRule.onNodeWithText("Playlists").assertIsDisplayed()
         composeRule.onNodeWithText("Courses").assertDoesNotExist()
@@ -132,14 +129,13 @@ class ChannelScreenStateTest {
             onAction = actions::add,
         )
 
-        composeRule.onNodeWithContentDescription("Channel section").performClick()
         composeRule.onNodeWithText("Courses").performClick()
 
         assertTrue(actions.contains(ChannelAction.OnSelectTab(ChannelTab.Courses)))
     }
 
     @Test
-    fun coursesTabListsCoursesUnderItsOwnTitle() {
+    fun anEmptyCoursesTabSaysSo() {
         showContent(
             ChannelState(
                 isLoading = false,
@@ -154,7 +150,7 @@ class ChannelScreenStateTest {
     }
 
     @Test
-    fun topBarSearchSubmitsWithoutPermanentSearchChrome() {
+    fun theButtonOfTheTabsOpensTheOrderAndASearchThatClosesOnceSubmitted() {
         val actions = mutableListOf<ChannelAction>()
         var state by mutableStateOf(
             ChannelState(
@@ -163,14 +159,15 @@ class ChannelScreenStateTest {
                 supportsYouTubeDiscovery = true,
             ),
         )
-        var searchExpanded by mutableStateOf(false)
+        var filtersOpen by mutableStateOf(false)
         composeRule.setContent {
             TypeTypeTheme {
-                ChannelTopBar(
+                ChannelContentGrid(
                     state = state,
-                    searchExpanded = searchExpanded,
-                    onSearchExpandedChange = { searchExpanded = it },
                     onNavigateBack = {},
+                    onPlayVideo = {},
+                    onOpenPodcast = {},
+                    onOpenPlaylist = {},
                     onAction = { action ->
                         actions += action
                         if (action is ChannelAction.OnSearchInputChanged) {
@@ -179,12 +176,15 @@ class ChannelScreenStateTest {
                             state = state.copy(searchInput = "")
                         }
                     },
+                    searchExpanded = filtersOpen,
+                    onSearchExpandedChange = { filtersOpen = it },
+                    menuScope = emptyMenuScope(),
                 )
             }
         }
 
-        composeRule.onNodeWithText("Search this channel").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Search this channel").performClick()
+        composeRule.onNodeWithContentDescription("Sort and search this channel").performClick()
+        composeRule.onNodeWithContentDescription("Video order").assertIsDisplayed()
         composeRule.onNodeWithText("Search this channel").performTextInput("compose")
         composeRule.onNodeWithContentDescription("Clear channel search").performClick()
         composeRule.onNodeWithText("Search this channel").performTextInput("compose")
