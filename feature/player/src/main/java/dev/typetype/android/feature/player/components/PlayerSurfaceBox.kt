@@ -5,6 +5,7 @@ import android.media.AudioManager
 import androidx.activity.compose.LocalActivity
 import androidx.annotation.OptIn
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,7 +15,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -86,9 +86,9 @@ internal fun PlayerSurfaceBox(
     val gestureState = remember { PlayerGestureState() }
     var appliedBrightnessPercent by remember { mutableIntStateOf(-1) }
     var appliedVolumeLevel by remember { mutableIntStateOf(-1) }
-    val accessibleControls = rememberAccessiblePlayerControls(
-        gestureConfig.accessibleControlsEnabled,
-    )
+    val fold = rememberTabletopFold(isFullscreen)
+    // Under the fold the controls cover nothing, so they stay, like the controls TalkBack asks for.
+    val accessibleControls = rememberAccessiblePlayerControls(gestureConfig.accessibleControlsEnabled) || fold?.settled == true
     // A video arrives bare and its controls wait for a touch, unless the player already holds it paused: then they
     // show how to start it. The same holds each time the page rises from the mini bar.
     val heldPaused = { player.currentMediaItem?.mediaId == mediaId && !player.playWhenReady }
@@ -163,7 +163,7 @@ internal fun PlayerSurfaceBox(
             DeArrowAudioOnlyPoster(
                 stream = stream,
                 isPlaying = playbackStatus.isPlaying,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.aboveFold(fold),
             )
         } else {
             ResilientPlayerSurface(
@@ -173,7 +173,7 @@ internal fun PlayerSurfaceBox(
                 showNativeSubtitles = isInPip && externalSubtitle == null &&
                     selectedSubtitleKey != null,
                 captionStyles = captionStyles,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.aboveFold(fold),
             )
         }
 
@@ -187,17 +187,17 @@ internal fun PlayerSurfaceBox(
                 externalSubtitle = externalSubtitle,
                 loadSubtitleCues = loadSubtitleCues,
                 captionStyles = captionStyles,
-                modifier = chromeModifier.fillMaxSize(),
+                modifier = chromeModifier.aboveFold(fold),
             )
         }
 
         if (posterCovers && !audioOnlyState.active) {
-            PlayerLoadingPoster(stream = stream, modifier = Modifier.fillMaxSize())
+            PlayerLoadingPoster(stream = stream, modifier = Modifier.aboveFold(fold))
         }
 
         PlayerBufferingIndicator(
             visible = playbackStatus.isBuffering && !posterCovers && !isInPip,
-            modifier = chromeModifier.align(Alignment.Center),
+            modifier = chromeModifier.aboveFold(fold).wrapContentSize(),
         )
 
         PlayerSurfaceGestureLayer(
@@ -229,7 +229,7 @@ internal fun PlayerSurfaceBox(
             resizeMode = gestureState.resizeMode.value,
             enabled = showEndScreens && gesturesVisible && !isInPip && !audioOnlyState.active,
             actions = endScreen,
-            modifier = chromeModifier.fillMaxSize(),
+            modifier = chromeModifier.aboveFold(fold),
         )
 
         PlayerSurfaceChrome(
@@ -266,7 +266,7 @@ internal fun PlayerSurfaceBox(
             isPipAvailable = isPipAvailable,
             chapters = chapters,
             navigation = navigation,
-            modifier = chromeModifier,
+            modifier = chromeModifier.underFold(fold),
         )
 
         PlayerSurfaceFeedback(
