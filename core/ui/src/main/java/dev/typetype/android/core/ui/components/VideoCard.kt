@@ -41,6 +41,7 @@ fun VideoCard(
     onChannelClick: (() -> Unit)? = null,
     rank: Int? = null,
     action: (@Composable () -> Unit)? = null,
+    showChannel: Boolean = true,
 ) {
     var menuVisible by remember { mutableStateOf(false) }
     var availabilityVisible by remember { mutableStateOf(false) }
@@ -63,7 +64,7 @@ fun VideoCard(
     VideoCardLayout(
         format = format,
         title = branding.title,
-        details = listOfNotNull(video.uploaderName.takeIf(String::isNotBlank)) + video.metadata(),
+        details = listOfNotNull(video.uploaderName.takeIf { showChannel && it.isNotBlank() }) + video.metadata(),
         modifier = modifier
             .cardPlaybackPrewarm(playbackPrewarm)
             .semantics {
@@ -89,7 +90,7 @@ fun VideoCard(
                 onLongClick = if (onMenuAction != null) ({ menuVisible = true }) else null,
                 role = Role.Button,
             ),
-        avatar = if (format == VideoCardFormat.Large) {
+        avatar = if (format == VideoCardFormat.Large && showChannel) {
             {
                 ChannelAvatar(
                     avatarUrl = video.uploaderAvatarUrl,
