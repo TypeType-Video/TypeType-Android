@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.subscriptions
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,6 +15,9 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.People
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,7 +36,6 @@ import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.ChannelAvatar
 import dev.typetype.android.core.ui.components.StayAtTop
-import dev.typetype.android.core.ui.theme.Radius
 import dev.typetype.android.core.ui.theme.Space
 
 /** The followed channels as circles. A ring says there is a video of the last day waiting. */
@@ -41,6 +44,7 @@ internal fun SubscriptionsChannelRail(
     channels: List<RailChannel>,
     listState: LazyListState,
     onOpenChannel: (String) -> Unit,
+    onShowAll: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     // A channel with something new joins the front once the feed arrives; a rail left at its start stays there.
@@ -51,6 +55,7 @@ internal fun SubscriptionsChannelRail(
         contentPadding = PaddingValues(horizontal = Space.md),
         horizontalArrangement = Arrangement.spacedBy(Space.xs),
     ) {
+        item(key = "all", contentType = "all") { AllCircle(onShowAll) }
         items(channels, key = { it.channel.channelUrl }, contentType = { "channel" }) { entry ->
             RailCircle(entry, onOpenChannel, Modifier.animateItem())
         }
@@ -90,6 +95,37 @@ private fun RailCircle(entry: RailChannel, onOpenChannel: (String) -> Unit, modi
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = Space.xs),
+        )
+    }
+}
+
+/** The way to the whole list, with a word: nobody scrolls a hundred circles to find a channel. */
+@Composable
+private fun AllCircle(onShowAll: () -> Unit) {
+    val all = stringResource(R.string.subscriptions_channels_all)
+    Column(
+        modifier = Modifier
+            .width(CELL_WIDTH)
+            .clip(MaterialTheme.shapes.small)
+            .clickable(role = Role.Button, onClick = onShowAll)
+            .padding(vertical = Space.xs)
+            .semantics(mergeDescendants = true) { contentDescription = all },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Space.xs),
+    ) {
+        Box(modifier = Modifier.size(RING_SIZE), contentAlignment = Alignment.Center) {
+            Box(
+                modifier = Modifier.size(AVATAR_SIZE).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Outlined.People, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface)
+            }
+        }
+        Text(
+            text = stringResource(R.string.subscriptions_rail_all),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 1,
         )
     }
 }

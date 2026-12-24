@@ -261,6 +261,7 @@
     <string name="subscriptions_day_yesterday">Hier</string>
     <string name="subscriptions_channel_fresh">Nouvelle vidéo</string>
     <string name="subscriptions_channels_all">Chaînes suivies</string>
+    <string name="subscriptions_rail_all">Toutes</string>
     <string name="subscription_groups_title">Groupes</string>
     <string name="subscriptions_group_empty_title">Aucune vidéo dans ce groupe</string>
     <string name="subscriptions_group_empty_description">Pour ranger une chaîne dans un groupe, restez appuyé dessus dans la liste des chaînes.</string>

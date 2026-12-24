@@ -64,11 +64,8 @@ fun SubscriptionsRoute(
     }
     val onChannels = state.selectedTab == SubscriptionsTab.Channels
     val show = { tab: SubscriptionsTab -> viewModel.onAction(SubscriptionsAction.OnTabSelect(tab)) }
-    TopBarExtras(
-        actions = {
-            ChannelsButton(onChannels) { show(if (onChannels) SubscriptionsTab.Videos else SubscriptionsTab.Channels) }
-        },
-    )
+    // The list of channels opens from the first circle of the rail; here the button only leads back to the videos.
+    TopBarExtras(actions = { if (onChannels) ChannelsButton(selected = true) { show(SubscriptionsTab.Videos) } })
     BackHandler(enabled = onChannels) { show(SubscriptionsTab.Videos) }
     SubscriptionsScreen(
         state = state,
@@ -171,7 +168,7 @@ fun SubscriptionsScreen(
                     onShowChannels = onShowChannels,
                     header = {
                         Column {
-                            if (rail.isNotEmpty()) SubscriptionsChannelRail(rail, railState, onOpenChannel)
+                            if (rail.isNotEmpty()) SubscriptionsChannelRail(rail, railState, onOpenChannel, onShowChannels)
                             feedFilter()
                         }
                     },
