@@ -3,16 +3,22 @@ package dev.typetype.android.data.diagnostics
 import dev.typetype.android.domain.diagnostics.SabrDiagnosticDetail
 
 internal object SabrDiagnosticDetailCodec {
-    fun encode(detail: SabrDiagnosticDetail): String = listOf(
-        detail.sessionFingerprint,
-        detail.generation?.toString().orEmpty(),
-        detail.state?.wireValue.orEmpty(),
-        detail.track?.wireValue.orEmpty(),
-        detail.blocker?.wireValue.orEmpty(),
-        detail.terminal?.wireValue.orEmpty(),
-        detail.recovery?.wireValue.orEmpty(),
-        detail.bufferProgress?.wireValue.orEmpty(),
-    ).joinToString(",")
+    // Two lists: Android 6 returns a null array when shrunk code fills one with more than five strings at once.
+    fun encode(detail: SabrDiagnosticDetail): String {
+        val session = listOf(
+            detail.sessionFingerprint,
+            detail.generation?.toString().orEmpty(),
+            detail.state?.wireValue.orEmpty(),
+            detail.track?.wireValue.orEmpty(),
+        )
+        val outcome = listOf(
+            detail.blocker?.wireValue.orEmpty(),
+            detail.terminal?.wireValue.orEmpty(),
+            detail.recovery?.wireValue.orEmpty(),
+            detail.bufferProgress?.wireValue.orEmpty(),
+        )
+        return (session + outcome).joinToString(",")
+    }
 
     fun decode(value: String): SabrDiagnosticDetail? {
         val fields = value.split(',', limit = FIELD_COUNT)

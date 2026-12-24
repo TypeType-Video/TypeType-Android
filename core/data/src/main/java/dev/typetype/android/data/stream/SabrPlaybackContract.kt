@@ -237,7 +237,8 @@ private fun requireMediaUrl(
     } else {
         val sequence = resolved.pathSegments.lastOrNull()?.toLongOrNull()
         if (sequence == null || sequence < 0L) sabrContractMismatch("SABR returned an invalid segment")
-        listOf("sabr", "playback", control.sessionId, expectedItag.toString(), "segment", sequence.toString())
+        // Android 6 returns a null array when shrunk code fills one with more than five strings at once.
+        listOf("sabr", "playback", control.sessionId) + listOf(expectedItag.toString(), "segment", sequence.toString())
     }
     if (resolved.pathSegments.takeLast(suffix.size) != suffix) {
         sabrContractMismatch("SABR returned a mismatched media route")

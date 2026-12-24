@@ -33,15 +33,10 @@ private fun HttpUrl.isAutomaticCaption(): Boolean =
     queryParameter("kind") == "asr" || queryParameter("vssId")?.startsWith("a.") == true
 
 private fun HttpUrl.stableTrackId(index: Int, language: String, automatic: Boolean): String =
-    listOfNotNull(
-        "subtitle",
-        index.toString(),
-        language.ifBlank { "und" },
-        if (automatic) "auto" else "manual",
-        queryParameter("vssId")?.takeIf(String::isNotBlank),
-        queryParameter("name")?.takeIf(String::isNotBlank),
-        queryParameter("tlang")?.takeIf(String::isNotBlank),
-    ).joinToString(":")
+    // Two lists: Android 6 returns a null array when shrunk code fills one with more than five strings at once.
+    (listOf("subtitle", index.toString(), language.ifBlank { "und" }, if (automatic) "auto" else "manual") +
+        listOf("vssId", "name", "tlang").mapNotNull { queryParameter(it)?.takeIf(String::isNotBlank) })
+        .joinToString(":")
 
 private const val WEBVTT_MIME_TYPE = "text/vtt"
 private const val YOUTUBE_HOST = "youtube.com"
