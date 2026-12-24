@@ -672,6 +672,7 @@
     <string name="player_start_over">Start over</string>
     <string name="vod_chat_unavailable">The chat replay is not available for this video</string>
     <string name="live_chat_empty">No messages yet</string>
+    <string name="live_chat_newest">Newest messages</string>
     <string name="live_chat_pinned_by">Pinned · %1$s</string>
     <string name="live_chat_poll_choice">%1$s, %2$d%%</string>
     <string name="live_chat_hide_highlight">Hide</string>

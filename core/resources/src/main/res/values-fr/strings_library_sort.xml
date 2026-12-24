@@ -27,6 +27,7 @@
     <string name="live_followed">Chaînes suivies en direct</string>
     <string name="live_chat_title">Chat en direct</string>
     <string name="live_chat_empty">Pas encore de messages</string>
+    <string name="live_chat_newest">Derniers messages</string>
     <string name="live_chat_pinned_by">Épinglé · %1$s</string>
     <string name="live_chat_poll_choice">%1$s, %2$d%%</string>
     <string name="live_chat_hide_highlight">Masquer</string>
