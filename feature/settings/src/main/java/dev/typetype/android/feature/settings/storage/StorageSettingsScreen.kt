@@ -48,9 +48,10 @@ fun StorageSettingsRoute(
     val downloads by viewModel.downloads.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val actionFailed = stringResource(R.string.download_action_failed)
+    val openFailed = stringResource(R.string.downloads_no_player)
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
-            if (event == StorageEvent.ActionFailed) snackbarHostState.showSnackbar(actionFailed)
+            snackbarHostState.showSnackbar(if (event == StorageEvent.OpenFailed) openFailed else actionFailed)
         }
     }
     StorageSettingsScreen(

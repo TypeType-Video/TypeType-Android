@@ -126,7 +126,7 @@
     <string name="player_snackbar_added_to_playlist">Ajoutée à %1$s</string>
     <string name="player_snackbar_download_queued">Préparation du téléchargement</string>
     <string name="player_snackbar_download_cached">Préparation du téléchargement déjà en cache</string>
-    <string name="player_snackbar_download_enqueued">Téléchargement ajouté aux téléchargements du système</string>
+    <string name="player_snackbar_download_enqueued">Téléchargement lancé. Il est dans la Bibliothèque.</string>
     <string name="player_snackbar_download_failed">La préparation du téléchargement a échoué. Voir les détails dans Téléchargements.</string>
     <string name="player_danmaku_loading">Chargement des commentaires défilants…</string>
     <string name="player_danmaku_unavailable">Les commentaires défilants sont momentanément indisponibles</string>

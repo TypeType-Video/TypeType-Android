@@ -73,11 +73,10 @@
     <string name="download_status_pending">En attente</string>
     <string name="download_status_running">Téléchargement</string>
     <string name="download_status_running_percent">Téléchargement %1$d%%</string>
-    <string name="download_status_successful">Prêt dans Téléchargements</string>
     <string name="download_status_failed">Échec</string>
     <string name="download_status_cancelled">Annulé</string>
-    <string name="download_status_preparing">Préparation des flux</string>
-    <string name="download_status_finalizing">Finalisation du fichier</string>
+    <string name="download_status_preparing">L\'instance prépare le fichier</string>
+    <string name="download_status_finalizing">Presque fini</string>
     <string name="download_failure_authentication">Reconnectez-vous pour continuer</string>
     <string name="download_failure_storage">L\'instance n\'a pas assez d\'espace temporaire</string>
     <string name="download_failure_network">La connexion réseau a échoué</string>
@@ -97,7 +96,8 @@
     <string name="download_picker_audio_format">M4A compatible avec audio AAC</string>
     <string name="download_item_audio_only">Audio uniquement</string>
     <string name="downloads_play">Lire</string>
-    <string name="downloads_offline">lisibles sans connexion</string>
+    <string name="downloads_offline">hors ligne</string>
+    <string name="downloads_no_player">Aucune application de ce téléphone ne lit ce fichier</string>
     <string name="downloads_empty_hint">Le menu d\'une vidéo propose « Télécharger ». Les fichiers se lisent ensuite sans connexion.</string>
     <string name="downloads_remove_title">Supprimer ce fichier de l\'appareil ?</string>
     <plurals name="downloads_ready_count">

@@ -72,7 +72,7 @@ fun StorageDownloadRow(
                 failed -> Icons.Outlined.ErrorOutline
                 else -> Icons.Outlined.Download
             },
-            filled = ready,
+            plays = ready,
         )
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             Text(
@@ -83,7 +83,7 @@ fun StorageDownloadRow(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = if (ready) item.fileFacts() else item.statusLabel(),
+                text = item.detail(),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -111,19 +111,16 @@ fun StorageDownloadRow(
 }
 
 @Composable
-private fun DownloadBadge(icon: ImageVector, filled: Boolean) {
+private fun DownloadBadge(icon: ImageVector, plays: Boolean) {
     Box(
         contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(40.dp)
-            .clip(CircleShape)
-            .background(if (filled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant),
+        modifier = Modifier.size(40.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = if (filled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(22.dp),
+            tint = if (plays) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(if (plays) 26.dp else 22.dp),
         )
     }
 }
@@ -147,9 +144,9 @@ private fun DownloadItem.fileFacts(): String {
 }
 
 @Composable
-private fun DownloadItem.statusLabel(): String = when (status) {
+private fun DownloadItem.detail(): String = when (status) {
     DownloadStatus.Pending -> stringResource(R.string.download_status_pending)
-    DownloadStatus.Successful -> stringResource(R.string.download_status_successful)
+    DownloadStatus.Successful -> fileFacts()
     DownloadStatus.Cancelled -> stringResource(R.string.download_status_cancelled)
     DownloadStatus.Failed -> failure.failureLabel()
     DownloadStatus.Running -> when (stage) {

@@ -232,7 +232,7 @@
     <string name="player_snackbar_added_to_playlist">Added to %1$s</string>
     <string name="player_snackbar_download_queued">Preparing download</string>
     <string name="player_snackbar_download_cached">Preparing cached download</string>
-    <string name="player_snackbar_download_enqueued">Download added to system downloads</string>
+    <string name="player_snackbar_download_enqueued">Download started. Find it in Library.</string>
     <string name="player_snackbar_download_failed">Download preparation failed. Check Downloads for details.</string>
     <string name="settings_title">Settings</string>
     <string name="settings_back">Back</string>
@@ -350,11 +350,10 @@
     <string name="download_status_pending">Waiting</string>
     <string name="download_status_running">Downloading</string>
     <string name="download_status_running_percent">Downloading %1$d%%</string>
-    <string name="download_status_successful">Ready in Downloads</string>
     <string name="download_status_failed">Failed</string>
     <string name="download_status_cancelled">Cancelled</string>
-    <string name="download_status_preparing">Preparing streams</string>
-    <string name="download_status_finalizing">Finalizing file</string>
+    <string name="download_status_preparing">The instance is preparing the file</string>
+    <string name="download_status_finalizing">Almost done</string>
     <string name="download_failure_authentication">Sign in again to continue</string>
     <string name="download_failure_storage">The instance does not have enough temporary storage</string>
     <string name="download_failure_network">Network connection failed</string>
@@ -375,7 +374,8 @@
     <string name="download_item_audio_only">Audio only</string>
     <string name="downloads_quality" translatable="false">%1$dp</string>
     <string name="downloads_play">Play</string>
-    <string name="downloads_offline">play without a connection</string>
+    <string name="downloads_offline">offline</string>
+    <string name="downloads_no_player">No app on this phone plays this file</string>
     <string name="downloads_empty_hint">The menu of a video offers Download. The files then play without a connection.</string>
     <string name="downloads_remove_title">Remove this file from the device?</string>
     <plurals name="downloads_ready_count">
@@ -1666,7 +1666,7 @@
     <string name="snackbar_history_cleared">Watch history cleared</string>
     <string name="snackbar_download_queued">Preparing download</string>
     <string name="snackbar_download_cached">Preparing cached download</string>
-    <string name="snackbar_download_enqueued">Download added to system downloads</string>
+    <string name="snackbar_download_enqueued">Download started. Find it in Library.</string>
     <string name="snackbar_video_blocked">Video blocked</string>
     <string name="snackbar_channel_blocked">Channel blocked</string>
     <string name="snackbar_action_failed">Action failed</string>

@@ -114,7 +114,7 @@
     <string name="snackbar_history_cleared">Historique de visionnage effacé</string>
     <string name="snackbar_download_queued">Préparation du téléchargement</string>
     <string name="snackbar_download_cached">Préparation du téléchargement déjà en cache</string>
-    <string name="snackbar_download_enqueued">Téléchargement ajouté aux téléchargements du système</string>
+    <string name="snackbar_download_enqueued">Téléchargement lancé. Il est dans la Bibliothèque.</string>
     <string name="snackbar_video_blocked">Vidéo bloquée</string>
     <string name="snackbar_channel_blocked">Chaîne bloquée</string>
     <string name="snackbar_action_failed">L\'action a échoué</string>

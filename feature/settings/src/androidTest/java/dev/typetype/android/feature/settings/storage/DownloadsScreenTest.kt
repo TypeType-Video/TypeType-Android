@@ -32,7 +32,7 @@ class DownloadsScreenTest {
         show(item("film", "Spring", DownloadStatus.Successful, sizeBytes = 2L * 1024 * 1024 * 1024))
 
         composeRule.onNodeWithText("1 file", substring = true).assertIsDisplayed()
-        composeRule.onNodeWithText("play without a connection", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("offline", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("720p", substring = true).assertIsDisplayed()
         composeRule.onNodeWithText("Spring").performClick()
 
