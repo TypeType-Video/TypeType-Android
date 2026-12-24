@@ -105,7 +105,8 @@ fun AppShell(
     val isTopLevel = topLevelTabs.any { currentDestination.matchesRoute(it.route) }
     val drawsUnderStatusBar = currentDestination?.hasRoute<ChannelRoute>() == true ||
         currentDestination?.hasRoute<PlaylistRoute>() == true ||
-        currentDestination?.hasRoute<PublicPlaylistRoute>() == true
+        currentDestination?.hasRoute<PublicPlaylistRoute>() == true ||
+        currentDestination?.hasRoute<PodcastRoute>() == true
     val showsNavigation = !isShorts && (
         isTopLevel ||
             currentDestination?.hasRoute<ChannelRoute>() == true ||

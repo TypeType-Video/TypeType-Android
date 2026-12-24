@@ -1,6 +1,7 @@
 package dev.typetype.android.core.ui.components
 
 import android.os.Build
+import androidx.annotation.PluralsRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -62,6 +63,7 @@ fun AlbumHeader(
     onShuffle: () -> Unit,
     modifier: Modifier = Modifier,
     byline: String? = null,
+    coverRatio: Float = 16f / 9f,
     playEnabled: Boolean = true,
     extra: @Composable () -> Unit = {},
     actions: (@Composable () -> Unit)? = null,
@@ -77,7 +79,7 @@ fun AlbumHeader(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Spacer(Modifier.height(ALBUM_BAR_HEIGHT))
-            if (image != null) AlbumCover(image)
+            if (image != null) AlbumCover(image, coverRatio)
             Column(
                 modifier = Modifier.padding(horizontal = Space.xl).padding(top = Space.lg),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -132,15 +134,15 @@ fun AlbumHeader(
 }
 
 @Composable
-private fun AlbumCover(image: String) {
+private fun AlbumCover(image: String, ratio: Float) {
     AsyncImage(
         model = image,
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = Modifier
-            .fillMaxWidth(COVER_SHARE)
-            .widthIn(max = COVER_MAX_WIDTH)
-            .aspectRatio(16f / 9f)
+            .fillMaxWidth(if (ratio > 1f) COVER_SHARE else SQUARE_COVER_SHARE)
+            .widthIn(max = if (ratio > 1f) COVER_MAX_WIDTH else SQUARE_COVER_MAX_WIDTH)
+            .aspectRatio(ratio)
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh),
     )
@@ -162,8 +164,8 @@ private fun AlbumLight(image: String, modifier: Modifier) {
 
 /** What an album holds, in words: how many videos, and how long they run together when every one of them is known. */
 @Composable
-fun albumFacts(count: Int, totalSeconds: Long?): String {
-    val videos = pluralStringResource(R.plurals.playlist_card_video_count, count, count)
+fun albumFacts(count: Int, totalSeconds: Long?, @PluralsRes counted: Int = R.plurals.playlist_card_video_count): String {
+    val videos = pluralStringResource(counted, count, count)
     val minutes = (totalSeconds ?: 0L) / 60
     val length = when {
         minutes <= 0L -> return videos
@@ -176,5 +178,7 @@ fun albumFacts(count: Int, totalSeconds: Long?): String {
 private val ACTION_HEIGHT = 48.dp
 private val COVER_MAX_WIDTH = 320.dp
 private val LIGHT_BLUR = 48.dp
+private val SQUARE_COVER_MAX_WIDTH = 220.dp
 private const val COVER_SHARE = 0.64f
+private const val SQUARE_COVER_SHARE = 0.46f
 private const val LIGHT_STRENGTH = 0.6f

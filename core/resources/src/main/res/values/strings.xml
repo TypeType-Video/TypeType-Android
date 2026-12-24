@@ -1096,13 +1096,8 @@
         <item quantity="one">%1$d episode</item>
         <item quantity="other">%1$d episodes</item>
     </plurals>
-    <string name="podcast_title">Podcast</string>
     <string name="podcast_load_failed">Couldn\'t load this podcast</string>
     <string name="podcast_loaded_count">%1$s episodes loaded</string>
-    <string name="podcast_total_count">%1$s episodes</string>
-    <string name="podcast_play_loaded">Play loaded</string>
-    <string name="podcast_play_all">Play all</string>
-    <string name="podcast_shuffle">Shuffle</string>
     <string name="podcast_empty">This podcast has no available episodes.</string>
     <string name="search_recent_searches">Recent searches</string>
     <string name="search_clear_all">Clear all search history</string>

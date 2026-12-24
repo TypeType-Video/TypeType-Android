@@ -179,13 +179,8 @@
     <string name="public_playlist_saved">Enregistrée dans la bibliothèque</string>
     <string name="public_playlist_sign_in_to_save">Connectez-vous avec un compte membre pour enregistrer cette playlist.</string>
     <string name="public_playlist_save_failed">Impossible de modifier cette playlist enregistrée</string>
-    <string name="podcast_title">Podcast</string>
     <string name="podcast_load_failed">Impossible de charger ce podcast</string>
     <string name="podcast_loaded_count">%1$s épisodes chargés</string>
-    <string name="podcast_total_count">%1$s épisodes</string>
-    <string name="podcast_play_loaded">Lire les épisodes chargés</string>
-    <string name="podcast_play_all">Tout lire</string>
-    <string name="podcast_shuffle">Lecture aléatoire</string>
     <string name="podcast_empty">Ce podcast n\'a aucun épisode disponible.</string>
     <plurals name="podcast_episode_count">
         <item quantity="one">%1$d épisode</item>
