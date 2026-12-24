@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Motion
 import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -85,8 +86,8 @@ internal fun SponsorBlockSkipNotice(
 ) {
     AnimatedVisibility(
         visible = visible && segment != null,
-        enter = fadeIn(),
-        exit = fadeOut(),
+        enter = fadeIn(Motion.fade()),
+        exit = fadeOut(Motion.fade()),
         modifier = modifier,
     ) {
         val category = segment?.category ?: return@AnimatedVisibility

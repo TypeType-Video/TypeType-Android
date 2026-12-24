@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.subscriptions
 
+import dev.typetype.android.core.ui.theme.Motion
 import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -61,8 +62,8 @@ private fun NewVideosPill(count: Int, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().zIndex(1f), contentAlignment = Alignment.TopCenter) {
         AnimatedVisibility(
             visible = count > 0,
-            enter = fadeIn() + slideInVertically { -it },
-            exit = fadeOut() + slideOutVertically { -it },
+            enter = fadeIn(Motion.fade()) + slideInVertically { -it },
+            exit = fadeOut(Motion.fade()) + slideOutVertically { -it },
         ) {
             Surface(
                 onClick = onClick,

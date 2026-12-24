@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Motion
 import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -43,8 +44,8 @@ internal fun PlayerLevelOverlay(
     val boosted = fraction > 1f && boostMax > 1f
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn() + scaleIn(initialScale = 0.86f),
-        exit = fadeOut() + scaleOut(targetScale = 0.92f),
+        enter = fadeIn(Motion.fade()) + scaleIn(initialScale = 0.86f),
+        exit = fadeOut(Motion.fade()) + scaleOut(targetScale = 0.92f),
         modifier = modifier,
     ) {
         Box(

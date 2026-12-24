@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Motion
 import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -58,8 +59,8 @@ internal fun SponsorBlockCurrentSegment(
 
     AnimatedVisibility(
         visible = visible && policy.showCurrentSegment && activeSegment != null,
-        enter = fadeIn(),
-        exit = fadeOut(),
+        enter = fadeIn(Motion.fade()),
+        exit = fadeOut(Motion.fade()),
     ) {
         val segment = activeSegment ?: return@AnimatedVisibility
         SponsorBlockCurrentSegmentCard(

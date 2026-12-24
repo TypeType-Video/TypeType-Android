@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Motion
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -40,8 +41,8 @@ internal fun PlayerBufferingIndicator(
     val offline = LocalPlayerOffline.current
     AnimatedVisibility(
         visible = visible,
-        enter = fadeIn(),
-        exit = fadeOut(),
+        enter = fadeIn(Motion.fade()),
+        exit = fadeOut(Motion.fade()),
         modifier = modifier,
     ) {
         // Without a connection the player waits for it by itself: a ring that never ends would say nothing.

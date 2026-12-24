@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.search
 
+import dev.typetype.android.core.ui.theme.Motion
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -92,7 +93,7 @@ internal fun SearchField(
                         .semantics { contentDescription = placeholder },
                 )
             }
-            AnimatedVisibility(visible = query.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
+            AnimatedVisibility(visible = query.isNotEmpty(), enter = fadeIn(Motion.fade()), exit = fadeOut(Motion.fade())) {
                 IconButton(onClick = onClear) {
                     Icon(
                         imageVector = Icons.Filled.Clear,

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.updates
 
+import dev.typetype.android.core.ui.theme.Motion
 import dev.typetype.android.core.ui.theme.Space
 import androidx.annotation.StringRes
 import androidx.compose.animation.core.animateFloatAsState
@@ -122,7 +123,7 @@ private fun ChannelRow(option: ChannelOption, selected: Boolean, enabled: Boolea
             )
         }
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-            androidx.compose.animation.AnimatedVisibility(visible = selected, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
+            androidx.compose.animation.AnimatedVisibility(visible = selected, enter = scaleIn(Motion.fade()) + fadeIn(Motion.fade()), exit = scaleOut(Motion.fade()) + fadeOut(Motion.fade())) {
                 Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             }
         }

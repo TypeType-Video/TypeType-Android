@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.components
 
+import dev.typetype.android.core.ui.theme.Motion
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -59,7 +60,7 @@ fun AlbumPinnedBar(
         IconButton(onClick = onNavigateBack) {
             Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back))
         }
-        AnimatedVisibility(visible = named, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.weight(1f)) {
+        AnimatedVisibility(visible = named, enter = fadeIn(Motion.fade()), exit = fadeOut(Motion.fade()), modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium,

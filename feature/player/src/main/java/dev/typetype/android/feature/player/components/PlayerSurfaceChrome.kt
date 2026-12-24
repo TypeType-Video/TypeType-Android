@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Motion
 import dev.typetype.android.feature.player.state.ResizeMode
 import androidx.compose.runtime.MutableState
 import dev.typetype.android.core.ui.theme.Space
@@ -57,8 +58,8 @@ internal fun PlayerSurfaceChrome(
     Box(Modifier.fillMaxSize()) {
         AnimatedVisibility(
             visible = seekDragOverlayVisible,
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(Motion.fade()),
+            exit = fadeOut(Motion.fade()),
             modifier = Modifier.align(Alignment.BottomCenter),
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -97,8 +98,8 @@ internal fun PlayerSurfaceChrome(
             visible = controlsAllowedByProgress &&
                 (controlsVisible || accessibleControls) &&
                 !isInPip && acceptsInput && !seekDragOverlayVisible,
-            enter = fadeIn(),
-            exit = fadeOut(),
+            enter = fadeIn(Motion.fade()),
+            exit = fadeOut(Motion.fade()),
         ) {
             PlayerControls(
                 player = player,

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Motion
 import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
@@ -54,8 +55,8 @@ internal fun CommentReplies(
 ) {
     AnimatedVisibility(
         visible = state != null,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
+        enter = fadeIn(Motion.fade()) + expandVertically(Motion.quick()),
+        exit = fadeOut(Motion.fade()) + shrinkVertically(Motion.quick()),
     ) {
         Crossfade(targetState = state, label = "comment replies") { visibleState ->
             Column(modifier = Modifier.padding(start = 46.dp, top = Space.sm)) {
