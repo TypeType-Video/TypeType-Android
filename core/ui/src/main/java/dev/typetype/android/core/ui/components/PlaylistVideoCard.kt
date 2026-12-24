@@ -28,6 +28,7 @@ fun PlaylistVideoCard(
     meta: VideoMeta? = null,
     onChannelClick: ((channelUrl: String) -> Unit)? = null,
     onMoreClick: (() -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     val avatarUrl = video.channelAvatarUrl.ifBlank { meta?.channelAvatarUrl.orEmpty() }.takeIf(String::isNotBlank)
     val channelName = video.channelName.ifBlank { meta?.channelName.orEmpty() }.takeIf(String::isNotBlank)
@@ -79,7 +80,7 @@ fun PlaylistVideoCard(
         } else {
             null
         },
-        trailing = if (onMoreClick != null) ({ VideoMoreActionsButton(onClick = onMoreClick) }) else null,
+        trailing = trailing ?: if (onMoreClick != null) ({ VideoMoreActionsButton(onClick = onMoreClick) }) else null,
     ) { imageModifier ->
         VideoCardThumbnail(
             imageUrl = branding.thumbnailUrl,
