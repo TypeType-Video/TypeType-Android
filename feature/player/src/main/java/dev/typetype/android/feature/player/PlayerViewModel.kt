@@ -173,6 +173,7 @@ class PlayerViewModel @Inject constructor(
                 playerPreferences.updatePreferredCodec(action.codec)
             }
             is PlayerAction.OnSetAutoplay -> updateAutoplay(action.enabled)
+            is PlayerAction.OnSetShortsAutoAdvance -> updateShortsAutoAdvance(action.enabled)
             is PlayerAction.OnDownload -> downloadCurrentVideo(action.selection)
             PlayerAction.OnOpenPlaylistPicker ->
                 _state.update { it.copy(playlistPickerVisible = true) }
@@ -197,6 +198,12 @@ class PlayerViewModel @Inject constructor(
                 viewModelScope.launch { _events.send(PlayerEvent.ActionFailed) }
             },
         )
+    }
+
+    private fun updateShortsAutoAdvance(enabled: Boolean) {
+        val show = { value: Boolean -> _state.update { it.copy(userSettings = it.userSettings.copy(shortsAutoAdvance = value)) } }
+        show(enabled)
+        viewModelScope.launch { playerPreferences.updateShortsAutoAdvance(enabled).onFailure { show(!enabled) } }
     }
 
     private fun addCurrentToPlaylist(playlistId: String) {

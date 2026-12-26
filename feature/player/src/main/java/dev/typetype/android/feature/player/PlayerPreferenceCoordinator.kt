@@ -80,6 +80,8 @@ internal class PlayerPreferenceCoordinator(
         }
     }
 
+    suspend fun updateShortsAutoAdvance(enabled: Boolean) = server.update { it.copy(shortsAutoAdvance = enabled) }
+
     fun updatePreferredCodec(codec: String) {
         scope.launch { local.setPlayerPreferredCodec(codec) }
     }

@@ -1029,6 +1029,8 @@
         <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d seconds</item>
     </plurals>
+    <string name="settings_player_shorts_auto_advance">Autoplay the next Short</string>
+    <string name="settings_player_shorts_auto_advance_subtitle">When this is off, a Short starts again when it ends</string>
     <string name="settings_player_skip_playlist_autoplay_screen">Skip countdown in playlists</string>
     <string name="settings_player_skip_playlist_autoplay_screen_subtitle">Start the next playlist item immediately</string>
     <string name="settings_player_audio_only">Audio-only playback</string>

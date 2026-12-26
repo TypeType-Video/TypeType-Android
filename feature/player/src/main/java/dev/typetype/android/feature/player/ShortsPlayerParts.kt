@@ -18,13 +18,19 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 
 @Composable
-internal fun ShortsEndedEffect(player: Player?, onAdvance: () -> Unit) {
+internal fun ShortsEndedEffect(player: Player?, advances: Boolean, onAdvance: () -> Unit) {
+    val currentAdvances by rememberUpdatedState(advances)
     val currentOnAdvance by rememberUpdatedState(onAdvance)
     DisposableEffect(player) {
         var advancedMediaId: String? = null
         val listener = object : Player.Listener {
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState != Player.STATE_ENDED) return
+                if (!currentAdvances) {
+                    player?.seekTo(0)
+                    player?.play()
+                    return
+                }
                 val mediaId = player?.currentMediaItem?.mediaId ?: return
                 if (mediaId == advancedMediaId) return
                 advancedMediaId = mediaId

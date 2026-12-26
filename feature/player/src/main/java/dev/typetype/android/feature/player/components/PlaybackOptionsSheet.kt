@@ -57,6 +57,8 @@ internal fun PlaybackOptionsSheet(
     onSelectResizeMode: (ResizeMode) -> Unit,
     onAudioOnlyChange: (Boolean) -> Unit,
     onDanmakuAction: (PlayerDanmakuAction) -> Unit = {},
+    shortsAutoAdvance: Boolean? = null,
+    onShortsAutoAdvanceChange: (Boolean) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -157,6 +159,8 @@ internal fun PlaybackOptionsSheet(
                 onDanmakuChange = { onDanmakuAction(PlayerDanmakuAction.SetEnabled(it)) },
                 onOpenDanmakuSpeed = { page = PlaybackOptionsPage.DanmakuSpeed },
                 onOpenDanmakuSize = { page = PlaybackOptionsPage.DanmakuSize },
+                shortsAutoAdvance = shortsAutoAdvance,
+                onShortsAutoAdvanceChange = onShortsAutoAdvanceChange,
             )
             PlaybackOptionsPage.Codec -> PickerPage(
                 title = stringResource(R.string.playback_options_codec),

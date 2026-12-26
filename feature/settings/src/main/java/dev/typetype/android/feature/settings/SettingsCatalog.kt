@@ -67,6 +67,7 @@ internal val settingsInsidePages: Map<Int, List<Int>> = mapOf(
         R.string.settings_player_autoplay,
         R.string.settings_player_autoplay_countdown,
         R.string.settings_player_skip_playlist_autoplay_screen,
+        R.string.settings_player_shorts_auto_advance,
         R.string.settings_player_hide_upcoming_playlist,
         R.string.settings_player_audio_only,
         R.string.settings_player_default_codec,
