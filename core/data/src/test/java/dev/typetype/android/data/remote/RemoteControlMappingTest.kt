@@ -30,6 +30,8 @@ class RemoteControlMappingTest {
         assertEquals("lofi", RemoteCommand.Type("lofi").toBody().text)
         assertEquals("Chambre", RemoteCommand.Rename("Chambre").toBody().name)
         assertEquals("https://www.youtube.com/watch?v=x", RemoteCommand.Open("https://www.youtube.com/watch?v=x").toBody().url)
+        assertNull(RemoteCommand.Open("https://www.youtube.com/watch?v=x").toBody().positionMs)
+        assertEquals(150_000L, RemoteCommand.Open("https://www.youtube.com/watch?v=x", 150_000).toBody().positionMs)
         assertEquals("wake", RemoteCommand.Wake.toBody().kind)
     }
 

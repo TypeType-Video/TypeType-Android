@@ -89,6 +89,8 @@ internal fun UserSettingsDto.toDomain(serverBaseUrl: String? = null): UserSettin
     hideWatchedSubscriptionVideos = hideWatchedSubscriptionVideos == true,
     watchedThresholdPercent = watchedThresholdPercent ?: 0,
     supportsWatchedSettings = watchedThresholdPercent != null,
+    shortsAutoAdvance = shortsAutoAdvance != false,
+    supportsShortsAutoAdvance = shortsAutoAdvance != null,
     disableWatchHistory = disableWatchHistory,
     deArrowEnabled = deArrowEnabled,
     deArrowTitleMode = deArrowTitleMode,

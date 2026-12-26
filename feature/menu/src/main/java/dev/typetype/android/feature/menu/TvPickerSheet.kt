@@ -27,7 +27,7 @@ import dev.typetype.android.domain.remote.RemoteTv
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun TvPickerSheet(tvs: List<RemoteTv>, onChoose: (RemoteTv) -> Unit, onDismiss: () -> Unit) {
+fun TvPickerSheet(tvs: List<RemoteTv>, onChoose: (RemoteTv) -> Unit, onDismiss: () -> Unit) {
     AppBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(),

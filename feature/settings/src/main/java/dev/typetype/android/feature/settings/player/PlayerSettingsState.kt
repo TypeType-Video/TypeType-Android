@@ -20,6 +20,8 @@ data class PlayerSettingsState(
     val holdPlaybackSpeed: Double = DEFAULT_HOLD_PLAYBACK_SPEED,
     val autoplayCountdownSeconds: Int = 10,
     val skipPlaylistAutoplayScreen: Boolean = false,
+    val shortsAutoAdvance: Boolean = true,
+    val supportsShortsAutoAdvance: Boolean = false,
     val audioOnlyPlayback: Boolean = false,
     val pauseInBackgroundEnabled: Boolean = false,
     val commentGifsAnimated: Boolean = false,

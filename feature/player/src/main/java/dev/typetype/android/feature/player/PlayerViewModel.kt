@@ -3,11 +3,9 @@ package dev.typetype.android.feature.player
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dev.typetype.android.core.error.suspendRunCatching
 import dev.typetype.android.core.ui.player.PlayerHostController
 import dev.typetype.android.data.network.PlaybackNetworkMonitor
 import dev.typetype.android.domain.comments.CommentsRepository
-import dev.typetype.android.domain.download.DownloadProgress
 import dev.typetype.android.domain.download.DownloadRepository
 import dev.typetype.android.domain.download.DownloadSelection
 import dev.typetype.android.domain.library.LibraryRepository
@@ -73,6 +71,7 @@ class PlayerViewModel @Inject constructor(
     private val _events = Channel<PlayerEvent>(Channel.BUFFERED)
     val events: Flow<PlayerEvent> = _events.receiveAsFlow()
     val comments = playerCommentsFlow(commentsRepository, videoUrlFlow, viewModelScope)
+    private val videoDownload = PlayerVideoDownload(downloadRepository, _state, _events)
     private var loadStreamJob: Job? = null
     private val playerPreferences = PlayerPreferenceCoordinator(
         preferencesRepository,
@@ -173,6 +172,9 @@ class PlayerViewModel @Inject constructor(
                 playerPreferences.updatePreferredCodec(action.codec)
             }
             is PlayerAction.OnSetAutoplay -> updateAutoplay(action.enabled)
+            is PlayerAction.OnSetShortsAutoAdvance -> playerPreferences.updateShortsAutoAdvance(action.enabled) { value ->
+                _state.update { it.copy(userSettings = it.userSettings.copy(shortsAutoAdvance = value)) }
+            }
             is PlayerAction.OnDownload -> downloadCurrentVideo(action.selection)
             PlayerAction.OnOpenPlaylistPicker ->
                 _state.update { it.copy(playlistPickerVisible = true) }
@@ -252,32 +254,7 @@ class PlayerViewModel @Inject constructor(
         val url = currentUrl() ?: return
         val stream = _state.value.stream ?: return
         if (_state.value.downloadInFlight) return
-        viewModelScope.launch {
-            _state.update { if (it.videoUrl == url) it.copy(downloadInFlight = true) else it }
-            var queuedSent = false
-            suspendRunCatching {
-                downloadRepository.downloadVideo(
-                    videoUrl = url,
-                    title = stream.title,
-                    selection = selection,
-                ).collect { progress ->
-                    when (progress) {
-                        is DownloadProgress.Queued -> {
-                            if (!queuedSent) {
-                                queuedSent = true
-                                _events.send(PlayerEvent.DownloadQueued(progress.cached))
-                            }
-                        }
-                        is DownloadProgress.Running -> Unit
-                        is DownloadProgress.Enqueued ->
-                            _events.send(PlayerEvent.DownloadEnqueued(progress.fileName))
-                    }
-                }
-            }.onFailure {
-                _events.send(PlayerEvent.DownloadFailed)
-            }
-            _state.update { if (it.videoUrl == url) it.copy(downloadInFlight = false) else it }
-        }
+        viewModelScope.launch { videoDownload.run(url, stream.title, selection) }
     }
 
     private fun loadStream(url: String) {

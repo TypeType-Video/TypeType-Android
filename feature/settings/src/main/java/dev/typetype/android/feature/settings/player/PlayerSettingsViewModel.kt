@@ -50,6 +50,8 @@ class PlayerSettingsViewModel @Inject constructor(
                     holdPlaybackSpeed = server.holdPlaybackSpeed,
                     autoplayCountdownSeconds = prefs.playerAutoplayCountdownSeconds,
                     skipPlaylistAutoplayScreen = server.skipPlaylistAutoplayScreen,
+                    shortsAutoAdvance = server.shortsAutoAdvance,
+                    supportsShortsAutoAdvance = server.supportsShortsAutoAdvance,
                     audioOnlyPlayback = prefs.playerAudioOnlyPlayback,
                     pauseInBackgroundEnabled = prefs.playerPauseInBackground,
                     commentGifsAnimated = prefs.commentGifsAnimated,
@@ -117,6 +119,8 @@ class PlayerSettingsViewModel @Inject constructor(
                     preferencesRepository.setPlayerAutoplayCountdownSeconds(action.seconds)
                 is PlayerSettingsAction.SetSkipPlaylistAutoplayScreen ->
                     updateServer { it.copy(skipPlaylistAutoplayScreen = action.enabled) }
+                is PlayerSettingsAction.SetShortsAutoAdvance ->
+                    updateServer { it.copy(shortsAutoAdvance = action.enabled) }
                 is PlayerSettingsAction.SetAutoplayOnOpen ->
                     updateServer { it.copy(autoplayOnOpen = action.enabled) }
                 is PlayerSettingsAction.SetHideUpcomingPlaylistVideos ->
