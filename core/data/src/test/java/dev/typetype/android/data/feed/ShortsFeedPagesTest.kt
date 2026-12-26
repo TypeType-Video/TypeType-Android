@@ -2,8 +2,11 @@ package dev.typetype.android.data.feed
 
 import dev.typetype.android.data.network.RetrofitFactory
 import dev.typetype.android.data.network.TypeTypeApi
+import dev.typetype.android.domain.feed.ShortPlayed
 import dev.typetype.android.domain.feed.ShortsContinuation
+import dev.typetype.android.domain.feed.ShortsNext
 import dev.typetype.android.domain.feed.ShortsPage
+import dev.typetype.android.domain.feed.ShortsRequest
 import dev.typetype.android.domain.feed.Video
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -33,6 +36,28 @@ class ShortsFeedPagesTest {
     @After
     fun tearDown() {
         server.shutdown()
+    }
+
+    @Test
+    fun theNextShortsAreAskedWithWhatWasWatched() = runBlocking {
+        server.enqueue(MockResponse().setHeader("Content-Type", "application/json").setBody("""{"items":[],"hasMore":true,"preparing":true,"kept":false}"""))
+        val request = ShortsRequest(limit = 6, played = listOf(ShortPlayed("u", "t", "c", 20.0, 1.5, notInterested = true)), pending = listOf("v"))
+
+        val next = loadNextShorts(api, request)
+
+        val sent = server.takeRequest()
+        assertEquals("/recommendations/shorts/next", sent.path)
+        assertEquals(
+            """{"limit":6,"played":[{"url":"u","title":"t","channelUrl":"c","duration":20.0,"watched":1.5,"notInterested":true}],"earlier":[],"pending":["v"]}""",
+            sent.body.readUtf8(),
+        )
+        assertEquals(ShortsNext(emptyList(), hasMore = true, preparing = true, kept = false), next)
+    }
+
+    @Test
+    fun anOlderServerHasNoNextShorts() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(404))
+        assertNull(loadNextShorts(api, ShortsRequest(limit = 6)))
     }
 
     @Test

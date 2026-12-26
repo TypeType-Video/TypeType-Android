@@ -14,7 +14,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.VisibilityOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -63,6 +65,8 @@ internal fun ShortsActionRail(
     onOpenPlayer: () -> Unit,
     onPlaybackOptions: (() -> Unit)?,
     onAction: (VideoMenuAction) -> Unit,
+    refused: Boolean,
+    onToggleRefused: () -> Unit,
     onShowComments: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
@@ -115,6 +119,13 @@ internal fun ShortsActionRail(
             icon = Icons.Filled.Share,
             contentDescription = stringResource(R.string.video_menu_share),
             onClick = { onAction(VideoMenuAction.Share) },
+        )
+        ShortsActionButton(
+            icon = if (refused) Icons.Filled.VisibilityOff else Icons.Outlined.VisibilityOff,
+            contentDescription = stringResource(R.string.shorts_not_interested),
+            active = refused,
+            caption = if (refused) stringResource(R.string.shorts_not_interested_on) else null,
+            onClick = onToggleRefused,
         )
         ShortsActionButton(
             icon = Icons.Filled.MoreVert,

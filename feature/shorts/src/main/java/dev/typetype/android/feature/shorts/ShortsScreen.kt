@@ -80,6 +80,7 @@ fun ShortsScreen(
     isSubscribed: (Video) -> Boolean = { false },
     subscriptionInFlight: (Video) -> Boolean = { false },
     onToggleSubscription: (Video) -> Unit = {},
+    onToggleRefused: (Video) -> Unit = {},
 ) {
     when {
         state.isLoading && state.videos.isEmpty() -> ShortsAside { FullScreenLoader() }
@@ -166,6 +167,8 @@ fun ShortsScreen(
                         menuItemState = menuItemState(state.videos[page]),
                         stats = statsForVideo(state.videos[page]),
                         onMenuAction = { onMenuAction(it, state.videos[page]) },
+                        refused = state.videos[page].url in state.refused,
+                        onToggleRefused = { onToggleRefused(state.videos[page]) },
                         onShowComments = onShowComments?.let { callback ->
                             { callback(state.videos[page]) }
                         },

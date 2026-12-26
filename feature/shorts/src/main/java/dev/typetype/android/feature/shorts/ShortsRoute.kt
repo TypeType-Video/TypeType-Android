@@ -14,6 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import dev.typetype.android.R
@@ -22,6 +24,7 @@ import dev.typetype.android.core.ui.copyPlainText
 import dev.typetype.android.core.ui.player.PlayerHostController
 import dev.typetype.android.core.ui.player.PlayerHostTarget
 import dev.typetype.android.feature.menu.rememberVideoMenuScope
+import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.feature.player.PlayerChannelActionsViewModel
 import dev.typetype.android.feature.player.PlayerViewModel
 import dev.typetype.android.feature.player.ShortsPlayerRoute
@@ -83,9 +86,15 @@ fun ShortsRoute(
         }
     }
 
+    var activeVideo by remember { mutableStateOf<Video?>(null) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onAction(ShortsAction.Part) }
     DisposableEffect(playerHostController) {
-        onDispose { playerHostController.closeEmbeddedPlayback() }
+        onDispose {
+            playerHostController.closeEmbeddedPlayback()
+            viewModel.onAction(ShortsAction.Part)
+        }
     }
+    ShortsWatchEffect(mediaController, activeVideo) { viewModel.onAction(ShortsAction.Left(it)) }
     LaunchedEffect(visibleState.hidden, visibleState.videos.isEmpty()) {
         if (visibleState.hidden || visibleState.videos.isEmpty()) {
             playerHostController.closeEmbeddedPlayback()
@@ -119,6 +128,7 @@ fun ShortsRoute(
         },
         onPlaybackOptions = { playbackOptionsOpen = true },
         commentsOpen = commentsVideoUrl != null,
+        onToggleRefused = { viewModel.onAction(ShortsAction.ToggleRefused(it.url)) },
         onCopyTitle = { title ->
             copyPlainText(
                 context = context,
@@ -142,6 +152,7 @@ fun ShortsRoute(
         embeddedPlaybackEnabled = true,
         playbackReady = playbackReady,
         onActiveVideoChanged = { video ->
+            activeVideo = video
             if (video == null) {
                 mediaController?.pause()
             } else {

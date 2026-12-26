@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.shorts
 
+import dev.typetype.android.domain.feed.ShortPlayed
 import dev.typetype.android.domain.feed.Video
 
 data class ShortsState(
@@ -11,9 +12,15 @@ data class ShortsState(
     val errorMessage: String? = null,
     val errorRequestId: String? = null,
     val loadMoreError: Boolean = false,
+    val refused: Set<String> = emptySet(),
 )
 
 sealed interface ShortsAction {
     data object Refresh : ShortsAction
     data object LoadMore : ShortsAction
+    data class Left(val played: ShortPlayed) : ShortsAction
+    data class ToggleRefused(val url: String) : ShortsAction
+
+    /** The visit may end here. */
+    data object Part : ShortsAction
 }

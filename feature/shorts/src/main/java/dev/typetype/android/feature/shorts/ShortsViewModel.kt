@@ -6,8 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.error.UserErrorMapper
 import dev.typetype.android.domain.feed.HomeFeedRepository
-import dev.typetype.android.domain.feed.ShortsContinuation
-import dev.typetype.android.domain.feed.Video
+import dev.typetype.android.domain.feed.ShortPlayed
 import dev.typetype.android.domain.feed.shortIdentity
 import dev.typetype.android.domain.library.VideoMetaRepository
 import dev.typetype.android.domain.library.cacheVideos
@@ -18,6 +17,7 @@ import dev.typetype.android.playback.PlaybackCodecSupport
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -25,7 +25,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-private const val SHORTS_PAGE_SIZE = 30
+private const val PREPARING_TRIES = 6
+private const val PREPARING_MILLIS = 2_000L
 
 @HiltViewModel
 class ShortsViewModel @Inject constructor(
@@ -38,23 +39,18 @@ class ShortsViewModel @Inject constructor(
     private val _state = MutableStateFlow(ShortsState())
     val state = _state.asStateFlow()
 
-    private var continuation: ShortsContinuation? = null
-    private var service = 0
+    private val visit = ShortsVisit()
     private var loadJob: Job? = null
-    private var loadMoreJob: Job? = null
     private val playbackPreloads = mutableMapOf<String, ShortsPlaybackPreload>()
 
     init {
         viewModelScope.launch {
             userSettingsRepository.observe()
-                .map { ShortsConfiguration(it.defaultService, it.hideShorts) }
+                .map { it.hideShorts }
                 .distinctUntilChanged()
-                .collect { configuration ->
-                    service = configuration.service
-                    if (configuration.hidden) {
+                .collect { hidden ->
+                    if (hidden) {
                         loadJob?.cancel()
-                        loadMoreJob?.cancel()
-                        continuation = null
                         _state.value = ShortsState(isLoading = false, hidden = true)
                     } else {
                         refresh()
@@ -68,6 +64,9 @@ class ShortsViewModel @Inject constructor(
         when (action) {
             ShortsAction.Refresh -> refresh()
             ShortsAction.LoadMore -> loadMore()
+            ShortsAction.Part -> part()
+            is ShortsAction.Left -> left(action.played)
+            is ShortsAction.ToggleRefused -> toggleRefused(action.url)
         }
     }
 
@@ -102,97 +101,90 @@ class ShortsViewModel @Inject constructor(
 
     private fun refresh() {
         loadJob?.cancel()
-        loadMoreJob?.cancel()
-        continuation = null
+        visit.restart()
         _state.update {
             it.copy(
+                videos = emptyList(),
                 isLoading = true,
                 isLoadingMore = false,
                 hidden = false,
                 errorMessage = null,
                 errorRequestId = null,
                 loadMoreError = false,
+                refused = emptySet(),
             )
         }
-        loadJob = viewModelScope.launch {
-            feedRepository.loadShorts(service = service, limit = SHORTS_PAGE_SIZE).fold(
-                onSuccess = { page ->
-                    continuation = page.continuation
-                    _state.update {
-                        it.copy(
-                            videos = page.videos,
-                            isLoading = false,
-                            hasMore = page.continuation != null,
-                        )
-                    }
-                    videoMetaRepository.cacheVideos(page.videos)
-                },
-                onFailure = { failure ->
-                    val details = errorMapper.details(failure, R.string.shorts_load_failed)
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            errorMessage = details.message,
-                            errorRequestId = details.requestId,
-                        )
-                    }
-                },
-            )
-        }
+        ask()
     }
 
     private fun loadMore() {
-        val firstContinuation = continuation ?: return
         val current = _state.value
-        if (current.isLoading || current.isLoadingMore || loadMoreJob?.isActive == true) return
+        if (current.isLoading || !current.hasMore || loadJob?.isActive == true) return
         _state.update { it.copy(isLoadingMore = true, loadMoreError = false) }
-        loadMoreJob = viewModelScope.launch {
-            val known = _state.value.videos.mapTo(mutableSetOf()) { it.shortIdentity() }
-            val additions = mutableListOf<Video>()
-            var requested = firstContinuation
-            var next: ShortsContinuation? = firstContinuation
-            var failure: Throwable? = null
-            var attempts = 0
-            while (attempts < MAX_EMPTY_PAGE_SKIPS && additions.isEmpty()) {
-                requested = next ?: break
-                feedRepository.loadShorts(requested, service, SHORTS_PAGE_SIZE).fold(
-                    onSuccess = { page ->
-                        val merged = mergeShortsPage(known, requested, page)
-                        additions += merged.additions
-                        next = merged.continuation
-                    },
-                    onFailure = { error -> failure = error },
-                )
-                if (failure != null) break
-                attempts++
+        ask()
+    }
+
+    private fun ask() {
+        loadJob = viewModelScope.launch {
+            repeat(PREPARING_TRIES) {
+                val request = visit.request(_state.value.videos)
+                val next = feedRepository.nextShorts(request).getOrElse { failure ->
+                    showFailure(failure)
+                    return@launch
+                }
+                visit.answered(request, next)
+                val known = _state.value.videos.mapTo(mutableSetOf()) { it.shortIdentity() }
+                val additions = next.videos.filter { known.add(it.shortIdentity()) }
+                val waiting = next.preparing && additions.isEmpty()
+                _state.update {
+                    it.copy(videos = it.videos + additions, hasMore = next.hasMore || next.preparing, isLoading = waiting && it.isLoading)
+                }
+                videoMetaRepository.cacheVideos(additions)
+                if (additions.isNotEmpty() || !next.preparing && next.continuation == null) {
+                    _state.update { it.copy(isLoadingMore = false) }
+                    return@launch
+                }
+                if (waiting) delay(PREPARING_MILLIS)
             }
-            if (attempts == MAX_EMPTY_PAGE_SKIPS && additions.isEmpty()) next = null
-            failure?.let {
-                _state.update { it.copy(isLoadingMore = false, loadMoreError = true) }
-                return@launch
-            }
-            continuation = next
-            _state.update {
-                it.copy(
-                    videos = it.videos + additions,
-                    isLoadingMore = false,
-                    hasMore = next != null,
-                )
-            }
-            videoMetaRepository.cacheVideos(additions)
+            _state.update { it.copy(isLoading = false, isLoadingMore = false) }
         }
     }
-}
 
-private data class ShortsConfiguration(
-    val service: Int,
-    val hidden: Boolean,
-)
+    private fun showFailure(failure: Throwable) {
+        val details = errorMapper.details(failure, R.string.shorts_load_failed)
+        _state.update {
+            if (it.videos.isEmpty()) {
+                it.copy(isLoading = false, isLoadingMore = false, errorMessage = details.message, errorRequestId = details.requestId)
+            } else {
+                it.copy(isLoadingMore = false, loadMoreError = true)
+            }
+        }
+    }
+
+    private fun left(played: ShortPlayed) {
+        if (played.url !in _state.value.refused) return visit.left(played)
+        visit.left(played.copy(notInterested = true))
+        // What was chosen before this refusal goes, except the next Short, which is ready to play.
+        _state.update { state ->
+            val place = state.videos.indexOfFirst { it.url == played.url }
+            if (place < 0) state else state.copy(videos = state.videos.take(place + 2))
+        }
+        loadMore()
+    }
+
+    private fun toggleRefused(url: String) = _state.update {
+        it.copy(refused = if (url in it.refused) it.refused - url else it.refused + url)
+    }
+
+    private fun part() {
+        if (loadJob?.isActive == true) return
+        val request = visit.parting() ?: return
+        viewModelScope.launch { feedRepository.nextShorts(request).onFailure { visit.notParted(request) } }
+    }
+}
 
 private class ShortsPlaybackPreload(
     var prepareSession: Boolean,
 ) {
     lateinit var job: Job
 }
-
-private const val MAX_EMPTY_PAGE_SKIPS = 3

@@ -2,13 +2,25 @@ package dev.typetype.android.data.feed
 
 import dev.typetype.android.data.network.TypeTypeApi
 import dev.typetype.android.data.network.dto.toDomainVideo
+import dev.typetype.android.data.network.dto.toDto
 import dev.typetype.android.data.network.requireSuccessfulResponse
 import dev.typetype.android.domain.feed.ShortsContinuation
+import dev.typetype.android.domain.feed.ShortsNext
 import dev.typetype.android.domain.feed.ShortsPage
+import dev.typetype.android.domain.feed.ShortsRequest
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.feed.shortIdentity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+
+/** Null from a server older than this route. */
+internal suspend fun loadNextShorts(api: TypeTypeApi, request: ShortsRequest): ShortsNext? {
+    val response = withContext(Dispatchers.IO) { api.nextShorts(request.toDto()) }
+    if (response.code() == 404 || response.code() == 405) return null
+    response.requireSuccessfulResponse()
+    val body = response.body() ?: error("Empty next Shorts body")
+    return ShortsNext(body.items.map { it.toDomainVideo() }, body.hasMore, body.preparing, body.kept)
+}
 
 internal suspend fun loadRecommendationShorts(
     api: TypeTypeApi,

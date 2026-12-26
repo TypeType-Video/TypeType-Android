@@ -63,6 +63,8 @@ internal fun ShortPage(
     menuItemState: VideoMenuItemState,
     stats: ShortsVideoStats,
     onMenuAction: (VideoMenuAction) -> Unit,
+    refused: Boolean,
+    onToggleRefused: () -> Unit,
     onShowComments: (() -> Unit)?,
     onPlaybackOptions: (() -> Unit)?,
     onCopyTitle: (String) -> Unit,
@@ -140,6 +142,8 @@ internal fun ShortPage(
                 onToggleSubscription = onToggleSubscription,
                 onOpenPlayer = { onPlayVideo(video.url) },
                 onAction = onMenuAction,
+                refused = refused,
+                onToggleRefused = onToggleRefused,
                 onShowComments = onShowComments,
                 onPlaybackOptions = onPlaybackOptions.takeIf { isActive },
                 modifier = Modifier.align(Alignment.BottomEnd)

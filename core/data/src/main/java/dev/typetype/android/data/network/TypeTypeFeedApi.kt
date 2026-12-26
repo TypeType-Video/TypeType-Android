@@ -1,6 +1,8 @@
 package dev.typetype.android.data.network
 
 import dev.typetype.android.data.network.dto.HomeRecommendationsResponse
+import dev.typetype.android.data.network.dto.ShortsNextRequestDto
+import dev.typetype.android.data.network.dto.ShortsNextResponseDto
 import dev.typetype.android.data.network.dto.SubscriptionFeedResponse
 import dev.typetype.android.data.network.dto.SubscriptionItemDto
 import dev.typetype.android.data.network.dto.VideoItem
@@ -38,6 +40,12 @@ interface TypeTypeFeedApi {
         @Query("intent") intent: String = "auto",
         @Query("cursor") cursor: String? = null,
     ): Response<HomeRecommendationsResponse>
+
+    @POST("recommendations/shorts/next")
+    suspend fun nextShorts(@Body body: ShortsNextRequestDto): Response<ShortsNextResponseDto>
+
+    @DELETE("recommendations/shorts/taste")
+    suspend fun forgetShortsTaste(): Response<Unit>
 
     @GET("trending")
     suspend fun trending(@Query("service") service: Int): Response<List<VideoItem>>
