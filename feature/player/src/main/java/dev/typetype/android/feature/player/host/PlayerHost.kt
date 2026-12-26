@@ -133,7 +133,11 @@ fun PlayerHost(
         val allowsRotationFullscreen = hasFullscreenMedia &&
             allowsRotationFullscreen(configuration.smallestScreenWidthDp)
         val requestFullscreen: (Boolean) -> Unit = { requested ->
-            val transition = fullscreenOrientationState.onUserRequest(requested, orientation)
+            val transition = fullscreenOrientationState.onUserRequest(
+                fullscreen = requested,
+                orientation = orientation,
+                isTablet = isTabletScreen(configuration.smallestScreenWidthDp),
+            )
             fullscreenOrientationState = transition.state
             transition.fullscreenRequest?.let(onFullscreenChange)
         }

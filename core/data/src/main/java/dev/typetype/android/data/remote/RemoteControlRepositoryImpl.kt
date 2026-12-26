@@ -132,7 +132,7 @@ internal fun RemoteCommand.toBody(): RemoteCommandBody = when (this) {
     RemoteCommand.Wake -> RemoteCommandBody("wake")
     is RemoteCommand.Seek -> RemoteCommandBody("seek", positionMs = positionMs)
     is RemoteCommand.Skip -> RemoteCommandBody("skip", skipMs = deltaMs)
-    is RemoteCommand.Open -> RemoteCommandBody("open", url = url)
+    is RemoteCommand.Open -> RemoteCommandBody("open", url = url, positionMs = positionMs)
     is RemoteCommand.Press -> RemoteCommandBody("key", key = key.wire)
     is RemoteCommand.Type -> RemoteCommandBody("text", text = text)
     is RemoteCommand.Rename -> RemoteCommandBody("rename", name = name)

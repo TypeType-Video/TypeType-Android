@@ -1,6 +1,7 @@
 package dev.typetype.android.feature.player
 
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -19,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,12 +57,13 @@ fun PlayerRoute(
     viewModel: PlayerViewModel = hiltViewModel(),
     channelActionsViewModel: PlayerChannelActionsViewModel = hiltViewModel(),
     danmakuViewModel: PlayerDanmakuViewModel = hiltViewModel(),
+    tvViewModel: PlayerTvViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val channelState by channelActionsViewModel.state.collectAsStateWithLifecycle()
     val danmakuState by danmakuViewModel.state.collectAsStateWithLifecycle()
-    val playerEvents = remember(viewModel.events, channelActionsViewModel.events) {
-        merge(viewModel.events, channelActionsViewModel.events)
+    val playerEvents = remember(viewModel, channelActionsViewModel, tvViewModel) {
+        merge(viewModel.events, channelActionsViewModel.events, tvViewModel.events)
     }
     val channelUrl = state.stream?.uploaderUrl.orEmpty()
     PlayRequestEffect(LocalMediaController.current, state.videoUrl, viewModel.playRequests)
@@ -69,7 +72,8 @@ fun PlayerRoute(
     val tallVideo = state.stream?.isTallVideo() == true
     LaunchedEffect(tallVideo) { onTallVideoChange(tallVideo) }
     val network by viewModel.networkMonitor.states.collectAsStateWithLifecycle()
-    CompositionLocalProvider(LocalPlayerOffline provides !network.isAvailable) {
+    val playOnTv = rememberPlayerTvAction(tvViewModel, state.videoUrl, state.stream, LocalMediaController.current)
+    CompositionLocalProvider(LocalPlayerOffline provides !network.isAvailable, LocalPlayerTvAction provides playOnTv) {
     PlayerScreen(
         state = state,
         commentsFlow = viewModel.comments,
@@ -129,6 +133,7 @@ fun PlayerScreen(
     onAction: (PlayerAction) -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
+    val resources = LocalResources.current
     val thumbs = remember(state.videoUrl, state.isLiked, state.isDisliked, onAction) { state.thumbs(onAction) }
     val liked = stringResource(R.string.snackbar_liked)
     val unliked = stringResource(R.string.snackbar_unliked)
@@ -174,13 +179,14 @@ fun PlayerScreen(
                 is PlayerEvent.DownloadEnqueued -> downloadEnqueued
                 PlayerEvent.DownloadFailed -> downloadFailed
                 PlayerEvent.ActionFailed -> actionFailed
+                is PlayerEvent.Tv -> event.name?.let { resources.getString(event.text, it) } ?: resources.getString(event.text)
             }
             snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short)
         }
     }
     Scaffold(
         modifier = modifier,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { SnackbarHost(snackbarHostState, Modifier.navigationBarsPadding()) },
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = androidx.compose.foundation.layout.WindowInsets(0),
     ) { padding ->

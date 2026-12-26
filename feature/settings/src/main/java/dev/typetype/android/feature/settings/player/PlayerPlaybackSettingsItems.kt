@@ -143,6 +143,16 @@ internal fun LazyListScope.playerPlaybackSettingsItems(
                 },
             )
         }
+        if (state.supportsShortsAutoAdvance) {
+            item {
+                SwitchRow(
+                    title = stringResource(R.string.settings_player_shorts_auto_advance),
+                    subtitle = stringResource(R.string.settings_player_shorts_auto_advance_subtitle),
+                    checked = state.shortsAutoAdvance,
+                    onCheckedChange = { onAction(PlayerSettingsAction.SetShortsAutoAdvance(it)) },
+                )
+            }
+        }
         item {
             SwitchRow(
                 title = stringResource(R.string.settings_player_hide_upcoming_playlist),

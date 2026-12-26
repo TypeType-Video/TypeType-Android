@@ -78,6 +78,9 @@ fun ShortsPlayerRoute(
                 onSelectCodec = {
                     viewModel.onAction(PlayerAction.OnSetPreferredCodec(it))
                 },
+                onAutoAdvanceChange = {
+                    viewModel.onAction(PlayerAction.OnSetShortsAutoAdvance(it))
+                },
                 onSaveProgress = { url, position ->
                     viewModel.onAction(PlayerAction.OnSaveProgress(url, position))
                 },
@@ -98,6 +101,7 @@ private fun ShortsPlayerSurface(
     onOptionsDismiss: () -> Unit,
     onRetry: () -> Unit,
     onSelectCodec: (String) -> Unit,
+    onAutoAdvanceChange: (Boolean) -> Unit,
     onSaveProgress: (videoUrl: String, positionMillis: Long) -> Unit,
 ) {
     val stream = requireNotNull(state.stream)
@@ -178,7 +182,7 @@ private fun ShortsPlayerSurface(
         window = activity?.window,
         videoIsPlaying = playbackStatus?.isPlaying == true,
     )
-    ShortsEndedEffect(controller, onAdvance)
+    ShortsEndedEffect(controller, advances = state.userSettings.shortsAutoAdvance, onAdvance)
 
     if (controller == null || playbackStatus == null || currentMediaId != state.videoUrl) {
         Box(Modifier.fillMaxSize()) { ShortsLoadingLine(Modifier.align(Alignment.BottomCenter)) }
@@ -252,6 +256,8 @@ private fun ShortsPlayerSurface(
                 onSelectSpeed = selections::selectSpeed,
                 onSelectResizeMode = { resizeMode = it },
                 onAudioOnlyChange = {},
+                shortsAutoAdvance = state.userSettings.shortsAutoAdvance.takeIf { state.userSettings.supportsShortsAutoAdvance },
+                onShortsAutoAdvanceChange = onAutoAdvanceChange,
                 onDismiss = onOptionsDismiss,
             )
         }

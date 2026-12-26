@@ -188,6 +188,7 @@
     <string name="remote_play_next_on_tv">Lire ensuite sur la TV</string>
     <string name="remote_add_to_tv_queue">Ajouter à la file de la TV</string>
     <string name="remote_queued_next">Passe ensuite sur %1$s</string>
+    <string name="remote_playing_on">Lecture sur %1$s</string>
     <string name="remote_queued">Ajoutée à la file sur %1$s</string>
     <string name="remote_screen_home">Sur l\'accueil</string>
     <string name="remote_screen_browse">Navigation</string>

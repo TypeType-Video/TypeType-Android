@@ -61,4 +61,16 @@ class PlaybackVisibilitySettingsTest {
         assertEquals(2.5, requireNotNull(patch["holdPlaybackSpeed"]).jsonPrimitive.double, 0.0)
         assertFalse(requireNotNull(patch["autoplayOnOpen"]).jsonPrimitive.boolean)
     }
+
+    @Test
+    fun `leading from one Short to the next is on, and offered only by a server that keeps it`() {
+        val older = json.decodeFromString<UserSettingsDto>("{}").toDomain()
+        assertTrue(older.shortsAutoAdvance)
+        assertFalse(older.supportsShortsAutoAdvance)
+        assertTrue(older.copy(shortsAutoAdvance = false).patchFrom(older).isEmpty())
+
+        val off = json.decodeFromString<UserSettingsDto>("""{"shortsAutoAdvance":false}""").toDomain()
+        assertFalse(off.shortsAutoAdvance)
+        assertEquals(setOf("shortsAutoAdvance"), off.copy(shortsAutoAdvance = true).patchFrom(off).keys)
+    }
 }

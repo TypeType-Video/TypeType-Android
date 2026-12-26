@@ -207,8 +207,8 @@
     <string name="player_show_more_recommendations">Show more recommendations</string>
     <string name="player_chapters">Chapters</string>
     <string name="player_resize_fit">Original</string>
-    <string name="player_resize_crop">Agrandir</string>
-    <string name="player_resize_stretch">Etirer</string>
+    <string name="player_resize_crop">Zoom</string>
+    <string name="player_resize_stretch">Stretch</string>
     <string name="player_gesture_brightness">Brightness</string>
     <string name="player_gesture_volume">Volume</string>
     <string name="player_gesture_volume_percent">%1$d%%</string>
@@ -1029,6 +1029,8 @@
         <item quantity="one">%1$d second</item>
         <item quantity="other">%1$d seconds</item>
     </plurals>
+    <string name="settings_player_shorts_auto_advance">Autoplay the next Short</string>
+    <string name="settings_player_shorts_auto_advance_subtitle">When this is off, a Short starts again when it ends</string>
     <string name="settings_player_skip_playlist_autoplay_screen">Skip countdown in playlists</string>
     <string name="settings_player_skip_playlist_autoplay_screen_subtitle">Start the next playlist item immediately</string>
     <string name="settings_player_audio_only">Audio-only playback</string>
@@ -1848,6 +1850,7 @@
     <string name="remote_search_hint">Search on the TV</string>
     <string name="remote_wake">Wake the TV</string>
     <string name="remote_play_on_tv">Play on TV</string>
+    <string name="remote_playing_on">Playing on %1$s</string>
     <string name="remote_play_next_on_tv">Play next on TV</string>
     <string name="remote_add_to_tv_queue">Add to the TV queue</string>
     <string name="remote_queued_next">Plays next on %1$s</string>

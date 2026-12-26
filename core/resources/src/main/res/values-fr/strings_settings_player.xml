@@ -250,6 +250,8 @@
     <string name="settings_player_autoplay_countdown">Compte à rebours de lecture auto</string>
     <string name="settings_player_autoplay_countdown_subtitle">Temps avant le début de la vidéo suivante</string>
     <string name="settings_player_autoplay_immediate">Immédiat</string>
+    <string name="settings_player_shorts_auto_advance">Enchaîner les Shorts</string>
+    <string name="settings_player_shorts_auto_advance_subtitle">Si c\'est désactivé, un Short recommence quand il se termine</string>
     <string name="settings_player_skip_playlist_autoplay_screen">Pas de compte à rebours dans les playlists</string>
     <string name="settings_player_skip_playlist_autoplay_screen_subtitle">Lancer tout de suite l\'élément suivant de la playlist</string>
     <string name="settings_player_audio_only">Lecture audio seule</string>

@@ -13,6 +13,7 @@ import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Audiotrack
 import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
@@ -48,12 +49,25 @@ fun PlaybackOptionsMainPage(
     onDanmakuChange: (Boolean) -> Unit,
     onOpenDanmakuSpeed: () -> Unit,
     onOpenDanmakuSize: () -> Unit,
+    shortsAutoAdvance: Boolean? = null,
+    onShortsAutoAdvanceChange: (Boolean) -> Unit = {},
 ) {
     // What people change while watching comes first; the codec is a diagnosis tool and closes the list.
     LazyColumn(
         contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.md),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
+        if (shortsAutoAdvance != null) {
+            item {
+                PlaybackOptionsToggleRow(
+                    icon = Icons.Filled.SkipNext,
+                    title = stringResource(R.string.settings_player_shorts_auto_advance),
+                    checked = shortsAutoAdvance,
+                    enabled = true,
+                    onCheckedChange = onShortsAutoAdvanceChange,
+                )
+            }
+        }
         item {
             PlaybackOptionsMenuRow(
                 icon = Icons.Filled.HighQuality,

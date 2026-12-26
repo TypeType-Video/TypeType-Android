@@ -16,6 +16,7 @@ sealed interface PlayerAction {
     data class OnSetPlaybackBrightness(val percent: Int) : PlayerAction
     data class OnSetPreferredCodec(val codec: String) : PlayerAction
     data class OnSetAutoplay(val enabled: Boolean) : PlayerAction
+    data class OnSetShortsAutoAdvance(val enabled: Boolean) : PlayerAction
     data class OnDownload(val selection: DownloadSelection) : PlayerAction
     data object OnOpenPlaylistPicker : PlayerAction
     data object OnDismissPlaylistPicker : PlayerAction

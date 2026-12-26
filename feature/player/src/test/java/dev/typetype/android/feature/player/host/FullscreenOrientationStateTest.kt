@@ -37,6 +37,7 @@ class FullscreenOrientationStateTest {
         val entered = FullscreenOrientationState().onUserRequest(
             fullscreen = true,
             orientation = DeviceOrientation.Portrait,
+            isTablet = false,
         )
         val rotated = entered.state.onEnvironmentChanged(
             orientation = DeviceOrientation.Landscape,
@@ -55,6 +56,7 @@ class FullscreenOrientationStateTest {
         val exited = FullscreenOrientationState(locksLandscape = true).onUserRequest(
             fullscreen = false,
             orientation = DeviceOrientation.Landscape,
+            isTablet = false,
         )
 
         assertTrue(exited.state.restoresPortraitOnExit)
@@ -111,6 +113,30 @@ class FullscreenOrientationStateTest {
 
         assertTrue(transition.state.locksLandscape)
         assertNull(transition.fullscreenRequest)
+    }
+
+    @Test
+    fun aTabletKeepsItsDirectionWhenFullscreenEnds() {
+        listOf(DeviceOrientation.Landscape, DeviceOrientation.Portrait).forEach { held ->
+            val entered = FullscreenOrientationState().onUserRequest(true, held, isTablet = true)
+            val exited = entered.state.onUserRequest(false, DeviceOrientation.Landscape, isTablet = true)
+
+            assertEquals(false, exited.fullscreenRequest)
+            assertFalse(exited.state.restoresPortraitOnExit)
+        }
+    }
+
+    // Shown between black bars, a fullscreen app has the width of a phone until it gets the tablet back.
+    @Test
+    fun aRequestForPortraitDoesNotOutliveThePhoneWidth() {
+        val transition = FullscreenOrientationState(restoresPortraitOnExit = true).onEnvironmentChanged(
+            orientation = DeviceOrientation.Portrait,
+            hasFullscreenMedia = true,
+            allowsRotationFullscreen = false,
+            isFullscreen = false,
+        )
+
+        assertFalse(transition.state.restoresPortraitOnExit)
     }
 
     @Test

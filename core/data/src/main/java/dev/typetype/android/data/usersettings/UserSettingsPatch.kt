@@ -100,6 +100,9 @@ internal fun UserSettings.patchFrom(previous: UserSettings): JsonObject = buildJ
     if (supportsWatchedSettings && watchedThresholdPercent != previous.watchedThresholdPercent) {
         put("watchedThresholdPercent", watchedThresholdPercent)
     }
+    if (supportsShortsAutoAdvance && shortsAutoAdvance != previous.shortsAutoAdvance) {
+        put("shortsAutoAdvance", shortsAutoAdvance)
+    }
     if (hideRelatedVideos != previous.hideRelatedVideos) {
         put("hideRelatedVideos", hideRelatedVideos)
     }
