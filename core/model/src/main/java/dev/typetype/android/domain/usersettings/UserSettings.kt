@@ -42,6 +42,8 @@ data class UserSettings(
     val supportsWatchedSettings: Boolean = false,
     val shortsAutoAdvance: Boolean = true,
     val supportsShortsAutoAdvance: Boolean = false,
+    val shortsLearning: Boolean = true,
+    val supportsShortsLearning: Boolean = false,
     val disableWatchHistory: Boolean = false,
     val deArrowEnabled: Boolean = false,
     val deArrowTitleMode: String = "dearrow",

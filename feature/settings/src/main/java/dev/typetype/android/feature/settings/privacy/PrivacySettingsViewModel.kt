@@ -7,6 +7,7 @@ import dev.typetype.android.R
 import dev.typetype.android.core.error.suspendRunCatching
 import dev.typetype.android.core.ui.error.UserErrorMapper
 import dev.typetype.android.data.account.ActiveAccountScope
+import dev.typetype.android.domain.feed.HomeFeedRepository
 import dev.typetype.android.domain.library.LibraryRepository
 import dev.typetype.android.domain.playback.PlaybackResumeRepository
 import dev.typetype.android.domain.searchhistory.SearchHistoryRepository
@@ -32,6 +33,8 @@ data class PrivacyState(
     val errorRequestId: String? = null,
     val failureAction: PrivacyFailureAction? = null,
     val deviceName: String = "",
+    /** Null when the server does not learn from Shorts. */
+    val shortsLearning: Boolean? = null,
 )
 
 enum class PrivacyFailureAction {
@@ -41,6 +44,8 @@ enum class PrivacyFailureAction {
     ClearWatchHistory,
     ClearSearchHistory,
     UnsubscribeAll,
+    UpdateShortsLearning,
+    ForgetShorts,
 }
 
 @HiltViewModel
@@ -53,10 +58,12 @@ class PrivacySettingsViewModel @Inject constructor(
     private val playbackResumeRepository: PlaybackResumeRepository,
     private val errorMapper: UserErrorMapper,
     private val activeSessionRepository: ActiveSessionRepository,
+    private val feedRepository: HomeFeedRepository,
 ) : ViewModel() {
 
     private val subscriptionsCount = MutableStateFlow(0)
     private var trackingRetryTarget: Boolean? = null
+    private var shortsRetryTarget: Boolean? = null
 
     val state = combine(
         libraryRepository.observeHistoryCount(),
@@ -69,6 +76,7 @@ class PrivacySettingsViewModel @Inject constructor(
             subscriptionsCount = subsCount,
             watchHistoryTrackingEnabled = !settings.disableWatchHistory,
             deviceName = deviceName,
+            shortsLearning = settings.shortsLearning.takeIf { settings.supportsShortsLearning },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PrivacyState())
 
@@ -165,6 +173,25 @@ class PrivacySettingsViewModel @Inject constructor(
         }
     }
 
+    fun setShortsLearning(enabled: Boolean) {
+        shortsRetryTarget = enabled
+        viewModelScope.launch {
+            clearFailure()
+            userSettingsRepository.update { it.copy(shortsLearning = enabled) }.onFailure {
+                showFailure(it, PrivacyFailureAction.UpdateShortsLearning, R.string.settings_privacy_shorts_failed)
+            }
+        }
+    }
+
+    fun forgetShorts() {
+        viewModelScope.launch {
+            clearFailure()
+            feedRepository.forgetShortsTaste().onFailure {
+                showFailure(it, PrivacyFailureAction.ForgetShorts, R.string.settings_privacy_shorts_failed)
+            }
+        }
+    }
+
     fun setDeviceName(name: String) {
         viewModelScope.launch {
             activeSessionRepository.setDeviceName(name.take(MAX_DEVICE_NAME_LENGTH))
@@ -182,6 +209,8 @@ class PrivacySettingsViewModel @Inject constructor(
             PrivacyFailureAction.ClearWatchHistory -> clearWatchHistory()
             PrivacyFailureAction.ClearSearchHistory -> clearSearchHistory()
             PrivacyFailureAction.UnsubscribeAll -> unsubscribeAll()
+            PrivacyFailureAction.UpdateShortsLearning -> shortsRetryTarget?.let(::setShortsLearning)
+            PrivacyFailureAction.ForgetShorts -> forgetShorts()
             null -> Unit
         }
     }
