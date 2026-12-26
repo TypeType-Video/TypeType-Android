@@ -94,6 +94,14 @@
     <string name="settings_privacy_clear">Effacer</string>
     <string name="settings_privacy_unsubscribe_all">Se désabonner de tout</string>
     <string name="settings_privacy_confirm_clear_history">Effacer l\'historique de visionnage ?</string>
+    <string name="shorts_not_interested">Pas intéressé</string>
+    <string name="shorts_not_interested_on">Moins</string>
+    <string name="settings_privacy_shorts_learning">Apprendre des Shorts que je regarde</string>
+    <string name="settings_privacy_shorts_learning_subtitle">Si c\'est désactivé, les Shorts ne suivent que la visite en cours et rien n\'est gardé</string>
+    <string name="settings_privacy_shorts_taste">Ce que les Shorts ont appris de moi</string>
+    <string name="settings_privacy_shorts_taste_subtitle">Les mots, chaînes et sujets que vous avez regardés ou passés</string>
+    <string name="settings_privacy_confirm_forget_shorts">Oublier ce que les Shorts ont appris de vous ?</string>
+    <string name="settings_privacy_shorts_failed">Impossible de changer ce que les Shorts apprennent</string>
     <string name="settings_privacy_confirm_clear_search">Effacer l\'historique de recherche ?</string>
     <string name="settings_privacy_confirm_unsubscribe">Se désabonner de toutes les chaînes ?</string>
     <string name="settings_privacy_confirm_irreversible">Cette action est définitive.</string>
