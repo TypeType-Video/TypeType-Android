@@ -207,8 +207,8 @@
     <string name="player_show_more_recommendations">Show more recommendations</string>
     <string name="player_chapters">Chapters</string>
     <string name="player_resize_fit">Original</string>
-    <string name="player_resize_crop">Agrandir</string>
-    <string name="player_resize_stretch">Etirer</string>
+    <string name="player_resize_crop">Zoom</string>
+    <string name="player_resize_stretch">Stretch</string>
     <string name="player_gesture_brightness">Brightness</string>
     <string name="player_gesture_volume">Volume</string>
     <string name="player_gesture_volume_percent">%1$d%%</string>
