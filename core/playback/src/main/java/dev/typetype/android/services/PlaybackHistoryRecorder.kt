@@ -6,8 +6,10 @@ import androidx.media3.common.Player
 import dev.typetype.android.domain.library.LibraryRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 internal class PlaybackHistoryRecorder(
@@ -16,6 +18,7 @@ internal class PlaybackHistoryRecorder(
 ) : Player.Listener, AutoCloseable {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var lastRecordedVideoUrl: String? = null
+    private var waiting: Job? = null
 
     init {
         player.addListener(this)
@@ -30,6 +33,12 @@ internal class PlaybackHistoryRecorder(
         record(mediaItem)
     }
 
+    /** A Short swiped away at once was not watched: it stays out of the history. */
+    private suspend fun awaitWatched(item: PlaybackHistoryItem) {
+        val enough = minOf(WATCHED_MILLIS, item.durationSeconds * 500L)
+        while (player.currentPosition < enough) delay(CHECK_MILLIS)
+    }
+
     override fun close() {
         player.removeListener(this)
         scope.cancel()
@@ -39,6 +48,15 @@ internal class PlaybackHistoryRecorder(
         val item = mediaItem.historyItem() ?: return
         if (lastRecordedVideoUrl == item.videoUrl) return
         lastRecordedVideoUrl = item.videoUrl
+        waiting?.cancel()
+        if (item.durationSeconds !in 1L..SHORT_SECONDS) return add(item)
+        waiting = scope.launch {
+            awaitWatched(item)
+            add(item)
+        }
+    }
+
+    private fun add(item: PlaybackHistoryItem) {
         scope.launch {
             repository.addHistory(
                 videoUrl = item.videoUrl,
@@ -52,6 +70,10 @@ internal class PlaybackHistoryRecorder(
         }
     }
 }
+
+private const val SHORT_SECONDS = 180L
+private const val WATCHED_MILLIS = 3_000L
+private const val CHECK_MILLIS = 500L
 
 private data class PlaybackHistoryItem(
     val videoUrl: String,
