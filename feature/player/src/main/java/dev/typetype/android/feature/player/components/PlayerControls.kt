@@ -41,6 +41,7 @@ import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.stream.Chapter
 import dev.typetype.android.domain.stream.SponsorBlockSegment
 import dev.typetype.android.domain.stream.StreamStoryboard
+import dev.typetype.android.feature.player.LocalPlayerTvAction
 import dev.typetype.android.feature.player.PlayerNavigationControls
 
 @Composable
@@ -80,7 +81,8 @@ internal fun PlayerControls(
                 onNavigateBack = onNavigateBack,
                 onOpenOptions = onOpenOptions,
                 onOpenChapters = onOpenChapters.takeIf { chapters.isNotEmpty() },
-                pictureSize = pictureSize,
+                // A narrow fullscreen has no room for both; the picture size is also in the options.
+                pictureSize = pictureSize.takeIf { LocalPlayerTvAction.current == null || maxWidth >= FULL_TOP_BAR_MIN_WIDTH },
                 onEnterPip = onEnterPip,
                 isFullscreen = isFullscreen,
                 isPipAvailable = isPipAvailable,
@@ -203,6 +205,7 @@ internal const val PLAYER_CENTER_CONTROLS_TAG = "player_center_controls"
 internal const val PLAYER_BOTTOM_CONTROLS_TAG = "player_bottom_controls"
 internal const val PLAYER_CONTROLS_VIEWPORT_TAG = "player_controls_viewport"
 private val COMPACT_CONTROLS_HEIGHT = 180.dp
+private val FULL_TOP_BAR_MIN_WIDTH = 400.dp
 private val CONTROLS_VEIL = Brush.verticalGradient(
     0f to Color.Black.copy(alpha = 0.36f),
     0.5f to Color.Black.copy(alpha = 0.26f),

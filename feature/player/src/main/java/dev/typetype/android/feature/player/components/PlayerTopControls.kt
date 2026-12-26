@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +36,7 @@ import dev.typetype.android.core.ui.components.likeIcon
 import dev.typetype.android.core.ui.components.likeLabel
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.core.ui.theme.contentTitle
+import dev.typetype.android.feature.player.LocalPlayerTvAction
 
 // On the page the arrow points down, where the player goes when it is put away; in fullscreen it leaves fullscreen.
 // Fullscreen keeps the picture size and the chapters one touch away; on the page they stay in the options and on the time bar.
@@ -120,6 +122,16 @@ internal fun PlayerTopBar(
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.List,
                     contentDescription = stringResource(R.string.player_chapters),
+                    modifier = Modifier.size(iconSize),
+                    tint = Color.White,
+                )
+            }
+        }
+        LocalPlayerTvAction.current?.let { playOnTv ->
+            OverlayIconButton(playOnTv, compact = compact, expanded = expanded) {
+                Icon(
+                    imageVector = Icons.Outlined.Tv,
+                    contentDescription = stringResource(R.string.remote_play_on_tv),
                     modifier = Modifier.size(iconSize),
                     tint = Color.White,
                 )

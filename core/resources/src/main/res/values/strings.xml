@@ -1848,6 +1848,7 @@
     <string name="remote_search_hint">Search on the TV</string>
     <string name="remote_wake">Wake the TV</string>
     <string name="remote_play_on_tv">Play on TV</string>
+    <string name="remote_playing_on">Playing on %1$s</string>
     <string name="remote_play_next_on_tv">Play next on TV</string>
     <string name="remote_add_to_tv_queue">Add to the TV queue</string>
     <string name="remote_queued_next">Plays next on %1$s</string>
