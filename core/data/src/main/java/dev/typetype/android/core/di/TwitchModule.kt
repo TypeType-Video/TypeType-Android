@@ -7,8 +7,10 @@ import dagger.hilt.components.SingletonComponent
 import dev.typetype.android.data.twitch.RemoteTwitchAccountRepository
 import dev.typetype.android.data.twitch.RemoteTwitchLiveAlertsRepository
 import dev.typetype.android.data.twitch.RemoteTwitchRepository
+import dev.typetype.android.data.twitch.TwitchChatStore
 import dev.typetype.android.data.twitch.TwitchLanguageStore
 import dev.typetype.android.domain.twitch.TwitchAccountRepository
+import dev.typetype.android.domain.twitch.TwitchChatPreferences
 import dev.typetype.android.domain.twitch.TwitchLanguageSettings
 import dev.typetype.android.domain.twitch.TwitchLiveAlertsRepository
 import dev.typetype.android.domain.twitch.TwitchRepository
@@ -28,6 +30,9 @@ abstract class TwitchModule {
     @Binds
     @Singleton
     abstract fun bindTwitchLiveAlertsRepository(impl: RemoteTwitchLiveAlertsRepository): TwitchLiveAlertsRepository
+
+    @Binds
+    abstract fun bindTwitchChatPreferences(impl: TwitchChatStore): TwitchChatPreferences
 
     @Binds
     abstract fun bindTwitchLanguageSettings(impl: TwitchLanguageStore): TwitchLanguageSettings

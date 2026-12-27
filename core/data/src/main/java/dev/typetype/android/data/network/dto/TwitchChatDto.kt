@@ -53,6 +53,12 @@ data class TwitchChatAssetsDto(
 )
 
 @Serializable
+data class TwitchUserEmoteDto(val id: String = "", val name: String = "", val ownerId: String? = null)
+
+@Serializable
+data class TwitchUserEmotesDto(val channelId: String = "", val emotes: List<TwitchUserEmoteDto> = emptyList())
+
+@Serializable
 data class TwitchPollChoiceDto(val id: String = "", val title: String = "", val votes: Long = 0)
 
 @Serializable

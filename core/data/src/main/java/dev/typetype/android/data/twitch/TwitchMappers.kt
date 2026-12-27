@@ -4,6 +4,8 @@ import dev.typetype.android.domain.livechat.ChatEmoteRange
 import dev.typetype.android.data.network.dto.TwitchChatAssetsDto
 import dev.typetype.android.domain.livechat.ChatEmote
 import dev.typetype.android.domain.livechat.ChatImage
+import dev.typetype.android.domain.livechat.EmoteProvider
+import dev.typetype.android.domain.livechat.TwitchChatParts
 import dev.typetype.android.domain.twitch.TwitchChatAssets
 import dev.typetype.android.domain.twitch.TwitchLiveInfo
 import dev.typetype.android.data.network.dto.TwitchChannelDto
@@ -12,7 +14,9 @@ import dev.typetype.android.data.network.dto.TwitchClipDto
 import dev.typetype.android.data.network.dto.TwitchClipQualityDto
 import dev.typetype.android.data.network.dto.TwitchGameDto
 import dev.typetype.android.data.network.dto.TwitchStreamDto
+import dev.typetype.android.data.network.dto.TwitchThirdPartyEmoteDto
 import dev.typetype.android.data.network.dto.TwitchUserDto
+import dev.typetype.android.data.network.dto.TwitchUserEmotesDto
 import dev.typetype.android.data.network.dto.TwitchVideoCommentDto
 import dev.typetype.android.data.network.dto.TwitchVideoDto
 import dev.typetype.android.domain.feed.Video
@@ -77,16 +81,39 @@ internal fun TwitchChannelDto.toChannel(): TwitchChannel = TwitchChannel(
 
 internal fun mergeChatAssets(channel: TwitchChatAssetsDto?, global: TwitchChatAssetsDto?): TwitchChatAssets {
     val emotes = LinkedHashMap<String, ChatEmote>()
-    for (emote in channel?.emotes.orEmpty() + global?.emotes.orEmpty()) {
-        if (emote.name.isBlank() || emote.url.isBlank()) continue
-        emotes.putIfAbsent(emote.name, ChatEmote(emote.name, emote.url2x ?: emote.url, emote.zeroWidth))
+    fun add(list: List<TwitchThirdPartyEmoteDto>?, ofChannel: Boolean) = list?.forEach { emote ->
+        if (emote.name.isBlank() || emote.url.isBlank()) return@forEach
+        emotes.putIfAbsent(
+            emote.name,
+            ChatEmote(emote.name, emote.url2x ?: emote.url, emote.zeroWidth, emoteProvider(emote.provider), ofChannel),
+        )
     }
+    add(channel?.emotes, ofChannel = true)
+    add(global?.emotes, ofChannel = false)
     val badges = HashMap<String, ChatImage>()
     for ((id, badge) in global?.badges.orEmpty() + channel?.badges.orEmpty()) {
         if (badge.url.isNotBlank()) badges[id] = ChatImage(badge.title, badge.url2x ?: badge.url)
     }
     return TwitchChatAssets(emotes, badges)
 }
+
+private fun emoteProvider(name: String): EmoteProvider? = when (name.lowercase()) {
+    "7tv" -> EmoteProvider.SevenTv
+    "bttv" -> EmoteProvider.BetterTtv
+    "ffz" -> EmoteProvider.FrankerFaceZ
+    else -> null
+}
+
+internal fun TwitchUserEmotesDto.toEmotes(): List<ChatEmote> = emotes
+    .filter { it.id.isNotBlank() && it.name.isNotBlank() }
+    .map { emote ->
+        ChatEmote(
+            name = emote.name,
+            url = TwitchChatParts.twitchEmote(emote.id, emote.name).url,
+            provider = EmoteProvider.Twitch,
+            ofChannel = emote.ownerId != null && emote.ownerId == channelId,
+        )
+    }
 
 internal fun TwitchGameDto.toCategory(): TwitchCategory =
     TwitchCategory(id = id, name = name, slug = slug, boxArtUrl = boxArtUrl?.ifBlank { null }, viewers = viewers)

@@ -1,6 +1,7 @@
 package dev.typetype.android.domain.twitch
 
 import dev.typetype.android.domain.feed.Video
+import dev.typetype.android.domain.livechat.ChatEmote
 
 data class TwitchAccountStatus(val linked: Boolean, val name: String?)
 
@@ -39,6 +40,9 @@ interface TwitchAccountRepository {
     suspend fun isFollowing(login: String): Result<Boolean>
 
     suspend fun setFollowing(login: String, follow: Boolean): Result<Unit>
+
+    /** The Twitch emotes the linked account may use in this channel. */
+    suspend fun emotes(login: String): Result<List<ChatEmote>>
 
     suspend fun sendChat(login: String, message: String): Result<Unit>
 

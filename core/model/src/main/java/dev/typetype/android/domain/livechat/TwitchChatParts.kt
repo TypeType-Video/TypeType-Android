@@ -4,7 +4,15 @@ data class ChatEmoteRange(val id: String, val start: Int, val end: Int)
 
 data class ChatImage(val name: String, val url: String)
 
-data class ChatEmote(val name: String, val url: String, val zeroWidth: Boolean = false)
+enum class EmoteProvider { Twitch, SevenTv, BetterTtv, FrankerFaceZ }
+
+data class ChatEmote(
+    val name: String,
+    val url: String,
+    val zeroWidth: Boolean = false,
+    val provider: EmoteProvider? = null,
+    val ofChannel: Boolean = false,
+)
 
 sealed interface ChatPart {
     data class Text(val text: String) : ChatPart
