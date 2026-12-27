@@ -127,7 +127,7 @@ internal fun LiveContent(
             item(key = "live-active-filters", span = { GridItemSpan(maxLineSpan) }) {
                 Box(Modifier.bleed(Space.edge)) {
                     ActiveLiveFilters(state.categoryName(), state.languages, { onSelectCategory(null) }, onToggleLanguage)
-                 }
+                }
             }
         }
         when {
