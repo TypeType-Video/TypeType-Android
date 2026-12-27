@@ -38,12 +38,13 @@ import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.theme.Space
 
-/** The one line above a search: the way back, the field, and the single door to every filter. */
+/** The one line above a search: the way back, the field, and the door to the filters when there are some. */
 @Composable
 internal fun SearchField(
     query: String,
     serviceName: String?,
     activeFilters: Int,
+    hasFilters: Boolean,
     onQueryChange: (String) -> Unit,
     onSubmit: () -> Unit,
     onClear: () -> Unit,
@@ -54,7 +55,9 @@ internal fun SearchField(
     val placeholder = serviceName?.let { stringResource(R.string.search_placeholder_on, it) }
         ?: stringResource(R.string.search_placeholder)
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = Space.xs, vertical = Space.sm),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = Space.xs, end = if (hasFilters) Space.xs else Space.edge, top = Space.sm, bottom = Space.xs),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         IconButton(onClick = onNavigateBack) {
@@ -103,16 +106,18 @@ internal fun SearchField(
                 }
             }
         }
-        IconButton(onClick = onOpenFilters) {
-            Icon(
-                imageVector = Icons.Filled.FilterList,
-                contentDescription = if (activeFilters == 0) {
-                    stringResource(R.string.search_filters)
-                } else {
-                    stringResource(R.string.search_filters_active, activeFilters)
-                },
-                tint = if (activeFilters == 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
-            )
+        AnimatedVisibility(hasFilters, enter = fadeIn(Motion.fade()), exit = fadeOut(Motion.fade())) {
+            IconButton(onClick = onOpenFilters) {
+                Icon(
+                    imageVector = Icons.Filled.FilterList,
+                    contentDescription = if (activeFilters == 0) {
+                        stringResource(R.string.search_filters)
+                    } else {
+                        stringResource(R.string.search_filters_active, activeFilters)
+                    },
+                    tint = if (activeFilters == 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.primary,
+                )
+            }
         }
     }
 }

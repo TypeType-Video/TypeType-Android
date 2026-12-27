@@ -1080,7 +1080,6 @@
     <string name="about_version">Version</string>
     <string name="search_placeholder">Search videos…</string>
     <string name="search_placeholder_on">Search %1$s…</string>
-    <string name="search_filters_where">Where to search</string>
     <string name="search_section_playlists">Playlists</string>
     <string name="search_section_videos">Videos</string>
     <string name="search_history_clear">Clear</string>

@@ -26,6 +26,7 @@ import dev.typetype.android.core.ui.navigation.DiagnosticsRoute
 import dev.typetype.android.core.ui.navigation.HomeRoute
 import dev.typetype.android.core.ui.navigation.LicensesRoute
 import dev.typetype.android.core.ui.navigation.LinkedAccountsRoute
+import dev.typetype.android.core.ui.navigation.LiveRoute
 import dev.typetype.android.core.ui.navigation.LoginRoute
 import dev.typetype.android.core.ui.navigation.NotificationsRoute
 import dev.typetype.android.core.ui.navigation.PlaylistRoute
@@ -38,6 +39,7 @@ import dev.typetype.android.core.ui.navigation.SettingsRoute
 import dev.typetype.android.core.ui.navigation.ShortsRoute
 import dev.typetype.android.core.ui.navigation.StorageSettingsRoute
 import dev.typetype.android.core.ui.navigation.SubscriptionsRoute
+import dev.typetype.android.core.ui.navigation.TwitchCategoryRoute
 import dev.typetype.android.core.ui.prewarm.LocalPlaybackPrewarm
 import dev.typetype.android.core.ui.prewarm.LocalSettledCardPrefetch
 import dev.typetype.android.core.ui.prewarm.PlaybackPrewarm
@@ -118,7 +120,7 @@ fun AppNavHost(
     AppShell(
         navController = navController,
         playerHostController = playerHostController,
-        onOpenSearch = { navController.navigate(SearchRoute) },
+        onOpenSearch = { navController.navigate(SearchRoute(onTwitch = navController.currentDestination.matchesRoute(LiveRoute))) },
         onOpenNotifications = { navController.navigate(NotificationsRoute) },
         onOpenRemote = { navController.navigate(RemoteRoute()) },
         onOpenSettings = { navController.navigate(SettingsRoute) },
@@ -191,6 +193,7 @@ fun AppNavHost(
                             launchSingleTop = true
                         }
                     },
+                    onOpenCategory = { navController.navigate(TwitchCategoryRoute(it.slug, it.name)) },
                 )
             }
             composable<ShortsRoute> {

@@ -35,11 +35,10 @@ import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.search.SearchFilterOption
 
 @OptIn(ExperimentalMaterial3Api::class)
-/** Everything that narrows a search, in one sheet: where to look, what kind of result, then the service's own filters. */
+/** Everything that narrows a search, in one sheet: what kind of result, then the service's own filters. */
 @Composable
 internal fun SearchFiltersSheet(
     state: SearchState,
-    onServiceSelect: (Int) -> Unit,
     onContentSelect: (String?) -> Unit,
     onFilterToggle: (String, String) -> Unit,
     onReset: () -> Unit,
@@ -67,9 +66,6 @@ internal fun SearchFiltersSheet(
                 if (state.activeFilterCount() > 0) {
                     TextButton(onClick = onReset) { Text(stringResource(R.string.search_filters_reset)) }
                 }
-            }
-            FilterGroup(stringResource(R.string.search_filters_where)) {
-                SearchServiceSelector(state.service, state.pluginServices, onServiceSelect)
             }
             if (contentOptions.isNotEmpty()) {
                 FilterGroup(stringResource(R.string.search_content_type)) {
@@ -125,7 +121,7 @@ internal fun ActiveSearchFilters(
 ) {
     val content = state.contentOptions().firstOrNull { it.value == state.selectedContentFilter }
     val options = activeSearchFilterOptions(state.filterGroups, state.selectedFilters)
-    if (content == null && options.isEmpty()) return
+    if (state.activeFilterCount() == 0) return
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -154,8 +150,15 @@ private fun ActiveChip(label: String, onRemove: () -> Unit) {
 }
 
 internal fun SearchState.contentOptions(): List<SearchFilterOption> = contentFilters.filterNot {
-    it.isDefault || prettifyFilterLabel(it.label).equals("all", ignoreCase = true)
+    onTwitch || it.isDefault || prettifyFilterLabel(it.label).equals("all", ignoreCase = true)
 }
 
-internal fun SearchState.activeFilterCount(): Int =
+/** Twitch and some services have nothing to narrow with: the button to the filters then goes away. */
+internal fun SearchState.hasFilters(): Boolean = !onTwitch && (contentOptions().isNotEmpty() || filterGroups.isNotEmpty())
+
+/** Twitch has no filters of its own; those of the other service wait untouched. */
+internal fun SearchState.activeFilterCount(): Int = if (onTwitch) {
+    0
+} else {
     activeSearchFilterOptions(filterGroups, selectedFilters).size + if (selectedContentFilter != null) 1 else 0
+}

@@ -21,6 +21,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.core.ui.components.AnimatedError
 import dev.typetype.android.core.ui.components.VideoGridSkeleton
 import dev.typetype.android.domain.navigation.LinkTarget
+import dev.typetype.android.domain.twitch.TwitchCategory
 
 @Composable
 fun SearchRoute(
@@ -28,6 +29,7 @@ fun SearchRoute(
     onPlayVideo: (videoUrl: String) -> Unit,
     onOpenChannel: (channelUrl: String) -> Unit = {},
     onOpenPlaylist: (playlistUrl: String) -> Unit = {},
+    onOpenCategory: (TwitchCategory) -> Unit = {},
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -47,6 +49,7 @@ fun SearchRoute(
         onPlayVideo = onPlayVideo,
         onOpenChannel = onOpenChannel,
         onOpenPlaylist = onOpenPlaylist,
+        onOpenCategory = onOpenCategory,
         onAction = viewModel::onAction,
     )
 }
@@ -58,6 +61,7 @@ fun SearchScreen(
     onPlayVideo: (videoUrl: String) -> Unit,
     onOpenChannel: (channelUrl: String) -> Unit,
     onOpenPlaylist: (playlistUrl: String) -> Unit,
+    onOpenCategory: (TwitchCategory) -> Unit = {},
     onAction: (SearchAction) -> Unit,
 ) {
     val focusRequester = remember { FocusRequester() }
@@ -84,8 +88,9 @@ fun SearchScreen(
     Column(modifier = Modifier.fillMaxSize().imePadding()) {
         SearchField(
             query = state.query,
-            serviceName = searchServiceName(state.service, state.pluginServices),
+            serviceName = searchServiceName(state),
             activeFilters = state.activeFilterCount(),
+            hasFilters = state.hasFilters(),
             onQueryChange = { onAction(SearchAction.OnQueryChange(it)) },
             onSubmit = {
                 leaveField()
@@ -101,6 +106,11 @@ fun SearchScreen(
                 filtersOpen = true
             },
             focusRequester = focusRequester,
+        )
+        SearchServiceSelector(
+            state = state,
+            onServiceSelect = { onAction(SearchAction.OnServiceSelect(it)) },
+            onTwitchSelect = { onAction(SearchAction.OnTwitchSelect) },
         )
         if (state.hasSearched) {
             ActiveSearchFilters(
@@ -126,6 +136,7 @@ fun SearchScreen(
                 onHistoryClick = ::submitTerm,
                 onClearHistory = { onAction(SearchAction.OnClearHistory) },
             )
+            state.onTwitch -> TwitchSearchResults(state.query, onPlayVideo, onOpenChannel, onOpenCategory)
             else -> SearchResultsGrid(
                 state = state,
                 onPlayVideo = onPlayVideo,
@@ -141,7 +152,6 @@ fun SearchScreen(
     if (filtersOpen) {
         SearchFiltersSheet(
             state = state,
-            onServiceSelect = { onAction(SearchAction.OnServiceSelect(it)) },
             onContentSelect = { onAction(SearchAction.OnContentFilterSelect(it)) },
             onFilterToggle = { groupKey, value -> onAction(SearchAction.OnFilterToggle(groupKey, value)) },
             onReset = ::clearFilters,

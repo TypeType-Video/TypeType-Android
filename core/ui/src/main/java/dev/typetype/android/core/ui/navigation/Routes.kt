@@ -105,7 +105,7 @@ data object LicensesRoute
 data class PlayerRoute(val videoUrl: String)
 
 @Serializable
-data object SearchRoute
+data class SearchRoute(val onTwitch: Boolean = false)
 
 @Serializable
 data object NotificationsRoute

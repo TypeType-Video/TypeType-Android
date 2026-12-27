@@ -73,7 +73,7 @@ class AppShellAdaptiveTest {
             AppShell(
                 navController = navController,
                 playerHostController = PlayerHostController(FakePlaybackQueueController()),
-                onOpenSearch = { navController.navigate(SearchRoute) },
+                onOpenSearch = { navController.navigate(SearchRoute()) },
                 onOpenSettings = {},
                 onPlayVideo = {},
                 onOpenChannel = {},
@@ -163,7 +163,7 @@ class AppShellAdaptiveTest {
             AppShell(
                 navController = navController,
                 playerHostController = PlayerHostController(FakePlaybackQueueController()),
-                onOpenSearch = { navController.navigate(SearchRoute) },
+                onOpenSearch = { navController.navigate(SearchRoute()) },
                 onOpenSettings = {},
                 onPlayVideo = {},
                 onOpenChannel = {},
@@ -220,7 +220,7 @@ class AppShellAdaptiveTest {
             AppShell(
                 navController = navController,
                 playerHostController = PlayerHostController(FakePlaybackQueueController()),
-                onOpenSearch = { navController.navigate(SearchRoute) },
+                onOpenSearch = { navController.navigate(SearchRoute()) },
                 onOpenSettings = {},
                 onPlayVideo = {},
                 onOpenChannel = {},
