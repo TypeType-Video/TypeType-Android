@@ -24,6 +24,7 @@ internal data class PlaybackActiveVideoFormat(
     val codec: String,
     val framesPerSecond: Int?,
     val hdr: Boolean,
+    val bitsPerSecond: Int? = null,
 ) {
     val qualityLabel: String
         get() = listOfNotNull(
@@ -88,6 +89,7 @@ private fun Tracks.selectedVideoFormat(videoSize: VideoSize): PlaybackActiveVide
         codec = format.codecs.orEmpty().codecSelectionKey().codecDisplayName(),
         framesPerSecond = format.frameRate.takeIf { it > 0f }?.toInt(),
         hdr = format.colorInfo?.colorTransfer in HDR_TRANSFERS,
+        bitsPerSecond = format.bitrate.takeIf { it > 0 },
     )
 }
 

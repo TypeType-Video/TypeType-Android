@@ -35,6 +35,7 @@ import dev.typetype.android.feature.player.PlayerNavigationControls
 import dev.typetype.android.feature.player.SponsorBlockPlaybackPolicy
 import dev.typetype.android.feature.player.state.DragMode
 import dev.typetype.android.feature.player.state.PlayerGestureState
+import dev.typetype.android.feature.player.twitch.LocalTwitchPlayerChrome
 import dev.typetype.android.playback.PlaybackCodecSupport
 import dev.typetype.android.playback.key
 
@@ -129,7 +130,7 @@ internal fun PlayerSurfaceBox(
         controlsVisible = controlsVisible,
         isPlaying = playbackStatus.isPlaying,
         accessibleControls = accessibleControls,
-        holding = gestureState.dragMode.value == DragMode.Seek || timelineScrubbing,
+        holding = gestureState.dragMode.value == DragMode.Seek || timelineScrubbing || LocalTwitchPlayerChrome.current?.statsOpen == true,
         onHide = { controlsVisible = false },
     )
 
