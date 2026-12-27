@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -25,6 +26,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -208,7 +210,8 @@ fun PlayerContentLayout(
                                 modifier = underVideo.ambientGlow({ glow }, glowStrength),
                                 propagateMinConstraints = true,
                             ) {
-                                details(Modifier.verticalScroll(rememberScrollState()))
+                                // At its own height: stretched to the pane, one line stood in the middle of it.
+                                details(Modifier.wrapContentHeight(Alignment.Top).verticalScroll(rememberScrollState()))
                             }
                             Box(
                                 modifier = Modifier.playerDetailsTransition(hostTransitionProgress).then(hidden),

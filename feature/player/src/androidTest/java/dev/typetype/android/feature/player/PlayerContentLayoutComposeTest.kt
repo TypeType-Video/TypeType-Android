@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -44,6 +45,22 @@ class PlayerContentLayoutComposeTest {
         assertEquals(viewport.top, recommendations.top, 1f)
         assertNodeCount(PLAYER_TWO_PANE_LAYOUT_TAG, 1)
         assertNodeCount(PLAYER_SINGLE_COLUMN_LAYOUT_TAG, 0)
+    }
+
+    @Test
+    fun aShortLineStaysRightUnderTheVideoOnATablet() {
+        composeRule.setContent {
+            Box(Modifier.requiredWidth(1280.dp).requiredHeight(800.dp)) {
+                PlayerContentLayout(
+                    isFullscreen = false,
+                    smallestScreenWidthDp = 800,
+                    viewport = { Box(it.testTag(VIEWPORT_TAG)) },
+                    details = { Box(it, contentAlignment = Alignment.Center) { Box(Modifier.height(48.dp).testTag(DETAILS_TAG)) } },
+                )
+            }
+        }
+
+        assertEquals(bounds(VIEWPORT_TAG).bottom, bounds(DETAILS_TAG).top, 1f)
     }
 
     @Test
