@@ -13,6 +13,8 @@ data class ShortsState(
     val errorRequestId: String? = null,
     val loadMoreError: Boolean = false,
     val refused: Set<String> = emptySet(),
+    // Kept beside the videos: a new list would start the count of what is watched again.
+    val channels: Map<String, ShortsChannel> = emptyMap(),
 )
 
 sealed interface ShortsAction {

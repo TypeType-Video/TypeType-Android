@@ -86,6 +86,10 @@ fun ShortsRoute(
         }
     }
 
+    LaunchedEffect(playerState.videoUrl, playerState.stream) {
+        playerState.stream?.let { viewModel.learnChannel(playerState.videoUrl, it) }
+    }
+
     var activeVideo by remember { mutableStateOf<Video?>(null) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onAction(ShortsAction.Part) }
     DisposableEffect(playerHostController) {

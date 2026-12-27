@@ -276,6 +276,20 @@ class ShortsScreenTest {
         composeRule.onNodeWithContentDescription("${Formats.count(42L)} likes").assertIsDisplayed()
     }
 
+    @Test
+    fun aShortListedWithoutItsChannelShowsTheOneOfTheVideo() {
+        show(
+            state = ShortsState(
+                videos = listOf(video("one").copy(uploaderName = "")),
+                isLoading = false,
+                channels = mapOf("https://video/one" to ShortsChannel("Told later", "https://channel", "")),
+            ),
+            embeddedPlaybackEnabled = true,
+        )
+
+        composeRule.onNodeWithText("Told later").assertIsDisplayed()
+    }
+
     private fun show(
         state: ShortsState,
         onPlayVideo: (String) -> Unit = {},

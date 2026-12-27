@@ -10,6 +10,7 @@ import dev.typetype.android.domain.feed.ShortPlayed
 import dev.typetype.android.domain.feed.shortIdentity
 import dev.typetype.android.domain.library.VideoMetaRepository
 import dev.typetype.android.domain.library.cacheVideos
+import dev.typetype.android.domain.stream.Stream
 import dev.typetype.android.domain.usersettings.UserSettings
 import dev.typetype.android.domain.usersettings.UserSettingsRepository
 import dev.typetype.android.feature.player.PlaybackPreheater
@@ -83,7 +84,12 @@ class ShortsViewModel @Inject constructor(
             }
             val preload = ShortsPlaybackPreload(prepareSession)
             val job = viewModelScope.launch(start = CoroutineStart.LAZY) {
-                playbackPreheater.preheat(videoUrl, settings, codecSupport) {
+                playbackPreheater.preheat(
+                    videoUrl,
+                    settings,
+                    codecSupport,
+                    onStream = { learnChannel(videoUrl, it) },
+                ) {
                     synchronized(playbackPreloads) { preload.prepareSession }
                 }
             }
@@ -99,6 +105,10 @@ class ShortsViewModel @Inject constructor(
         jobToStart.start()
     }
 
+    internal fun learnChannel(videoUrl: String, stream: Stream) = _state.update {
+        it.copy(channels = it.channels.learning(videoUrl, stream.shortsChannel()))
+    }
+
     private fun refresh() {
         loadJob?.cancel()
         visit.restart()
@@ -112,6 +122,7 @@ class ShortsViewModel @Inject constructor(
                 errorRequestId = null,
                 loadMoreError = false,
                 refused = emptySet(),
+                channels = emptyMap(),
             )
         }
         ask()
