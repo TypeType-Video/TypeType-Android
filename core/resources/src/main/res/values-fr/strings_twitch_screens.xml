@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_emotes_open">Ouvrir les emotes</string>
+    <string name="live_emotes_close">Fermer les emotes</string>
+    <string name="live_emotes_recent">Récentes</string>
+    <string name="live_emotes_channel">Chaîne</string>
+    <string name="live_emotes_from_channel">De la chaîne</string>
+    <string name="live_emotes_empty">Aucune emote ici</string>
+    <string name="twitch_live_uptime_hours">%1$d h %2$02d</string>
+    <string name="twitch_live_uptime_minutes">%1$d min</string>
+    <string name="live_delay_seconds">%1$s s</string>
+    <string name="live_delay_description">%1$s secondes de retard sur le direct</string>
+    <string name="live_stats_show">Afficher les détails de lecture</string>
+    <string name="live_stats_hide">Masquer les détails de lecture</string>
+    <string name="live_stats_delay">Retard</string>
+    <string name="live_stats_picture">Image</string>
+    <string name="live_stats_bitrate">Débit</string>
+    <string name="live_stats_buffer">Avance</string>
+    <string name="live_stats_mbps">%1$s Mbit/s</string>
+    <string name="player_chat_show">Afficher le chat</string>
+    <string name="player_chat_hide">Masquer le chat</string>
+    <string name="live_unfinished">À finir</string>
+    <string name="about_twitch_inspiration">Écrans Twitch inspirés d\'ONSET</string>
+</resources>
