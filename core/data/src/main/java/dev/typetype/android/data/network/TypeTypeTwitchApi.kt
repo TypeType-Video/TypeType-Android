@@ -111,6 +111,14 @@ interface TypeTypeTwitchApi {
         @Query("first") first: Int = TWITCH_PAGE,
     ): Response<TwitchPageDto<TwitchStreamDto>>
 
+    @GET("twitch/search")
+    suspend fun twitchSearchGames(
+        @Query("q") query: String,
+        @Query("type") type: String = "games",
+        @Query("after") after: String? = null,
+        @Query("first") first: Int = TWITCH_PAGE,
+    ): Response<TwitchPageDto<TwitchGameDto>>
+
     @GET("twitch/account")
     suspend fun twitchAccount(): Response<TwitchAccountStatusDto>
 

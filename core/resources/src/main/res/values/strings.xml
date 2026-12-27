@@ -118,7 +118,6 @@
     <string name="twitch_channel_videos">Videos</string>
     <string name="twitch_channel_clips">Clips</string>
     <string name="twitch_channel_empty">Nothing here yet</string>
-    <string name="live_search_channels">Search Twitch channels</string>
     <string name="live_channel_live_now">Live now</string>
     <string name="live_channel_live_description">%1$s, live now</string>
     <string name="live_followed_replays">Replays</string>
@@ -1080,7 +1079,6 @@
     <string name="about_version">Version</string>
     <string name="search_placeholder">Search videos…</string>
     <string name="search_placeholder_on">Search %1$s…</string>
-    <string name="search_filters_where">Where to search</string>
     <string name="search_section_playlists">Playlists</string>
     <string name="search_section_videos">Videos</string>
     <string name="search_history_clear">Clear</string>

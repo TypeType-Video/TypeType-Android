@@ -2,7 +2,6 @@ package dev.typetype.android.feature.settings.linkedaccounts
 
 import android.content.ClipData
 import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -30,10 +29,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.links.openOutside
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.core.ui.theme.contentTitle
 import dev.typetype.android.domain.linkedsessions.BiliBiliSessionState
@@ -175,6 +174,4 @@ internal fun LinkedCard(
     }
 }
 
-internal fun Context.openUrl(url: String) {
-    runCatching { startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
-}
+internal fun Context.openUrl(url: String) = openOutside(url)

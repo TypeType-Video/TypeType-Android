@@ -48,34 +48,18 @@ class LiveContentTest {
     }
 
     @Test
-    fun aCategoryIsChosenInTheFiltersAndAFoundChannelOpensItsPage() {
+    fun aCategoryIsChosenInTheFilters() {
         val category = AtomicReference<String>()
-        val channel = AtomicReference<String>()
         val state = LiveState(
             videos = listOf(video()),
             categories = listOf(justChatting()),
-            query = "spa",
-            channels = listOf(TwitchChannel("space", "Space", null, "", null, 0, live = video())),
         )
-        show(state, onOpenChannel = channel::set, onSelectCategory = category::set)
+        show(state, onSelectCategory = category::set)
 
-        composeRule.onNodeWithText("Live now").assertIsDisplayed()
-        composeRule.onAllNodesWithText("Space").onFirst().performClick()
         composeRule.onNodeWithContentDescription("Filters").performClick()
         composeRule.onNodeWithText("Just Chatting").performClick()
 
         assertEquals("just-chatting", category.get())
-        assertEquals("https://www.twitch.tv/space", channel.get())
-    }
-
-    @Test
-    fun theChannelSearchWaitsBehindItsButton() {
-        show(LiveState(videos = listOf(video())))
-
-        composeRule.onNodeWithText("Search Twitch channels").assertDoesNotExist()
-        composeRule.onNodeWithContentDescription("Search Twitch channels").performClick()
-        composeRule.onNodeWithText("Search Twitch channels").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Close search").assertIsDisplayed()
     }
 
     @Test

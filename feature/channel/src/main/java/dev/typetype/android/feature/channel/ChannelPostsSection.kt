@@ -1,7 +1,6 @@
 package dev.typetype.android.feature.channel
 
 import dev.typetype.android.core.ui.theme.Space
-import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,19 +16,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
-import dev.typetype.android.core.ui.components.ExternalLinkDialog
+import dev.typetype.android.core.ui.links.LocalLinkOpener
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
 
 internal data class ChannelPostsActions(
@@ -42,24 +37,13 @@ internal data class ChannelPostsActions(
 internal fun rememberChannelPosts(active: Boolean): Pair<ChannelPostsState, ChannelPostsActions> {
     val viewModel: ChannelPostsViewModel = hiltViewModel()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var pendingUrl by remember { mutableStateOf<String?>(null) }
-    val context = LocalContext.current
+    val links = LocalLinkOpener.current
     LaunchedEffect(active) { if (active) viewModel.ensureLoaded() }
-    pendingUrl?.let { url ->
-        ExternalLinkDialog(
-            url = url,
-            onConfirm = {
-                runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
-                pendingUrl = null
-            },
-            onDismiss = { pendingUrl = null },
-        )
-    }
-    val actions = remember(viewModel) {
+    val actions = remember(viewModel, links) {
         ChannelPostsActions(
             onRetry = viewModel::ensureLoaded,
             onLoadMore = viewModel::loadMore,
-            onUrlClick = { pendingUrl = it },
+            onUrlClick = { links.open(it) },
         )
     }
     return state to actions

@@ -49,6 +49,7 @@ import dev.typetype.android.core.ui.components.VideoMenuItemState
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.feed.shortIdentity
+import dev.typetype.android.feature.player.components.rememberIsInPipMode
 import kotlin.math.absoluteValue
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -128,6 +129,8 @@ fun ShortsScreen(
             val gestureStrip = WindowInsets.mandatorySystemGestures.asPaddingValues().calculateBottomPadding()
             val windowHeight = LocalView.current.height
             var reachesBottom by remember { mutableStateOf(false) }
+            // In the floating window the page is only its picture.
+            val floating by rememberIsInPipMode()
             Box(
                 modifier = Modifier.fillMaxSize().background(Color.Black).statusBarsPadding()
                     .onGloballyPositioned { reachesBottom = it.boundsInWindow().bottom >= windowHeight - 1f },
@@ -152,7 +155,7 @@ fun ShortsScreen(
                         systemStrip = if (reachesBottom) gestureStrip else 0.dp,
                         isActive = embeddedPlaybackEnabled &&
                             isSettledPage,
-                        showActions = { embeddedPlaybackEnabled && isCurrentPage.value },
+                        showActions = { embeddedPlaybackEnabled && isCurrentPage.value && !floating },
                         embeddedPlaybackEnabled = embeddedPlaybackEnabled,
                         enhanceBranding = !embeddedPlaybackEnabled ||
                             isSettledPage && playbackReady,
@@ -180,6 +183,7 @@ fun ShortsScreen(
                         subscriptionInFlight = subscriptionInFlight(video),
                         onToggleSubscription = { onToggleSubscription(video) },
                         commentsOpen = commentsOpen,
+                        floating = floating,
                         embeddedPlayback = { onDoubleTap ->
                             embeddedPlayback(
                                 video,

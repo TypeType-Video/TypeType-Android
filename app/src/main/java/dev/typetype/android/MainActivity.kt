@@ -184,10 +184,12 @@ class MainActivity : ComponentActivity(), PictureInPictureActionStateOwner {
 
     private fun receiveExternalVideo(intent: Intent) {
         val link = when (intent.action) {
-            Intent.ACTION_VIEW -> resolveIncomingVideoUrl(intent.dataString)
+            Intent.ACTION_VIEW -> intent.dataString?.let { link ->
+                if (intent.scheme == "https" || intent.scheme == "http") link else resolveIncomingVideoUrl(link)
+            }
             Intent.ACTION_SEND -> intent.takeIf { it.type?.startsWith("text/") == true }
                 ?.getStringExtra(Intent.EXTRA_TEXT)
-                ?.let { text -> resolveSharedVideoUrl(text) ?: text.takeIf { PastedLinks.resolve(it) != null } }
+                ?.let { text -> text.takeIf { PastedLinks.resolve(it) != null } ?: resolveSharedVideoUrl(text) }
             else -> null
         } ?: return
         viewModel.openExternalLink(link)

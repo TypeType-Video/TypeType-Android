@@ -15,6 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.typetype.android.core.ui.branding.DeArrowBrandingViewModel
 import dev.typetype.android.core.ui.branding.LocalDeArrowBranding
+import dev.typetype.android.core.ui.links.LocalLinkOpener
 import dev.typetype.android.core.ui.navigation.AboutRoute
 import dev.typetype.android.core.ui.navigation.AccountsRoute
 import dev.typetype.android.core.ui.navigation.AddServerRoute
@@ -39,7 +40,7 @@ import dev.typetype.android.core.ui.navigation.SettingsRoute
 import dev.typetype.android.core.ui.navigation.ShortsRoute
 import dev.typetype.android.core.ui.navigation.StorageSettingsRoute
 import dev.typetype.android.core.ui.navigation.SubscriptionsRoute
-import dev.typetype.android.core.ui.navigation.TwitchChannelRoute
+import dev.typetype.android.core.ui.navigation.TwitchCategoryRoute
 import dev.typetype.android.core.ui.prewarm.LocalPlaybackPrewarm
 import dev.typetype.android.core.ui.prewarm.LocalSettledCardPrefetch
 import dev.typetype.android.core.ui.prewarm.PlaybackPrewarm
@@ -50,10 +51,6 @@ import dev.typetype.android.domain.playback.toPlaybackQueueEntry
 import dev.typetype.android.feature.home.HomeRoute as HomeRouteScreen
 import dev.typetype.android.feature.home.HomeViewModel
 import dev.typetype.android.feature.library.playlist.PlaylistRoute as PlaylistRouteScreen
-import dev.typetype.android.feature.live.LiveRouteScreen
-import dev.typetype.android.feature.live.LiveViewModel
-import dev.typetype.android.feature.live.TwitchChannelRouteScreen
-import dev.typetype.android.feature.live.TwitchChannelViewModel
 import dev.typetype.android.feature.notifications.rememberNotificationBadge
 import dev.typetype.android.feature.player.PlayerViewModel
 import dev.typetype.android.feature.player.components.LocalPlaybackRecovery
@@ -105,6 +102,7 @@ fun AppNavHost(
     }
 
     MainNavigationEffect(mainViewModel, navController, playerHostController)
+    LinkNavigationEffect(mainViewModel.linkNavigator, navController, playerHostController)
     AppUpdatePrompt(updatesViewModel, whatsNewViewModel, playerHostController)
 
     val onOpenChannel: (String) -> Unit = { channelUrl ->
@@ -116,6 +114,7 @@ fun AppNavHost(
 
     CompositionLocalProvider(
         LocalServerBaseUrl provides currentServer?.baseUrl,
+        LocalLinkOpener provides rememberLinkOpener(mainViewModel.linkNavigator, currentServer),
         LocalDeArrowBranding provides deArrowEnvironment,
         LocalPlaybackPrewarm provides playbackPrewarm,
         LocalSettledCardPrefetch provides settledCardPrefetch,
@@ -124,7 +123,7 @@ fun AppNavHost(
     AppShell(
         navController = navController,
         playerHostController = playerHostController,
-        onOpenSearch = { navController.navigate(SearchRoute) },
+        onOpenSearch = { navController.navigate(SearchRoute(onTwitch = navController.currentDestination.matchesRoute(LiveRoute))) },
         onOpenNotifications = { navController.navigate(NotificationsRoute) },
         onOpenRemote = { navController.navigate(RemoteRoute()) },
         onOpenSettings = { navController.navigate(SettingsRoute) },
@@ -186,16 +185,7 @@ fun AppNavHost(
                     onOpenChannel = onOpenChannel,
                 )
             }
-            composable<LiveRoute> {
-                LiveRouteScreen(viewModel = hiltViewModel<LiveViewModel>(), onPlayVideo = onPlayVideo, onOpenChannel = onOpenChannel)
-            }
-            composable<TwitchChannelRoute> {
-                TwitchChannelRouteScreen(
-                    viewModel = hiltViewModel<TwitchChannelViewModel>(),
-                    onPlayVideo = onPlayVideo,
-                    onNavigateBack = { navController.popBackStack() },
-                )
-            }
+            twitchDestinations(navController, onPlayVideo, onOpenChannel)
             composable<SearchRoute> {
                 SearchRouteScreen(
                     onNavigateBack = { navController.popBackStack() },
@@ -206,6 +196,7 @@ fun AppNavHost(
                             launchSingleTop = true
                         }
                     },
+                    onOpenCategory = { navController.navigate(TwitchCategoryRoute(it.slug, it.name)) },
                 )
             }
             composable<ShortsRoute> {

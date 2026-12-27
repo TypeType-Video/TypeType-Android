@@ -80,14 +80,21 @@ class SearchScreenStateTest {
     }
 
     @Test
-    fun theFilterSheetHoldsTheServiceAndTheKindOfResult() {
+    fun theFilterSheetHoldsTheKindOfResult() {
         show(searchState())
 
         composeRule.onNodeWithContentDescription("Filters").performClick()
 
-        composeRule.onNodeWithText("Where to search").assertIsDisplayed()
-        composeRule.onNodeWithText("NicoNico").assertIsDisplayed()
         composeRule.onNodeWithText("Content type").assertIsDisplayed()
+    }
+
+    @Test
+    fun twitchHasNoFiltersAndKeepsThoseOfTheOtherServiceAside() {
+        show(searchState().copy(twitchAvailable = true, onTwitch = true, selectedContentFilter = "video"))
+
+        composeRule.onNodeWithContentDescription("Search Twitch…").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Filters (1)").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Remove Video filter").assertDoesNotExist()
     }
 
     @Test

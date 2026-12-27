@@ -113,15 +113,19 @@ internal fun LiveFiltersSheet(
 
 /** What narrows the list right now, each removable where it is read. */
 @Composable
-internal fun ActiveLiveFilters(state: LiveState, onSelectCategory: (String?) -> Unit, onToggleLanguage: (String) -> Unit) {
+internal fun ActiveLiveFilters(
+    category: String?,
+    languages: List<String>,
+    onClearCategory: () -> Unit,
+    onToggleLanguage: (String) -> Unit,
+) {
     val names = rememberLanguageNames()
-    val category = state.categories.firstOrNull { it.slug == state.category }
     Row(
         modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Space.edge),
         horizontalArrangement = Arrangement.spacedBy(Space.sm),
     ) {
-        if (state.category != null) ActiveChip(category?.name ?: state.category) { onSelectCategory(null) }
-        state.languages.forEach { code -> ActiveChip(names.getValue(code)) { onToggleLanguage(code) } }
+        if (category != null) ActiveChip(category, onClearCategory)
+        languages.forEach { code -> ActiveChip(names.getValue(code)) { onToggleLanguage(code) } }
     }
 }
 
@@ -150,6 +154,8 @@ private fun FilterGroup(label: String, chips: @Composable FlowRowScope.() -> Uni
         FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm), content = chips)
     }
 }
+
+internal fun LiveState.categoryName(): String? = categories.firstOrNull { it.slug == category }?.name ?: category
 
 internal fun LiveState.activeFilterCount(): Int = languages.size + if (category != null) 1 else 0
 

@@ -7,9 +7,9 @@ import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.ReactionKind
 import dev.typetype.android.core.ui.components.StreamErrorState
 import dev.typetype.android.core.ui.components.rememberReaction
+import dev.typetype.android.core.ui.links.openInAnotherApp
 import dev.typetype.android.feature.player.error.StreamErrorKind
 import dev.typetype.android.feature.player.error.StreamErrorClass
-import dev.typetype.android.feature.player.error.openOutsideTypeType
 
 // Asking again cannot change these answers, so the only button left is the way back.
 private val FinalKinds = setOf(
@@ -120,7 +120,7 @@ fun ErrorState(
         onRetry = when {
             classification.kind == StreamErrorKind.AuthenticationExpired -> onOpenAccounts
             classification.kind == StreamErrorKind.YouTubeSessionRequired -> onOpenLinkedAccounts
-            youtubeUrl != null -> { { context.openOutsideTypeType(youtubeUrl) } }
+            youtubeUrl != null -> { { context.openInAnotherApp(youtubeUrl) } }
             classification.kind in FinalKinds -> null
             else -> onRetry
         },

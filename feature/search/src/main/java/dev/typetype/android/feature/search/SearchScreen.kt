@@ -20,7 +20,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.core.ui.components.AnimatedError
 import dev.typetype.android.core.ui.components.VideoGridSkeleton
-import dev.typetype.android.domain.navigation.LinkTarget
+import dev.typetype.android.core.ui.links.LocalLinkOpener
+import dev.typetype.android.domain.twitch.TwitchCategory
 
 @Composable
 fun SearchRoute(
@@ -28,18 +29,13 @@ fun SearchRoute(
     onPlayVideo: (videoUrl: String) -> Unit,
     onOpenChannel: (channelUrl: String) -> Unit = {},
     onOpenPlaylist: (playlistUrl: String) -> Unit = {},
+    onOpenCategory: (TwitchCategory) -> Unit = {},
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val opener = LocalLinkOpener.current
     LaunchedEffect(viewModel) {
-        viewModel.links.collect { target ->
-            when (target) {
-                is LinkTarget.Video -> onPlayVideo(target.url)
-                is LinkTarget.Channel -> onOpenChannel(target.url)
-                is LinkTarget.Playlist -> onOpenPlaylist(target.url)
-                is LinkTarget.ShortLink -> Unit
-            }
-        }
+        viewModel.links.collect(opener::open)
     }
     SearchScreen(
         state = state,
@@ -47,6 +43,7 @@ fun SearchRoute(
         onPlayVideo = onPlayVideo,
         onOpenChannel = onOpenChannel,
         onOpenPlaylist = onOpenPlaylist,
+        onOpenCategory = onOpenCategory,
         onAction = viewModel::onAction,
     )
 }
@@ -58,6 +55,7 @@ fun SearchScreen(
     onPlayVideo: (videoUrl: String) -> Unit,
     onOpenChannel: (channelUrl: String) -> Unit,
     onOpenPlaylist: (playlistUrl: String) -> Unit,
+    onOpenCategory: (TwitchCategory) -> Unit = {},
     onAction: (SearchAction) -> Unit,
 ) {
     val focusRequester = remember { FocusRequester() }
@@ -65,7 +63,7 @@ fun SearchScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
     // Coming back from a video lands on the results: the keyboard must not rise over them.
-    LaunchedEffect(Unit) { if (!state.hasSearched) focusRequester.requestFocus() }
+    LaunchedEffect(Unit) { if (!state.hasSearched && !state.isLoading) focusRequester.requestFocus() }
     fun leaveField() {
         keyboardController?.hide()
         focusManager.clearFocus()
@@ -84,8 +82,9 @@ fun SearchScreen(
     Column(modifier = Modifier.fillMaxSize().imePadding()) {
         SearchField(
             query = state.query,
-            serviceName = searchServiceName(state.service, state.pluginServices),
+            serviceName = searchServiceName(state),
             activeFilters = state.activeFilterCount(),
+            hasFilters = state.hasFilters(),
             onQueryChange = { onAction(SearchAction.OnQueryChange(it)) },
             onSubmit = {
                 leaveField()
@@ -101,6 +100,11 @@ fun SearchScreen(
                 filtersOpen = true
             },
             focusRequester = focusRequester,
+        )
+        SearchServiceSelector(
+            state = state,
+            onServiceSelect = { onAction(SearchAction.OnServiceSelect(it)) },
+            onTwitchSelect = { onAction(SearchAction.OnTwitchSelect) },
         )
         if (state.hasSearched) {
             ActiveSearchFilters(
@@ -126,6 +130,7 @@ fun SearchScreen(
                 onHistoryClick = ::submitTerm,
                 onClearHistory = { onAction(SearchAction.OnClearHistory) },
             )
+            state.onTwitch -> TwitchSearchResults(state.query, onPlayVideo, onOpenChannel, onOpenCategory)
             else -> SearchResultsGrid(
                 state = state,
                 onPlayVideo = onPlayVideo,
@@ -141,7 +146,6 @@ fun SearchScreen(
     if (filtersOpen) {
         SearchFiltersSheet(
             state = state,
-            onServiceSelect = { onAction(SearchAction.OnServiceSelect(it)) },
             onContentSelect = { onAction(SearchAction.OnContentFilterSelect(it)) },
             onFilterToggle = { groupKey, value -> onAction(SearchAction.OnFilterToggle(groupKey, value)) },
             onReset = ::clearFilters,

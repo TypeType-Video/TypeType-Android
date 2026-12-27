@@ -19,7 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.ChannelAvatar
@@ -35,13 +38,28 @@ private val CHANNEL_AVATAR = 56.dp
 private val CHANNEL_ROW_MIN_HEIGHT = 72.dp
 
 @Composable
-fun SearchChannelCard(
-    channel: SearchChannel,
+fun SearchChannelCard(channel: SearchChannel, onClick: () -> Unit) {
+    ChannelLine(
+        avatarUrl = channel.thumbnailUrl,
+        name = channel.name,
+        caption = channelCaption(channel),
+        onClick = onClick,
+        isVerified = channel.isVerified,
+    )
+}
+
+/** A found channel, wherever it comes from; [highlight] leads the caption in red. */
+@Composable
+internal fun ChannelLine(
+    avatarUrl: String,
+    name: String,
+    caption: String?,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier,
+    isVerified: Boolean = false,
+    highlight: String? = null,
 ) {
     Row(
-        modifier = modifier
+        modifier = Modifier
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.small)
             .clickable(role = Role.Button, onClick = onClick)
@@ -50,18 +68,18 @@ fun SearchChannelCard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
-        ChannelAvatar(avatarUrl = channel.thumbnailUrl, name = channel.name, size = CHANNEL_AVATAR)
+        ChannelAvatar(avatarUrl = avatarUrl, name = name, size = CHANNEL_AVATAR)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
                 Text(
-                    text = channel.name,
+                    text = name,
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                if (channel.isVerified) {
+                if (isVerified) {
                     Icon(
                         imageVector = Icons.Filled.Verified,
                         contentDescription = stringResource(R.string.search_channel_verified),
@@ -70,9 +88,15 @@ fun SearchChannelCard(
                     )
                 }
             }
-            channelCaption(channel)?.let { caption ->
+            val red = MaterialTheme.colorScheme.error
+            val line = buildAnnotatedString {
+                highlight?.let { withStyle(SpanStyle(color = red)) { append(it) } }
+                if (highlight != null && caption != null) append(" · ")
+                caption?.let(::append)
+            }
+            if (line.isNotEmpty()) {
                 Text(
-                    text = caption,
+                    text = line,
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
