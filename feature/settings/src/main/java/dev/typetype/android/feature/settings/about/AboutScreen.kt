@@ -1,6 +1,7 @@
 package dev.typetype.android.feature.settings.about
 
 import dev.typetype.android.core.ui.theme.Space
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -115,10 +116,26 @@ fun AboutScreen(
                     }
                 }
                 item { KomiStoreAttribution() }
+                item { TwitchInspiration() }
             }
         }
     }
 }
+
+@Composable
+private fun TwitchInspiration() {
+    val uriHandler = LocalUriHandler.current
+    Text(
+        text = stringResource(R.string.about_twitch_inspiration),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier
+            .clickable(role = Role.Button) { uriHandler.openUri(ONSET_URL) }
+            .padding(horizontal = Space.edge, vertical = Space.md),
+    )
+}
+
+private const val ONSET_URL = "https://github.com/ONSET-TWITCH/ONSET"
 
 @Composable
 private fun AppHeader(versionName: String) {
