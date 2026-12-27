@@ -30,6 +30,23 @@ class IncomingVideoIntentFilterTest {
         )
     }
 
+    @Test
+    fun pagesOfEverySupportedSiteResolveToMainActivity() {
+        listOf(
+            "https://www.youtube.com/@Handle/streams",
+            "https://www.youtube.com/channel/UCrPseYLGpNygVi34QpGNqpA",
+            "https://www.youtube.com/playlist?list=PLabcdefghij123456",
+            "https://www.nicovideo.jp/mylist/20661414",
+            "https://live.nicovideo.jp/watch/lv345123",
+            "https://ch.nicovideo.jp/some-channel",
+            "https://m.bilibili.com/video/BV1xx411c7mD",
+            "https://space.bilibili.com/546195",
+            "https://live.bilibili.com/7734200",
+            "https://www.twitch.tv/somechannel",
+            "https://clips.twitch.tv/NiceIronicTomato-abc",
+        ).forEach { assertHandled(Intent(Intent.ACTION_VIEW, Uri.parse(it))) }
+    }
+
     private fun assertHandled(intent: Intent) {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val matches = context.packageManager.queryIntentActivities(
