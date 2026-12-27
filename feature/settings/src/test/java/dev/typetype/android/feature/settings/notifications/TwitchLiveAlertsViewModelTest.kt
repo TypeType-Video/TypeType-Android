@@ -81,7 +81,7 @@ class TwitchLiveAlertsViewModelTest {
 
         override suspend fun unlink(): Result<Unit> = unused()
 
-        override suspend fun followedLives(cursor: String?): Result<TwitchPage<Video>> = unused()
+        override suspend fun followedLives(cursor: String?): Result<TwitchPage<TwitchChannel>> = unused()
 
         override suspend fun followedVideos(cursor: String?): Result<TwitchPage<Video>> = unused()
 

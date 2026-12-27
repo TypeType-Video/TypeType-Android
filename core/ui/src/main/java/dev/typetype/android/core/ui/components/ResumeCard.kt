@@ -109,3 +109,22 @@ fun ResumeCard(
 }
 
 private val IMAGE_WIDTH = 128.dp
+
+/** What is left of a video begun, in the words of the resume rows. */
+@Composable
+fun remainingLabel(durationSeconds: Long, progressFraction: Float): String {
+    val left = (durationSeconds * (1f - progressFraction)).toLong()
+    return when {
+        durationSeconds <= 0L || progressFraction <= 0f -> stringResource(R.string.home_resume)
+        left < SECONDS_PER_MINUTE -> stringResource(R.string.home_resume_almost_done)
+        left < SECONDS_PER_HOUR -> stringResource(R.string.home_resume_minutes, (left / SECONDS_PER_MINUTE).toInt())
+        else -> stringResource(
+            R.string.home_resume_hours,
+            (left / SECONDS_PER_HOUR).toInt(),
+            (left % SECONDS_PER_HOUR / SECONDS_PER_MINUTE).toInt(),
+        )
+    }
+}
+
+private const val SECONDS_PER_MINUTE = 60L
+private const val SECONDS_PER_HOUR = 3600L

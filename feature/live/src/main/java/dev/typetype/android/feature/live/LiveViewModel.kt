@@ -6,19 +6,25 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.error.UserErrorMapper
 import dev.typetype.android.domain.feed.Video
+import dev.typetype.android.domain.library.HistoryItem
+import dev.typetype.android.domain.library.LibraryRepository
 import dev.typetype.android.domain.twitch.TwitchAccountRepository
 import dev.typetype.android.domain.twitch.TwitchCategory
 import dev.typetype.android.domain.twitch.TwitchChannel
 import dev.typetype.android.domain.twitch.TwitchLanguageSettings
 import dev.typetype.android.domain.twitch.TwitchPage
 import dev.typetype.android.domain.twitch.TwitchRepository
+import dev.typetype.android.domain.twitch.TwitchTarget
+import dev.typetype.android.domain.twitch.TwitchUrls
 import dev.typetype.android.domain.twitch.toggleTwitchLanguage
 import dev.typetype.android.domain.twitch.twitchLanguageQuery
+import dev.typetype.android.domain.usersettings.UserSettingsRepository
 import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -34,7 +40,8 @@ data class LiveState(
     val category: String? = null,
     val query: String = "",
     val channels: List<TwitchChannel> = emptyList(),
-    val followed: List<Video> = emptyList(),
+    val followed: List<TwitchChannel> = emptyList(),
+    val unfinished: List<HistoryItem> = emptyList(),
     val replays: List<Video> = emptyList(),
     val followedChannels: List<TwitchChannel> = emptyList(),
     val languages: List<String> = emptyList(),
@@ -45,6 +52,8 @@ class LiveViewModel @Inject constructor(
     private val twitch: TwitchRepository,
     private val accounts: TwitchAccountRepository,
     private val languageSettings: TwitchLanguageSettings,
+    private val library: LibraryRepository,
+    private val userSettings: UserSettingsRepository,
     private val errorMapper: UserErrorMapper,
 ) : ViewModel() {
     private val _state = MutableStateFlow(LiveState())
@@ -61,6 +70,11 @@ class LiveViewModel @Inject constructor(
         }
         viewModelScope.launch {
             twitch.categories().onSuccess { page -> _state.update { it.copy(categories = page.items) } }
+        }
+        viewModelScope.launch {
+            combine(library.observeContinueWatching(BEGUN_READ), userSettings.observe()) { begun, settings ->
+                if (settings.hideContinueWatching) emptyList() else unfinishedBroadcasts(begun)
+            }.collect { unfinished -> _state.update { it.copy(unfinished = unfinished) } }
         }
         // The linked account's own rows, as on the web: who is live now, the past broadcasts of the channels it
         // follows (the way to reach a channel that is offline), and the channels themselves.
@@ -144,4 +158,10 @@ class LiveViewModel @Inject constructor(
     }
 }
 
+/** The past broadcasts begun and not finished, the last one watched first. */
+internal fun unfinishedBroadcasts(begun: List<HistoryItem>): List<HistoryItem> =
+    begun.filter { TwitchUrls.parse(it.url) is TwitchTarget.Vod }.take(UNFINISHED_SHOWN)
+
+private const val BEGUN_READ = 200
+private const val UNFINISHED_SHOWN = 12
 private const val SEARCH_DEBOUNCE_MS = 300L

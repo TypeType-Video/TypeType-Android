@@ -53,8 +53,8 @@ class RemoteTwitchAccountRepository @Inject constructor(
 
     override suspend fun unlink(): Result<Unit> = write { twitchUnlink() }
 
-    override suspend fun followedLives(cursor: String?): Result<TwitchPage<Video>> = call { twitchFollowedLives(cursor) }
-        .map { page -> TwitchPage(page.items.map { it.toVideo() }, page.cursor?.takeIf { page.hasMore && it.isNotBlank() }) }
+    override suspend fun followedLives(cursor: String?): Result<TwitchPage<TwitchChannel>> = call { twitchFollowedLives(cursor) }
+        .map { page -> TwitchPage(page.items.map { it.toLiveChannel() }, page.cursor?.takeIf { page.hasMore && it.isNotBlank() }) }
 
     override suspend fun followedVideos(cursor: String?): Result<TwitchPage<Video>> = call { twitchFollowedVideos(cursor) }
         .map { page -> TwitchPage(page.items.map { it.toVideo() }, page.cursor?.takeIf { page.hasMore && it.isNotBlank() }) }

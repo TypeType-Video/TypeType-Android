@@ -74,10 +74,23 @@ internal fun TwitchChannelDto.toChannel(): TwitchChannel = TwitchChannel(
     bannerUrl = bannerUrl?.ifBlank { null },
     followers = followers,
     live = live?.toVideo(),
-    liveInfo = live?.let {
-        TwitchLiveInfo(it.title, it.viewers, twitchMillis(it.startedAt), it.game?.name?.ifBlank { null }, it.tags)
-    },
+    liveInfo = live?.toLiveInfo(),
 )
+
+/** The channel of a live as the list of lives tells it, without its description, banner and followers. */
+internal fun TwitchStreamDto.toLiveChannel(): TwitchChannel = TwitchChannel(
+    login = user.login,
+    displayName = user.displayName.ifBlank { user.login },
+    avatarUrl = user.avatarUrl.ifBlank { null },
+    description = "",
+    bannerUrl = null,
+    followers = 0,
+    live = toVideo(),
+    liveInfo = toLiveInfo(),
+)
+
+private fun TwitchStreamDto.toLiveInfo() =
+    TwitchLiveInfo(title, viewers, twitchMillis(startedAt), game?.name?.ifBlank { null }, tags)
 
 internal fun mergeChatAssets(channel: TwitchChatAssetsDto?, global: TwitchChatAssetsDto?): TwitchChatAssets {
     val emotes = LinkedHashMap<String, ChatEmote>()

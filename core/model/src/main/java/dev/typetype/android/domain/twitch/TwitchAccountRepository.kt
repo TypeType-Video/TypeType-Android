@@ -31,7 +31,8 @@ interface TwitchAccountRepository {
 
     suspend fun unlink(): Result<Unit>
 
-    suspend fun followedLives(cursor: String? = null): Result<TwitchPage<Video>>
+    /** The followed channels that are live, each with its live. */
+    suspend fun followedLives(cursor: String? = null): Result<TwitchPage<TwitchChannel>>
 
     suspend fun followedVideos(cursor: String? = null): Result<TwitchPage<Video>>
 

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performClick
 import dev.typetype.android.core.ui.components.LocalAnimatedStatePlayback
 import dev.typetype.android.core.ui.theme.TypeTypeTheme
 import dev.typetype.android.domain.feed.Video
+import dev.typetype.android.domain.library.HistoryItem
 import dev.typetype.android.domain.twitch.TwitchCategory
 import dev.typetype.android.domain.twitch.TwitchChannel
 import java.util.concurrent.atomic.AtomicReference
@@ -91,12 +92,30 @@ class LiveContentTest {
 
     @Test
     fun aFollowedLiveLeadsThePageAndIsNotRepeatedBelow() {
-        show(LiveState(followed = listOf(video()), videos = listOf(video(), video("moon", "Landing on the moon"))))
+        show(LiveState(followed = listOf(TwitchChannel("space", "Space", null, "", null, 0, live = video())), videos = listOf(video(), video("moon", "Landing on the moon"))))
 
         composeRule.onAllNodesWithText("Building a castle").assertCountEquals(1)
         val followed = composeRule.onNodeWithText("Building a castle").fetchSemanticsNode().boundsInRoot
         val header = composeRule.onNodeWithText("Live now on Twitch").fetchSemanticsNode().boundsInRoot
         assertTrue(followed.bottom < header.top)
+    }
+
+    @Test
+    fun aBroadcastLeftUnfinishedIsOfferedOnceWithWhatRemains() {
+        val opened = AtomicReference<String>()
+        val url = "https://www.twitch.tv/videos/1"
+        val begun = HistoryItem(
+            id = "1", url = url, title = "Castle, day one", thumbnailUrl = "", channelName = "Space",
+            durationSeconds = 7_200, progressSeconds = 3_600, watchedAtMillis = 1,
+        )
+        show(LiveState(unfinished = listOf(begun), replays = listOf(video().copy(url = url, title = "Castle, day one", isLive = false))), onPlayVideo = opened::set)
+
+        composeRule.onNodeWithText("To finish").assertIsDisplayed()
+        composeRule.onNodeWithText("Space · 1 h 00 left").assertIsDisplayed()
+        composeRule.onAllNodesWithText("Castle, day one").assertCountEquals(1)
+        composeRule.onNodeWithText("Castle, day one").performClick()
+
+        assertEquals(url, opened.get())
     }
 
     @Test
