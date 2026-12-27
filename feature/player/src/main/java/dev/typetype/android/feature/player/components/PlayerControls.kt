@@ -1,6 +1,7 @@
 package dev.typetype.android.feature.player.components
 
 import kotlin.math.roundToInt
+import android.content.res.Configuration
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -17,12 +18,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Chat
+import androidx.compose.material.icons.outlined.SpeakerNotesOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
@@ -34,6 +39,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import dev.typetype.android.R
@@ -43,6 +50,10 @@ import dev.typetype.android.domain.stream.SponsorBlockSegment
 import dev.typetype.android.domain.stream.StreamStoryboard
 import dev.typetype.android.feature.player.LocalPlayerTvAction
 import dev.typetype.android.feature.player.PlayerNavigationControls
+import dev.typetype.android.feature.player.twitch.LiveDelayPill
+import dev.typetype.android.feature.player.twitch.LiveStatsPanel
+import dev.typetype.android.feature.player.twitch.LocalTwitchPlayerChrome
+import dev.typetype.android.feature.player.twitch.TwitchPlayerChrome
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -75,6 +86,8 @@ internal fun PlayerControls(
         // bottom where the time and the bar are read.
         Box(Modifier.fillMaxSize().background(CONTROLS_VEIL))
         var bottomHeight by remember { mutableIntStateOf(0) }
+        var topHeight by remember { mutableIntStateOf(0) }
+        val live = LocalTwitchPlayerChrome.current?.takeIf { it.live }
         if (!timelineScrubbing) {
             PlayerTopBar(
                 title = title,
@@ -88,9 +101,11 @@ internal fun PlayerControls(
                 isPipAvailable = isPipAvailable,
                 compact = compactControls,
                 expanded = expandedControls,
+                status = { live?.let { LiveDelayPill(player, it) } },
                 modifier = Modifier
                     .align(Alignment.TopCenter)
                     .fillMaxWidth()
+                    .onSizeChanged { topHeight = it.height }
                     .testTag(PLAYER_TOP_CONTROLS_TAG)
                     .then(
                         if (isFullscreen) {
@@ -121,6 +136,13 @@ internal fun PlayerControls(
                     }
                     .testTag(PLAYER_CENTER_CONTROLS_TAG),
             )
+            if (live?.statsOpen == true) {
+                LiveStatsPanel(
+                    player = player,
+                    onClose = { live.statsOpen = false },
+                    modifier = Modifier.align(Alignment.TopEnd).offset { IntOffset(0, topHeight) }.padding(end = Space.md),
+                )
+            }
         }
         BottomBar(
             player = player,
@@ -186,6 +208,7 @@ private fun BottomBar(
         if (timelineScrubbing) {
             Spacer(Modifier.size(buttonSize))
         } else {
+            LocalTwitchPlayerChrome.current?.takeIf { isFullscreen && LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE }?.let { ChatToggle(it, buttonSize) }
             IconButton(onClick = onToggleFullscreen, modifier = Modifier.size(buttonSize)) {
                 Icon(
                     painter = painterResource(
@@ -197,6 +220,18 @@ private fun BottomBar(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun ChatToggle(chrome: TwitchPlayerChrome, size: Dp) {
+    IconButton(onClick = chrome.onToggleChat, modifier = Modifier.size(size)) {
+        Icon(
+            imageVector = if (chrome.chatShown) Icons.Outlined.SpeakerNotesOff else Icons.AutoMirrored.Outlined.Chat,
+            contentDescription = stringResource(if (chrome.chatShown) R.string.player_chat_hide else R.string.player_chat_show),
+            tint = Color.White,
+            modifier = Modifier.size(24.dp),
+        )
     }
 }
 

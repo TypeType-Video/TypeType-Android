@@ -196,6 +196,7 @@ internal fun LoadedPlayer(
         PlayerContentLayout(
             isFullscreen = isFullscreen,
             docked = twitch.dockedChat(videoUrl, stream, controller),
+            twitch = twitch.chrome(videoUrl),
             isInPip = isInPip,
             hostTransitionProgress = hostTransitionProgress,
             videoAspectRatio = stream.videoAspectRatio() ?: 16f / 9f,

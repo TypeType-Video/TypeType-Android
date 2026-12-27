@@ -49,8 +49,8 @@ fun LiveRouteScreen(
 }
 
 /**
- * The lives, in the order someone looks for them: the channels they follow, the first of their lives as a large
- * poster, then everything else on Twitch. Searching and narrowing wait behind two buttons until they are asked for.
+ * The lives, in the order someone looks for them: the channels they follow, the broadcasts they left unfinished, who
+ * of theirs is live, then everything else on Twitch. Searching and narrowing wait behind two buttons until they are asked for.
  */
 @Composable
 internal fun LiveContent(
@@ -72,9 +72,13 @@ internal fun LiveContent(
     // A followed channel that is live is shown once, above: not again among the lives of Twitch, nor as the
     // broadcast it is still recording.
     val followedUrls = remember(state.followed) { state.followed.map { it.url }.toSet() }
-    val followedChannelUrls = remember(state.followed) { state.followed.map { it.uploaderUrl }.toSet() }
-    val replays = remember(state.replays, followedChannelUrls) {
-        state.replays.filterNot { it.isLive && it.uploaderUrl in followedChannelUrls }
+    // The list of followed channels does not tell who is live: the list of their lives does.
+    val channels = remember(state.followed, state.followedChannels) {
+        state.followed + state.followedChannels.filterNot { it.url in followedUrls }
+    }
+    val replays = remember(state.replays, state.unfinished, followedUrls) {
+        val begun = state.unfinished.map { it.url }.toSet()
+        state.replays.filterNot { it.url in begun || it.isLive && it.uploaderUrl in followedUrls }
     }
     val videos = remember(state.videos, followedUrls) { state.videos.filterNot { it.url in followedUrls } }
     val clearFilters = {
@@ -83,7 +87,7 @@ internal fun LiveContent(
     }
     // The followed channels answer after the lives of Twitch: the page stays at its start when they come in above.
     val gridState = rememberLazyGridState()
-    gridState.StayAtTop(listOf(state.followedChannels.isNotEmpty(), state.followed.firstOrNull()?.url, replays.isNotEmpty()))
+    gridState.StayAtTop(listOf(channels.isNotEmpty(), state.unfinished.isNotEmpty(), state.followed.firstOrNull()?.url, replays.isNotEmpty()))
     LazyVerticalGrid(
         columns = grid.cells,
         state = gridState,
@@ -92,17 +96,23 @@ internal fun LiveContent(
         horizontalArrangement = Arrangement.spacedBy(Space.lg),
         verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
-        if (state.followedChannels.isNotEmpty()) {
+        if (channels.isNotEmpty()) {
             item(key = "followed-channels", span = { GridItemSpan(maxLineSpan) }) {
-                LiveChannelRail(state.followedChannels, onOpenChannel, Modifier.bleed(Space.edge))
+                LiveChannelRail(channels, onOpenChannel, Modifier.bleed(Space.edge))
             }
         }
-        itemsIndexed(
-            items = state.followed,
-            key = { _, video -> "followed-${video.url}" },
-            contentType = { _, _ -> "live-video" },
-        ) { index, video ->
-            LiveCard(video, grid.format(leads = index == 0), onPlayVideo = onPlayVideo, onOpenChannel = onOpenChannel)
+        if (state.unfinished.isNotEmpty()) {
+            item(key = "unfinished", span = { GridItemSpan(maxLineSpan) }) {
+                LiveUnfinished(state.unfinished, onPlayVideo, onOpenChannel)
+            }
+        }
+        if (state.followed.isNotEmpty()) {
+            item(key = "followed-header", span = { GridItemSpan(maxLineSpan) }) {
+                LiveRowTitle(stringResource(R.string.live_channel_live_now))
+            }
+        }
+        items(state.followed, key = { "followed-${it.url}" }, contentType = { "live-video" }) { channel ->
+            channel.live?.let { LiveCard(it, grid.format(), onPlayVideo, onOpenChannel, followedLiveDetails(channel)) }
         }
         if (replays.isNotEmpty()) {
             item(key = "replays", span = { GridItemSpan(maxLineSpan) }) {

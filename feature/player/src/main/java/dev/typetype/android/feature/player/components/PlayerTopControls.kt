@@ -53,6 +53,7 @@ internal fun PlayerTopBar(
     pictureSize: MutableState<ResizeMode>? = null,
     compact: Boolean = false,
     expanded: Boolean = false,
+    status: @Composable () -> Unit = {},
 ) {
     val iconSize = if (expanded) 32.dp else 24.dp
     Row(
@@ -79,6 +80,7 @@ internal fun PlayerTopBar(
         } else {
             Box(modifier = Modifier.weight(1f))
         }
+        status()
         LocalPlayerThumbs.current?.takeIf { isFullscreen }?.let { thumbs ->
             OverlayIconButton(thumbs.onToggleLike, compact = compact, expanded = expanded) {
                 Icon(

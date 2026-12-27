@@ -41,6 +41,13 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -61,6 +68,7 @@ import dev.typetype.android.core.ui.share.LocalServerBaseUrl
 import dev.typetype.android.core.url.buildImageUrl
 import dev.typetype.android.domain.livechat.LiveChatMessage
 import dev.typetype.android.domain.twitch.TwitchChatAssets
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -78,7 +86,7 @@ internal fun LiveChatSheet(videoUrl: String, onDismiss: () -> Unit) {
 // The chat itself, in the sheet for YouTube or docked under a Twitch live where it fills the rest of the screen.
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun LiveChatPanel(videoUrl: String, modifier: Modifier) {
+internal fun LiveChatPanel(videoUrl: String, modifier: Modifier, docked: Boolean = false) {
     val viewModel: LiveChatViewModel = hiltViewModel(key = "live-chat")
     val state by viewModel.state.collectAsStateWithLifecycle()
     val highlightsViewModel: TwitchChatHighlightsViewModel = hiltViewModel(key = "live-chat-highlights")
@@ -97,7 +105,10 @@ internal fun LiveChatPanel(videoUrl: String, modifier: Modifier) {
         val canVote by highlightsViewModel.canVote.collectAsStateWithLifecycle()
         val voted by highlightsViewModel.voted.collectAsStateWithLifecycle()
         if (!typing) {
-            LiveChatHeader(status = state.status, onRetry = { viewModel.retry(videoUrl) })
+            // Under a live the chat speaks for itself: only a chat that is not running says so.
+            if (!docked || state.status != LiveChatStatus.Live) {
+                LiveChatHeader(state.status, titled = !docked, onRetry = { viewModel.retry(videoUrl) })
+            }
             TwitchChatHighlightsCards(
                 highlights,
                 onHide = highlightsViewModel::hide,
@@ -105,21 +116,23 @@ internal fun LiveChatPanel(videoUrl: String, modifier: Modifier) {
             )
         }
         LiveChatMessages(state.messages, Modifier.weight(1f), state.assets, state.selfLogin)
-        TwitchChatComposer(videoUrl)
+        TwitchChatComposer(videoUrl, state.assets)
     }
 }
 
 @Composable
-private fun LiveChatHeader(status: LiveChatStatus, onRetry: () -> Unit) {
+private fun LiveChatHeader(status: LiveChatStatus, titled: Boolean, onRetry: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(horizontal = Space.lg, vertical = Space.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.live_chat_title),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-            )
+            if (titled) {
+                Text(
+                    text = stringResource(R.string.live_chat_title),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                )
+            }
             Text(
                 text = stringResource(status.labelResource()),
                 style = MaterialTheme.typography.labelMedium,
@@ -164,6 +177,13 @@ internal fun LiveChatMessages(
     LaunchedEffect(messages.lastOrNull()?.id) {
         if (following && !fingerScroll && messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
     }
+    // The keyboard, the emotes or a turn of the phone take room from the bottom, where the newest lines are.
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.layoutInfo.viewportSize.height }.drop(1).collect {
+            val last = listState.layoutInfo.totalItemsCount - 1
+            if (following && !fingerScroll && last >= 0) listState.scrollToItem(last)
+        }
+    }
     if (messages.isEmpty()) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             Text(
@@ -178,7 +198,7 @@ internal fun LiveChatMessages(
     Box(modifier.fillMaxSize()) {
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().topFade(),
             contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
             verticalArrangement = Arrangement.spacedBy(Space.md),
         ) {
@@ -232,6 +252,19 @@ private fun LiveChatMessageRow(message: LiveChatMessage) {
         )
     }
 }
+
+// The oldest lines dissolve instead of being cut under the video.
+private fun Modifier.topFade(): Modifier = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        drawRect(
+            brush = Brush.verticalGradient(listOf(Color.Transparent, Color.Black), endY = TOP_FADE.toPx()),
+            size = Size(size.width, TOP_FADE.toPx()),
+            blendMode = BlendMode.DstIn,
+        )
+    }
+
+private val TOP_FADE = 28.dp
 
 private fun LiveChatStatus.labelResource(): Int = when (this) {
     LiveChatStatus.Connecting -> R.string.live_chat_connecting

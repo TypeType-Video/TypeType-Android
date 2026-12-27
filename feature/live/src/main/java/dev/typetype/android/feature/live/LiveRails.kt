@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,11 +29,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.ProfileAvatar
+import dev.typetype.android.core.ui.components.StayAtTop
 import dev.typetype.android.core.ui.components.VideoCard
 import dev.typetype.android.core.ui.components.VideoCardFormat
+import dev.typetype.android.core.ui.components.VideoMenuItemState
 import dev.typetype.android.core.ui.components.bleed
+import dev.typetype.android.core.ui.components.remainingLabel
 import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.domain.feed.Video
+import dev.typetype.android.domain.library.HistoryItem
+import dev.typetype.android.domain.library.asVideo
+import dev.typetype.android.domain.library.progressFraction
 import dev.typetype.android.domain.twitch.TwitchChannel
 
 @Composable
@@ -41,39 +49,78 @@ internal fun LiveCard(
     format: VideoCardFormat,
     onPlayVideo: (String) -> Unit,
     onOpenChannel: (String) -> Unit,
+    details: List<String>? = null,
 ) {
     VideoCard(
         video = video,
         format = format,
         onClick = { onPlayVideo(video.url) },
         onChannelClick = { onOpenChannel(video.uploaderUrl) },
+        details = details,
     )
+}
+
+/** A followed live says what is streamed, which the lives of Twitch do not tell. */
+@Composable
+internal fun followedLiveDetails(channel: TwitchChannel): List<String>? = channel.liveInfo?.category?.let { category ->
+    val watching = stringResource(R.string.video_watching_short, Formats.count(channel.liveInfo?.viewers ?: 0))
+    listOf(channel.displayName, "$watching · $category")
+}
+
+@Composable
+internal fun LiveRowTitle(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.onBackground,
+        modifier = modifier.padding(top = Space.sm).semantics { heading() },
+    )
+}
+
+/** The past broadcasts begun and left, with what remains of each. */
+@Composable
+internal fun LiveUnfinished(items: List<HistoryItem>, onPlayVideo: (String) -> Unit, onOpenChannel: (String) -> Unit) {
+    LiveShelf(stringResource(R.string.live_unfinished), items, key = { it.id }) { item ->
+        VideoCard(
+            video = item.asVideo(),
+            format = VideoCardFormat.Small,
+            onClick = { onPlayVideo(item.url) },
+            onChannelClick = item.channelUrl.takeIf { it.isNotBlank() }?.let { url -> { onOpenChannel(url) } },
+            menuItemState = VideoMenuItemState(progressFraction = item.progressFraction),
+            // A small card has one line under its title.
+            details = listOf(
+                listOf(item.channelName, remainingLabel(item.durationSeconds, item.progressFraction))
+                    .filter { it.isNotBlank() }.joinToString(" · "),
+            ),
+            modifier = Modifier.width(RAIL_CARD_WIDTH),
+        )
+    }
 }
 
 /** The past broadcasts of the followed channels, the way to a channel that is offline: one shelf, small cards. */
 @Composable
 internal fun LiveReplays(videos: List<Video>, onPlayVideo: (String) -> Unit, onOpenChannel: (String) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
-        Text(
-            text = stringResource(R.string.live_followed_replays),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.padding(top = Space.sm).semantics { heading() },
+    LiveShelf(stringResource(R.string.live_followed_replays), videos, key = { it.url }) { video ->
+        VideoCard(
+            video = video,
+            format = VideoCardFormat.Small,
+            onClick = { onPlayVideo(video.url) },
+            onChannelClick = { onOpenChannel(video.uploaderUrl) },
+            modifier = Modifier.width(RAIL_CARD_WIDTH),
         )
+    }
+}
+
+@Composable
+private fun <T> LiveShelf(title: String, items: List<T>, key: (T) -> Any, card: @Composable (T) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
+        LiveRowTitle(title)
         LazyRow(
             modifier = Modifier.bleed(Space.edge),
             horizontalArrangement = Arrangement.spacedBy(Space.md),
             contentPadding = PaddingValues(horizontal = Space.edge),
         ) {
-            items(videos, key = { it.url }, contentType = { "rail-video" }) { video ->
-                VideoCard(
-                    video = video,
-                    format = VideoCardFormat.Small,
-                    onClick = { onPlayVideo(video.url) },
-                    onChannelClick = { onOpenChannel(video.uploaderUrl) },
-                    modifier = Modifier.width(RAIL_CARD_WIDTH),
-                )
-            }
+            items(items, key = key, contentType = { "rail-video" }) { card(it) }
         }
     }
 }
@@ -82,15 +129,20 @@ internal fun LiveReplays(videos: List<Video>, onPlayVideo: (String) -> Unit, onO
 @Composable
 internal fun LiveChannelRail(channels: List<TwitchChannel>, onOpenChannel: (String) -> Unit, modifier: Modifier = Modifier) {
     val ordered = remember(channels) { channels.sortedByDescending { it.live != null } }
+    val listState = rememberLazyListState()
+    listState.StayAtTop(ordered.firstOrNull()?.login)
     LazyRow(
         modifier = modifier,
+        state = listState,
         horizontalArrangement = Arrangement.spacedBy(Space.md),
         contentPadding = PaddingValues(horizontal = Space.edge),
     ) {
         items(ordered, key = { it.login }, contentType = { "rail-channel" }) { channel ->
             val live = channel.live != null
+            val viewers = channel.live?.let { Formats.count(it.viewCount) }
             val description = if (live) {
-                stringResource(R.string.live_channel_live_description, channel.displayName)
+                stringResource(R.string.live_channel_live_description, channel.displayName) +
+                    ", " + stringResource(R.string.video_watching_short, viewers.orEmpty())
             } else {
                 channel.displayName
             }
@@ -118,6 +170,14 @@ internal fun LiveChannelRail(channels: List<TwitchChannel>, onOpenChannel: (Stri
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = Space.xs),
                 )
+                viewers?.let {
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                    )
+                }
             }
         }
     }

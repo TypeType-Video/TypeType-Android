@@ -52,7 +52,6 @@ import dev.typetype.android.domain.feed.shortIdentity
 import kotlin.math.absoluteValue
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -104,11 +103,13 @@ fun ShortsScreen(
             val currentLoadMore by rememberUpdatedState(onLoadMore)
             val currentActiveVideoChanged by rememberUpdatedState(onActiveVideoChanged)
             val currentUpcomingVideosChanged by rememberUpdatedState(onUpcomingVideosChanged)
-            LaunchedEffect(pagerState, state.videos.size, state.hasMore) {
+            // Asked again each time a request ends with someone still near the end, except where one just failed:
+            // there the next swipe, or the button, asks.
+            LaunchedEffect(pagerState, state.videos.size, state.hasMore, state.isLoadingMore) {
+                if (!state.hasMore || state.isLoadingMore) return@LaunchedEffect
+                val failedAt = pagerState.settledPage.takeIf { state.loadMoreError }
                 snapshotFlow { pagerState.settledPage }
-                    .map { it >= state.videos.lastIndex - 3 }
-                    .distinctUntilChanged()
-                    .collect { nearEnd -> if (nearEnd && state.hasMore) currentLoadMore() }
+                    .collect { page -> if (page >= state.videos.lastIndex - 3 && page != failedAt) currentLoadMore() }
             }
             LaunchedEffect(pagerState, state.videos) {
                 snapshotFlow {

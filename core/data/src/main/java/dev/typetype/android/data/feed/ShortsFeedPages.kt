@@ -19,7 +19,8 @@ internal suspend fun loadNextShorts(api: TypeTypeApi, request: ShortsRequest): S
     if (response.code() == 404 || response.code() == 405) return null
     response.requireSuccessfulResponse()
     val body = response.body() ?: error("Empty next Shorts body")
-    return ShortsNext(body.items.map { it.toDomainVideo() }, body.hasMore, body.preparing, body.kept)
+    // An empty page is never the end: new Shorts are found every few minutes, even for someone who saw them all.
+    return ShortsNext(body.items.map { it.toDomainVideo() }, hasMore = true, preparing = body.preparing, kept = body.kept)
 }
 
 internal suspend fun loadRecommendationShorts(

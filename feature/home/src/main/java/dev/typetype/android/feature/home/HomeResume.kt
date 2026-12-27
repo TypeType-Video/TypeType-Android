@@ -12,24 +12,25 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import dev.typetype.android.R
 import dev.typetype.android.core.ui.branding.rememberVideoBranding
 import dev.typetype.android.domain.actions.HiddenPlace
 import dev.typetype.android.core.ui.components.ResumeCard
 import dev.typetype.android.core.ui.components.VideoCardMenu
 import dev.typetype.android.feature.menu.VideoMenuScope
 import dev.typetype.android.core.ui.components.bleed
+import dev.typetype.android.core.ui.components.remainingLabel
 import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.library.HistoryItem
+import dev.typetype.android.domain.library.asVideo
+import dev.typetype.android.domain.library.progressFraction
 
 /** A video left unfinished, whether the history of the phone or the recommender names it. */
 internal data class ResumeEntry(val video: Video, val progressFraction: Float, val key: String = video.url)
 
 internal fun HistoryItem.asResumeEntry() = ResumeEntry(
     video = asVideo(),
-    progressFraction = if (durationSeconds > 0L) (progressSeconds / durationSeconds.toFloat()).coerceIn(0f, 1f) else 0f,
+    progressFraction = progressFraction,
     key = id,
 )
 
@@ -93,38 +94,4 @@ private fun ResumeItem(
     }
 }
 
-@Composable
-private fun remainingLabel(durationSeconds: Long, progressFraction: Float): String {
-    val left = (durationSeconds * (1f - progressFraction)).toLong()
-    return when {
-        durationSeconds <= 0L || progressFraction <= 0f -> stringResource(R.string.home_resume)
-        left < SECONDS_PER_MINUTE -> stringResource(R.string.home_resume_almost_done)
-        left < SECONDS_PER_HOUR -> stringResource(R.string.home_resume_minutes, (left / SECONDS_PER_MINUTE).toInt())
-        else -> stringResource(
-            R.string.home_resume_hours,
-            (left / SECONDS_PER_HOUR).toInt(),
-            (left % SECONDS_PER_HOUR / SECONDS_PER_MINUTE).toInt(),
-        )
-    }
-}
-
-private fun HistoryItem.asVideo() = Video(
-    id = id,
-    url = url,
-    title = title,
-    thumbnailUrl = thumbnailUrl,
-    uploaderName = channelName,
-    uploaderUrl = channelUrl,
-    uploaderAvatarUrl = channelAvatarUrl,
-    uploaderVerified = false,
-    durationSeconds = durationSeconds,
-    isLive = false,
-    viewCount = 0L,
-    uploadedAtMillis = 0L,
-    isShortFormContent = false,
-    shortDescription = null,
-)
-
 private const val PEEKING_WIDTH = 0.9f
-private const val SECONDS_PER_MINUTE = 60L
-private const val SECONDS_PER_HOUR = 3600L

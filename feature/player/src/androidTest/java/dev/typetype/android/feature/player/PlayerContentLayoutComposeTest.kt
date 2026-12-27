@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
@@ -19,6 +20,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.ui.PlayerView
+import dev.typetype.android.feature.player.twitch.TwitchPlayerChrome
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertSame
@@ -43,6 +45,22 @@ class PlayerContentLayoutComposeTest {
         assertEquals(viewport.top, recommendations.top, 1f)
         assertNodeCount(PLAYER_TWO_PANE_LAYOUT_TAG, 1)
         assertNodeCount(PLAYER_SINGLE_COLUMN_LAYOUT_TAG, 0)
+    }
+
+    @Test
+    fun aShortLineStaysRightUnderTheVideoOnATablet() {
+        composeRule.setContent {
+            Box(Modifier.requiredWidth(1280.dp).requiredHeight(800.dp)) {
+                PlayerContentLayout(
+                    isFullscreen = false,
+                    smallestScreenWidthDp = 800,
+                    viewport = { Box(it.testTag(VIEWPORT_TAG)) },
+                    details = { Box(it, contentAlignment = Alignment.Center) { Box(Modifier.requiredWidth(200.dp).height(48.dp).testTag(DETAILS_TAG)) } },
+                )
+            }
+        }
+
+        assertEquals(bounds(VIEWPORT_TAG).bottom, bounds(DETAILS_TAG).top, 1f)
     }
 
     @Test
@@ -156,6 +174,42 @@ class PlayerContentLayoutComposeTest {
         assertNodeCount(DETAILS_TAG, 0)
     }
 
+    @Test
+    fun theChatSitsBesideAFullscreenVideoUntilItIsHidden() {
+        var shown by mutableStateOf(true)
+        var isInPip by mutableStateOf(false)
+        val twitch = TwitchPlayerChrome(live = true, chatShown = { shown }, onToggleChat = {})
+        composeRule.setContent {
+            MaterialTheme {
+                Box(Modifier.requiredWidth(840.dp).requiredHeight(393.dp)) {
+                    PlayerContentLayout(
+                        isFullscreen = true,
+                        isInPip = isInPip,
+                        twitch = twitch,
+                        docked = { Box(it.testTag(CHAT_TAG)) },
+                        modifier = Modifier.fillMaxSize(),
+                        viewport = { Box(it.testTag(VIEWPORT_TAG)) },
+                        details = { Box(it) },
+                    )
+                }
+            }
+        }
+
+        val width = composeRule.density.run { 840.dp.toPx() }
+        val chat = bounds(CHAT_TAG)
+        assertEquals(bounds(VIEWPORT_TAG).right, chat.left, 1f)
+        assertTrue("the video keeps most of the screen", chat.width < width * 0.4f)
+
+        composeRule.runOnIdle { shown = false }
+        composeRule.waitForIdle()
+        assertNodeCount(CHAT_TAG, 0)
+        assertEquals(width, bounds(VIEWPORT_TAG).width, 1f)
+
+        composeRule.runOnIdle { shown = true; isInPip = true }
+        composeRule.waitForIdle()
+        assertNodeCount(CHAT_TAG, 0)
+    }
+
     private fun setLayout(width: Dp, height: Dp, smallestScreenWidthDp: Int = minOf(width, height).value.toInt()) {
         composeRule.setContent {
             MaterialTheme {
@@ -214,5 +268,6 @@ class PlayerContentLayoutComposeTest {
 }
 
 private const val VIEWPORT_TAG = "player_viewport"
+private const val CHAT_TAG = "player_chat"
 private const val DETAILS_TAG = "player_details"
 private const val RECOMMENDATIONS_TAG = "player_recommendations"

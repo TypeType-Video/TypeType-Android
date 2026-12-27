@@ -41,7 +41,7 @@ internal fun TwitchVodChatSheet(videoUrl: String, channelUrl: String?, player: P
 
 // The chat replay follows the playback position; docked beside a past broadcast it plays along like the live one did.
 @Composable
-internal fun TwitchVodChatPanel(videoUrl: String, channelUrl: String?, player: Player?, modifier: Modifier) {
+internal fun TwitchVodChatPanel(videoUrl: String, channelUrl: String?, player: Player?, modifier: Modifier, docked: Boolean = false) {
     val viewModel: TwitchVodChatViewModel = hiltViewModel(key = "vod-chat")
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel, videoUrl, player) {
@@ -52,15 +52,17 @@ internal fun TwitchVodChatPanel(videoUrl: String, channelUrl: String?, player: P
         }
     }
     Column(modifier = modifier) {
-        Column(modifier = Modifier.padding(horizontal = Space.lg, vertical = Space.sm)) {
-            Text(
-                text = stringResource(R.string.vod_chat_title),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-            )
-            val status = when {
-                state.unavailable -> R.string.vod_chat_unavailable
-                !state.ready -> R.string.live_chat_connecting
-                else -> null
+        val status = when {
+            state.unavailable -> R.string.vod_chat_unavailable
+            !state.ready -> R.string.live_chat_connecting
+            else -> null
+        }
+        if (!docked || status != null) Column(modifier = Modifier.padding(horizontal = Space.lg, vertical = Space.sm)) {
+            if (!docked) {
+                Text(
+                    text = stringResource(R.string.vod_chat_title),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                )
             }
             status?.let {
                 Text(
