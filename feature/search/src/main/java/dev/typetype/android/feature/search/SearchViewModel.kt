@@ -25,6 +25,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -50,7 +51,9 @@ class SearchViewModel @Inject constructor(
     private val serverRepository: ServerRepository,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(SearchState(onTwitch = savedStateHandle.toRoute<SearchDestination>().onTwitch))
+    private val route = savedStateHandle.toRoute<SearchDestination>()
+    private val linkedService = MutableStateFlow(route.service)
+    private val _state = MutableStateFlow(SearchState(onTwitch = route.onTwitch, service = route.service ?: 0))
     val state = _state.asStateFlow()
 
     private val linksChannel = Channel<LinkTarget>(Channel.BUFFERED)
@@ -67,6 +70,7 @@ class SearchViewModel @Inject constructor(
         observeService()
         observeSuggestions()
         viewModelScope.launch { userSettingsRepository.refresh() }
+        route.query?.let(::performSearch)
     }
 
     fun onAction(action: SearchAction) {
@@ -119,6 +123,7 @@ class SearchViewModel @Inject constructor(
         }
         viewModelScope.launch {
             userSettingsRepository.update { it.copy(defaultService = service) }
+            linkedService.value = null
         }
     }
 
@@ -165,8 +170,8 @@ class SearchViewModel @Inject constructor(
 
     private fun observeService() {
         viewModelScope.launch {
-            userSettingsRepository.observe()
-                .map { pluginServicesRepository.effectiveService(it.defaultService) }
+            combine(userSettingsRepository.observe(), linkedService) { settings, linked -> linked ?: settings.defaultService }
+                .map(pluginServicesRepository::effectiveService)
                 .distinctUntilChanged()
                 .collect { service ->
                     if (_state.value.service == service) return@collect

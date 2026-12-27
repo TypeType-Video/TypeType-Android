@@ -34,7 +34,9 @@ class ChannelViewModel @Inject constructor(
     private val errorMapper: UserErrorMapper,
 ) : ViewModel() {
 
-    private val channelUrl = savedStateHandle.toRoute<ChannelRoute>().channelUrl
+    private val route = savedStateHandle.toRoute<ChannelRoute>()
+    private val channelUrl = route.channelUrl
+    private var linkedTab = ChannelTab.entries.firstOrNull { it.name == route.section }
 
     private val _state = MutableStateFlow(
         ChannelState(supportsYouTubeDiscovery = channelUrl.isYouTubeChannel()),
@@ -117,6 +119,8 @@ class ChannelViewModel @Inject constructor(
                 onSuccess = { page ->
                     videoMetaRepository.cacheVideos(page.channel.videos)
                     _state.update { it.finishChannelLoad(page) }
+                    linkedTab?.let(::selectTab)
+                    linkedTab = null
                 },
                 onFailure = { error ->
                     val details = errorMapper.details(error, R.string.channel_load_failed)

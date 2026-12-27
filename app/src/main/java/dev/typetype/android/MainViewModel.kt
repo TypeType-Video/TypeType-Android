@@ -15,8 +15,6 @@ import dev.typetype.android.domain.auth.SessionStatus
 import dev.typetype.android.domain.diagnostics.CrashReport
 import dev.typetype.android.domain.diagnostics.CrashReportRepository
 import dev.typetype.android.domain.library.LibraryRepository
-import dev.typetype.android.domain.navigation.LinkResolver
-import dev.typetype.android.domain.navigation.LinkTarget
 import dev.typetype.android.domain.navigation.PendingVideoRequest
 import dev.typetype.android.domain.playback.PlaybackQueueRepository
 import dev.typetype.android.domain.playback.PlaybackQueueSnapshot
@@ -55,8 +53,6 @@ data class MainState(
 sealed interface MainEvent {
     data object NavigateToWelcome : MainEvent
     data class NavigateToLogin(val serverId: String) : MainEvent
-    data class OpenChannel(val url: String) : MainEvent
-    data class OpenPlaylist(val url: String) : MainEvent
 }
 
 @HiltViewModel
@@ -77,7 +73,7 @@ class MainViewModel @Inject constructor(
     private val playbackResumeRepository: PlaybackResumeRepository,
     private val playbackQueueRepository: PlaybackQueueRepository,
     private val crashReportRepository: CrashReportRepository,
-    private val linkResolver: LinkResolver,
+    val linkNavigator: LinkNavigator,
     val playerHostController: PlayerHostController,
     preferencesRepository: PreferencesRepository,
 ) : ViewModel() {
@@ -254,14 +250,7 @@ class MainViewModel @Inject constructor(
     }
 
     private fun openLink(link: String) {
-        viewModelScope.launch {
-            when (val target = linkResolver.resolve(link)) {
-                is LinkTarget.Channel -> eventsChannel.send(MainEvent.OpenChannel(target.url))
-                is LinkTarget.Playlist -> eventsChannel.send(MainEvent.OpenPlaylist(target.url))
-                is LinkTarget.Video -> playerHostController.openVideo(target.url)
-                else -> playerHostController.openVideo(link)
-            }
-        }
+        viewModelScope.launch { linkNavigator.openReceived(link) }
     }
 
     fun closePlayback() {

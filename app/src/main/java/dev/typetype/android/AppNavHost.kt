@@ -15,6 +15,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.typetype.android.core.ui.branding.DeArrowBrandingViewModel
 import dev.typetype.android.core.ui.branding.LocalDeArrowBranding
+import dev.typetype.android.core.ui.links.LocalLinkOpener
 import dev.typetype.android.core.ui.navigation.AboutRoute
 import dev.typetype.android.core.ui.navigation.AccountsRoute
 import dev.typetype.android.core.ui.navigation.AddServerRoute
@@ -101,6 +102,7 @@ fun AppNavHost(
     }
 
     MainNavigationEffect(mainViewModel, navController, playerHostController)
+    LinkNavigationEffect(mainViewModel.linkNavigator, navController, playerHostController)
     AppUpdatePrompt(updatesViewModel, whatsNewViewModel, playerHostController)
 
     val onOpenChannel: (String) -> Unit = { channelUrl ->
@@ -112,6 +114,7 @@ fun AppNavHost(
 
     CompositionLocalProvider(
         LocalServerBaseUrl provides currentServer?.baseUrl,
+        LocalLinkOpener provides rememberLinkOpener(mainViewModel.linkNavigator, currentServer),
         LocalDeArrowBranding provides deArrowEnvironment,
         LocalPlaybackPrewarm provides playbackPrewarm,
         LocalSettledCardPrefetch provides settledCardPrefetch,

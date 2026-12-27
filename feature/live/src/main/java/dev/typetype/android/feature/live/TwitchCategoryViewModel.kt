@@ -40,16 +40,26 @@ class TwitchCategoryViewModel @Inject constructor(
     private val errorMapper: UserErrorMapper,
 ) : ViewModel() {
     private val route = savedStateHandle.toRoute<TwitchCategoryRoute>()
-    private val _state = MutableStateFlow(TwitchCategoryState(route.name))
+    private val words = route.slug.replace('-', ' ')
+    private val _state = MutableStateFlow(TwitchCategoryState(route.name ?: words.replaceFirstChar(Char::uppercase)))
     val state = _state.asStateFlow()
     private var job: Job? = null
 
     init {
+        if (route.name == null) findName()
         viewModelScope.launch {
             languageSettings.languages.collect { languages ->
                 _state.update { it.copy(languages = languages) }
                 refresh()
             }
+        }
+    }
+
+    // A link names the category by its slug only.
+    private fun findName() {
+        viewModelScope.launch {
+            val category = twitch.searchCategories(words).getOrNull()?.items?.firstOrNull { it.slug == route.slug } ?: return@launch
+            _state.update { it.copy(name = category.name) }
         }
     }
 

@@ -39,7 +39,7 @@ data object LiveRoute
 data class TwitchChannelRoute(val login: String)
 
 @Serializable
-data class TwitchCategoryRoute(val slug: String, val name: String)
+data class TwitchCategoryRoute(val slug: String, val name: String? = null)
 
 @Serializable
 data class LibraryLandingRoute(val tab: String)
@@ -105,7 +105,7 @@ data object LicensesRoute
 data class PlayerRoute(val videoUrl: String)
 
 @Serializable
-data class SearchRoute(val onTwitch: Boolean = false)
+data class SearchRoute(val onTwitch: Boolean = false, val query: String? = null, val service: Int? = null)
 
 @Serializable
 data object NotificationsRoute
@@ -114,7 +114,7 @@ data object NotificationsRoute
 data class RemoteRoute(val videoUrl: String? = null)
 
 @Serializable
-data class ChannelRoute(val channelUrl: String)
+data class ChannelRoute(val channelUrl: String, val section: String? = null)
 
 @Serializable
 data class PlaylistRoute(val playlistId: String)

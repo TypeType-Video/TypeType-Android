@@ -1,6 +1,5 @@
 package dev.typetype.android.feature.player.components
 
-import android.content.Intent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -23,14 +22,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.net.toUri
 import dev.typetype.android.R
-import dev.typetype.android.core.ui.components.ExternalLinkDialog
+import dev.typetype.android.core.ui.links.LocalLinkOpener
 import dev.typetype.android.core.ui.components.VideoStatusBadge
 import dev.typetype.android.core.ui.richtext.LinkedText
 import dev.typetype.android.core.ui.theme.Motion
@@ -53,8 +50,7 @@ fun DescriptionSection(
     liveBadge: VideoBadgeStatus? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
-    var pendingUrl by remember { mutableStateOf<String?>(null) }
-    val context = LocalContext.current
+    val links = LocalLinkOpener.current
     val views = viewCount.knownCountOrNull()?.let { stringResource(R.string.player_views_count, Formats.count(it)) }
         ?: stringResource(R.string.video_views_hidden_by_provider)
     val date = releaseDateMillis.takeIf { it > 0L }?.let { if (expanded) Formats.day(it) else Formats.ago(it) }
@@ -107,28 +103,12 @@ fun DescriptionSection(
                 linkColor = MaterialTheme.colorScheme.primary,
                 onUrlClick = { url ->
                     val timestamp = sameVideoTimestampMillis(url, videoUrl)
-                    if (timestamp != null) {
-                        onTimestampClick(timestamp)
-                    } else {
-                        pendingUrl = url
-                    }
+                    if (timestamp != null) onTimestampClick(timestamp) else links.open(url)
                 },
                 onTimestampClick = onTimestampClick,
                 modifier = Modifier.padding(top = Space.md),
             )
         }
-    }
-
-    pendingUrl?.let { url ->
-        ExternalLinkDialog(
-            url = url,
-            onConfirm = {
-                val intent = Intent(Intent.ACTION_VIEW, url.toUri())
-                context.startActivity(intent)
-                pendingUrl = null
-            },
-            onDismiss = { pendingUrl = null },
-        )
     }
 }
 
