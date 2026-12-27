@@ -59,6 +59,7 @@ import dev.typetype.android.core.ui.player.PlayerHostController
 import dev.typetype.android.core.ui.player.PlayerHostTarget
 import dev.typetype.android.core.ui.player.VideoOpenOrigin
 import dev.typetype.android.feature.player.components.LocalMediaController
+import dev.typetype.android.feature.player.components.rememberIsInPipMode
 import dev.typetype.android.feature.player.components.rememberMediaController
 import dev.typetype.android.feature.player.host.PlayerHost
 import kotlin.math.abs
@@ -108,7 +109,9 @@ fun AppShell(
         currentDestination?.hasRoute<PlaylistRoute>() == true ||
         currentDestination?.hasRoute<PublicPlaylistRoute>() == true ||
         currentDestination?.hasRoute<PodcastRoute>() == true
-    val showsNavigation = (
+    val inFloatingWindow by rememberIsInPipMode()
+    // On Shorts the floating window shows the page itself: its tabs leave it.
+    val showsNavigation = !(isShorts && inFloatingWindow) && (
         isTopLevel ||
             currentDestination?.hasRoute<ChannelRoute>() == true ||
             currentDestination?.hasRoute<TwitchChannelRoute>() == true ||

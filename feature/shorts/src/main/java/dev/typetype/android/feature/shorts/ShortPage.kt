@@ -39,6 +39,7 @@ import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.feature.player.ShortsPlaybackProgress
 import dev.typetype.android.feature.player.components.LocalMediaController
 import dev.typetype.android.feature.player.components.rememberCurrentMediaId
+import dev.typetype.android.feature.player.components.shortsPicture
 
 internal fun shortsOverlayAlpha(pageOffset: Float): Float =
     1f - pageOffset.coerceIn(0f, 1f) * 0.62f
@@ -72,6 +73,7 @@ internal fun ShortPage(
     subscriptionInFlight: Boolean,
     onToggleSubscription: () -> Unit,
     commentsOpen: Boolean = false,
+    floating: Boolean = false,
     embeddedPlayback: @Composable (onDoubleTap: (Offset) -> Unit) -> Unit,
 ) {
     val mediaController = LocalMediaController.current
@@ -96,7 +98,7 @@ internal fun ShortPage(
                 model = buildImageUrl(serverBaseUrl, branding.thumbnailUrl),
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.shortsPicture(),
             )
             if (isActive) {
                 // Two taps like, never unlike: a second pair on a liked Short only throws another thumb.
@@ -119,7 +121,7 @@ internal fun ShortPage(
                 )
             }
         }
-        ShortsInfoOverlay(
+        if (!floating) ShortsInfoOverlay(
             video = video,
             title = branding.title,
             stats = stats,
@@ -152,7 +154,7 @@ internal fun ShortPage(
                     .graphicsLayer { alpha *= 1f - aside },
             )
         }
-        if (isActive && mediaController != null && currentMediaId == video.url && aside == 0f) {
+        if (isActive && !floating && mediaController != null && currentMediaId == video.url && aside == 0f) {
             ShortsPlaybackProgress(
                 player = mediaController,
                 fallbackDurationMs = video.durationSeconds * 1_000L,
