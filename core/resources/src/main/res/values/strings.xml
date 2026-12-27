@@ -598,6 +598,14 @@
         <item quantity="other">%1$d channels</item>
     </plurals>
     <string name="settings_privacy_confirm_clear_history">Clear watch history?</string>
+    <string name="shorts_not_interested">Not interested</string>
+    <string name="shorts_not_interested_on">Fewer</string>
+    <string name="settings_privacy_shorts_learning">Learn from the Shorts I watch</string>
+    <string name="settings_privacy_shorts_learning_subtitle">When this is off, Shorts only follow the visit under way and nothing is kept</string>
+    <string name="settings_privacy_shorts_taste">What Shorts learned about me</string>
+    <string name="settings_privacy_shorts_taste_subtitle">The words, channels and subjects you watched or skipped</string>
+    <string name="settings_privacy_confirm_forget_shorts">Forget what Shorts learned about you?</string>
+    <string name="settings_privacy_shorts_failed">Couldn\'t change what Shorts learn</string>
     <string name="settings_privacy_confirm_clear_search">Clear search history?</string>
     <string name="settings_privacy_confirm_unsubscribe">Unsubscribe from all channels?</string>
     <string name="settings_privacy_confirm_irreversible">This action cannot be undone.</string>

@@ -66,6 +66,7 @@ fun SwitchRow(
                     onValueChange = onCheckedChange,
                 )
                 .padding(horizontal = Space.xs, vertical = Space.sm),
+            horizontalArrangement = Arrangement.spacedBy(Space.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {

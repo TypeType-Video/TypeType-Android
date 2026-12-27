@@ -103,6 +103,9 @@ internal fun UserSettings.patchFrom(previous: UserSettings): JsonObject = buildJ
     if (supportsShortsAutoAdvance && shortsAutoAdvance != previous.shortsAutoAdvance) {
         put("shortsAutoAdvance", shortsAutoAdvance)
     }
+    if (supportsShortsLearning && shortsLearning != previous.shortsLearning) {
+        put("shortsLearning", shortsLearning)
+    }
     if (hideRelatedVideos != previous.hideRelatedVideos) {
         put("hideRelatedVideos", hideRelatedVideos)
     }

@@ -4,8 +4,8 @@ import dev.typetype.android.core.ui.error.UserErrorDetails
 import dev.typetype.android.domain.feed.HomeFeedRepository
 import dev.typetype.android.domain.feed.HomeRecommendationRow
 import dev.typetype.android.domain.feed.HomeRecommendationsPage
-import dev.typetype.android.domain.feed.ShortsContinuation
-import dev.typetype.android.domain.feed.ShortsPage
+import dev.typetype.android.domain.feed.ShortsNext
+import dev.typetype.android.domain.feed.ShortsRequest
 import dev.typetype.android.domain.feed.SubscriptionsPage
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.library.VideoMeta
@@ -180,8 +180,8 @@ class HomeFeedLoaderTest {
             expectedGeneration: Long?,
             selection: SubscriptionFeedSelection,
         ) = Result.failure<SubscriptionsPage>(IOException("unused"))
-        override suspend fun loadShorts(continuation: ShortsContinuation?, service: Int, limit: Int) =
-            Result.failure<ShortsPage>(IOException("unused"))
+        override suspend fun nextShorts(request: ShortsRequest) = Result.failure<ShortsNext>(IOException("unused"))
+        override suspend fun forgetShortsTaste() = Result.failure<Unit>(IOException("unused"))
     }
 
     private object NoVideoMeta : VideoMetaRepository {
