@@ -55,7 +55,7 @@ class PlayerContentLayoutComposeTest {
                     isFullscreen = false,
                     smallestScreenWidthDp = 800,
                     viewport = { Box(it.testTag(VIEWPORT_TAG)) },
-                    details = { Box(it, contentAlignment = Alignment.Center) { Box(Modifier.height(48.dp).testTag(DETAILS_TAG)) } },
+                    details = { Box(it, contentAlignment = Alignment.Center) { Box(Modifier.requiredWidth(200.dp).height(48.dp).testTag(DETAILS_TAG)) } },
                 )
             }
         }
