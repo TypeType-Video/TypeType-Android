@@ -20,7 +20,7 @@ class TwitchEmoteGroupsTest {
 
     @Test
     fun eachTabHoldsItsEmotesAndAnEmptyOneIsLeftOut() {
-        val groups = TwitchEmoteGroups.of(account, thirdParty, recentNames = listOf("EZ", "Unknown"))
+        val groups = TwitchEmoteGroups.of(TwitchEmoteGroups.known(account, thirdParty), recentNames = listOf("EZ", "Unknown"))
 
         assertEquals(listOf(EmoteTab.Recent, EmoteTab.Channel, EmoteTab.Twitch, EmoteTab.SevenTv), groups.keys.toList())
         assertEquals(listOf("EZ"), groups.names(EmoteTab.Recent))
@@ -35,6 +35,14 @@ class TwitchEmoteGroupsTest {
         assertEquals(EmoteInsertion("gg EZ ", 6), TwitchEmoteGroups.insert("gg", 2, 2, "EZ"))
         assertEquals(EmoteInsertion("gg EZ wp", 5), TwitchEmoteGroups.insert("gg wp", 2, 2, "EZ"))
         assertNull(TwitchEmoteGroups.insert("a".repeat(499), 499, 499, "EZ"))
+    }
+
+    @Test
+    fun aSearchPutsTheNamesThatBeginWithItFirst() {
+        val known = TwitchEmoteGroups.known(account, thirdParty).values
+
+        assertEquals(listOf("peepoHat", "Kappa", "spaceHi"), TwitchEmoteGroups.search(known, "P").map { it.name })
+        assertEquals(emptyList<ChatEmote>(), TwitchEmoteGroups.search(known, " "))
     }
 
     private fun Map<EmoteTab, List<ChatEmote>>.names(tab: EmoteTab) = getValue(tab).map { it.name }

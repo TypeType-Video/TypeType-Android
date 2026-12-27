@@ -8,12 +8,17 @@ enum class EmoteTab { Recent, Channel, Twitch, SevenTv, BetterTtv, FrankerFaceZ 
 /** The emotes to pick from: one list per tab, without the tabs that would be empty. */
 object TwitchEmoteGroups {
     const val MAX_MESSAGE = 500
+    private const val SEARCH_SHOWN = 200
 
-    fun of(account: List<ChatEmote>, thirdParty: Collection<ChatEmote>, recentNames: List<String>): Map<EmoteTab, List<ChatEmote>> {
-        // The same word can name an emote of two services; the chat shows the first one, so only that one is offered.
+    /** Every emote by its word. The same word can name one of two services: the chat shows the first, so only that one is offered. */
+    fun known(account: List<ChatEmote>, thirdParty: Collection<ChatEmote>): Map<String, ChatEmote> {
         val known = LinkedHashMap<String, ChatEmote>()
         // An emote drawn over the previous one says nothing alone.
         for (emote in account + thirdParty.filterNot { it.zeroWidth }) known.putIfAbsent(emote.name, emote)
+        return known
+    }
+
+    fun of(known: Map<String, ChatEmote>, recentNames: List<String>): Map<EmoteTab, List<ChatEmote>> {
         val channel = known.values.filter { it.ofChannel }
         val recent = recentNames.mapNotNull(known::get)
         val byProvider = known.values.groupBy { it.provider }
@@ -25,6 +30,15 @@ object TwitchEmoteGroups {
             EmoteTab.BetterTtv to byProvider[EmoteProvider.BetterTtv].orEmpty(),
             EmoteTab.FrankerFaceZ to byProvider[EmoteProvider.FrankerFaceZ].orEmpty(),
         ).filterValues { it.isNotEmpty() }
+    }
+
+    /** The emotes whose name holds [query], those that begin with it first. */
+    fun search(known: Collection<ChatEmote>, query: String): List<ChatEmote> {
+        val words = query.trim()
+        if (words.isEmpty()) return emptyList()
+        return known.filter { it.name.contains(words, ignoreCase = true) }
+            .sortedWith(compareByDescending<ChatEmote> { it.name.startsWith(words, ignoreCase = true) }.thenBy { it.name.length })
+            .take(SEARCH_SHOWN)
     }
 
     /** Puts an emote in the message as a word of its own; null when the message has no room left for it. */

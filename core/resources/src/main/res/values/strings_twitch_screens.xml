@@ -21,4 +21,6 @@
     <string name="player_chat_hide">Hide chat</string>
     <string name="live_unfinished">To finish</string>
     <string name="about_twitch_inspiration">Twitch screens inspired by ONSET</string>
+    <string name="live_emotes_search">Search emotes</string>
+    <string name="live_emotes_not_found">No emote by that name</string>
 </resources>
