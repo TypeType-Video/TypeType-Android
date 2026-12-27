@@ -26,7 +26,6 @@ import dev.typetype.android.core.ui.navigation.DiagnosticsRoute
 import dev.typetype.android.core.ui.navigation.HomeRoute
 import dev.typetype.android.core.ui.navigation.LicensesRoute
 import dev.typetype.android.core.ui.navigation.LinkedAccountsRoute
-import dev.typetype.android.core.ui.navigation.LiveRoute
 import dev.typetype.android.core.ui.navigation.LoginRoute
 import dev.typetype.android.core.ui.navigation.NotificationsRoute
 import dev.typetype.android.core.ui.navigation.PlaylistRoute
@@ -39,7 +38,6 @@ import dev.typetype.android.core.ui.navigation.SettingsRoute
 import dev.typetype.android.core.ui.navigation.ShortsRoute
 import dev.typetype.android.core.ui.navigation.StorageSettingsRoute
 import dev.typetype.android.core.ui.navigation.SubscriptionsRoute
-import dev.typetype.android.core.ui.navigation.TwitchChannelRoute
 import dev.typetype.android.core.ui.prewarm.LocalPlaybackPrewarm
 import dev.typetype.android.core.ui.prewarm.LocalSettledCardPrefetch
 import dev.typetype.android.core.ui.prewarm.PlaybackPrewarm
@@ -50,10 +48,6 @@ import dev.typetype.android.domain.playback.toPlaybackQueueEntry
 import dev.typetype.android.feature.home.HomeRoute as HomeRouteScreen
 import dev.typetype.android.feature.home.HomeViewModel
 import dev.typetype.android.feature.library.playlist.PlaylistRoute as PlaylistRouteScreen
-import dev.typetype.android.feature.live.LiveRouteScreen
-import dev.typetype.android.feature.live.LiveViewModel
-import dev.typetype.android.feature.live.TwitchChannelRouteScreen
-import dev.typetype.android.feature.live.TwitchChannelViewModel
 import dev.typetype.android.feature.notifications.rememberNotificationBadge
 import dev.typetype.android.feature.player.PlayerViewModel
 import dev.typetype.android.feature.player.components.LocalPlaybackRecovery
@@ -186,16 +180,7 @@ fun AppNavHost(
                     onOpenChannel = onOpenChannel,
                 )
             }
-            composable<LiveRoute> {
-                LiveRouteScreen(viewModel = hiltViewModel<LiveViewModel>(), onPlayVideo = onPlayVideo, onOpenChannel = onOpenChannel)
-            }
-            composable<TwitchChannelRoute> {
-                TwitchChannelRouteScreen(
-                    viewModel = hiltViewModel<TwitchChannelViewModel>(),
-                    onPlayVideo = onPlayVideo,
-                    onNavigateBack = { navController.popBackStack() },
-                )
-            }
+            twitchDestinations(navController, onPlayVideo, onOpenChannel)
             composable<SearchRoute> {
                 SearchRouteScreen(
                     onNavigateBack = { navController.popBackStack() },

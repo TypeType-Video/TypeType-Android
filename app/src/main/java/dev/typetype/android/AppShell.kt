@@ -47,13 +47,11 @@ import dev.typetype.android.core.ui.components.LocalTopBarExtras
 import dev.typetype.android.core.ui.components.TopBarExtras
 import dev.typetype.android.core.ui.navigation.ChannelRoute
 import dev.typetype.android.core.ui.navigation.HomeRoute
-import dev.typetype.android.core.ui.navigation.NotificationsRoute
 import dev.typetype.android.core.ui.navigation.PlaylistRoute
 import dev.typetype.android.core.ui.navigation.PodcastRoute
 import dev.typetype.android.core.ui.navigation.PublicPlaylistRoute
 import dev.typetype.android.core.ui.navigation.SearchRoute
 import dev.typetype.android.core.ui.navigation.ShortsRoute
-import dev.typetype.android.core.ui.navigation.TwitchChannelRoute
 import dev.typetype.android.core.ui.player.LocalVideoOpenOrigin
 import dev.typetype.android.core.ui.player.PlayerHostController
 import dev.typetype.android.core.ui.player.PlayerHostTarget
@@ -111,16 +109,7 @@ fun AppShell(
         currentDestination?.hasRoute<PodcastRoute>() == true
     val inFloatingWindow by rememberIsInPipMode()
     // On Shorts the floating window shows the page itself: its tabs leave it.
-    val showsNavigation = !(isShorts && inFloatingWindow) && (
-        isTopLevel ||
-            currentDestination?.hasRoute<ChannelRoute>() == true ||
-            currentDestination?.hasRoute<TwitchChannelRoute>() == true ||
-            currentDestination?.hasRoute<PlaylistRoute>() == true ||
-            currentDestination?.hasRoute<PublicPlaylistRoute>() == true ||
-            currentDestination?.hasRoute<PodcastRoute>() == true ||
-            currentDestination?.hasRoute<SearchRoute>() == true ||
-            currentDestination?.hasRoute<NotificationsRoute>() == true
-    )
+    val showsNavigation = !(isShorts && inFloatingWindow) && (isTopLevel || currentDestination.keepsTabs())
     var selectedTabRoute by rememberSaveable { mutableStateOf<String?>(null) }
     var isPlayerFullscreen by rememberSaveable { mutableStateOf(false) }
     val density = LocalDensity.current

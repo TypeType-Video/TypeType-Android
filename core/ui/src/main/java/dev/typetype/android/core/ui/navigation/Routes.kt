@@ -39,6 +39,9 @@ data object LiveRoute
 data class TwitchChannelRoute(val login: String)
 
 @Serializable
+data class TwitchCategoryRoute(val slug: String, val name: String)
+
+@Serializable
 data class LibraryLandingRoute(val tab: String)
 
 @Serializable
