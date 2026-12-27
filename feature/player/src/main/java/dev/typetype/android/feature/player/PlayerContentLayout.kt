@@ -1,17 +1,23 @@
 package dev.typetype.android.feature.player
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +47,8 @@ import dev.typetype.android.feature.player.components.PlayerAmbience
 import dev.typetype.android.feature.player.components.ambientGlow
 import dev.typetype.android.feature.player.components.rememberAmbientGlow
 import dev.typetype.android.feature.player.host.isTabletScreen
+import dev.typetype.android.feature.player.twitch.LocalTwitchPlayerChrome
+import dev.typetype.android.feature.player.twitch.TwitchPlayerChrome
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -82,6 +90,7 @@ fun PlayerContentLayout(
     details: @Composable (Modifier) -> Unit,
     recommendations: @Composable (Modifier) -> Unit = {},
     docked: (@Composable (Modifier) -> Unit)? = null,
+    twitch: TwitchPlayerChrome? = null,
 ) {
     val density = LocalDensity.current
     val miniWidthPx = with(density) { MINI_VIDEO_WIDTH.toPx() }
@@ -124,6 +133,10 @@ fun PlayerContentLayout(
                 PlayerContentLayoutMode.Fullscreen -> Modifier
                 else -> Modifier.testTag(PLAYER_VIEWPORT_TAG)
             }
+            val beside = docked.takeIf {
+                twitch?.chatShown == true && mode == PlayerContentLayoutMode.Fullscreen && !isInPip && maxWidth > maxHeight
+            }
+            val chatWidthPx = if (beside == null) 0 else with(density) { (maxWidth * CHAT_WIDTH_SHARE).coerceIn(CHAT_MIN_WIDTH, CHAT_MAX_WIDTH).roundToPx() }
             val videoWidthPx = with(density) { maxWidth.toPx() } * mode.videoWidthFraction()
             // A video narrower than 16:9 gets a place of its own shape on a phone: in a wide place a 4:3 film kept
             // black sides and a tall video was a thin strip. Its height is capped so that what comes next still shows
@@ -150,21 +163,29 @@ fun PlayerContentLayout(
             // decoded frame: a flash in every passage to and from fullscreen.
             Layout(
                 modifier = Modifier.fillMaxSize().layoutTag(mode),
-                measurePolicy = remember(mode) { PlayerContentMeasurePolicy(mode, { shrinking.value }) { placeAspect.value } },
+                measurePolicy = remember(mode, chatWidthPx) {
+                    PlayerContentMeasurePolicy(mode, chatWidthPx, { shrinking.value }) { placeAspect.value }
+                },
                 content = {
-                    viewport(
-                        Modifier
-                            .playerViewportTransition(
-                                progress = hostTransitionProgress,
-                                miniWidthPx = miniWidthPx,
-                                miniHeightPx = miniHeightPx,
-                                miniStartPx = miniStartPx,
-                                miniTopPx = miniTopPx,
-                            )
-                            .then(viewportTag),
-                    )
+                    CompositionLocalProvider(LocalTwitchPlayerChrome provides twitch) {
+                        viewport(
+                            Modifier
+                                .playerViewportTransition(
+                                    progress = hostTransitionProgress,
+                                    miniWidthPx = miniWidthPx,
+                                    miniHeightPx = miniHeightPx,
+                                    miniStartPx = miniStartPx,
+                                    miniTopPx = miniTopPx,
+                                )
+                                .then(viewportTag),
+                        )
+                    }
                     when (mode) {
-                        PlayerContentLayoutMode.Fullscreen -> Unit
+                        PlayerContentLayoutMode.Fullscreen -> beside?.let { chat ->
+                            Box(Modifier.background(MaterialTheme.colorScheme.background), propagateMinConstraints = true) {
+                                chat(Modifier.windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.End)))
+                            }
+                        }
                         PlayerContentLayoutMode.SingleColumn -> if (docked != null) {
                             // A live chat fills what the video and the details leave, so the column does not scroll.
                             Column {
@@ -221,6 +242,7 @@ private fun Modifier.layoutTag(mode: PlayerContentLayoutMode): Modifier = when (
 // Children in order: the video, what sits under it, and in two panes what sits beside it.
 private class PlayerContentMeasurePolicy(
     private val mode: PlayerContentLayoutMode,
+    private val chatWidth: Int,
     private val shrinking: () -> Boolean,
     private val placeAspect: () -> Float,
 ) : MeasurePolicy {
@@ -233,11 +255,18 @@ private class PlayerContentMeasurePolicy(
         // The host shrinks to the height of the mini bar: the video keeps its size there and is only scaled on screen.
         // Measured again at each step, its surface was resized on every frame of the gesture.
         val videoSize = when {
-            mode == PlayerContentLayoutMode.Fullscreen -> IntSize(width, height)
+            mode == PlayerContentLayoutMode.Fullscreen -> IntSize(width - chatWidth, height)
             paneVideoHeight <= height || shrinking() -> IntSize(paneWidth, paneVideoHeight)
             else -> IntSize((height * aspect).roundToInt(), height)
         }
         val video = measurables[0].measure(Constraints.fixed(videoSize.width, videoSize.height))
+        if (mode == PlayerContentLayoutMode.Fullscreen) {
+            val chat = measurables.getOrNull(1)?.measure(Constraints.fixed(chatWidth, height))
+            return layout(width, height) {
+                video.placeRelative(0, 0)
+                chat?.placeRelative(videoSize.width, 0)
+            }
+        }
         val under = measurables.getOrNull(1)?.measure(Constraints.fixed(paneWidth, (height - videoSize.height).coerceAtLeast(0)))
         val beside = measurables.getOrNull(2)?.measure(Constraints.fixed(width - paneWidth, height))
         return layout(width, height) {
@@ -280,6 +309,9 @@ private const val VIDEO_ASPECT_RATIO = 16f / 9f
 private const val TALL_VIDEO_SCREEN_SHARE = 0.42f
 private const val FILLED_TOLERANCE = 0.005f
 private const val SHAPE_TOLERANCE = 0.02f
+private const val CHAT_WIDTH_SHARE = 0.34f
+private val CHAT_MIN_WIDTH = 240.dp
+private val CHAT_MAX_WIDTH = 380.dp
 private const val TWO_PANE_MIN_WIDTH_DP = 840f
 private const val PLAYER_PANE_WEIGHT = 1.45f
 private const val DETAILS_PANE_WEIGHT = 1f
