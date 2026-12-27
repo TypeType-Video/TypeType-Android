@@ -37,6 +37,7 @@ import dev.typetype.android.feature.player.components.ShortsVideoSurface
 import dev.typetype.android.feature.player.components.SponsorBlockPlaybackFeedback
 import dev.typetype.android.feature.player.components.rememberCurrentMediaId
 import dev.typetype.android.feature.player.components.rememberPlayerPlaybackStatus
+import dev.typetype.android.feature.player.components.shortsPicture
 import dev.typetype.android.feature.player.state.ResizeMode
 import dev.typetype.android.playback.PlaybackCodecSupport
 import dev.typetype.android.playback.PrepareSabrPlayback
@@ -193,7 +194,7 @@ private fun ShortsPlayerSurface(
         ShortsVideoSurface(
             player = controller,
             resizeMode = resizeMode,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.shortsPicture(),
         )
         PlayerSubtitleOverlay(
             player = controller,
