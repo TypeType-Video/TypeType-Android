@@ -31,7 +31,7 @@ import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.SwitchRow
 import dev.typetype.android.feature.settings.SettingsDetailTopBar
 
-private enum class PendingAction { History, SearchHistory, Unsubscribe }
+private enum class PendingAction { History, SearchHistory, Shorts, Unsubscribe }
 
 @Composable
 fun PrivacySettingsRoute(
@@ -46,6 +46,8 @@ fun PrivacySettingsRoute(
         onClearWatchHistory = viewModel::clearWatchHistory,
         onClearSearchHistory = viewModel::clearSearchHistory,
         onUnsubscribeAll = viewModel::unsubscribeAll,
+        onSetShortsLearning = viewModel::setShortsLearning,
+        onForgetShorts = viewModel::forgetShorts,
         onDeviceNameChange = viewModel::setDeviceName,
         onRetryFailure = viewModel::retryFailure,
         onDismissFailure = viewModel::dismissFailure,
@@ -63,6 +65,8 @@ internal fun PrivacySettingsScreen(
     onDeviceNameChange: (String) -> Unit,
     onRetryFailure: () -> Unit = {},
     onDismissFailure: () -> Unit = {},
+    onSetShortsLearning: (Boolean) -> Unit = {},
+    onForgetShorts: () -> Unit = {},
 ) {
     var pending by remember { mutableStateOf<PendingAction?>(null) }
 
@@ -122,6 +126,26 @@ internal fun PrivacySettingsScreen(
                         onAction = { pending = PendingAction.SearchHistory },
                     )
                 }
+                state.shortsLearning?.let { learning ->
+                    item {
+                        SwitchRow(
+                            title = stringResource(R.string.settings_privacy_shorts_learning),
+                            subtitle = stringResource(R.string.settings_privacy_shorts_learning_subtitle),
+                            checked = learning && state.watchHistoryTrackingEnabled,
+                            enabled = state.watchHistoryTrackingEnabled,
+                            onCheckedChange = onSetShortsLearning,
+                        )
+                    }
+                    item {
+                        PrivacyRow(
+                            title = stringResource(R.string.settings_privacy_shorts_taste),
+                            subtitle = stringResource(R.string.settings_privacy_shorts_taste_subtitle),
+                            actionLabel = stringResource(R.string.settings_privacy_clear),
+                            actionEnabled = true,
+                            onAction = { pending = PendingAction.Shorts },
+                        )
+                    }
+                }
                 item {
                     PrivacyRow(
                         title = stringResource(R.string.settings_privacy_subscriptions),
@@ -143,6 +167,7 @@ internal fun PrivacySettingsScreen(
         val titleRes = when (action) {
             PendingAction.History -> R.string.settings_privacy_confirm_clear_history
             PendingAction.SearchHistory -> R.string.settings_privacy_confirm_clear_search
+            PendingAction.Shorts -> R.string.settings_privacy_confirm_forget_shorts
             PendingAction.Unsubscribe -> R.string.settings_privacy_confirm_unsubscribe
         }
         AlertDialog(
@@ -154,6 +179,7 @@ internal fun PrivacySettingsScreen(
                     when (action) {
                         PendingAction.History -> onClearWatchHistory()
                         PendingAction.SearchHistory -> onClearSearchHistory()
+                        PendingAction.Shorts -> onForgetShorts()
                         PendingAction.Unsubscribe -> onUnsubscribeAll()
                     }
                     pending = null

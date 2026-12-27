@@ -22,8 +22,8 @@ android {
 
     defaultConfig {
         applicationId = "dev.typetype.android"
-        versionCode = 11148
-        versionName = "1.17.0-beta.4"
+        versionCode = 11149
+        versionName = "1.17.0-beta.5"
     }
 
     signingConfigs {

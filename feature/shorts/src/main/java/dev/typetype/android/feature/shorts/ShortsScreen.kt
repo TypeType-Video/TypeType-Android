@@ -80,6 +80,7 @@ fun ShortsScreen(
     isSubscribed: (Video) -> Boolean = { false },
     subscriptionInFlight: (Video) -> Boolean = { false },
     onToggleSubscription: (Video) -> Unit = {},
+    onToggleRefused: (Video) -> Unit = {},
 ) {
     when {
         state.isLoading && state.videos.isEmpty() -> ShortsAside { FullScreenLoader() }
@@ -144,8 +145,9 @@ fun ShortsScreen(
                     val isCurrentPage = remember(pagerState, page) {
                         derivedStateOf { page == pagerState.currentPage }
                     }
+                    val video = state.videos[page].let { it.completedBy(state.channels[it.url]) }
                     ShortPage(
-                        video = state.videos[page],
+                        video = video,
                         systemStrip = if (reachesBottom) gestureStrip else 0.dp,
                         isActive = embeddedPlaybackEnabled &&
                             isSettledPage,
@@ -163,21 +165,23 @@ fun ShortsScreen(
                         },
                         onPlayVideo = onPlayVideo,
                         onOpenChannel = onOpenChannel,
-                        menuItemState = menuItemState(state.videos[page]),
-                        stats = statsForVideo(state.videos[page]),
-                        onMenuAction = { onMenuAction(it, state.videos[page]) },
+                        menuItemState = menuItemState(video),
+                        stats = statsForVideo(video),
+                        onMenuAction = { onMenuAction(it, video) },
+                        refused = video.url in state.refused,
+                        onToggleRefused = { onToggleRefused(video) },
                         onShowComments = onShowComments?.let { callback ->
-                            { callback(state.videos[page]) }
+                            { callback(video) }
                         },
                         onPlaybackOptions = onPlaybackOptions,
                         onCopyTitle = onCopyTitle,
-                        isSubscribed = isSubscribed(state.videos[page]),
-                        subscriptionInFlight = subscriptionInFlight(state.videos[page]),
-                        onToggleSubscription = { onToggleSubscription(state.videos[page]) },
+                        isSubscribed = isSubscribed(video),
+                        subscriptionInFlight = subscriptionInFlight(video),
+                        onToggleSubscription = { onToggleSubscription(video) },
                         commentsOpen = commentsOpen,
                         embeddedPlayback = { onDoubleTap ->
                             embeddedPlayback(
-                                state.videos[page],
+                                video,
                                 {
                                     if (page < state.videos.lastIndex) {
                                         if (readingComments) nextAfterComments = page + 1

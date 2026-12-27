@@ -41,6 +41,7 @@ data class UserSettingsDto(
     val hideWatchedSubscriptionVideos: Boolean? = null,
     val watchedThresholdPercent: Int? = null,
     val shortsAutoAdvance: Boolean? = null,
+    val shortsLearning: Boolean? = null,
     val disableWatchHistory: Boolean = false,
     val deArrowEnabled: Boolean = false,
     val deArrowTitleMode: String = "dearrow",

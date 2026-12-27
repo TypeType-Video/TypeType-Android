@@ -68,9 +68,6 @@ interface HomeFeedRepository {
         expectedGeneration: Long? = null,
         selection: SubscriptionFeedSelection = SubscriptionFeedSelection.All,
     ): Result<SubscriptionsPage>
-    suspend fun loadShorts(
-        continuation: ShortsContinuation? = null,
-        service: Int = 0,
-        limit: Int = 30,
-    ): Result<ShortsPage>
+    suspend fun nextShorts(request: ShortsRequest): Result<ShortsNext>
+    suspend fun forgetShortsTaste(): Result<Unit>
 }
