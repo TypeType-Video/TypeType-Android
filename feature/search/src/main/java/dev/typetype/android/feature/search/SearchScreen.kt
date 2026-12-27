@@ -20,7 +20,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.core.ui.components.AnimatedError
 import dev.typetype.android.core.ui.components.VideoGridSkeleton
-import dev.typetype.android.domain.navigation.LinkTarget
+import dev.typetype.android.core.ui.links.LocalLinkOpener
 import dev.typetype.android.domain.twitch.TwitchCategory
 
 @Composable
@@ -33,15 +33,9 @@ fun SearchRoute(
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val opener = LocalLinkOpener.current
     LaunchedEffect(viewModel) {
-        viewModel.links.collect { target ->
-            when (target) {
-                is LinkTarget.Video -> onPlayVideo(target.url)
-                is LinkTarget.Channel -> onOpenChannel(target.url)
-                is LinkTarget.Playlist -> onOpenPlaylist(target.url)
-                is LinkTarget.ShortLink -> Unit
-            }
-        }
+        viewModel.links.collect(opener::open)
     }
     SearchScreen(
         state = state,
@@ -69,7 +63,7 @@ fun SearchScreen(
     val keyboardController = LocalSoftwareKeyboardController.current
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
     // Coming back from a video lands on the results: the keyboard must not rise over them.
-    LaunchedEffect(Unit) { if (!state.hasSearched) focusRequester.requestFocus() }
+    LaunchedEffect(Unit) { if (!state.hasSearched && !state.isLoading) focusRequester.requestFocus() }
     fun leaveField() {
         keyboardController?.hide()
         focusManager.clearFocus()
