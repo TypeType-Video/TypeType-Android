@@ -23,4 +23,6 @@
     <string name="about_twitch_inspiration">Écrans Twitch inspirés d\'ONSET</string>
     <string name="live_emotes_search">Chercher une emote</string>
     <string name="live_emotes_not_found">Aucune emote de ce nom</string>
+    <string name="twitch_search_lives">Lives</string>
+    <string name="twitch_search_categories">Catégories</string>
 </resources>
