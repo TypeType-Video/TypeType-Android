@@ -21,7 +21,6 @@ import dev.typetype.android.domain.twitch.twitchLanguageQuery
 import dev.typetype.android.domain.usersettings.UserSettingsRepository
 import javax.inject.Inject
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
@@ -38,8 +37,6 @@ data class LiveState(
     val errorRequestId: String? = null,
     val categories: List<TwitchCategory> = emptyList(),
     val category: String? = null,
-    val query: String = "",
-    val channels: List<TwitchChannel> = emptyList(),
     val followed: List<TwitchChannel> = emptyList(),
     val unfinished: List<HistoryItem> = emptyList(),
     val replays: List<Video> = emptyList(),
@@ -59,7 +56,6 @@ class LiveViewModel @Inject constructor(
     private val _state = MutableStateFlow(LiveState())
     val state = _state.asStateFlow()
     private var loadJob: Job? = null
-    private var searchJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -120,17 +116,6 @@ class LiveViewModel @Inject constructor(
         viewModelScope.launch { languageSettings.setLanguages(emptyList()) }
     }
 
-    fun search(query: String) {
-        val text = query.trim()
-        searchJob?.cancel()
-        _state.update { it.copy(query = query, channels = if (text.isEmpty()) emptyList() else it.channels) }
-        if (text.isEmpty()) return
-        searchJob = viewModelScope.launch {
-            delay(SEARCH_DEBOUNCE_MS)
-            twitch.searchChannels(text).onSuccess { page -> _state.update { it.copy(channels = page.items) } }
-        }
-    }
-
     fun loadMore() {
         val current = _state.value
         val cursor = current.cursor ?: return
@@ -164,4 +149,3 @@ internal fun unfinishedBroadcasts(begun: List<HistoryItem>): List<HistoryItem> =
 
 private const val BEGUN_READ = 200
 private const val UNFINISHED_SHOWN = 12
-private const val SEARCH_DEBOUNCE_MS = 300L

@@ -41,7 +41,6 @@ fun LiveRouteScreen(
         onOpenChannel = onOpenChannel,
         onRetry = viewModel::refresh,
         onLoadMore = viewModel::loadMore,
-        onSearch = viewModel::search,
         onSelectCategory = viewModel::selectCategory,
         onToggleLanguage = viewModel::toggleLanguage,
         onClearLanguages = viewModel::clearLanguages,
@@ -50,7 +49,7 @@ fun LiveRouteScreen(
 
 /**
  * The lives, in the order someone looks for them: the channels they follow, the broadcasts they left unfinished, who
- * of theirs is live, then everything else on Twitch. Searching and narrowing wait behind two buttons until they are asked for.
+ * of theirs is live, then everything else on Twitch. Narrowing waits behind a button until it is asked for.
  */
 @Composable
 internal fun LiveContent(
@@ -59,12 +58,10 @@ internal fun LiveContent(
     onRetry: () -> Unit,
     onOpenChannel: (String) -> Unit = {},
     onLoadMore: () -> Unit,
-    onSearch: (String) -> Unit = {},
     onSelectCategory: (String?) -> Unit = {},
     onToggleLanguage: (String) -> Unit = {},
     onClearLanguages: () -> Unit = {},
 ) {
-    var searchOpen by rememberSaveable { mutableStateOf(state.query.isNotBlank()) }
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
     val grid = videoGridStyle()
     // Without a followed live, the poster is the first live of Twitch.
@@ -122,26 +119,15 @@ internal fun LiveContent(
         item(key = "live-header", span = { GridItemSpan(maxLineSpan) }) {
             LiveSectionHeader(
                 title = stringResource(R.string.live_popular),
-                searchOpen = searchOpen,
                 filterCount = state.activeFilterCount(),
-                onToggleSearch = {
-                    if (searchOpen) onSearch("")
-                    searchOpen = !searchOpen
-                },
                 onOpenFilters = { filtersOpen = true },
             )
-        }
-        if (searchOpen) {
-            item(key = "live-search", span = { GridItemSpan(maxLineSpan) }) { LiveSearchField(state.query, onSearch) }
-            items(state.channels, key = { "channel-${it.login}" }, span = { GridItemSpan(maxLineSpan) }) { channel ->
-                LiveChannelRow(channel, onOpen = { onOpenChannel(channel.url) })
-            }
         }
         if (state.activeFilterCount() > 0) {
             item(key = "live-active-filters", span = { GridItemSpan(maxLineSpan) }) {
                 Box(Modifier.bleed(Space.edge)) {
                     ActiveLiveFilters(state.categoryName(), state.languages, { onSelectCategory(null) }, onToggleLanguage)
-                }
+                 }
             }
         }
         when {
