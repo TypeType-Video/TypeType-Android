@@ -1873,6 +1873,12 @@
     <string name="remote_choose_help">A TV shows up here when TypeType is open on it with this account. To have it open by itself, turn on \"Open from another screen\" in the TV\'s settings.</string>
     <string name="remote_screen_standby">TypeType is closed, it will open</string>
     <string name="remote_open_app">Open TypeType on this TV</string>
+    <string name="remote_cast_opening">Opening on %1$s…</string>
+    <string name="remote_cast_stopped">The video stopped on %1$s</string>
+    <string name="remote_cast_gone">%1$s is no longer connected</string>
+    <string name="remote_cast_unreachable">Couldn\'t reach %1$s</string>
+    <string name="remote_cast_check">Check that the TV is on, then try again.</string>
+    <string name="remote_cast_play_here">Play here</string>
     <string name="notifications_mark_all_read">Mark all read</string>
     <string name="notifications_empty">No notifications yet</string>
     <string name="notifications_empty_hint">New videos from the channels whose bell is on arrive here.</string>
