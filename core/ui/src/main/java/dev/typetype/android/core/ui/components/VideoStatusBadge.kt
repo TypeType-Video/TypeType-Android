@@ -9,6 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.domain.feed.Video
@@ -42,6 +43,8 @@ fun VideoStatusBadge(
             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
         ),
         color = Color.White,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         modifier = modifier
             .clip(MaterialTheme.shapes.small)
             .background(status.backgroundColor())

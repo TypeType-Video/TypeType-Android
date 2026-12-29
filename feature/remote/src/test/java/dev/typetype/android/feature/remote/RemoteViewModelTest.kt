@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -36,6 +37,9 @@ class RemoteViewModelTest {
         val sent = mutableListOf<Pair<String, RemoteCommand>>()
         val events = MutableSharedFlow<RemoteTvEvent>()
         var result = RemoteSendResult.Sent
+        var left = false
+
+        override val tvKnown: Flow<Boolean> = flowOf(tvs.isNotEmpty())
 
         override suspend fun tvs(): Result<List<RemoteTv>> = Result.success(tvs)
 
@@ -44,7 +48,7 @@ class RemoteViewModelTest {
             return result
         }
 
-        override fun follow(deviceId: String): Flow<RemoteTvEvent> = events
+        override fun follow(deviceId: String): Flow<RemoteTvEvent> = if (left) flowOf(RemoteTvEvent.Gone) else events
     }
 
     private fun viewModel(repository: FakeRepository, videoUrl: String? = null) =
@@ -61,11 +65,17 @@ class RemoteViewModelTest {
     }
 
     @Test
-    fun aSingleTvIsTakenAndTheVideoSentFromTheMenuOpensOnIt() = runTest(dispatcher) {
+    fun aSingleTvIsTakenButAVideoFromTheMenuWaitsForTheChoice() = runTest(dispatcher) {
+        val alone = viewModel(FakeRepository(listOf(salon)))
+        advanceUntilIdle()
+        assertEquals(salon, alone.state.value.selected)
+
         val repository = FakeRepository(listOf(salon))
         val model = viewModel(repository, "https://www.youtube.com/watch?v=x")
         advanceUntilIdle()
-        assertEquals(salon, model.state.value.selected)
+        assertNull(model.state.value.selected)
+        model.onAction(RemoteAction.Select(salon))
+        advanceUntilIdle()
         assertNull(model.state.value.pendingVideoUrl)
         assertEquals(listOf(salon.deviceId to RemoteCommand.Open("https://www.youtube.com/watch?v=x")), repository.sent)
     }
@@ -103,7 +113,10 @@ class RemoteViewModelTest {
         advanceUntilIdle()
         assertEquals(RemoteTvScreen.Player, model.state.value.selected?.screen)
         assertFalse(model.state.value.gone)
+        repository.left = true
         repository.events.emit(RemoteTvEvent.Gone)
+        advanceTimeBy(2_000)
+        assertFalse(model.state.value.gone)
         advanceUntilIdle()
         assertTrue(model.state.value.gone)
     }

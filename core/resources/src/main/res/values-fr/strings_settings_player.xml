@@ -7,6 +7,11 @@
     <string name="settings_player_hide_upcoming_playlist">Masquer les prochaines vidéos d\'une playlist</string>
     <string name="settings_player_hide_upcoming_playlist_subtitle">Masque par défaut les titres et miniatures à venir dans la file d\'une playlist</string>
     <string name="settings_player_section_playback">Lecture</string>
+    <string name="settings_player_section_quality">Qualité</string>
+    <string name="settings_player_section_up_next">À la suite</string>
+    <string name="settings_player_section_seekbar">Barre de progression</string>
+    <string name="settings_player_caption_sample">Voici à quoi ressemblent les sous-titres</string>
+    <string name="settings_player_caption_preview">Aperçu des sous-titres</string>
     <string name="settings_seekbar_icon_title">Icône de la barre de progression</string>
     <string name="settings_seekbar_icon_subtitle">Elle avance avec la barre de progression, sur tous les appareils où vous êtes connecté</string>
     <string name="settings_seekbar_icon_custom">La mienne</string>
@@ -89,6 +94,14 @@
     <string name="settings_privacy_clear">Effacer</string>
     <string name="settings_privacy_unsubscribe_all">Se désabonner de tout</string>
     <string name="settings_privacy_confirm_clear_history">Effacer l\'historique de visionnage ?</string>
+    <string name="shorts_not_interested">Pas intéressé</string>
+    <string name="shorts_not_interested_on">Moins</string>
+    <string name="settings_privacy_shorts_learning">Apprendre des Shorts que je regarde</string>
+    <string name="settings_privacy_shorts_learning_subtitle">Si c\'est désactivé, les Shorts ne suivent que la visite en cours et rien n\'est gardé</string>
+    <string name="settings_privacy_shorts_taste">Ce que les Shorts ont appris de moi</string>
+    <string name="settings_privacy_shorts_taste_subtitle">Les mots, chaînes et sujets que vous avez regardés ou passés</string>
+    <string name="settings_privacy_confirm_forget_shorts">Oublier ce que les Shorts ont appris de vous ?</string>
+    <string name="settings_privacy_shorts_failed">Impossible de changer ce que les Shorts apprennent</string>
     <string name="settings_privacy_confirm_clear_search">Effacer l\'historique de recherche ?</string>
     <string name="settings_privacy_confirm_unsubscribe">Se désabonner de toutes les chaînes ?</string>
     <string name="settings_privacy_confirm_irreversible">Cette action est définitive.</string>
@@ -245,6 +258,8 @@
     <string name="settings_player_autoplay_countdown">Compte à rebours de lecture auto</string>
     <string name="settings_player_autoplay_countdown_subtitle">Temps avant le début de la vidéo suivante</string>
     <string name="settings_player_autoplay_immediate">Immédiat</string>
+    <string name="settings_player_shorts_auto_advance">Enchaîner les Shorts</string>
+    <string name="settings_player_shorts_auto_advance_subtitle">Si c\'est désactivé, un Short recommence quand il se termine</string>
     <string name="settings_player_skip_playlist_autoplay_screen">Pas de compte à rebours dans les playlists</string>
     <string name="settings_player_skip_playlist_autoplay_screen_subtitle">Lancer tout de suite l\'élément suivant de la playlist</string>
     <string name="settings_player_audio_only">Lecture audio seule</string>

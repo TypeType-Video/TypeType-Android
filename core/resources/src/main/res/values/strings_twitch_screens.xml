@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="live_emotes_open">Open emotes</string>
+    <string name="live_emotes_close">Close emotes</string>
+    <string name="live_emotes_recent">Recent</string>
+    <string name="live_emotes_channel">Channel</string>
+    <string name="live_emotes_from_channel">From the channel</string>
+    <string name="live_emotes_empty">No emotes here</string>
+    <string name="twitch_live_uptime_hours">%1$d h %2$02d</string>
+    <string name="twitch_live_uptime_minutes">%1$d min</string>
+    <string name="live_delay_seconds">%1$s s</string>
+    <string name="live_delay_description">%1$s seconds behind the live</string>
+    <string name="live_stats_show">Show playback details</string>
+    <string name="live_stats_hide">Hide playback details</string>
+    <string name="live_stats_delay">Delay</string>
+    <string name="live_stats_picture">Picture</string>
+    <string name="live_stats_bitrate">Bitrate</string>
+    <string name="live_stats_buffer">Buffer</string>
+    <string name="live_stats_mbps">%1$s Mbps</string>
+    <string name="player_chat_show">Show chat</string>
+    <string name="player_chat_hide">Hide chat</string>
+    <string name="live_unfinished">To finish</string>
+    <string name="about_twitch_inspiration">Twitch screens inspired by ONSET</string>
+    <string name="live_emotes_search">Search emotes</string>
+    <string name="live_emotes_not_found">No emote by that name</string>
+    <string name="twitch_search_lives">Lives</string>
+    <string name="twitch_search_categories">Categories</string>
+</resources>

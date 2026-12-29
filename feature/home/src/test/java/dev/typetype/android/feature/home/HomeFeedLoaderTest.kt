@@ -4,8 +4,8 @@ import dev.typetype.android.core.ui.error.UserErrorDetails
 import dev.typetype.android.domain.feed.HomeFeedRepository
 import dev.typetype.android.domain.feed.HomeRecommendationRow
 import dev.typetype.android.domain.feed.HomeRecommendationsPage
-import dev.typetype.android.domain.feed.ShortsContinuation
-import dev.typetype.android.domain.feed.ShortsPage
+import dev.typetype.android.domain.feed.ShortsNext
+import dev.typetype.android.domain.feed.ShortsRequest
 import dev.typetype.android.domain.feed.SubscriptionsPage
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.library.VideoMeta
@@ -69,6 +69,20 @@ class HomeFeedLoaderTest {
 
         advanceTimeBy(PREPARING_RETRY_MS + 1)
         assertEquals(listOf("mine"), shown)
+    }
+
+    @Test
+    fun `a ranking from the last visit comes back as a ranking`() = runTest {
+        repository.storedRanking = listOf(video("first place"))
+        repository.answers = listOf(page("random", preparing = true), page("mine"))
+        loader().refresh()
+        runCurrent()
+        assertEquals(listOf("first place"), shown)
+        assertEquals(HomeFeedKind.Trending, state.value.feedKind)
+
+        advanceTimeBy(PREPARING_RETRY_MS + 1)
+        assertEquals(listOf("mine"), shown)
+        assertEquals(HomeFeedKind.Recommended, state.value.feedKind)
     }
 
     @Test
@@ -142,7 +156,9 @@ class HomeFeedLoaderTest {
         var asked = 0
         val cached = mutableListOf<List<String>>()
 
+        var storedRanking: List<Video> = emptyList()
         override suspend fun loadCachedHomeFeed() = stored
+        override suspend fun loadCachedHomeTrending() = storedRanking
         override suspend fun loadCachedSubscriptionsFeed() = emptyList<Video>()
         override suspend fun cacheHomeFeed(videos: List<Video>, append: Boolean) {
             cached += videos.map { it.url }
@@ -164,8 +180,8 @@ class HomeFeedLoaderTest {
             expectedGeneration: Long?,
             selection: SubscriptionFeedSelection,
         ) = Result.failure<SubscriptionsPage>(IOException("unused"))
-        override suspend fun loadShorts(continuation: ShortsContinuation?, service: Int, limit: Int) =
-            Result.failure<ShortsPage>(IOException("unused"))
+        override suspend fun nextShorts(request: ShortsRequest) = Result.failure<ShortsNext>(IOException("unused"))
+        override suspend fun forgetShortsTaste() = Result.failure<Unit>(IOException("unused"))
     }
 
     private object NoVideoMeta : VideoMetaRepository {

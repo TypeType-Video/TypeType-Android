@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.recommender
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -46,7 +47,7 @@ internal fun RecommenderGroup(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var helpShown by rememberSaveable(label) { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 40.dp)) {
             if (icon != null) {
                 Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
@@ -54,7 +55,7 @@ internal fun RecommenderGroup(
             Text(
                 label,
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                modifier = Modifier.padding(start = if (icon != null) 8.dp else 0.dp).weight(1f, fill = false),
+                modifier = Modifier.padding(start = if (icon != null) Space.sm else 0.dp).weight(1f, fill = false),
             )
             if (help != null) InfoButton(label, helpShown) { helpShown = !helpShown }
         }
@@ -66,7 +67,7 @@ internal fun RecommenderGroup(
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp), content = content)
+            Column(modifier = Modifier.padding(horizontal = Space.md, vertical = Space.xs), content = content)
         }
     }
 }
@@ -88,9 +89,9 @@ internal fun RecommenderRow(
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
                 .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
-                .padding(vertical = 8.dp),
+                .padding(vertical = Space.sm),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.md),
         ) {
             if (icon != null) {
                 Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
@@ -143,15 +144,15 @@ internal fun RecommenderNote(text: String) {
         text,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+        modifier = Modifier.padding(horizontal = Space.xs, vertical = Space.sm),
     )
 }
 
 @Composable
 internal fun RecommenderNotice(text: String, action: String? = null, onAction: () -> Unit = {}) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        modifier = Modifier.fillMaxSize().padding(Space.xl),
+        verticalArrangement = Arrangement.spacedBy(Space.lg, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(
@@ -166,7 +167,7 @@ internal fun RecommenderNotice(text: String, action: String? = null, onAction: (
 
 @Composable
 internal fun LoadFailed(onRetry: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.sm), modifier = Modifier.padding(Space.xs)) {
         Text(stringResource(R.string.algo_profile_unavailable), style = MaterialTheme.typography.bodyMedium)
         OutlinedButton(onClick = onRetry) { Text(stringResource(R.string.algo_retry)) }
     }

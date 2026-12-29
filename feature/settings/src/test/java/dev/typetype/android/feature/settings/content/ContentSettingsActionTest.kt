@@ -13,6 +13,7 @@ class ContentSettingsActionTest {
         val updated = listOf(
             ContentSettingsAction.SetHideHomeRecommendations(true),
             ContentSettingsAction.SetHideContinueWatching(true),
+            ContentSettingsAction.SetHideMusicOnHome(true),
             ContentSettingsAction.SetHideRelatedVideos(true),
             ContentSettingsAction.SetHideEndScreens(true),
             ContentSettingsAction.SetHideComments(true),
@@ -21,6 +22,7 @@ class ContentSettingsActionTest {
 
         assertTrue(updated.hideHomeRecommendations)
         assertTrue(updated.hideContinueWatching)
+        assertTrue(updated.hideMusicOnHome)
         assertTrue(updated.hideRelatedVideos)
         assertTrue(updated.hideEndScreens)
         assertTrue(updated.hideComments)

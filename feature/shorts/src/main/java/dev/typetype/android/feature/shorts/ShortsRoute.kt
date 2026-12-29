@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.shorts
 
+import androidx.core.view.WindowCompat
 import androidx.activity.compose.LocalActivity
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
@@ -13,6 +14,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import dev.typetype.android.R
@@ -21,8 +24,8 @@ import dev.typetype.android.core.ui.copyPlainText
 import dev.typetype.android.core.ui.player.PlayerHostController
 import dev.typetype.android.core.ui.player.PlayerHostTarget
 import dev.typetype.android.feature.menu.rememberVideoMenuScope
+import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.feature.player.PlayerChannelActionsViewModel
-import dev.typetype.android.feature.player.PlayerFullscreenEffect
 import dev.typetype.android.feature.player.PlayerViewModel
 import dev.typetype.android.feature.player.ShortsPlayerRoute
 import dev.typetype.android.feature.player.components.CommentsSheet
@@ -34,7 +37,6 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun ShortsRoute(
-    onNavigateBack: () -> Unit,
     onPlayVideo: (String) -> Unit,
     onOpenChannel: (String) -> Unit,
     playerHostController: PlayerHostController,
@@ -49,7 +51,7 @@ fun ShortsRoute(
     val mediaController = LocalMediaController.current
     val currentMediaId = rememberCurrentMediaId(mediaController)
     val playbackStatus = mediaController?.let { rememberPlayerPlaybackStatus(it) }
-    val menuScope = rememberVideoMenuScope(onOpenChannel)
+    val menuScope = rememberVideoMenuScope(onOpenChannel, quietLikes = true)
     val visibleState = remember(state, menuScope) {
         state.copy(videos = state.videos.filterNot(menuScope::isHidden))
     }
@@ -57,19 +59,26 @@ fun ShortsRoute(
     val context = LocalContext.current
     val codecSupport = playerViewModel.codecSupport
     val activity = LocalActivity.current
+    // A Short sits in a black frame, bars included: the system icons stay white, whatever the theme.
+    DisposableEffect(activity) {
+        val bars = activity?.window?.let { WindowCompat.getInsetsController(it, it.decorView) }
+        val wasLightStatus = bars?.isAppearanceLightStatusBars
+        val wasLightNavigation = bars?.isAppearanceLightNavigationBars
+        bars?.isAppearanceLightStatusBars = false
+        bars?.isAppearanceLightNavigationBars = false
+        onDispose {
+            if (wasLightStatus != null) bars.isAppearanceLightStatusBars = wasLightStatus
+            if (wasLightNavigation != null) bars.isAppearanceLightNavigationBars = wasLightNavigation
+        }
+    }
     val actionFailed = stringResource(R.string.snackbar_action_failed)
     val titleCopied = stringResource(R.string.shorts_title_copied)
     val coroutineScope = rememberCoroutineScope()
     var commentsVideoUrl by remember { mutableStateOf<String?>(null) }
+    var playbackOptionsOpen by remember { mutableStateOf(false) }
     val playbackReady = playerHostState.target == PlayerHostTarget.Embedded &&
         currentMediaId == playerHostState.videoUrl &&
         playbackStatus?.playbackState == Player.STATE_READY
-
-    PlayerFullscreenEffect(
-        activity = activity,
-        isFullscreen = true,
-        locksLandscape = false,
-    )
 
     LaunchedEffect(channelActionsViewModel, snackbarHost, actionFailed) {
         channelActionsViewModel.events.collect {
@@ -77,9 +86,19 @@ fun ShortsRoute(
         }
     }
 
-    DisposableEffect(playerHostController) {
-        onDispose { playerHostController.closeEmbeddedPlayback() }
+    LaunchedEffect(playerState.videoUrl, playerState.stream) {
+        playerState.stream?.let { viewModel.learnChannel(playerState.videoUrl, it) }
     }
+
+    var activeVideo by remember { mutableStateOf<Video?>(null) }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { viewModel.onAction(ShortsAction.Part) }
+    DisposableEffect(playerHostController) {
+        onDispose {
+            playerHostController.closeEmbeddedPlayback()
+            viewModel.onAction(ShortsAction.Part)
+        }
+    }
+    ShortsWatchEffect(mediaController, activeVideo) { viewModel.onAction(ShortsAction.Left(it)) }
     LaunchedEffect(visibleState.hidden, visibleState.videos.isEmpty()) {
         if (visibleState.hidden || visibleState.videos.isEmpty()) {
             playerHostController.closeEmbeddedPlayback()
@@ -88,7 +107,6 @@ fun ShortsRoute(
 
     ShortsScreen(
         state = visibleState,
-        onNavigateBack = onNavigateBack,
         onPlayVideo = { url ->
             if (
                 playerHostState.videoUrl == url &&
@@ -112,6 +130,9 @@ fun ShortsRoute(
         onShowComments = if (playerState.userSettings.hideComments) null else {
             { video -> commentsVideoUrl = video.url }
         },
+        onPlaybackOptions = { playbackOptionsOpen = true },
+        commentsOpen = commentsVideoUrl != null,
+        onToggleRefused = { viewModel.onAction(ShortsAction.ToggleRefused(it.url)) },
         onCopyTitle = { title ->
             copyPlainText(
                 context = context,
@@ -135,15 +156,20 @@ fun ShortsRoute(
         embeddedPlaybackEnabled = true,
         playbackReady = playbackReady,
         onActiveVideoChanged = { video ->
+            activeVideo = video
             if (video == null) {
                 mediaController?.pause()
             } else {
-                if (playerHostController.state.value.videoUrl != video.url) {
+                val host = playerHostController.state.value
+                if (host.videoUrl != video.url) {
                     mediaController?.pause()
+                } else if (host.target != PlayerHostTarget.Embedded) {
+                    // The same video was waiting in the mini player: taking the screen as a Short starts it.
+                    mediaController?.play()
                 }
                 playerHostController.openEmbeddedVideo(
                     url = video.url,
-                    autoplay = state.autoplayEnabled,
+                    autoplay = true,
                     returnPositionMillis = mediaController?.currentPosition?.coerceAtLeast(0L),
                     returnPlayWhenReady = mediaController?.playWhenReady == true,
                 )
@@ -168,9 +194,10 @@ fun ShortsRoute(
                 viewCount = stream?.viewCount?.takeIf { it >= 0L }
                     ?: video.viewCount.takeIf { it >= 0L },
                 likeCount = stream?.likeCount?.takeIf { it >= 0L },
+                dislikeCount = stream?.dislikeCount?.takeIf { it >= 0L },
             )
         },
-        embeddedPlayback = { video, onAdvance ->
+        embeddedPlayback = { video, onAdvance, onDoubleTap ->
             if (
                 playerHostState.videoUrl == video.url &&
                 playerHostState.target == PlayerHostTarget.Embedded
@@ -179,6 +206,9 @@ fun ShortsRoute(
                     videoUrl = video.url,
                     viewModel = playerViewModel,
                     onAdvance = onAdvance,
+                    onDoubleTap = onDoubleTap,
+                    optionsVisible = playbackOptionsOpen,
+                    onOptionsDismiss = { playbackOptionsOpen = false },
                 )
             }
         },

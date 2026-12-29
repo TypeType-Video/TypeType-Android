@@ -86,6 +86,7 @@ data class StreamStoryboard(
             y = (pageFrameIndex / pageColumns) * frameHeight,
             width = frameWidth,
             height = frameHeight,
+            sheetWidth = pageColumns * frameWidth,
         )
     }
 }
@@ -96,6 +97,7 @@ data class StreamStoryboardFrame(
     val y: Int,
     val width: Int,
     val height: Int,
+    val sheetWidth: Int,
 )
 
 enum class StreamPlaybackContract {

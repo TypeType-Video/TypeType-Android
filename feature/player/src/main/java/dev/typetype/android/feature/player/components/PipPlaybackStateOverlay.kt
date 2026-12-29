@@ -1,5 +1,7 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Motion
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -7,11 +9,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -36,24 +38,28 @@ internal fun PipPlaybackStateOverlay(
     modifier: Modifier = Modifier,
 ) {
     var showState by remember { mutableStateOf(false) }
+    var stateInWindow by remember { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(visible, isPlaying) {
-        showState = visible
-        if (visible) {
+        // Entering the window says nothing, the picture shows it plays; only a change made there is confirmed.
+        val changedInWindow = visible && stateInWindow != null && stateInWindow != isPlaying
+        stateInWindow = isPlaying.takeIf { visible }
+        showState = changedInWindow
+        if (changedInWindow) {
             delay(PIP_STATE_VISIBLE_MILLIS)
             showState = false
         }
     }
     AnimatedVisibility(
         visible = visible && showState,
-        enter = fadeIn(),
-        exit = fadeOut(),
+        enter = fadeIn(Motion.fade()),
+        exit = fadeOut(Motion.fade()),
         modifier = modifier,
     ) {
         Row(
             modifier = Modifier
-                .background(Color.Black.copy(alpha = 0.72f), RoundedCornerShape(10.dp))
-                .padding(horizontal = 8.dp, vertical = 5.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                .background(Color.Black.copy(alpha = 0.72f), MaterialTheme.shapes.small)
+                .padding(horizontal = Space.sm, vertical = 5.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(

@@ -1,10 +1,13 @@
 package dev.typetype.android.feature.search
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.error.UserErrorMapper
+import dev.typetype.android.core.ui.navigation.SearchRoute as SearchDestination
 import dev.typetype.android.domain.library.VideoMetaRepository
 import dev.typetype.android.domain.library.cacheVideos
 import dev.typetype.android.domain.navigation.LinkResolver
@@ -12,6 +15,7 @@ import dev.typetype.android.domain.navigation.LinkTarget
 import dev.typetype.android.domain.navigation.PastedLinks
 import dev.typetype.android.domain.search.SearchRepository
 import dev.typetype.android.domain.searchhistory.SearchHistoryRepository
+import dev.typetype.android.domain.server.ServerRepository
 import dev.typetype.android.domain.services.PluginServicesRepository
 import dev.typetype.android.domain.usersettings.UserSettingsRepository
 import javax.inject.Inject
@@ -21,6 +25,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
@@ -35,6 +40,7 @@ private const val SUGGESTIONS_DEBOUNCE_MS = 250L
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class SearchViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
     private val searchRepository: SearchRepository,
     private val searchHistoryRepository: SearchHistoryRepository,
     private val videoMetaRepository: VideoMetaRepository,
@@ -42,9 +48,12 @@ class SearchViewModel @Inject constructor(
     private val errorMapper: UserErrorMapper,
     private val pluginServicesRepository: PluginServicesRepository,
     private val linkResolver: LinkResolver,
+    private val serverRepository: ServerRepository,
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(SearchState())
+    private val route = savedStateHandle.toRoute<SearchDestination>()
+    private val linkedService = MutableStateFlow(route.service)
+    private val _state = MutableStateFlow(SearchState(onTwitch = route.onTwitch, service = route.service ?: 0))
     val state = _state.asStateFlow()
 
     private val linksChannel = Channel<LinkTarget>(Channel.BUFFERED)
@@ -57,9 +66,11 @@ class SearchViewModel @Inject constructor(
         loadHistory()
         loadFilters()
         loadPluginServices()
+        observeTwitch()
         observeService()
         observeSuggestions()
         viewModelScope.launch { userSettingsRepository.refresh() }
+        route.query?.let(::performSearch)
     }
 
     fun onAction(action: SearchAction) {
@@ -84,6 +95,7 @@ class SearchViewModel @Inject constructor(
             }
             is SearchAction.OnClearQuery -> _state.update { it.withoutSearch() }
             is SearchAction.OnServiceSelect -> selectService(action.service)
+            SearchAction.OnTwitchSelect -> selectTwitch()
             is SearchAction.OnContentFilterSelect -> selectContentFilter(action.value)
             is SearchAction.OnFilterToggle -> toggleFilter(action.groupKey, action.optionValue)
             SearchAction.OnResetFilters -> resetFilters()
@@ -96,9 +108,22 @@ class SearchViewModel @Inject constructor(
         }
     }
 
+    private fun selectTwitch() {
+        if (_state.value.onTwitch) return
+        _state.update { it.copy(onTwitch = true) }
+        if (_state.value.hasSearched) performSearch(_state.value.query)
+    }
+
     private fun selectService(service: Int) {
+        val current = _state.value
+        _state.update { it.copy(onTwitch = false) }
+        if (current.onTwitch && service == current.service) {
+            if (current.hasSearched) performSearch(current.query)
+            return
+        }
         viewModelScope.launch {
             userSettingsRepository.update { it.copy(defaultService = service) }
+            linkedService.value = null
         }
     }
 
@@ -135,17 +160,25 @@ class SearchViewModel @Inject constructor(
         }
     }
 
+    private fun observeTwitch() {
+        viewModelScope.launch {
+            serverRepository.observeCurrentServer().map { it?.twitchEnabled == true }.distinctUntilChanged().collect { available ->
+                _state.update { it.copy(twitchAvailable = available, onTwitch = it.onTwitch && available) }
+            }
+        }
+    }
+
     private fun observeService() {
         viewModelScope.launch {
-            userSettingsRepository.observe()
-                .map { pluginServicesRepository.effectiveService(it.defaultService) }
+            combine(userSettingsRepository.observe(), linkedService) { settings, linked -> linked ?: settings.defaultService }
+                .map(pluginServicesRepository::effectiveService)
                 .distinctUntilChanged()
                 .collect { service ->
                     if (_state.value.service == service) return@collect
                     _state.update { it.copy(service = service) }
                     loadFilters(
                         contentFilter = _state.value.selectedContentFilter,
-                        searchAfter = _state.value.hasSearched,
+                        searchAfter = _state.value.hasSearched && !_state.value.onTwitch,
                     )
                 }
         }
@@ -198,21 +231,13 @@ class SearchViewModel @Inject constructor(
         if (query.isBlank()) return
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            _state.update {
-                it.copy(
-                    query = query,
-                    isLoading = true,
-                    errorMessage = null,
-                    errorRequestId = null,
-                    suggestions = emptyList(),
-                    results = emptyList(),
-                    channels = emptyList(),
-                    playlists = emptyList(),
-                    nextPage = null,
-                    loadMoreError = false,
-                )
-            }
+            val onTwitch = _state.value.onTwitch
+            _state.update { if (onTwitch) it.searchedOnTwitch(query) else it.searching(query) }
             searchHistoryRepository.addEntry(query)
+            if (onTwitch) {
+                loadHistory()
+                return@launch
+            }
             val current = _state.value
             searchRepository.search(
                 query = query,
@@ -221,18 +246,7 @@ class SearchViewModel @Inject constructor(
                 filters = current.selectedFilters,
             ).fold(
                 onSuccess = { page ->
-                    _state.update {
-                        it.copy(
-                            isLoading = false,
-                            results = page.videos,
-                            channels = page.channels.distinctBy { channel -> channel.url },
-                            playlists = page.playlists.distinctBy { playlist -> playlist.url },
-                            searchSuggestion = page.suggestion,
-                            isCorrectedSearch = page.isCorrected,
-                            nextPage = page.nextSearchCursor(),
-                            hasSearched = true,
-                        )
-                    }
+                    _state.update { it.withPage(page) }
                     videoMetaRepository.cacheVideos(page.videos)
                     loadHistory()
                 },
@@ -290,16 +304,7 @@ class SearchViewModel @Inject constructor(
                 filters = snapshot.selectedFilters,
             ).fold(
                 onSuccess = { page ->
-                    _state.update {
-                        it.copy(
-                            results = (it.results + page.videos).distinctBy { video -> video.url },
-                            channels = (it.channels + page.channels).distinctBy { channel -> channel.url },
-                            playlists = (it.playlists + page.playlists)
-                                .distinctBy { playlist -> playlist.url },
-                            nextPage = page.nextSearchCursor(cursor),
-                            isLoadingMore = false,
-                        )
-                    }
+                    _state.update { it.withNextPage(page, cursor) }
                     videoMetaRepository.cacheVideos(page.videos)
                 },
                 onFailure = {

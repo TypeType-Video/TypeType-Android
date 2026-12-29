@@ -28,22 +28,27 @@ internal fun classicDarkScheme(accent: Color, accentSoft: Color, amoled: Boolean
         primaryContainer = accent,
         onPrimaryContainer = Zinc950,
         secondary = accent,
+        onSecondary = Zinc950,
         secondaryContainer = Zinc800,
+        onSecondaryContainer = Zinc100,
         tertiary = accentSoft,
         onTertiary = Zinc950,
+        tertiaryContainer = Zinc800,
+        onTertiaryContainer = Zinc100,
+        inverseSurface = Zinc100,
+        inverseOnSurface = Zinc900,
+        inversePrimary = accent,
         background = background,
         onBackground = Zinc100,
         surface = surface,
         onSurface = Zinc100,
         surfaceVariant = Zinc800,
         onSurfaceVariant = Zinc400,
-        surfaceContainerHigh = Zinc800,
-        surfaceContainerHighest = Zinc700,
         outline = Zinc700,
         outlineVariant = Zinc800,
         error = Red400,
         onError = White,
-    )
+    ).withDepths(ground = background, surface = surface, raised = Zinc800)
 }
 
 internal fun classicLightScheme(accent: Color, accentSoft: Color): ColorScheme = lightColorScheme(
@@ -52,19 +57,40 @@ internal fun classicLightScheme(accent: Color, accentSoft: Color): ColorScheme =
     primaryContainer = accentSoft,
     onPrimaryContainer = Zinc950,
     secondary = accent,
+    onSecondary = Zinc950,
+    // Every tone Material would otherwise fill with its own violet is named here.
+    secondaryContainer = Color(0xFFE4E4E7),
+    onSecondaryContainer = Zinc950,
     tertiary = accent,
+    onTertiary = Zinc950,
+    tertiaryContainer = Color(0xFFE4E4E7),
+    onTertiaryContainer = Zinc950,
+    inverseSurface = Zinc900,
+    inverseOnSurface = Zinc100,
+    inversePrimary = accentSoft,
     background = Color(0xFFF7F7F8),
     onBackground = Zinc950,
     surface = White,
     onSurface = Zinc950,
     surfaceVariant = Color(0xFFE4E4E7),
     onSurfaceVariant = Zinc700,
-    surfaceContainerHigh = Color(0xFFE4E4E7),
-    surfaceContainerHighest = Zinc300,
     outline = Zinc500,
     outlineVariant = Zinc300,
     error = Red600,
     onError = White,
+).withDepths(ground = Color(0xFFF7F7F8), surface = White, raised = Color(0xFFE4E4E7))
+
+// Three depths only: every Material container level lands on the ground, a surface or a raised surface.
+internal fun ColorScheme.withDepths(ground: Color, surface: Color, raised: Color): ColorScheme = copy(
+    background = ground,
+    surface = surface,
+    surfaceDim = ground,
+    surfaceBright = raised,
+    surfaceContainerLowest = ground,
+    surfaceContainerLow = surface,
+    surfaceContainer = surface,
+    surfaceContainerHigh = raised,
+    surfaceContainerHighest = raised,
 )
 
 internal fun themedDarkScheme(
@@ -80,11 +106,9 @@ internal fun themedDarkScheme(
         background = colors.darkBackground,
         surface = colors.darkSurface,
         surfaceVariant = colors.darkVariant,
-        surfaceContainerHigh = colors.darkVariant,
-        surfaceContainerHighest = colors.darkOutline,
         outline = colors.darkOutline,
         outlineVariant = colors.darkVariant,
-    )
+    ).withDepths(colors.darkBackground, colors.darkSurface, colors.darkVariant)
 }
 
 internal fun ColorScheme.withAmoledSurfaces(): ColorScheme = copy(
@@ -111,11 +135,9 @@ internal fun themedLightScheme(
         background = colors.lightBackground,
         surface = colors.lightSurface,
         surfaceVariant = colors.lightVariant,
-        surfaceContainerHigh = colors.lightVariant,
-        surfaceContainerHighest = colors.lightOutline,
         outline = colors.lightOutline,
         outlineVariant = colors.lightOutline,
-    )
+    ).withDepths(colors.lightBackground, colors.lightSurface, colors.lightVariant)
 }
 
 private data class ThemeSurfaceColors(
@@ -230,6 +252,7 @@ internal fun mangaScheme(
         surfaceContainerHigh = activeVariant,
         surfaceContainerHighest = activeVariant,
         surfaceContainerLow = activeSurface,
+        surfaceContainer = activeSurface,
         surfaceContainerLowest = activeBackground,
         surfaceDim = activeBackground,
         surfaceBright = activeSurface,

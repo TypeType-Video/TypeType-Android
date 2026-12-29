@@ -76,7 +76,7 @@ object PictureInPictureApi26 {
             .setAspectRatio(aspectRatio)
             .setActions(buildActions(activity, isPlaying, audioOnlyAvailable))
         sourceRect?.takeIf { it.width() > 0 && it.height() > 0 }?.let {
-            builder.setSourceRectHint(Rect(it))
+            builder.setSourceRectHint(pictureWithin(it, aspectRatio.toFloat()))
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             builder.setAutoEnterEnabled(autoEnter)

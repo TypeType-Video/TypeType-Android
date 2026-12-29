@@ -45,6 +45,7 @@ import dev.typetype.android.playback.PlaybackCodecSupport
 import dev.typetype.android.playback.PrepareSabrPlayback
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
+import dev.typetype.android.feature.player.host.videoAspectRatio
 
 @Composable
 internal fun LoadedPlayer(
@@ -92,6 +93,7 @@ internal fun LoadedPlayer(
     val controller = LocalMediaController.current
     val isInPip by rememberIsInPipMode()
     var commentsVisible by remember { mutableStateOf(false) }
+    var commentPreview by remember(videoUrl) { mutableStateOf<String?>(null) }
     var downloadPickerVisible by remember { mutableStateOf(false) }
     var codecFallbackGeneration by remember(stream.id) { mutableLongStateOf(0L) }
     val selections = rememberPlayerPlaybackSelectionState(
@@ -179,7 +181,8 @@ internal fun LoadedPlayer(
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .then(
-                if (isFullscreen) {
+                // The floating window keeps reporting the status bar for a few frames: the video would shrink under it.
+                if (isFullscreen || isInPip) {
                     Modifier
                 } else {
                     Modifier.playerTopProgressPadding(
@@ -193,8 +196,10 @@ internal fun LoadedPlayer(
         PlayerContentLayout(
             isFullscreen = isFullscreen,
             docked = twitch.dockedChat(videoUrl, stream, controller),
+            twitch = twitch.chrome(videoUrl),
             isInPip = isInPip,
             hostTransitionProgress = hostTransitionProgress,
+            videoAspectRatio = stream.videoAspectRatio() ?: 16f / 9f,
             viewport = { viewportModifier ->
                 Box(
                     modifier = viewportModifier
@@ -250,6 +255,7 @@ internal fun LoadedPlayer(
                             danmakuState = danmakuState,
                             onDanmakuAction = onDanmakuAction,
                             hostTransitionProgress = hostTransitionProgress,
+                            mediaId = videoUrl,
                             navigation = navigation,
                             endScreen = endScreen,
                             showEndScreens = !userSettings.hideEndScreens,
@@ -257,6 +263,9 @@ internal fun LoadedPlayer(
                         )
                     } else {
                         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    }
+                    PlayerTvCastLayer(controller, stream.isLive, isFullscreen, isInPip, hostTransitionProgress) {
+                        if (isFullscreen) onFullscreenChange(false) else onNavigateBack()
                     }
                     autoplayCountdown?.takeIf { autoplayVisible }?.let {
                         AutoplayCountdownOverlay(
@@ -287,9 +296,9 @@ internal fun LoadedPlayer(
                     isSubscribed = isSubscribed,
                     subscriptionInFlight = subscriptionInFlight,
                     downloadInFlight = downloadInFlight,
-                    audioOnlyState = audioOnlyState,
                     onAction = onAction,
                     onShowComments = { commentsVisible = true },
+                    commentPreview = commentPreview,
                     onShowDownloads = { downloadPickerVisible = true },
                     onOpenChannel = onOpenChannel,
                     onToggleSubscription = onToggleSubscription,
@@ -303,6 +312,7 @@ internal fun LoadedPlayer(
     PlayerAuxiliarySheets(
         commentsVisible = commentsVisible && !userSettings.hideComments,
         onDismissComments = { commentsVisible = false },
+        onCommentPreview = { commentPreview = it },
         commentsFlow = commentsFlow,
         commentsRepository = commentsRepository,
         videoUrl = videoUrl,
@@ -310,6 +320,7 @@ internal fun LoadedPlayer(
         playlistPickerVisible = playlistPickerVisible,
         playlists = playlists,
         playlistActionInFlight = playlistActionInFlight,
+        isInWatchLater = isInWatchLater,
         downloadPickerVisible = downloadPickerVisible,
         downloadInFlight = downloadInFlight,
         onDismissDownload = { downloadPickerVisible = false },

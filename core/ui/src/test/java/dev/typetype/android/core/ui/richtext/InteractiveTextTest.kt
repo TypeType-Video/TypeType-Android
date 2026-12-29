@@ -23,6 +23,27 @@ class InteractiveTextTest {
         assertEquals(url, normalizeExternalUrl(url))
     }
 
+    private fun links(text: String) = interactiveTextRanges(text).filterIsInstance<InteractiveTextRange.Url>().map { it.value }
+
+    @Test
+    fun `finds links of the supported sites written without their scheme`() {
+        assertEquals(
+            listOf("https://twitch.tv/somechannel", "https://youtu.be/dQw4w9WgXcQ", "https://ch.nicovideo.jp/name"),
+            links("Live: twitch.tv/somechannel, youtu.be/dQw4w9WgXcQ and（ch.nicovideo.jp/name）"),
+        )
+        assertEquals(emptyList<String>(), links("mail me@twitch.tv/x, notyoutube.com/a, twitch.tv or and/or"))
+    }
+
+    @Test
+    fun `finds video numbers written alone`() {
+        assertEquals(
+            listOf("https://www.nicovideo.jp/watch/sm9", "https://www.bilibili.com/video/BV1xx411c7mD"),
+            links("前回→sm9 と BV1xx411c7mD"),
+        )
+        assertEquals(emptyList<String>(), links("AV1 codec, asm9, sm9x, so good"))
+        assertEquals(listOf("https://www.nicovideo.jp/watch/sm9"), links("https://www.nicovideo.jp/watch/sm9"))
+    }
+
     @Test
     fun `parses minute and hour timestamps`() {
         val ranges = interactiveTextRanges("Intro 0:42, topic 1:02:03 and long 90:00")

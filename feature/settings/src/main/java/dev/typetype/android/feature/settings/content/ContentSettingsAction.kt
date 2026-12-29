@@ -11,6 +11,7 @@ sealed interface ContentSettingsAction {
     data class SetDefaultLandingPage(val page: String) : Update
     data class SetHideHomeRecommendations(val hidden: Boolean) : Update
     data class SetHideContinueWatching(val hidden: Boolean) : Update
+    data class SetHideMusicOnHome(val hidden: Boolean) : Update
     data class SetHideRelatedVideos(val hidden: Boolean) : Update
     data class SetHideEndScreens(val hidden: Boolean) : Update
     data class SetHideComments(val hidden: Boolean) : Update
@@ -32,6 +33,7 @@ internal fun UserSettings.updatedBy(action: ContentSettingsAction.Update): UserS
             copy(hideHomeRecommendations = action.hidden)
         is ContentSettingsAction.SetHideContinueWatching ->
             copy(hideContinueWatching = action.hidden)
+        is ContentSettingsAction.SetHideMusicOnHome -> copy(hideMusicOnHome = action.hidden)
         is ContentSettingsAction.SetHideRelatedVideos -> copy(hideRelatedVideos = action.hidden)
         is ContentSettingsAction.SetHideEndScreens -> copy(hideEndScreens = action.hidden)
         is ContentSettingsAction.SetHideComments -> copy(hideComments = action.hidden)

@@ -12,15 +12,17 @@ import dev.typetype.android.core.ui.navigation.WelcomeRoute
 import dev.typetype.android.feature.setup.addserver.AddServerRoute as AddServerRouteScreen
 import dev.typetype.android.feature.setup.login.LoginRoute as LoginRouteScreen
 import dev.typetype.android.feature.setup.register.RegisterRoute as RegisterRouteScreen
-import dev.typetype.android.feature.setup.welcome.WelcomeRoute as WelcomeRouteScreen
 
 internal fun NavGraphBuilder.setupDestinations(
     navController: NavHostController,
     mainViewModel: MainViewModel,
 ) {
     composable<WelcomeRoute> {
-        WelcomeRouteScreen(
-            onNavigateToAddServer = { navController.navigate(AddServerRoute) },
+        AddServerRouteScreen(
+            onNavigateBack = {},
+            onNavigateToLogin = { serverId -> navController.navigate(LoginRoute(serverId = serverId)) },
+            onNavigateToHome = { activateAccount(navController, mainViewModel) },
+            firstOpening = true,
         )
     }
     composable<AddServerRoute> {
@@ -31,6 +33,7 @@ internal fun NavGraphBuilder.setupDestinations(
                     popUpTo(WelcomeRoute) { inclusive = false }
                 }
             },
+            onNavigateToHome = { activateAccount(navController, mainViewModel) },
         )
     }
     composable<LoginRoute> {

@@ -19,7 +19,6 @@ internal fun DeArrowAudioOnlyPoster(
     )
     AudioOnlyPoster(
         thumbnailUrl = branding.thumbnailUrl,
-        title = branding.title,
         isPlaying = isPlaying,
         modifier = modifier,
     )

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.accounts
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,7 +49,7 @@ internal fun AccountProfilesSection(
     var renaming by remember { mutableStateOf<AccountProfile?>(null) }
     var deleting by remember { mutableStateOf<AccountProfile?>(null) }
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.padding(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
             Text(
                 text = stringResource(R.string.account_profiles_title),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -65,7 +66,7 @@ internal fun AccountProfilesSection(
             }
             TextButton(onClick = { creating = true }, enabled = !state.busy) {
                 Icon(Icons.Filled.Add, contentDescription = null)
-                Text(stringResource(R.string.account_profiles_new), modifier = Modifier.padding(start = 8.dp))
+                Text(stringResource(R.string.account_profiles_new), modifier = Modifier.padding(start = Space.sm))
             }
             state.errorMessage?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)

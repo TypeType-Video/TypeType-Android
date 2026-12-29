@@ -8,6 +8,7 @@ import dev.typetype.android.domain.preferences.AppearancePersonality
 import dev.typetype.android.domain.preferences.AppearanceTheme
 import dev.typetype.android.domain.preferences.MangaHeadlineMarker
 import dev.typetype.android.domain.preferences.MangaPaper
+import dev.typetype.android.domain.preferences.ThumbnailSize
 import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +35,7 @@ class DataStorePreferencesRepositoryTest {
         first.setAppearanceTheme(AppearanceTheme.Forest)
         first.setAppearanceFont(AppearanceFont.Expressive)
         first.setAppearanceMotion(AppearanceMotion.Off)
+        first.setThumbnailSize(ThumbnailSize.Small)
         first.setMangaPaper(MangaPaper.Nord)
         first.setMangaHeadlineMarker(MangaHeadlineMarker.SpeedLines)
         first.setMangaPanelTilt(true)
@@ -51,6 +53,7 @@ class DataStorePreferencesRepositoryTest {
         assertEquals(AppearanceTheme.Forest, preferences.appearanceTheme)
         assertEquals(AppearanceFont.Expressive, preferences.appearanceFont)
         assertEquals(AppearanceMotion.Off, preferences.appearanceMotion)
+        assertEquals(ThumbnailSize.Small, preferences.thumbnailSize)
         assertEquals(MangaPaper.Nord, preferences.mangaPaper)
         assertEquals(MangaHeadlineMarker.SpeedLines, preferences.mangaHeadlineMarker)
         assertEquals(true, preferences.mangaPanelTilt)

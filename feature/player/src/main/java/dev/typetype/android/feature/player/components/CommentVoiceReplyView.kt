@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -29,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.error.rememberUserErrorMapper
+import dev.typetype.android.core.ui.util.Formats
 import dev.typetype.android.domain.comments.CommentVoiceReply
 
 @Composable
@@ -42,19 +44,19 @@ internal fun CommentVoiceReplyView(reply: CommentVoiceReply) {
             .fillMaxWidth()
             .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-            .padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(horizontal = Space.md, vertical = Space.md),
+        verticalArrangement = Arrangement.spacedBy(Space.sm),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (playable) {
                 VoiceReplyButton(state = state, onClick = { playback.toggle(reply.url) })
             }
-            Column(modifier = Modifier.weight(1f).padding(start = if (playable) 12.dp else 0.dp)) {
+            Column(modifier = Modifier.weight(1f).padding(start = if (playable) Space.md else 0.dp)) {
                 VoiceReplyHeader(durationMs = reply.durationMs)
                 if (playable) {
                     LinearProgressIndicator(
                         progress = { playback.progressOf(reply.url) },
-                        modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                        modifier = Modifier.fillMaxWidth().padding(top = Space.sm),
                         drawStopIndicator = {},
                     )
                 }
@@ -63,7 +65,7 @@ internal fun CommentVoiceReplyView(reply: CommentVoiceReply) {
                         text = rememberUserErrorMapper().message(playback?.failure, R.string.comments_voice_reply_failed),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.padding(top = 4.dp),
+                        modifier = Modifier.padding(top = Space.xs),
                     )
                 }
             }
@@ -114,19 +116,14 @@ private fun VoiceReplyHeader(durationMs: Long) {
             text = stringResource(R.string.comments_voice_reply),
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 6.dp).weight(1f),
+            modifier = Modifier.padding(start = Space.sm).weight(1f),
         )
         if (durationMs > 0) {
             Text(
-                text = formatVoiceReplyDuration(durationMs),
+                text = Formats.durationOfMillis(durationMs + 500),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
-}
-
-internal fun formatVoiceReplyDuration(durationMs: Long): String {
-    val seconds = (durationMs + 500) / 1000
-    return "%d:%02d".format(seconds / 60, seconds % 60)
 }

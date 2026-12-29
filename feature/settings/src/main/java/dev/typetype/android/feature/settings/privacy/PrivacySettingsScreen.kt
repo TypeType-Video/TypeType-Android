@@ -1,22 +1,15 @@
 package dev.typetype.android.feature.settings.privacy
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -32,14 +25,13 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.SwitchRow
 import dev.typetype.android.feature.settings.SettingsDetailTopBar
 
-private enum class PendingAction { History, SearchHistory, Unsubscribe }
+private enum class PendingAction { History, SearchHistory, Shorts, Unsubscribe }
 
 @Composable
 fun PrivacySettingsRoute(
@@ -54,6 +46,8 @@ fun PrivacySettingsRoute(
         onClearWatchHistory = viewModel::clearWatchHistory,
         onClearSearchHistory = viewModel::clearSearchHistory,
         onUnsubscribeAll = viewModel::unsubscribeAll,
+        onSetShortsLearning = viewModel::setShortsLearning,
+        onForgetShorts = viewModel::forgetShorts,
         onDeviceNameChange = viewModel::setDeviceName,
         onRetryFailure = viewModel::retryFailure,
         onDismissFailure = viewModel::dismissFailure,
@@ -71,6 +65,8 @@ internal fun PrivacySettingsScreen(
     onDeviceNameChange: (String) -> Unit,
     onRetryFailure: () -> Unit = {},
     onDismissFailure: () -> Unit = {},
+    onSetShortsLearning: (Boolean) -> Unit = {},
+    onForgetShorts: () -> Unit = {},
 ) {
     var pending by remember { mutableStateOf<PendingAction?>(null) }
 
@@ -81,8 +77,8 @@ internal fun PrivacySettingsScreen(
                 onNavigateBack = onNavigateBack,
             )
             LazyColumn(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
+                verticalArrangement = Arrangement.spacedBy(Space.sm),
             ) {
                 state.errorMessage?.let { message ->
                     item {
@@ -130,6 +126,26 @@ internal fun PrivacySettingsScreen(
                         onAction = { pending = PendingAction.SearchHistory },
                     )
                 }
+                state.shortsLearning?.let { learning ->
+                    item {
+                        SwitchRow(
+                            title = stringResource(R.string.settings_privacy_shorts_learning),
+                            subtitle = stringResource(R.string.settings_privacy_shorts_learning_subtitle),
+                            checked = learning && state.watchHistoryTrackingEnabled,
+                            enabled = state.watchHistoryTrackingEnabled,
+                            onCheckedChange = onSetShortsLearning,
+                        )
+                    }
+                    item {
+                        PrivacyRow(
+                            title = stringResource(R.string.settings_privacy_shorts_taste),
+                            subtitle = stringResource(R.string.settings_privacy_shorts_taste_subtitle),
+                            actionLabel = stringResource(R.string.settings_privacy_clear),
+                            actionEnabled = true,
+                            onAction = { pending = PendingAction.Shorts },
+                        )
+                    }
+                }
                 item {
                     PrivacyRow(
                         title = stringResource(R.string.settings_privacy_subscriptions),
@@ -151,6 +167,7 @@ internal fun PrivacySettingsScreen(
         val titleRes = when (action) {
             PendingAction.History -> R.string.settings_privacy_confirm_clear_history
             PendingAction.SearchHistory -> R.string.settings_privacy_confirm_clear_search
+            PendingAction.Shorts -> R.string.settings_privacy_confirm_forget_shorts
             PendingAction.Unsubscribe -> R.string.settings_privacy_confirm_unsubscribe
         }
         AlertDialog(
@@ -162,6 +179,7 @@ internal fun PrivacySettingsScreen(
                     when (action) {
                         PendingAction.History -> onClearWatchHistory()
                         PendingAction.SearchHistory -> onClearSearchHistory()
+                        PendingAction.Shorts -> onForgetShorts()
                         PendingAction.Unsubscribe -> onUnsubscribeAll()
                     }
                     pending = null
@@ -206,7 +224,7 @@ private fun PrivacyRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.lg, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -232,5 +250,4 @@ private fun PrivacyRow(
             )
         }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 }

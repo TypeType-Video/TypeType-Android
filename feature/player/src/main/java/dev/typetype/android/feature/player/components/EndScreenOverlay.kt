@@ -1,6 +1,5 @@
 package dev.typetype.android.feature.player.components
 
-import android.content.Intent
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -15,12 +14,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.media3.common.Player
 import androidx.media3.common.VideoSize
-import dev.typetype.android.core.ui.components.ExternalLinkDialog
+import dev.typetype.android.core.ui.links.LocalLinkOpener
 import dev.typetype.android.domain.stream.EndScreenElement
 import dev.typetype.android.domain.stream.EndScreenElementType
 import dev.typetype.android.domain.stream.boxIn
@@ -40,9 +37,8 @@ internal fun EndScreenOverlay(
     modifier: Modifier = Modifier,
 ) {
     if (elements.isEmpty()) return
-    val context = LocalContext.current
+    val links = LocalLinkOpener.current
     var shown by remember(elements) { mutableStateOf(emptyList<EndScreenElement>()) }
-    var pendingUrl by remember(elements) { mutableStateOf<String?>(null) }
     LaunchedEffect(player, elements, enabled) {
         if (!enabled) {
             shown = emptyList()
@@ -69,7 +65,7 @@ internal fun EndScreenOverlay(
                                 EndScreenElementType.Video -> actions.onOpenVideo(element.url)
                                 EndScreenElementType.Playlist -> actions.onOpenPlaylist(element.url)
                                 EndScreenElementType.Channel -> actions.onOpenChannel(element.url)
-                                EndScreenElementType.Website -> pendingUrl = element.url
+                                EndScreenElementType.Website -> links.open(element.url)
                             }
                         },
                         modifier = Modifier
@@ -85,17 +81,6 @@ internal fun EndScreenOverlay(
                 }
             }
         }
-    }
-
-    pendingUrl?.let { url ->
-        ExternalLinkDialog(
-            url = url,
-            onConfirm = {
-                context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri()))
-                pendingUrl = null
-            },
-            onDismiss = { pendingUrl = null },
-        )
     }
 }
 

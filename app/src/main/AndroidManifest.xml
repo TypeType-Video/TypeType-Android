@@ -121,6 +121,15 @@
                 <data android:pathPrefix="/embed/" />
                 <data android:pathPrefix="/live/" />
                 <data android:pathPrefix="/shorts/" />
+                <data android:pathPrefix="/v/" />
+                <data android:pathPrefix="/@" />
+                <data android:pathPrefix="/channel/" />
+                <data android:pathPrefix="/c/" />
+                <data android:pathPrefix="/user/" />
+                <data android:pathPrefix="/hashtag/" />
+                <data android:path="/playlist" />
+                <data android:path="/results" />
+                <data android:path="/redirect" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -142,7 +151,14 @@
                 <data android:scheme="https" />
                 <data android:host="nicovideo.jp" />
                 <data android:host="www.nicovideo.jp" />
+                <data android:host="sp.nicovideo.jp" />
+                <data android:host="live.nicovideo.jp" />
                 <data android:pathPrefix="/watch/" />
+                <data android:pathPrefix="/user/" />
+                <data android:pathPrefix="/mylist/" />
+                <data android:pathPrefix="/series/" />
+                <data android:pathPrefix="/tag/" />
+                <data android:pathPrefix="/search/" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -175,7 +191,27 @@
                 <data android:scheme="https" />
                 <data android:host="bilibili.com" />
                 <data android:host="www.bilibili.com" />
+                <data android:host="m.bilibili.com" />
                 <data android:pathPrefix="/video/" />
+                <data android:pathPrefix="/space/" />
+                <data android:pathPrefix="/medialist/" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="https" />
+                <data android:host="ch.nicovideo.jp" />
+                <data android:host="space.bilibili.com" />
+                <data android:host="live.bilibili.com" />
+                <data android:host="search.bilibili.com" />
+                <data android:host="twitch.tv" />
+                <data android:host="www.twitch.tv" />
+                <data android:host="m.twitch.tv" />
+                <data android:host="clips.twitch.tv" />
+                <data android:pathPrefix="/" />
             </intent-filter>
         </activity>
 

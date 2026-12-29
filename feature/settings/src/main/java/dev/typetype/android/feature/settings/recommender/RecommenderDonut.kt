@@ -1,9 +1,7 @@
 package dev.typetype.android.feature.settings.recommender
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -41,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import dev.typetype.android.core.ui.theme.Motion
+import dev.typetype.android.core.ui.theme.Space
 import kotlin.math.roundToInt
 
 internal data class DonutPart(val id: String, val label: String, val value: Double, val neutral: Boolean = false)
@@ -60,10 +60,11 @@ internal fun Donut(
     val shares = parts.map { if (total > 0) it.value.coerceAtLeast(0.0) / total else 0.0 }
     var active by remember { mutableStateOf<String?>(null) }
     val drawn = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { drawn.animateTo(1f, tween(DRAW_MS, easing = FastOutSlowInEasing)) }
+    val draw = Motion.fade<Float>()
+    LaunchedEffect(Unit) { drawn.animateTo(1f, draw) }
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
     val focusedIndex = parts.indexOfFirst { it.id == active }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(vertical = 12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.md), modifier = Modifier.padding(vertical = Space.md)) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
             Canvas(modifier = Modifier.size(RING_SIZE)) {
                 val stroke = RING_WIDTH.toPx()
@@ -139,9 +140,9 @@ private fun LegendRow(
             .heightIn(min = 44.dp)
             .alpha(alpha)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = Space.xs),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         Box(Modifier.size(10.dp).background(color, CircleShape))
         Text(part.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -166,4 +167,3 @@ private val SHADE_MIX = listOf(0f, 0.25f, 0.45f, 0.62f, 0.12f, 0.35f, 0.55f)
 private val RING_SIZE = 200.dp
 private val RING_WIDTH = 22.dp
 private const val GAP_DEGREES = 2.5f
-private const val DRAW_MS = 700

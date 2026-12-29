@@ -16,5 +16,7 @@ dependencies {
     implementation(libs.androidx.media3.ui.compose)
     implementation(libs.androidx.media3.session)
     implementation(libs.androidx.paging.compose)
+    implementation(libs.androidx.window)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(project(":core:testing"))
 }

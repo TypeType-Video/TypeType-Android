@@ -22,8 +22,8 @@ android {
 
     defaultConfig {
         applicationId = "dev.typetype.android"
-        versionCode = 11144
-        versionName = "1.16.2"
+        versionCode = 11154
+        versionName = "1.17.0"
     }
 
     signingConfigs {
@@ -33,6 +33,8 @@ android {
                 storePassword = keystoreProperties["storePassword"] as String
                 keyAlias = keystoreProperties["keyAlias"] as String
                 keyPassword = keystoreProperties["keyPassword"] as String
+                // A minimum of Android 7 drops the JAR signature, which the F-Droid sync reads the certificate from.
+                enableV1Signing = true
             }
         }
     }
@@ -78,7 +80,13 @@ android {
     }
 }
 
+val whatsNewAssets = tasks.register<WhatsNewAssetsTask>("whatsNewAssets") {
+    val versionName = android.defaultConfig.versionName
+    notes.from(rootProject.layout.projectDirectory.file("release-notes/v$versionName.md"))
+}
+
 androidComponents.onVariants { variant ->
+    variant.sources.assets?.addGeneratedSourceDirectory(whatsNewAssets, WhatsNewAssetsTask::outputDirectory)
     if (variant.name == "benchmarkRelease" || variant.name == "nonMinifiedRelease") {
         variant.applicationId.set("dev.typetype.android.benchmark")
     }
@@ -178,5 +186,12 @@ dependencies {
     implementation(libs.androidx.media3.session)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
+}
+
+aboutLibraries {
+    collect {
+        configPath = file("config")
+    }
 }

@@ -14,6 +14,7 @@ import coil3.compose.AsyncImage
 import dev.typetype.android.core.ui.branding.rememberVideoBranding
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
 import dev.typetype.android.core.url.buildImageUrl
+import dev.typetype.android.feature.player.host.POSTER_DIM
 import dev.typetype.android.domain.stream.Stream
 
 @Composable
@@ -38,7 +39,7 @@ internal fun PlayerLoadingPoster(
             contentScale = ContentScale.Fit,
             modifier = Modifier.fillMaxSize(),
         )
-        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.28f)))
+        Box(modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = POSTER_DIM)))
         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
     }
 }

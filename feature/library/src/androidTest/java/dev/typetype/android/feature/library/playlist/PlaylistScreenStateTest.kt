@@ -2,7 +2,9 @@ package dev.typetype.android.feature.library.playlist
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import dev.typetype.android.core.ui.theme.TypeTypeTheme
 import org.junit.Rule
 import org.junit.Test
@@ -15,7 +17,7 @@ class PlaylistScreenStateTest {
     fun initialLoadHasAnExplicitState() {
         show(isLoading = true)
 
-        composeRule.onNodeWithText("Loading").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Loading").assertIsDisplayed()
     }
 
     @Test
@@ -23,6 +25,18 @@ class PlaylistScreenStateTest {
         show()
 
         composeRule.onNodeWithText("Empty playlist").assertIsDisplayed()
+        composeRule.onNodeWithText("Add videos from their menu.").assertIsDisplayed()
+    }
+
+    @Test
+    fun anEmptyPlaylistOffersNothingToPlayButCanStillBeRenamed() {
+        show()
+
+        composeRule.onNodeWithText("Play").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Shuffle").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Playlist actions").performClick()
+        composeRule.onNodeWithText("Rename").assertIsDisplayed()
+        composeRule.onNodeWithText("Reorder").assertDoesNotExist()
     }
 
     @Test

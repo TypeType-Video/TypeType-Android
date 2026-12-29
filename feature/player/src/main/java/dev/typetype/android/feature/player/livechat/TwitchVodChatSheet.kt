@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.livechat
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.media3.common.Player
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AppBottomSheet
+import dev.typetype.android.core.ui.components.tallSheetFraction
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,13 +35,13 @@ internal fun TwitchVodChatSheet(videoUrl: String, channelUrl: String?, player: P
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = MaterialTheme.colorScheme.surface,
     ) {
-        TwitchVodChatPanel(videoUrl, channelUrl, player, Modifier.fillMaxWidth().fillMaxHeight(0.7f))
+        TwitchVodChatPanel(videoUrl, channelUrl, player, Modifier.fillMaxWidth().fillMaxHeight(tallSheetFraction()))
     }
 }
 
 // The chat replay follows the playback position; docked beside a past broadcast it plays along like the live one did.
 @Composable
-internal fun TwitchVodChatPanel(videoUrl: String, channelUrl: String?, player: Player?, modifier: Modifier) {
+internal fun TwitchVodChatPanel(videoUrl: String, channelUrl: String?, player: Player?, modifier: Modifier, docked: Boolean = false) {
     val viewModel: TwitchVodChatViewModel = hiltViewModel(key = "vod-chat")
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel, videoUrl, player) {
@@ -50,15 +52,17 @@ internal fun TwitchVodChatPanel(videoUrl: String, channelUrl: String?, player: P
         }
     }
     Column(modifier = modifier) {
-        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-            Text(
-                text = stringResource(R.string.vod_chat_title),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
-            )
-            val status = when {
-                state.unavailable -> R.string.vod_chat_unavailable
-                !state.ready -> R.string.live_chat_connecting
-                else -> null
+        val status = when {
+            state.unavailable -> R.string.vod_chat_unavailable
+            !state.ready -> R.string.live_chat_connecting
+            else -> null
+        }
+        if (!docked || status != null) Column(modifier = Modifier.padding(horizontal = Space.lg, vertical = Space.sm)) {
+            if (!docked) {
+                Text(
+                    text = stringResource(R.string.vod_chat_title),
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                )
             }
             status?.let {
                 Text(

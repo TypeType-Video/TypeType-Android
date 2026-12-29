@@ -56,10 +56,10 @@ private const val SNOW_BURST = 3
 private const val SNOW_FRAMES = 4
 private const val SNOW_WIDTH = 64
 private const val SNOW_HEIGHT = 72
-private const val VIEWPORT = 256f
+internal const val TV_VIEWPORT = 256f
 private const val LINE = 13f
-private val BrandRed = Color(0xFFEF4444)
-private val Screen = Color(0xFF050506)
+internal val TvRed = Color(0xFFEF4444)
+internal val TvScreen = Color(0xFF050506)
 private val ChannelGreen = Color(0xFF4ADE80)
 
 // The TypeType logo as a working TV: it zaps through the channels, or looks for a signal when there is none.
@@ -76,8 +76,8 @@ fun WaitingTv(channels: List<WaitingChannel>, noSignal: Boolean, hole: Color, mo
     val tilt = animateFloatAsState(if (noSignal) turn * 47 % 37 - 18f else turn * 37 % 9 - 4f, motion, label = "antenna")
     val knob = animateFloatAsState(if (noSignal) 0f else turn * 45f, motion, label = "knob")
     BoxWithConstraints(modifier.aspectRatio(1f)) {
-        val unit = maxWidth / VIEWPORT
-        Box(Modifier.offset(unit * 37, unit * 77).size(unit * 111, unit * 127).clipToBounds().background(Screen)) {
+        val unit = maxWidth / TV_VIEWPORT
+        Box(Modifier.offset(unit * 37, unit * 77).size(unit * 111, unit * 127).clipToBounds().background(TvScreen)) {
             if (!noSignal && channels.isNotEmpty()) {
                 val position = turn % channels.size
                 // The next picture loads under the one on screen.
@@ -95,14 +95,14 @@ fun WaitingTv(channels: List<WaitingChannel>, noSignal: Boolean, hole: Color, mo
             Snow(turn, noSignal)
         }
         Canvas(Modifier.fillMaxSize()) {
-            scale(size.width / VIEWPORT, pivot = Offset.Zero) { television(tilt.value, knob.value, hole) }
+            scale(size.width / TV_VIEWPORT, pivot = Offset.Zero) { television(tilt.value, knob.value, hole) }
         }
     }
 }
 
 @Composable
 private fun ChannelPicture(channel: WaitingChannel, unit: Dp) {
-    Box(Modifier.fillMaxSize().background(BrandRed), contentAlignment = Alignment.Center) {
+    Box(Modifier.fillMaxSize().background(TvRed), contentAlignment = Alignment.Center) {
         BasicText(channel.name.trim().take(1).uppercase(), style = TextStyle(Color.White, (unit.value * 48).sp, FontWeight.Bold))
         AsyncImage(channel.avatarUrl, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
@@ -141,8 +141,8 @@ private fun snow(): ImageBitmap {
     return Bitmap.createBitmap(pixels, SNOW_WIDTH, SNOW_HEIGHT, Bitmap.Config.ARGB_8888).asImageBitmap()
 }
 
-private fun DrawScope.television(tilt: Float, knob: Float, hole: Color) {
-    val red = BrandRed
+internal fun DrawScope.television(tilt: Float, knob: Float, hole: Color) {
+    val red = TvRed
     rotate(tilt, Offset(128f, 72f)) {
         drawLine(red, Offset(80f, 24f), Offset(128f, 72f), LINE, StrokeCap.Round)
         drawLine(red, Offset(176f, 24f), Offset(128f, 72f), LINE, StrokeCap.Round)

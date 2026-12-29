@@ -1,25 +1,32 @@
 package dev.typetype.android.feature.live
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AnimatedError
+import dev.typetype.android.core.ui.components.EmptyState
 import dev.typetype.android.core.ui.components.LazyPaginationFooter
-import dev.typetype.android.core.ui.components.SectionHeader
-import dev.typetype.android.core.ui.components.VideoCard
+import dev.typetype.android.core.ui.components.StayAtTop
 import dev.typetype.android.core.ui.components.VideoCardSkeleton
+import dev.typetype.android.core.ui.components.bleed
+import dev.typetype.android.core.ui.components.videoGridStyle
+import dev.typetype.android.core.ui.theme.Space
 
 @Composable
 fun LiveRouteScreen(
@@ -34,13 +41,16 @@ fun LiveRouteScreen(
         onOpenChannel = onOpenChannel,
         onRetry = viewModel::refresh,
         onLoadMore = viewModel::loadMore,
-        onSearch = viewModel::search,
         onSelectCategory = viewModel::selectCategory,
         onToggleLanguage = viewModel::toggleLanguage,
         onClearLanguages = viewModel::clearLanguages,
     )
 }
 
+/**
+ * The lives, in the order someone looks for them: the channels they follow, the broadcasts they left unfinished, who
+ * of theirs is live, then everything else on Twitch. Narrowing waits behind a button until it is asked for.
+ */
 @Composable
 internal fun LiveContent(
     state: LiveState,
@@ -48,66 +58,104 @@ internal fun LiveContent(
     onRetry: () -> Unit,
     onOpenChannel: (String) -> Unit = {},
     onLoadMore: () -> Unit,
-    onSearch: (String) -> Unit = {},
     onSelectCategory: (String?) -> Unit = {},
     onToggleLanguage: (String) -> Unit = {},
     onClearLanguages: () -> Unit = {},
 ) {
-    if (state.errorMessage != null && state.videos.isEmpty()) {
-        AnimatedError(message = state.errorMessage, requestId = state.errorRequestId, onRetry = onRetry)
-        return
+    var filtersOpen by rememberSaveable { mutableStateOf(false) }
+    val grid = videoGridStyle()
+    // Without a followed live, the poster is the first live of Twitch.
+    val posterFromTwitch = state.followed.isEmpty()
+    // A followed channel that is live is shown once, above: not again among the lives of Twitch, nor as the
+    // broadcast it is still recording.
+    val followedUrls = remember(state.followed) { state.followed.map { it.url }.toSet() }
+    // The list of followed channels does not tell who is live: the list of their lives does.
+    val channels = remember(state.followed, state.followedChannels) {
+        state.followed + state.followedChannels.filterNot { it.url in followedUrls }
     }
+    val replays = remember(state.replays, state.unfinished, followedUrls) {
+        val begun = state.unfinished.map { it.url }.toSet()
+        state.replays.filterNot { it.url in begun || it.isLive && it.uploaderUrl in followedUrls }
+    }
+    val videos = remember(state.videos, followedUrls) { state.videos.filterNot { it.url in followedUrls } }
+    val clearFilters = {
+        onSelectCategory(null)
+        onClearLanguages()
+    }
+    // The followed channels answer after the lives of Twitch: the page stays at its start when they come in above.
+    val gridState = rememberLazyGridState()
+    gridState.StayAtTop(listOf(channels.isNotEmpty(), state.unfinished.isNotEmpty(), state.followed.firstOrNull()?.url, replays.isNotEmpty()))
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 280.dp),
+        columns = grid.cells,
+        state = gridState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(24.dp),
+        contentPadding = PaddingValues(start = Space.edge, end = Space.edge, top = Space.sm, bottom = Space.lg),
+        horizontalArrangement = Arrangement.spacedBy(Space.lg),
+        verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
-        item(key = "live-search", span = { GridItemSpan(maxLineSpan) }) { LiveSearchField(state.query, onSearch) }
-        items(state.channels, key = { "channel-${it.login}" }, span = { GridItemSpan(maxLineSpan) }) { channel ->
-            LiveChannelRow(channel, onOpen = { onOpenChannel(channel.url) })
+        if (channels.isNotEmpty()) {
+            item(key = "followed-channels", span = { GridItemSpan(maxLineSpan) }) {
+                LiveChannelRail(channels, onOpenChannel, Modifier.bleed(Space.edge))
+            }
+        }
+        if (state.unfinished.isNotEmpty()) {
+            item(key = "unfinished", span = { GridItemSpan(maxLineSpan) }) {
+                LiveUnfinished(state.unfinished, onPlayVideo, onOpenChannel)
+            }
         }
         if (state.followed.isNotEmpty()) {
-            item(key = "followed", span = { GridItemSpan(maxLineSpan) }) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SectionHeader(text = stringResource(R.string.live_followed))
-                    LiveVideoRail(state.followed, onPlayVideo, onOpenChannel)
-                }
+            item(key = "followed-header", span = { GridItemSpan(maxLineSpan) }) {
+                LiveRowTitle(stringResource(R.string.live_channel_live_now))
             }
         }
-        if (state.replays.isNotEmpty()) {
+        items(state.followed, key = { "followed-${it.url}" }, contentType = { "live-video" }) { channel ->
+            channel.live?.let { LiveCard(it, grid.format(), onPlayVideo, onOpenChannel, followedLiveDetails(channel)) }
+        }
+        if (replays.isNotEmpty()) {
             item(key = "replays", span = { GridItemSpan(maxLineSpan) }) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SectionHeader(text = stringResource(R.string.live_followed_replays))
-                    LiveVideoRail(state.replays, onPlayVideo, onOpenChannel)
-                }
-            }
-        }
-        if (state.followedChannels.isNotEmpty()) {
-            item(key = "followed-channels", span = { GridItemSpan(maxLineSpan) }) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    SectionHeader(text = stringResource(R.string.live_followed_channels))
-                    LiveChannelRail(state.followedChannels, onOpenChannel)
-                }
-            }
-        }
-        item(key = "live-categories", span = { GridItemSpan(maxLineSpan) }) {
-            LiveCategoryChips(state.categories, state.category, onSelectCategory) {
-                LiveLanguageFilter(state.languages, onToggleLanguage, onClearLanguages)
+                LiveReplays(replays, onPlayVideo, onOpenChannel)
             }
         }
         item(key = "live-header", span = { GridItemSpan(maxLineSpan) }) {
-            SectionHeader(text = stringResource(R.string.live_popular))
+            LiveSectionHeader(
+                title = stringResource(R.string.live_popular),
+                filterCount = state.activeFilterCount(),
+                onOpenFilters = { filtersOpen = true },
+            )
         }
-        if (state.isLoading && state.videos.isEmpty()) {
-            items(SKELETONS, key = { "live-skeleton-$it" }) { VideoCardSkeleton() }
+        if (state.activeFilterCount() > 0) {
+            item(key = "live-active-filters", span = { GridItemSpan(maxLineSpan) }) {
+                Box(Modifier.bleed(Space.edge)) {
+                    ActiveLiveFilters(state.categoryName(), state.languages, { onSelectCategory(null) }, onToggleLanguage)
+                }
+            }
         }
-        items(state.videos, key = { it.url }, contentType = { "live-video" }) { video ->
-            VideoCard(
+        when {
+            state.errorMessage != null && videos.isEmpty() -> item(key = "live-error", span = { GridItemSpan(maxLineSpan) }) {
+                AnimatedError(message = state.errorMessage, requestId = state.errorRequestId, onRetry = onRetry)
+            }
+            state.isLoading && videos.isEmpty() -> items(SKELETONS, key = { "live-skeleton-$it" }) {
+                VideoCardSkeleton(grid.format())
+            }
+            videos.isEmpty() -> item(key = "live-empty", span = { GridItemSpan(maxLineSpan) }) {
+                EmptyState(
+                    title = stringResource(R.string.live_empty),
+                    message = stringResource(R.string.live_empty_filtered).takeIf { state.activeFilterCount() > 0 },
+                    actionLabel = stringResource(R.string.live_filters_reset).takeIf { state.activeFilterCount() > 0 },
+                    onAction = clearFilters,
+                )
+            }
+        }
+        itemsIndexed(
+            items = videos,
+            key = { _, video -> video.url },
+            contentType = { _, _ -> "live-video" },
+        ) { index, video ->
+            LiveCard(
                 video = video,
-                onClick = { onPlayVideo(video.url) },
-                onChannelClick = { onOpenChannel(video.uploaderUrl) },
+                format = grid.format(leads = index == 0 && posterFromTwitch),
+                onPlayVideo = onPlayVideo,
+                onOpenChannel = onOpenChannel,
             )
         }
         item(key = "live-pagination", span = { GridItemSpan(maxLineSpan) }) {
@@ -118,6 +166,16 @@ internal fun LiveContent(
                 onLoadMore = onLoadMore,
             )
         }
+    }
+    if (filtersOpen) {
+        LiveFiltersSheet(
+            state = state,
+            onSelectCategory = onSelectCategory,
+            onToggleLanguage = onToggleLanguage,
+            onClearLanguages = onClearLanguages,
+            onReset = clearFilters,
+            onDismiss = { filtersOpen = false },
+        )
     }
 }
 

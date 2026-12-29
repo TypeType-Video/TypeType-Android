@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.queue
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -69,10 +69,10 @@ internal fun PlaybackQueueControls(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable { sheetVisible = true }
-            .padding(horizontal = 14.dp, vertical = 12.dp),
+            .padding(horizontal = Space.md, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
@@ -80,7 +80,7 @@ internal fun PlaybackQueueControls(
             contentDescription = null,
             tint = MaterialTheme.colorScheme.primary,
         )
-        Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
+        Column(modifier = Modifier.weight(1f).padding(horizontal = Space.md)) {
             Text(
                 text = state.title.ifBlank { stringResource(R.string.playback_queue_title) },
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
@@ -142,7 +142,7 @@ private fun PlaybackQueueSheet(
     onDismiss: () -> Unit,
 ) {
     AppBottomSheet(onDismissRequest = onDismiss) {
-        Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(bottom = Space.xl)) {
             PlaybackQueueSheetHeader(
                 state = state,
                 upcomingHidden = upcomingHidden,
@@ -150,7 +150,7 @@ private fun PlaybackQueueSheet(
                 onShuffle = onShuffle,
                 onCycleRepeat = onCycleRepeat,
             )
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(Space.md))
             HorizontalDivider()
             LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
                 itemsIndexed(
@@ -170,7 +170,7 @@ private fun PlaybackQueueSheet(
             }
             if (state.failedVideoUrl != null) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Space.edge, vertical = Space.sm),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
@@ -213,14 +213,14 @@ private fun PlaybackQueueRow(
                 else MaterialTheme.colorScheme.surface,
             )
             .clickable(enabled = !isCurrent, onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 10.dp),
+            .padding(horizontal = Space.edge, vertical = Space.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             modifier = Modifier
                 .width(96.dp)
                 .height(54.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(MaterialTheme.shapes.small)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         ) {
             AsyncImage(
@@ -236,13 +236,13 @@ private fun PlaybackQueueRow(
                     tint = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier
                         .align(Alignment.Center)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(MaterialTheme.shapes.large)
                         .background(MaterialTheme.colorScheme.primary)
-                        .padding(4.dp),
+                        .padding(Space.xs),
                 )
             }
         }
-        Spacer(Modifier.width(12.dp))
+        Spacer(Modifier.width(Space.md))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = branding.title,

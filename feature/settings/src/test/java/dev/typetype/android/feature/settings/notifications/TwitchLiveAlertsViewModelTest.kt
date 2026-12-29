@@ -1,6 +1,7 @@
 package dev.typetype.android.feature.settings.notifications
 
 import dev.typetype.android.domain.feed.Video
+import dev.typetype.android.domain.livechat.ChatEmote
 import dev.typetype.android.domain.twitch.TwitchAccountRepository
 import dev.typetype.android.domain.twitch.TwitchAccountStatus
 import dev.typetype.android.domain.twitch.TwitchChannel
@@ -80,7 +81,7 @@ class TwitchLiveAlertsViewModelTest {
 
         override suspend fun unlink(): Result<Unit> = unused()
 
-        override suspend fun followedLives(cursor: String?): Result<TwitchPage<Video>> = unused()
+        override suspend fun followedLives(cursor: String?): Result<TwitchPage<TwitchChannel>> = unused()
 
         override suspend fun followedVideos(cursor: String?): Result<TwitchPage<Video>> = unused()
 
@@ -89,6 +90,8 @@ class TwitchLiveAlertsViewModelTest {
         override suspend fun isFollowing(login: String): Result<Boolean> = unused()
 
         override suspend fun setFollowing(login: String, follow: Boolean): Result<Unit> = unused()
+
+        override suspend fun emotes(login: String): Result<List<ChatEmote>> = unused()
 
         override suspend fun sendChat(login: String, message: String): Result<Unit> = unused()
 

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.rss
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -72,8 +73,8 @@ internal fun RssFeedsScreen(
                 onNavigateBack = onNavigateBack,
             )
             LazyColumn(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
+                verticalArrangement = Arrangement.spacedBy(Space.md),
             ) {
                 item { RssLimitsCard(state) }
                 state.errorMessage?.let { message ->
@@ -106,7 +107,7 @@ internal fun RssFeedsScreen(
                         Icon(Icons.Filled.Add, contentDescription = null)
                         Text(
                             text = stringResource(R.string.rss_create),
-                            modifier = Modifier.padding(start = 8.dp),
+                            modifier = Modifier.padding(start = Space.sm),
                         )
                     }
                 }
@@ -149,8 +150,8 @@ internal fun RssFeedsScreen(
 private fun RssLimitsCard(state: RssFeedsState) {
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
         Column(
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.fillMaxWidth().padding(Space.lg),
+            verticalArrangement = Arrangement.spacedBy(Space.xs),
         ) {
             Text(stringResource(R.string.rss_private_notice), style = MaterialTheme.typography.bodyMedium)
             Text(
@@ -181,7 +182,7 @@ private fun RssFeedCard(
         stringResource(if (feed.enabled) R.string.rss_enabled else R.string.rss_disabled),
     )
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
-        Column(modifier = Modifier.fillMaxWidth().padding(14.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(Space.lg)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -241,7 +242,7 @@ private fun RssEmptyCard() {
     Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surface) {
         Text(
             text = stringResource(R.string.rss_empty),
-            modifier = Modifier.fillMaxWidth().padding(20.dp),
+            modifier = Modifier.fillMaxWidth().padding(Space.edge),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -258,7 +259,7 @@ private fun RssFailureCard(
     Column(
         modifier = Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.errorContainer, MaterialTheme.shapes.large)
-            .padding(12.dp),
+            .padding(Space.md),
     ) {
         Text(message, color = MaterialTheme.colorScheme.onErrorContainer)
         requestId?.let { RequestIdRow(it) }

@@ -1,5 +1,7 @@
 package dev.typetype.android.domain.library
 
+import dev.typetype.android.domain.feed.Video
+
 data class HistoryItem(
     val id: String,
     val url: String,
@@ -11,6 +13,26 @@ data class HistoryItem(
     val durationSeconds: Long,
     val progressSeconds: Long,
     val watchedAtMillis: Long,
+)
+
+val HistoryItem.progressFraction: Float
+    get() = if (durationSeconds > 0L) (progressSeconds / durationSeconds.toFloat()).coerceIn(0f, 1f) else 0f
+
+fun HistoryItem.asVideo() = Video(
+    id = id,
+    url = url,
+    title = title,
+    thumbnailUrl = thumbnailUrl,
+    uploaderName = channelName,
+    uploaderUrl = channelUrl,
+    uploaderAvatarUrl = channelAvatarUrl,
+    uploaderVerified = false,
+    durationSeconds = durationSeconds,
+    isLive = false,
+    viewCount = 0L,
+    uploadedAtMillis = 0L,
+    isShortFormContent = false,
+    shortDescription = null,
 )
 
 data class WatchLaterItem(

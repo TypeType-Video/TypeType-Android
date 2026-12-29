@@ -20,6 +20,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import dev.typetype.android.core.ui.theme.Radius
 
 @Composable
 fun skeletonPulseAlpha(): Float {
@@ -77,7 +78,7 @@ fun TypeTypeSkeletonCircle(
     )
 }
 
-internal val SkeletonCardShape = RoundedCornerShape(12.dp)
+internal val SkeletonCardShape = RoundedCornerShape(Radius.image)
 
 private const val SKELETON_CORNER = 4
 private const val SKELETON_TINT = 0.15f

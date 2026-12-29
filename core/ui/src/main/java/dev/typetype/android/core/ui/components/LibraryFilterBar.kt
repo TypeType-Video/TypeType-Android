@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -60,7 +61,7 @@ fun LibraryFilterBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = Space.edge, vertical = Space.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
@@ -68,7 +69,7 @@ fun LibraryFilterBar(
                 .weight(1f)
                 .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surface)
-                .padding(horizontal = 12.dp, vertical = 6.dp),
+                .padding(horizontal = Space.md, vertical = Space.sm),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -77,7 +78,7 @@ fun LibraryFilterBar(
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(18.dp),
                 )
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(Space.md))
                 Box(modifier = Modifier.weight(1f)) {
                     if (query.isEmpty()) {
                         Text(
@@ -117,7 +118,7 @@ fun LibraryFilterBar(
         }
 
         if (sortOptions.isNotEmpty()) {
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(Space.sm))
             SortMenu(
                 options = sortOptions,
                 selected = selectedSort,

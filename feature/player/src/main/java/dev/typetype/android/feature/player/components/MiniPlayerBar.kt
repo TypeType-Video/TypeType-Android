@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -14,10 +15,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Bedtime
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +54,7 @@ fun MiniPlayerBar(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     sleepTimerLabel: String? = null,
+    tvTransport: MiniPlayerTvTransport? = null,
 ) {
     val playPauseState = rememberPlayPauseButtonState(player)
     val backgroundActionLabel = stringResource(R.string.mini_player_send_to_background)
@@ -100,13 +101,13 @@ fun MiniPlayerBar(
     ) {
         Box(
             modifier = Modifier
-                .padding(start = 8.dp)
+                .padding(start = Space.sm)
                 .width(80.dp)
                 .aspectRatio(16f / 9f)
-                .clip(RoundedCornerShape(6.dp))
+                .clip(MaterialTheme.shapes.small)
                 .background(Color.Transparent),
         )
-        Spacer(Modifier.width(10.dp))
+        Spacer(Modifier.width(Space.md))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
@@ -128,14 +129,16 @@ fun MiniPlayerBar(
                 imageVector = Icons.Filled.Bedtime,
                 contentDescription = sleepTimerLabel,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(horizontal = 6.dp),
+                modifier = Modifier.padding(horizontal = Space.sm),
             )
         }
-        IconButton(onClick = { if (playPauseState.isEnabled) playPauseState.onClick() }) {
+        val showPlay = tvTransport?.playing?.not() ?: playPauseState.showPlay
+        IconButton(
+            onClick = { tvTransport?.toggle?.invoke() ?: run { if (playPauseState.isEnabled) playPauseState.onClick() } },
+            enabled = tvTransport == null || tvTransport.toggle != null,
+        ) {
             Icon(
-                painter = painterResource(
-                    if (playPauseState.showPlay) R.drawable.ic_play else R.drawable.ic_pause,
-                ),
+                painter = painterResource(if (showPlay) R.drawable.ic_play else R.drawable.ic_pause),
                 contentDescription = stringResource(R.string.player_play_pause),
                 tint = MaterialTheme.colorScheme.onSurface,
             )
@@ -149,5 +152,8 @@ fun MiniPlayerBar(
         }
     }
 }
+
+/** The TV the button drives instead of this phone; [toggle] is null while the TV cannot be driven. */
+class MiniPlayerTvTransport(val playing: Boolean, val toggle: (() -> Unit)?)
 
 private val MINI_PLAYER_SWIPE_THRESHOLD = 36.dp

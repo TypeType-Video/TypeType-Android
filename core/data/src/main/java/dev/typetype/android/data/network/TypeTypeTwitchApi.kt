@@ -21,6 +21,7 @@ import dev.typetype.android.data.network.dto.TwitchPollVoteRequest
 import dev.typetype.android.data.network.dto.TwitchStreamDto
 import dev.typetype.android.data.network.dto.TwitchVideoChapterDto
 import dev.typetype.android.data.network.dto.TwitchVideoCommentDto
+import dev.typetype.android.data.network.dto.TwitchUserEmotesDto
 import dev.typetype.android.data.network.dto.TwitchVideoDto
 import dev.typetype.android.data.network.dto.TwitchVideoPlaybackDto
 import retrofit2.Response
@@ -110,6 +111,14 @@ interface TypeTypeTwitchApi {
         @Query("first") first: Int = TWITCH_PAGE,
     ): Response<TwitchPageDto<TwitchStreamDto>>
 
+    @GET("twitch/search")
+    suspend fun twitchSearchGames(
+        @Query("q") query: String,
+        @Query("type") type: String = "games",
+        @Query("after") after: String? = null,
+        @Query("first") first: Int = TWITCH_PAGE,
+    ): Response<TwitchPageDto<TwitchGameDto>>
+
     @GET("twitch/account")
     suspend fun twitchAccount(): Response<TwitchAccountStatusDto>
 
@@ -157,6 +166,9 @@ interface TypeTypeTwitchApi {
 
     @DELETE("twitch/me/follows/{login}")
     suspend fun twitchUnfollow(@Path("login") login: String): Response<Unit>
+
+    @GET("twitch/me/emotes/{login}")
+    suspend fun twitchUserEmotes(@Path("login") login: String): Response<TwitchUserEmotesDto>
 
     @GET("twitch/chat/assets")
     suspend fun twitchChatAssets(): Response<TwitchChatAssetsDto>

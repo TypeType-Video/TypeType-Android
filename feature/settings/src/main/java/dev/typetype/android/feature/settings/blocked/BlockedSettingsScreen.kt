@@ -1,44 +1,39 @@
 package dev.typetype.android.feature.settings.blocked
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,7 +42,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -99,8 +93,8 @@ fun BlockedSettingsRoute(
             )
             LazyColumn(
                 state = listState,
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
+                verticalArrangement = Arrangement.spacedBy(Space.sm),
             ) {
                 item { SectionHeader(stringResource(R.string.settings_blocked_section_keywords)) }
                 item {
@@ -123,7 +117,7 @@ fun BlockedSettingsRoute(
                         BlockedKeywordRow(item, onUnblock = { viewModel.unblockKeyword(item.keyword) })
                     }
                 }
-                item { Spacer(Modifier.size(8.dp)) }
+                item { Spacer(Modifier.size(Space.sm)) }
                 item { SectionHeader(stringResource(R.string.settings_blocked_section_channels)) }
                 if (state.channels.isEmpty()) {
                     item { EmptyRow(stringResource(R.string.settings_blocked_empty_channels)) }
@@ -146,7 +140,7 @@ fun BlockedSettingsRoute(
                         }
                     }
                 }
-                item { Spacer(Modifier.size(8.dp)) }
+                item { Spacer(Modifier.size(Space.sm)) }
                 item { SectionHeader(stringResource(R.string.settings_blocked_section_videos)) }
                 if (state.videos.isEmpty()) {
                     item { EmptyRow(stringResource(R.string.settings_blocked_empty_videos)) }
@@ -182,7 +176,7 @@ private fun KeywordInput(
     onValueChange: (String) -> Unit,
     onAdd: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
@@ -209,7 +203,7 @@ private fun BlockedKeywordRow(item: BlockedKeyword, onUnblock: () -> Unit) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = Space.lg, vertical = Space.lg),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
@@ -227,7 +221,6 @@ private fun BlockedKeywordRow(item: BlockedKeyword, onUnblock: () -> Unit) {
                 )
             }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -239,7 +232,7 @@ private fun EmptyRow(text: String) {
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = Space.lg, vertical = Space.lg),
         contentAlignment = Alignment.CenterStart,
     ) {
         Text(
@@ -261,7 +254,7 @@ private fun BlockedRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 12.dp, vertical = 10.dp),
+                .padding(horizontal = Space.md, vertical = Space.md),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -280,7 +273,7 @@ private fun BlockedRow(
                     )
                 }
             }
-            Spacer(Modifier.width(12.dp))
+            Spacer(Modifier.width(Space.md))
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = item.name.ifBlank { blockedItemDisplayPath(item.url) },
@@ -306,6 +299,5 @@ private fun BlockedRow(
                 )
             }
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }

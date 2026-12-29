@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import androidx.compose.foundation.layout.requiredSize
 import android.os.Looper
 import android.content.res.Configuration
 import androidx.compose.runtime.CompositionLocalProvider
@@ -30,6 +31,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.ViewCompat
 import androidx.core.graphics.Insets
 import dev.typetype.android.R
+import dev.typetype.android.domain.stream.Chapter
 import dev.typetype.android.domain.stream.StreamStoryboard
 import dev.typetype.android.feature.player.PlayerNavigationAvailability
 import dev.typetype.android.feature.player.PlayerNavigationControls
@@ -209,8 +211,9 @@ class PlayerControlsLayoutTest {
             }
             CompositionLocalProvider(LocalConfiguration provides configuration) {
                 Box(
+                    // Required: a landscape phone is wider than the upright screen these tests run on.
                     Modifier
-                        .size(width = width, height = height)
+                        .requiredSize(width = width, height = height)
                         .testTag(PLAYER_CONTROLS_VIEWPORT_TAG),
                 ) {
                     PlayerControls(
@@ -219,7 +222,7 @@ class PlayerControlsLayoutTest {
                         onNavigateBack = {},
                         isPipAvailable = true,
                         isFullscreen = fullscreen,
-                        chaptersAvailable = true,
+                        chapters = listOf(Chapter("Opening", 0L, null), Chapter("Middle", 30_000L, null)),
                         modifier = Modifier.matchParentSize(),
                     )
                 }

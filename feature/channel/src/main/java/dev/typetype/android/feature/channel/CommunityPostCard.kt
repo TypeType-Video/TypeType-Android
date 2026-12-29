@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.channel
 
+import dev.typetype.android.core.ui.theme.Space
 import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -61,8 +62,8 @@ internal fun CommunityPostCard(
                     Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
                 },
             )
-            .padding(if (nested) 12.dp else 16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(if (nested) Space.md else Space.lg),
+        verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         PostHeader(post = post, avatarSize = if (nested) 28.dp else 40.dp)
         if (post.text.isNotBlank()) PostText(text = post.text, onUrlClick = onUrlClick)
@@ -88,7 +89,7 @@ private fun PostHeader(post: CommunityPost, avatarSize: Dp) {
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant),
         )
-        Column(modifier = Modifier.padding(start = 12.dp)) {
+        Column(modifier = Modifier.padding(start = Space.md)) {
             Text(
                 text = post.authorName,
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
@@ -130,7 +131,7 @@ private fun PostText(text: String, onUrlClick: (String) -> Unit) {
 @Composable
 private fun PostFooter(post: CommunityPost) {
     if (post.likeLabel.isEmpty() && post.commentLabel.isEmpty()) return
-    Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.lg), verticalAlignment = Alignment.CenterVertically) {
         if (post.likeLabel.isNotEmpty()) {
             PostCount(
                 label = post.likeLabel,
@@ -161,7 +162,7 @@ private fun PostCount(label: String, description: String, icon: @Composable () -
             text = label,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 6.dp),
+            modifier = Modifier.padding(start = Space.sm),
         )
     }
 }

@@ -1,6 +1,7 @@
 package dev.typetype.android.data.account
 
 import dev.typetype.android.core.error.suspendRunCatching
+import dev.typetype.android.data.auth.endsSession
 import dev.typetype.android.data.network.AccessTokenStore
 import dev.typetype.android.data.network.PersistentCookieJar
 import dev.typetype.android.data.network.RetrofitFactory
@@ -71,7 +72,7 @@ class RoomAccountRepository @Inject constructor(
             return
         }
         when {
-            response.code() == 401 || response.code() == 403 -> {
+            endsSession(response.code()) -> {
                 error("This account needs to sign in again")
             }
             response.isSuccessful -> {

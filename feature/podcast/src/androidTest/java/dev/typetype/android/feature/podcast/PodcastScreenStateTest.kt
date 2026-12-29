@@ -71,6 +71,7 @@ class PodcastScreenStateTest {
             TypeTypeTheme {
                 Box(Modifier.requiredWidth(width).requiredHeight(650.dp)) {
                 PodcastContentGrid(
+                    onNavigateBack = {},
                     state = PodcastState(isLoading = false, podcast = podcast()),
                     onPlayVideo = {},
                     onPlayQueue = { _, _, _ -> },
