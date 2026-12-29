@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="remote_choose_help">Une TV apparaît ici quand TypeType y est ouvert avec ce compte. Pour qu\'il s\'ouvre tout seul, activez « Ouvrir depuis un autre écran » dans les réglages de la TV.</string>
     <string name="remote_screen_standby">TypeType est fermé, il s\'ouvrira</string>
     <string name="remote_open_app">Ouvrir TypeType sur cette TV</string>
 </resources>
