@@ -23,14 +23,13 @@ class ShortsBenchmarkActivity : ComponentActivity() {
                 TypeTypeTheme {
                     ShortsScreen(
                         state = ShortsState(videos = VIDEOS, isLoading = false),
-                        onNavigateBack = {},
                         onPlayVideo = {},
                         onOpenChannel = {},
                         onRefresh = {},
                         onLoadMore = {},
                         embeddedPlaybackEnabled = true,
                         playbackReady = true,
-                        embeddedPlayback = { _, _ ->
+                        embeddedPlayback = { _, _, _ ->
                             Box(Modifier.fillMaxSize().background(Color.Black))
                         },
                     )

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,7 +37,7 @@ internal fun EndScreenCard(
 ) {
     val round = element.type == EndScreenElementType.Channel ||
         element.type == EndScreenElementType.Website
-    val shape = if (round) CircleShape else RoundedCornerShape(8.dp)
+    val shape = if (round) CircleShape else MaterialTheme.shapes.small
     BoxWithConstraints(
         modifier = modifier
             .clip(shape)
@@ -69,7 +69,7 @@ internal fun EndScreenCard(
                     .align(Alignment.BottomStart)
                     .fillMaxWidth()
                     .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f))))
-                    .padding(start = 6.dp, end = 6.dp, top = 12.dp, bottom = 4.dp),
+                    .padding(start = Space.sm, end = Space.sm, top = Space.md, bottom = Space.xs),
             )
         }
     }

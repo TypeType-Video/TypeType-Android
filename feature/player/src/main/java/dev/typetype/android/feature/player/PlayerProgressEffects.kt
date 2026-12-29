@@ -13,9 +13,11 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.C
 import androidx.media3.common.Player
+import androidx.media3.common.VideoSize
 import androidx.media3.session.MediaController
 import dev.typetype.android.domain.twitch.LiveRecording
 import dev.typetype.android.feature.player.components.applyAutoEnterPipParams
+import dev.typetype.android.feature.player.components.pipAspectRatio
 import kotlinx.coroutines.delay
 
 @Composable
@@ -66,17 +68,23 @@ internal fun PlayerProgressEffects(
         if (current == null) {
             onDispose { }
         } else {
+            val applyPip = { isPlaying: Boolean ->
+                applyAutoEnterPipParams(
+                    activity,
+                    autoEnter = isPlaying,
+                    aspectRatio = current.pipAspectRatio(),
+                    isPlaying = isPlaying,
+                    audioOnlyAvailable = audioOnlyAvailable,
+                    sourceRect = pipSourceRect,
+                )
+            }
             val listener = object : Player.Listener {
                 override fun onIsPlayingChanged(isPlaying: Boolean) {
-                    applyAutoEnterPipParams(
-                        activity,
-                        autoEnter = isPlaying,
-                        isPlaying = isPlaying,
-                        audioOnlyAvailable = audioOnlyAvailable,
-                        sourceRect = pipSourceRect,
-                    )
+                    applyPip(isPlaying)
                     if (isPlaying) livePlayed[0] = true else saveCurrent(current)
                 }
+
+                override fun onVideoSizeChanged(videoSize: VideoSize) = applyPip(current.isPlaying)
 
                 override fun onPositionDiscontinuity(
                     oldPosition: Player.PositionInfo,
@@ -89,13 +97,7 @@ internal fun PlayerProgressEffects(
                 }
             }
             current.addListener(listener)
-            applyAutoEnterPipParams(
-                activity,
-                autoEnter = current.isPlaying,
-                isPlaying = current.isPlaying,
-                audioOnlyAvailable = audioOnlyAvailable,
-                sourceRect = pipSourceRect,
-            )
+            applyPip(current.isPlaying)
             onDispose {
                 saveCurrent(current)
                 current.removeListener(listener)

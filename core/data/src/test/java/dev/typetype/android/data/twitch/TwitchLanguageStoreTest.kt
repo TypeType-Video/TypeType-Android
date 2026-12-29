@@ -3,6 +3,7 @@ package dev.typetype.android.data.twitch
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import dev.typetype.android.domain.twitch.toggleTwitchLanguage
 import dev.typetype.android.domain.twitch.twitchLanguageQuery
+import dev.typetype.android.domain.twitch.twitchLanguagesOf
 import java.io.File
 import java.nio.file.Files
 import kotlinx.coroutines.CoroutineScope
@@ -17,16 +18,36 @@ import org.junit.Test
 
 class TwitchLanguageStoreTest {
     @Test
-    fun theChoiceIsKeptInTheWebOrderWithoutUnknownCodes() = runBlocking {
+    fun theChoiceIsKeptInTheWebOrderWithoutUnknownCodes() = withStore { store ->
+        store.setLanguages(listOf("FR", "KLINGON", "DE"))
+        assertEquals(listOf("DE", "FR"), store.languages.first())
+    }
+
+    @Test
+    fun beforeAnyChoiceTheLivesAreInTheLanguageOfThePhone() = withStore { store ->
+        assertEquals(listOf("FR"), store.languages.first())
+    }
+
+    @Test
+    fun everyLanguageOnceAskedForStaysEveryLanguage() = withStore { store ->
+        store.setLanguages(emptyList())
+        assertEquals(emptyList<String>(), store.languages.first())
+    }
+
+    @Test
+    fun thePhoneLanguagesBecomeTwitchCodes() {
+        assertEquals(listOf("FR"), twitchLanguagesOf(listOf("fr-FR")))
+        assertEquals(listOf("EN", "ZH_HK"), twitchLanguagesOf(listOf("zh-Hant-HK", "en-US")))
+        assertEquals(listOf("NO"), twitchLanguagesOf(listOf("nb-NO")))
+        assertEquals(emptyList<String>(), twitchLanguagesOf(listOf("tlh")))
+    }
+
+    private fun withStore(block: suspend (TwitchLanguageStore) -> Unit) = runBlocking {
         val directory = Files.createTempDirectory("twitch-languages").toFile()
         val job = Job()
         val file = File(directory, "languages.preferences_pb")
-        val store = TwitchLanguageStore(PreferenceDataStoreFactory.create(scope = CoroutineScope(Dispatchers.IO + job)) { file })
-        assertEquals(emptyList<String>(), store.languages.first())
-        store.setLanguages(listOf("FR", "KLINGON", "DE"))
-        assertEquals(listOf("DE", "FR"), store.languages.first())
-        store.setLanguages(emptyList())
-        assertEquals(emptyList<String>(), store.languages.first())
+        val dataStore = PreferenceDataStoreFactory.create(scope = CoroutineScope(Dispatchers.IO + job)) { file }
+        block(TwitchLanguageStore(dataStore) { listOf("FR") })
         job.cancelAndJoin()
         directory.deleteRecursively()
         Unit

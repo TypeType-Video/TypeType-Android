@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.updates
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -30,8 +31,8 @@ fun AppUpdatesScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             SettingsDetailTopBar(title = stringResource(R.string.updates_title), onNavigateBack = onNavigateBack)
             LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp),
+                contentPadding = PaddingValues(start = Space.lg, end = Space.lg, top = Space.sm, bottom = Space.xxl),
+                verticalArrangement = Arrangement.spacedBy(Space.xl),
             ) {
                 item(key = "status") {
                     AppUpdateStatusCard(
@@ -54,7 +55,7 @@ fun AppUpdatesScreen(
                         stringResource(R.string.updates_verified_note),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 4.dp),
+                        modifier = Modifier.padding(horizontal = Space.xs),
                     )
                 }
             }

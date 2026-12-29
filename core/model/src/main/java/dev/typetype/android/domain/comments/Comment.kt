@@ -44,3 +44,6 @@ data class CommentSearchPage(
     val scannedPages: Int,
     val commentsDisabled: Boolean,
 )
+
+// Comments are turned off for the video: not a failure to retry, a state to say.
+class CommentsClosedException : Exception()

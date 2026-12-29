@@ -12,6 +12,7 @@ import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -73,6 +74,18 @@ class UserSettingsPatchTest {
         assertTrue(dto.toDomain().hideComments)
         assertTrue(dto.toDomain().autoplay)
         assertTrue(dto.toDomain().skipPlaylistAutoplayScreen)
+    }
+
+    @Test
+    fun `music on home is written only to a server that knows it`() {
+        val old = JSON.decodeFromString<UserSettingsDto>("{}").toDomain()
+        assertFalse(old.supportsHideMusicOnHome)
+        assertTrue(old.copy(hideMusicOnHome = true).patchFrom(old).isEmpty())
+
+        val current = JSON.decodeFromString<UserSettingsDto>("""{"hideMusicOnHome": false}""").toDomain()
+        val patch = current.copy(hideMusicOnHome = true).patchFrom(current)
+        assertEquals(setOf("hideMusicOnHome"), patch.keys)
+        assertTrue(requireNotNull(patch["hideMusicOnHome"]).jsonPrimitive.boolean)
     }
 
     @Test

@@ -25,6 +25,7 @@ import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
+import dev.typetype.android.core.ui.links.LocalLinkOpener
 import dev.typetype.android.core.ui.share.LocalServerBaseUrl
 import dev.typetype.android.core.url.buildImageUrl
 import dev.typetype.android.domain.livechat.ChatImage
@@ -40,6 +41,7 @@ import dev.typetype.android.domain.twitch.TwitchChatAssets
 @Composable
 internal fun TwitchChatLine(message: LiveChatMessage, assets: TwitchChatAssets, selfLogin: String) {
     val colors = MaterialTheme.colorScheme
+    val links = LocalLinkOpener.current
     val dark = colors.background.luminance() < 0.5f
     val serverBaseUrl = LocalServerBaseUrl.current
     val parts = remember(message.id, assets) {
@@ -92,6 +94,7 @@ internal fun TwitchChatLine(message: LiveChatMessage, assets: TwitchChatAssets, 
                         LinkAnnotation.Url(
                             part.href,
                             TextLinkStyles(SpanStyle(color = colors.primary, textDecoration = TextDecoration.Underline)),
+                            linkInteractionListener = { links.open(part.href) },
                         ),
                     ) { append(part.text) }
                 }

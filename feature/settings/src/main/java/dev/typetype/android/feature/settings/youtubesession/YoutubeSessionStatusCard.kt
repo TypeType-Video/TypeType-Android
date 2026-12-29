@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.youtubesession
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,8 +43,8 @@ internal fun YoutubeSessionStatusCard(
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            modifier = Modifier.padding(Space.lg),
+            verticalArrangement = Arrangement.spacedBy(Space.md),
         ) {
             Text(
                 text = stringResource(R.string.youtube_session_status_title),
@@ -53,7 +54,7 @@ internal fun YoutubeSessionStatusCard(
             if (state.isStatusLoading && state.session == null) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Space.md),
                 ) {
                     CircularProgressIndicator(modifier = Modifier.padding(3.dp))
                     Text(stringResource(R.string.youtube_session_status_loading))
@@ -79,7 +80,7 @@ internal fun YoutubeSessionStatusCard(
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.sm),
             ) {
                 OutlinedButton(
                     onClick = onRefresh,

@@ -1,5 +1,7 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Motion
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.expandVertically
@@ -53,15 +55,15 @@ internal fun CommentReplies(
 ) {
     AnimatedVisibility(
         visible = state != null,
-        enter = fadeIn() + expandVertically(),
-        exit = fadeOut() + shrinkVertically(),
+        enter = fadeIn(Motion.fade()) + expandVertically(Motion.quick()),
+        exit = fadeOut(Motion.fade()) + shrinkVertically(Motion.quick()),
     ) {
         Crossfade(targetState = state, label = "comment replies") { visibleState ->
-            Column(modifier = Modifier.padding(start = 46.dp, top = 6.dp)) {
+            Column(modifier = Modifier.padding(start = 46.dp, top = Space.sm)) {
                 when (visibleState) {
                     RepliesState.Loading -> repeat(2) {
                         CommentSkeleton(avatarSize = 28.dp)
-                        Spacer(Modifier.height(10.dp))
+                        Spacer(Modifier.height(Space.md))
                     }
                     is RepliesState.Loaded -> LoadedReplies(
                         state = visibleState,
@@ -100,7 +102,7 @@ private fun LoadedReplies(
             onUrlClick = onUrlClick,
             onTimestampClick = onTimestampClick,
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(Space.md))
     }
     if (state.isLoadingMore) {
         CommentSkeleton(avatarSize = 28.dp)

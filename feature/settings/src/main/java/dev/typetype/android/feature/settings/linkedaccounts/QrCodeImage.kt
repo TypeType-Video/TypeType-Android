@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.linkedaccounts
 
+import dev.typetype.android.core.ui.theme.Space
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -25,7 +26,7 @@ internal fun QrCodeImage(content: String, contentDescription: String, modifier: 
         bitmap = bitmap.asImageBitmap(),
         contentDescription = contentDescription,
         filterQuality = FilterQuality.None,
-        modifier = modifier.background(Color.White).padding(12.dp).size(200.dp),
+        modifier = modifier.background(Color.White).padding(Space.md).size(200.dp),
     )
 }
 

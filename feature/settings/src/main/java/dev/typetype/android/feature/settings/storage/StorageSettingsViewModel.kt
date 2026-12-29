@@ -38,7 +38,9 @@ class StorageSettingsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun openDownload(requestId: String) {
-        runAction { downloadRepository.openDownload(requestId) }
+        viewModelScope.launch {
+            downloadRepository.openDownload(requestId).onFailure { _events.emit(StorageEvent.OpenFailed) }
+        }
     }
 
     fun cancelDownload(requestId: String) {
@@ -66,4 +68,5 @@ class StorageSettingsViewModel @Inject constructor(
 
 enum class StorageEvent {
     ActionFailed,
+    OpenFailed,
 }

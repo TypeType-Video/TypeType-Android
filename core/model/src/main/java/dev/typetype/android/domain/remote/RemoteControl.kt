@@ -22,6 +22,9 @@ enum class RemoteTvScreen(val wire: String) {
     Player("player"),
     Settings("settings"),
     Screensaver("screensaver"),
+
+    /** The app is closed and opens by itself on the first video it is sent. */
+    Standby("standby"),
     ;
 
     companion object {
@@ -48,7 +51,8 @@ sealed interface RemoteCommand {
     data object Wake : RemoteCommand
     data class Seek(val positionMs: Long) : RemoteCommand
     data class Skip(val deltaMs: Long) : RemoteCommand
-    data class Open(val url: String) : RemoteCommand
+    /** Without [positionMs] the TV resumes the video by itself. */
+    data class Open(val url: String, val positionMs: Long? = null) : RemoteCommand
     data class Press(val key: RemoteKey) : RemoteCommand
     data class Type(val text: String) : RemoteCommand
     data class Rename(val name: String) : RemoteCommand
@@ -71,6 +75,9 @@ sealed interface RemoteTvEvent {
 enum class RemoteSendResult { Sent, Offline, TooFast, Failed }
 
 interface RemoteControlRepository {
+    /** True once a TV has answered for this account; it costs no request. */
+    val tvKnown: Flow<Boolean>
+
     suspend fun tvs(): Result<List<RemoteTv>>
 
     suspend fun send(deviceId: String, command: RemoteCommand): RemoteSendResult

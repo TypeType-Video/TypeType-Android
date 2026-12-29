@@ -28,28 +28,28 @@ fun isYouTubeVideoUrl(value: String): Boolean =
 fun sameVideoTimestampMillis(url: String, currentVideoUrl: String): Long? {
     val trimmed = url.trim()
     if (trimmed.isEmpty()) return null
-    val timestamp = timestampParamMillis(trimmed) ?: return null
+    val timestamp = linkStartMillis(trimmed) ?: return null
     val identity = canonicalVideoIdentity(trimmed)
     if (identity != canonicalVideoIdentity(currentVideoUrl)) return null
     return timestamp
 }
 
-private fun timestampParamMillis(url: String): Long? {
+internal fun linkStartMillis(url: String): Long? {
     val uri = runCatching { URI(url) }.getOrNull() ?: return null
     val raw = queryParameter(uri, "t")
         ?: queryParameter(uri, "start")
         ?: queryParameter(uri, "timestamp")
+        ?: queryParameter(uri, "from").takeIf { hostMatches(uri.host.orEmpty().lowercase(), "nicovideo.jp") }
+        ?: uri.fragment?.takeIf { it.startsWith("t=") }?.removePrefix("t=")
         ?: return null
-    val compact = raw.trim().removeSuffix("s").removeSuffix("S")
-    if (compact.isEmpty()) return null
-    val match = DURATION_PATTERN.matchEntire(compact) ?: return null
+    val match = DURATION_PATTERN.matchEntire(raw.trim().lowercase())?.takeIf { it.value.isNotEmpty() } ?: return null
     val hours = match.groupValues[1].toLongOrNull() ?: 0L
     val minutes = match.groupValues[2].toLongOrNull() ?: 0L
-    val seconds = match.groupValues[3].toLongOrNull() ?: return null
+    val seconds = match.groupValues[3].toLongOrNull() ?: 0L
     return ((hours * 3600L) + (minutes * 60L) + seconds) * 1000L
 }
 
-private val DURATION_PATTERN = Regex("(?:(\\d{1,3})h)?(?:(\\d{1,3})m)?(\\d{1,5})")
+private val DURATION_PATTERN = Regex("(?:(\\d{1,3})h)?(?:(\\d{1,3})m)?(?:(\\d{1,6})s?)?")
 
 fun resolveSharedVideoUrl(value: String?): String? {
     val text = value?.trim().orEmpty()

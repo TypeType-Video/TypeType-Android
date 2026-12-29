@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.privacy
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -28,8 +29,8 @@ internal fun ActiveSessionPrivacyCard(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 14.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+            .padding(horizontal = Space.lg, vertical = Space.lg),
+        horizontalArrangement = Arrangement.spacedBy(Space.md),
         verticalAlignment = Alignment.Top,
     ) {
         Icon(
@@ -38,7 +39,7 @@ internal fun ActiveSessionPrivacyCard(
             tint = MaterialTheme.colorScheme.primary,
             modifier = Modifier.size(24.dp),
         )
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.xs)) {
             Text(
                 text = stringResource(R.string.settings_privacy_active_sessions),
                 style = MaterialTheme.typography.titleSmall,

@@ -28,6 +28,8 @@ interface TwitchRepository {
 
     suspend fun searchLives(query: String, cursor: String? = null): Result<TwitchPage<Video>>
 
+    suspend fun searchCategories(query: String, cursor: String? = null): Result<TwitchPage<TwitchCategory>>
+
     suspend fun chatHighlights(login: String): Result<TwitchChatHighlights>
 
     suspend fun chatAssets(login: String): Result<TwitchChatAssets>

@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.youtubesession
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -67,7 +68,7 @@ internal fun YoutubeRemoteBrowserPane(
     var containerSize by remember { mutableStateOf(IntSize.Zero) }
     var frameSize by remember { mutableStateOf(IntSize.Zero) }
 
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(Space.md)) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -141,7 +142,7 @@ internal fun YoutubeRemoteBrowserPane(
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.md),
         ) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
@@ -175,9 +176,9 @@ internal fun YoutubeRemoteBrowserPane(
 @Composable
 private fun BrowserWaitingState(state: YoutubeSessionState) {
     Column(
-        modifier = Modifier.padding(24.dp),
+        modifier = Modifier.padding(Space.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
         if (state.remotePhase !in setOf(YoutubeRemoteBrowserPhase.Error, YoutubeRemoteBrowserPhase.Closed)) {
             CircularProgressIndicator(color = Color.White)

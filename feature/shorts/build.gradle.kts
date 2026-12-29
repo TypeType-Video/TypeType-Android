@@ -12,5 +12,6 @@ dependencies {
     implementation(project(":feature:player"))
     implementation(libs.androidx.media3.ui)
     implementation(libs.androidx.activity.compose)
+    testImplementation(libs.kotlinx.coroutines.test)
     androidTestImplementation(project(":core:testing"))
 }

@@ -147,7 +147,7 @@ class AuthRepositoryImpl @Inject constructor(
                     tokenStore.setAuthenticatedAccessToken(server.id, profile.id, activeToken)
                     SessionStatus.Valid
                 }
-                response.code() == 401 || response.code() == 403 -> SessionStatus.Invalid
+                endsSession(response.code()) -> SessionStatus.Invalid
                 else -> SessionStatus.Unknown
             }
         } catch (_: IOException) {

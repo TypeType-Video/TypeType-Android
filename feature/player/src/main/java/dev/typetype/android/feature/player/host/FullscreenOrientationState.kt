@@ -23,12 +23,13 @@ internal data class FullscreenOrientationState(
     fun onUserRequest(
         fullscreen: Boolean,
         orientation: DeviceOrientation,
+        isTablet: Boolean,
     ): FullscreenOrientationTransition = if (fullscreen) {
         FullscreenOrientationTransition(
             state = copy(
                 locksLandscape = true,
                 suppressesLandscapeEntry = false,
-                restoresPortraitOnExit = orientation == DeviceOrientation.Portrait,
+                restoresPortraitOnExit = !isTablet && orientation == DeviceOrientation.Portrait,
             ),
             fullscreenRequest = true,
         )
@@ -37,7 +38,8 @@ internal data class FullscreenOrientationState(
             state = copy(
                 locksLandscape = false,
                 suppressesLandscapeEntry = orientation == DeviceOrientation.Landscape,
-                restoresPortraitOnExit = locksLandscape,
+                // A tablet is read in both directions: sent upright, one held in landscape stayed there.
+                restoresPortraitOnExit = !isTablet && locksLandscape,
             ),
             fullscreenRequest = false,
         )
@@ -57,7 +59,7 @@ internal data class FullscreenOrientationState(
         }
         if (!allowsRotationFullscreen) {
             return FullscreenOrientationTransition(
-                state = copy(locksLandscape = locksLandscape && isFullscreen),
+                state = copy(locksLandscape = locksLandscape && isFullscreen, restoresPortraitOnExit = false),
                 fullscreenRequest = false.takeIf { isFullscreen && !locksLandscape },
             )
         }

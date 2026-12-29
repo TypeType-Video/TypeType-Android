@@ -5,6 +5,7 @@ import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.library.HistoryItem
 import dev.typetype.android.domain.preferences.HomeLayout
 import dev.typetype.android.domain.server.Server
+import dev.typetype.android.domain.services.PluginService
 
 enum class HomeFeedKind { Recommended, Trending }
 
@@ -24,7 +25,12 @@ data class HomeState(
     val defaultService: Int = 0,
     val recommender: HomeRecommenderState = HomeRecommenderState(),
     val layout: HomeLayout = HomeLayout.Rows,
+    val pluginServices: List<PluginService> = emptyList(),
 )
+
+/** The recommender has built shelves for this account; without them the home is a plain feed. */
+internal val HomeState.showsShelves: Boolean
+    get() = !hideHomeRecommendations && recommender.personalized && feedKind == HomeFeedKind.Recommended
 
 internal fun HomeState.showing(page: HomeRecommendationsPage): HomeState = copy(
     isLoading = false,
@@ -37,7 +43,6 @@ internal fun HomeState.showing(page: HomeRecommendationsPage): HomeState = copy(
 /** The page already on screen stays there until the new one is ready. */
 internal fun HomeState.awaitingPreparedPage(): HomeState = copy(
     isLoading = false,
-    feedKind = HomeFeedKind.Recommended,
     recommender = recommender.copy(preparing = true),
 )
 

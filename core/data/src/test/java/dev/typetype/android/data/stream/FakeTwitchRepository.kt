@@ -29,6 +29,7 @@ internal class FakeTwitchRepository(
     override suspend fun clip(slug: String): Result<TwitchClipPlayback> = clipPlayback?.let { Result.success(it) } ?: Result.failure(IllegalStateException())
     override suspend fun searchChannels(query: String, cursor: String?): Result<TwitchPage<TwitchChannel>> = Result.success(TwitchPage(emptyList(), null))
     override suspend fun searchLives(query: String, cursor: String?): Result<TwitchPage<Video>> = Result.success(TwitchPage(emptyList(), null))
+    override suspend fun searchCategories(query: String, cursor: String?): Result<TwitchPage<TwitchCategory>> = Result.success(TwitchPage(emptyList(), null))
     override suspend fun chapters(id: String): Result<List<Chapter>> = Result.success(chapterList)
     override suspend fun videoComments(id: String, offsetSeconds: Long?, cursor: String?): Result<TwitchPage<TwitchVideoComment>> =
         Result.success(TwitchPage(emptyList(), null))

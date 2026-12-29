@@ -10,6 +10,7 @@ import dev.typetype.android.data.network.dto.TwitchDevicePollRequest
 import dev.typetype.android.data.network.dto.TwitchPollVoteRequest
 import dev.typetype.android.data.network.requireSuccessfulResponse
 import dev.typetype.android.domain.feed.Video
+import dev.typetype.android.domain.livechat.ChatEmote
 import dev.typetype.android.domain.twitch.TwitchAccountRepository
 import dev.typetype.android.domain.twitch.TwitchAccountStatus
 import dev.typetype.android.domain.twitch.TwitchLinkCode
@@ -52,8 +53,8 @@ class RemoteTwitchAccountRepository @Inject constructor(
 
     override suspend fun unlink(): Result<Unit> = write { twitchUnlink() }
 
-    override suspend fun followedLives(cursor: String?): Result<TwitchPage<Video>> = call { twitchFollowedLives(cursor) }
-        .map { page -> TwitchPage(page.items.map { it.toVideo() }, page.cursor?.takeIf { page.hasMore && it.isNotBlank() }) }
+    override suspend fun followedLives(cursor: String?): Result<TwitchPage<TwitchChannel>> = call { twitchFollowedLives(cursor) }
+        .map { page -> TwitchPage(page.items.map { it.toLiveChannel() }, page.cursor?.takeIf { page.hasMore && it.isNotBlank() }) }
 
     override suspend fun followedVideos(cursor: String?): Result<TwitchPage<Video>> = call { twitchFollowedVideos(cursor) }
         .map { page -> TwitchPage(page.items.map { it.toVideo() }, page.cursor?.takeIf { page.hasMore && it.isNotBlank() }) }
@@ -65,6 +66,8 @@ class RemoteTwitchAccountRepository @Inject constructor(
 
     override suspend fun setFollowing(login: String, follow: Boolean): Result<Unit> =
         write { if (follow) twitchFollow(login) else twitchUnfollow(login) }
+
+    override suspend fun emotes(login: String): Result<List<ChatEmote>> = call { twitchUserEmotes(login) }.map { it.toEmotes() }
 
     override suspend fun sendChat(login: String, message: String): Result<Unit> =
         write { twitchSendChat(login, TwitchChatSendRequest(message)) }

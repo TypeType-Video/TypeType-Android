@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.diagnostics
 
+import dev.typetype.android.core.ui.theme.Space
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -57,8 +58,8 @@ fun CrashReportRoute(
             TopAppBar(title = { Text(stringResource(R.string.crash_report_title)) })
             LazyColumn(
                 modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.md),
+                verticalArrangement = Arrangement.spacedBy(Space.md),
             ) {
                 item { CrashReportIntroduction() }
                 item { CrashMetadata(report) }
@@ -112,7 +113,7 @@ fun CrashReportRoute(
 
 @Composable
 private fun CrashReportIntroduction() {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         Text(
             text = stringResource(R.string.crash_report_sorry),
             style = MaterialTheme.typography.headlineSmall,
@@ -199,8 +200,8 @@ private fun CrashSection(
         color = MaterialTheme.colorScheme.surface,
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.padding(Space.lg),
+            verticalArrangement = Arrangement.spacedBy(Space.sm),
         ) {
             Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             content()
@@ -210,7 +211,7 @@ private fun CrashSection(
 
 @Composable
 private fun MetadataRow(label: String, value: String) {
-    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(Space.md)) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
@@ -233,7 +234,7 @@ private fun CrashReportActions(
     onOpenIssues: () -> Unit,
     onContinue: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.sm), modifier = Modifier.fillMaxWidth()) {
         Button(onClick = onCopy, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.crash_report_copy))
         }

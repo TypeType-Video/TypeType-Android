@@ -11,6 +11,8 @@ data class DownloadItem(
     val stage: DownloadStage?,
     val failure: DownloadFailure?,
     val createdAtMillis: Long,
+    /** What the file weighs on the device, once the system knows it. */
+    val sizeBytes: Long? = null,
 )
 
 enum class DownloadStatus {

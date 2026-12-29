@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.recommender
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -82,9 +83,9 @@ private fun CategoryRow(
                     .weight(1f)
                     .heightIn(min = 64.dp)
                     .clickable(role = Role.Button) { onAction(RecommenderSettingsAction.OpenCategory(category.id)) }
-                    .padding(vertical = 8.dp),
+                    .padding(vertical = Space.sm),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(Space.md),
             ) {
                 Icon(dataIcon(category.id), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -109,6 +110,6 @@ internal fun UseSwitch(label: String, checked: Boolean, onToggle: () -> Unit) {
     TypeTypeSwitch(
         checked = checked,
         onCheckedChange = { onToggle() },
-        modifier = Modifier.padding(start = 8.dp).semantics { contentDescription = description },
+        modifier = Modifier.padding(start = Space.sm).semantics { contentDescription = description },
     )
 }

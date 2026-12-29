@@ -103,6 +103,9 @@ class RemoteTwitchRepository @Inject constructor(
     override suspend fun searchLives(query: String, cursor: String?): Result<TwitchPage<Video>> =
         call { twitchSearchStreams(query.trim(), after = cursor) }.map { page -> page.map { it.toVideo() } }
 
+    override suspend fun searchCategories(query: String, cursor: String?): Result<TwitchPage<TwitchCategory>> =
+        call { twitchSearchGames(query.trim(), after = cursor) }.map { page -> page.map { it.toCategory() } }
+
     override suspend fun chapters(id: String): Result<List<Chapter>> = call { twitchVideoChapters(id) }.map { chapters ->
         chapters.map { Chapter(title = it.title.ifBlank { it.game?.name.orEmpty() }, startMs = it.start * 1_000, previewUrl = null) }
     }

@@ -284,7 +284,7 @@ class PlayerHostMotionLayoutTest {
             miniPositionMs = player.currentPosition
             assertTrue(miniPositionMs in 42_000L..60_000L)
         }
-        assertTrue(viewportWidths.all { it in (expandedWidthPx - 2)..(expandedWidthPx + 2) })
+        assertTrue("widths $viewportWidths, expected $expandedWidthPx", viewportWidths.all { it in (expandedWidthPx - 2)..(expandedWidthPx + 2) })
         val miniVisualWidth = composeRule.onNodeWithTag(PLAYER_VIEWPORT_TAG)
             .fetchSemanticsNode().boundsInRoot.width
         assertTrue(miniVisualWidth in (miniWidthPx - 2f)..(miniWidthPx + 2f))

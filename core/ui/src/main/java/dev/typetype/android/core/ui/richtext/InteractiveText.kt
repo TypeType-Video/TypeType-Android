@@ -14,6 +14,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
+import dev.typetype.android.domain.navigation.PastedLinks
 import java.net.URI
 import java.net.URLDecoder
 import java.nio.charset.StandardCharsets
@@ -36,15 +37,18 @@ internal sealed interface InteractiveTextRange {
 }
 
 private val urlPattern = Regex(
-    pattern = """(?i)\b(?:https?://|www\.)[^\s<]+""",
+    pattern = """(?i)(?<![@\w.-])(?:https?://|www\.|(?:[a-z0-9-]+\.)*(?:youtube\.com|youtu\.be|twitch\.tv|nicovideo\.jp|nico\.ms|bilibili\.com|b23\.tv)/)[^\s<]+""",
+)
+private val videoIdPattern = Regex(
+    pattern = """(?<![A-Za-z0-9_])(?:BV1[A-Za-z0-9]{9}|[aA][vV]\d{2,16}|(?i:sm|so|nm)\d{1,12})(?![A-Za-z0-9_])""",
 )
 private val timestampPattern = Regex(
     pattern = """(?<![\p{L}\p{N}:])(?:(\d{1,3}):)?(\d{1,3}):([0-5]\d)(?![:\d])""",
 )
-private val trailingUrlPunctuation = setOf('.', ',', ';', ':', '!', '?', ')', ']', '}')
+private val trailingUrlPunctuation = setOf('.', ',', ';', ':', '!', '?', ')', ']', '}', '。', '、', '）', '」', '】')
 
 internal fun interactiveTextRanges(text: String): List<InteractiveTextRange> {
-    val urls = urlPattern.findAll(text).mapNotNull { match ->
+    val links = urlPattern.findAll(text).mapNotNull { match ->
         val value = match.value.trimEnd { it in trailingUrlPunctuation }
         value.takeIf(String::isNotEmpty)?.let {
             InteractiveTextRange.Url(
@@ -54,6 +58,11 @@ internal fun interactiveTextRanges(text: String): List<InteractiveTextRange> {
             )
         }
     }.toList()
+    val videoIds = videoIdPattern.findAll(text).mapNotNull { match ->
+        if (links.any { match.range.first < it.endExclusive && match.range.last >= it.start }) return@mapNotNull null
+        PastedLinks.videoIdUrl(match.value)?.let { InteractiveTextRange.Url(match.range.first, match.range.last + 1, it) }
+    }
+    val urls = links + videoIds
     val timestamps = timestampPattern.findAll(text).mapNotNull { match ->
         if (urls.any { match.range.first < it.endExclusive && match.range.last >= it.start }) {
             return@mapNotNull null

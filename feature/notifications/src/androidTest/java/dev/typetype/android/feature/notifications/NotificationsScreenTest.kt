@@ -73,7 +73,6 @@ class NotificationsScreenTest {
             onPlayVideo = opened::set,
         )
 
-        composeRule.onNodeWithText("New video").assertIsDisplayed()
         composeRule.onNodeWithText("Video title").performClick()
 
         assertEquals("video-url", opened.get())

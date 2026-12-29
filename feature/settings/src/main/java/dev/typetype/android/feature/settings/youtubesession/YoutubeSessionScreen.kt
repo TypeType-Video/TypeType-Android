@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.youtubesession
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -96,8 +97,8 @@ fun YoutubeSessionScreen(
                 BoxWithConstraints(modifier = Modifier.weight(1f)) {
                     if (maxWidth >= TABLET_BREAKPOINT) {
                         Row(
-                            modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp),
-                            horizontalArrangement = Arrangement.spacedBy(24.dp),
+                            modifier = Modifier.fillMaxSize().padding(horizontal = Space.xl),
+                            horizontalArrangement = Arrangement.spacedBy(Space.xl),
                         ) {
                             YoutubeSessionPrimary(
                                 state = state,
@@ -117,8 +118,8 @@ fun YoutubeSessionScreen(
                     } else {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(18.dp),
+                            contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
+                            verticalArrangement = Arrangement.spacedBy(Space.lg),
                         ) {
                             item {
                                 YoutubeSessionPrimaryContent(
@@ -159,7 +160,7 @@ private fun YoutubeSessionPrimary(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(vertical = 8.dp),
+        contentPadding = PaddingValues(vertical = Space.sm),
     ) {
         item {
             YoutubeSessionPrimaryContent(state, onRefresh, onStart, onInput, onCancel)
@@ -175,8 +176,8 @@ private fun YoutubeSessionPrimaryContent(
     onInput: (YoutubeRemoteBrowserInput) -> Unit,
     onCancel: () -> Unit,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.lg)) {
+        Column(verticalArrangement = Arrangement.spacedBy(Space.sm)) {
             Text(
                 text = stringResource(R.string.youtube_session_title),
                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -193,7 +194,7 @@ private fun YoutubeSessionPrimaryContent(
         ) {
             Text(
                 text = stringResource(R.string.youtube_session_secondary_account),
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                modifier = Modifier.fillMaxWidth().padding(Space.lg),
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
@@ -214,7 +215,7 @@ private fun YoutubeSessionPrimaryContent(
 
 @Composable
 private fun YoutubeSessionStart(state: YoutubeSessionState, onStart: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
         when (state.availability) {
             YoutubeSessionAvailability.Checking -> Text(stringResource(R.string.youtube_session_status_loading))
             YoutubeSessionAvailability.Disabled -> Text(stringResource(R.string.youtube_session_disabled))
@@ -241,7 +242,7 @@ private fun YoutubeSessionStart(state: YoutubeSessionState, onStart: () -> Unit)
 @Composable
 private fun YoutubeSessionFailure(message: String, requestId: String?, onRetry: () -> Unit) {
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.errorContainer) {
-        Column(modifier = Modifier.fillMaxWidth().padding(16.dp)) {
+        Column(modifier = Modifier.fillMaxWidth().padding(Space.lg)) {
             Text(message, color = MaterialTheme.colorScheme.onErrorContainer)
             requestId?.let { RequestIdRow(requestId = it) }
             TextButton(onClick = onRetry, modifier = Modifier.align(Alignment.End)) {

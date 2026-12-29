@@ -1,11 +1,5 @@
 package dev.typetype.android.feature.player.livechat
 
-import dev.typetype.android.domain.twitch.TwitchAccountRepository
-import dev.typetype.android.domain.twitch.TwitchChatAssets
-import dev.typetype.android.domain.twitch.TwitchRepository
-import dev.typetype.android.domain.twitch.TwitchTarget
-import dev.typetype.android.domain.twitch.TwitchUrls
-import kotlinx.coroutines.coroutineScope
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -13,10 +7,18 @@ import dev.typetype.android.domain.livechat.LiveChatEvent
 import dev.typetype.android.domain.livechat.LiveChatMessage
 import dev.typetype.android.domain.livechat.LiveChatRepository
 import dev.typetype.android.domain.livechat.LiveChatRequestException
+import dev.typetype.android.domain.twitch.TwitchAccountRepository
+import dev.typetype.android.domain.twitch.TwitchChatAssets
+import dev.typetype.android.domain.twitch.TwitchRepository
+import dev.typetype.android.domain.twitch.TwitchTarget
+import dev.typetype.android.domain.twitch.TwitchUrls
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -97,6 +99,8 @@ class LiveChatViewModel @Inject constructor(
             } catch (error: Exception) {
                 error
             }
+            // Stopped, its stream may still end on a read error: it must not speak over the chat that took its place.
+            currentCoroutineContext().ensureActive()
             if (_state.value.status == LiveChatStatus.Ended) return
             val wait = liveChatRetryDelayMillis(failure, attempt)
             if (wait == null) {

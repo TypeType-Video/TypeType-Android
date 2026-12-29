@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +41,7 @@ internal fun CommentTranslateButton(comment: Comment) {
         modifier = Modifier
             .clip(MaterialTheme.shapes.small)
             .clickable(enabled = enabled, role = Role.Button) { translations.toggle(comment) }
-            .padding(horizontal = 8.dp, vertical = 8.dp)
+            .padding(horizontal = Space.sm, vertical = Space.sm)
             .semantics { liveRegion = LiveRegionMode.Polite },
     )
 }

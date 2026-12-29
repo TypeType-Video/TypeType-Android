@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.host
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -33,10 +34,15 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.branding.rememberVideoBranding
+import dev.typetype.android.feature.player.PlayerTvViewModel
 import dev.typetype.android.feature.player.PlayerViewModel
 import dev.typetype.android.feature.player.components.MiniPlayerBar
+import dev.typetype.android.feature.player.components.MiniPlayerTvTransport
 import dev.typetype.android.feature.player.sleep.PlaybackSleepTimerViewModel
 import dev.typetype.android.feature.player.sleep.summary
+import dev.typetype.android.feature.player.tv.TvCast
+import dev.typetype.android.feature.player.tv.title
+import dev.typetype.android.domain.remote.RemoteCommand
 
 @Composable
 internal fun MiniPlayerRuntime(
@@ -46,9 +52,12 @@ internal fun MiniPlayerRuntime(
     onClose: () -> Unit,
     viewModel: PlayerViewModel = hiltViewModel(),
     sleepTimerViewModel: PlaybackSleepTimerViewModel = hiltViewModel(),
+    tvViewModel: PlayerTvViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val sleepTimer by sleepTimerViewModel.state.collectAsStateWithLifecycle()
+    val tvCast by tvViewModel.cast.collectAsStateWithLifecycle()
+    val cast = tvCast?.takeIf { it.videoUrl == state.videoUrl }
     val currentItem by rememberCurrentMediaItem(controller)
     val stream = state.stream
 
@@ -63,7 +72,7 @@ internal fun MiniPlayerRuntime(
         MiniPlayerBar(
             player = controller,
             title = branding.title,
-            subtitle = item.mediaMetadata.artist?.toString().orEmpty(),
+            subtitle = cast?.let { stringResource(it.title(), it.tv.name) } ?: item.mediaMetadata.artist?.toString().orEmpty(),
             onExpand = onExpand,
             onSendToBackground = onSendToBackground,
             onClose = onClose,
@@ -72,6 +81,7 @@ internal fun MiniPlayerRuntime(
             } else {
                 null
             },
+            tvTransport = cast?.let { MiniPlayerTvTransport(it.tv.playing, tvViewModel.toggleOf(it)) },
         )
     } else {
         PendingMiniPlayer(
@@ -82,6 +92,9 @@ internal fun MiniPlayerRuntime(
         )
     }
 }
+
+private fun PlayerTvViewModel.toggleOf(cast: TvCast): (() -> Unit)? =
+    { command(if (cast.tv.playing) RemoteCommand.Pause else RemoteCommand.Play) }.takeIf { cast.playing }
 
 @Composable
 private fun PendingMiniPlayer(
@@ -96,7 +109,7 @@ private fun PendingMiniPlayer(
             .height(64.dp)
             .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onExpand)
-            .padding(start = 16.dp),
+            .padding(start = Space.lg),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (!failed) {
@@ -104,7 +117,7 @@ private fun PendingMiniPlayer(
                 modifier = Modifier.size(22.dp),
                 strokeWidth = 2.dp,
             )
-            Spacer(Modifier.size(12.dp))
+            Spacer(Modifier.size(Space.md))
         }
         Text(
             text = title ?: stringResource(

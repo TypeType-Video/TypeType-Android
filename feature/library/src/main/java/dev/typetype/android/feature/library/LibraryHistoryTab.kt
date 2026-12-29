@@ -1,33 +1,27 @@
 package dev.typetype.android.feature.library
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.runtime.CompositionLocalProvider
+import dev.typetype.android.core.ui.prewarm.LocalPlaybackPrewarm
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.QueueMusic
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -38,24 +32,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.paging.PagingData
 import androidx.paging.compose.collectAsLazyPagingItems
-import coil3.compose.AsyncImage
 import dev.typetype.android.R
-import dev.typetype.android.core.ui.branding.rememberVideoBranding
-import dev.typetype.android.core.ui.components.VideoDurationBadge
 import dev.typetype.android.core.ui.components.AnimatedLoader
 import dev.typetype.android.core.ui.components.FullScreenLoader
+import dev.typetype.android.core.ui.components.VideoCard
+import dev.typetype.android.core.ui.components.VideoCardFormat
 import dev.typetype.android.core.ui.components.VideoMoreActionsButton
-import dev.typetype.android.core.ui.share.LocalServerBaseUrl
-import dev.typetype.android.core.url.buildImageUrl
+import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.util.Formats
+import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.library.HistoryItem
 import dev.typetype.android.domain.library.VideoMeta
 import dev.typetype.android.feature.library.components.rememberVideoMetas
@@ -80,7 +69,6 @@ fun HistoryTab(
     onLoadMore: () -> Unit,
 ) {
     val items = pagingData.collectAsLazyPagingItems()
-    val serverBaseUrl = LocalServerBaseUrl.current
     var pendingRemoval by remember { mutableStateOf<HistoryItem?>(null) }
     if (items.itemCount == 0 && isRefreshing) {
         FullScreenLoader()
@@ -117,7 +105,7 @@ fun HistoryTab(
         columns = GridCells.Adaptive(minSize = 400.dp),
         state = gridState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+        contentPadding = PaddingValues(horizontal = Space.md, vertical = Space.xs),
     ) {
         items(
             count = items.itemCount,
@@ -128,7 +116,6 @@ fun HistoryTab(
                 HistoryRow(
                     item = item,
                     meta = metas[item.url],
-                    serverBaseUrl = serverBaseUrl,
                     onClick = { onPlayVideo(item.url) },
                     onOpenChannel = onOpenChannel,
                     onPlayNext = { onPlayNext(item) },
@@ -139,7 +126,7 @@ fun HistoryTab(
         }
         if (isLoadingMore) {
             item(key = "history-load-more", span = { GridItemSpan(maxLineSpan) }) {
-                Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
+                Box(modifier = Modifier.fillMaxWidth().padding(Space.lg), contentAlignment = Alignment.Center) {
                     AnimatedLoader(size = 56.dp)
                 }
             }
@@ -161,111 +148,45 @@ fun HistoryTab(
 private fun HistoryRow(
     item: HistoryItem,
     meta: VideoMeta?,
-    serverBaseUrl: String?,
     onClick: () -> Unit,
     onOpenChannel: (String) -> Unit,
     onPlayNext: () -> Unit,
     onAddToQueue: () -> Unit,
     onRemove: () -> Unit,
 ) {
-    val branding = rememberVideoBranding(
-        sourceUrl = item.url,
-        title = item.title,
-        thumbnailUrl = item.thumbnailUrl,
-        durationSeconds = item.durationSeconds,
-    )
-    val channelUrl = item.channelUrl.takeIf { it.isNotBlank() }
-        ?: meta?.channelUrl?.takeIf { it.isNotBlank() }
-    val avatarUrl = item.channelAvatarUrl.takeIf { it.isNotBlank() }
-        ?: meta?.channelAvatarUrl?.takeIf { it.isNotBlank() }
-    val channelActionDescription = if (channelUrl == null) {
-        null
-    } else if (item.channelName.isBlank()) {
-        stringResource(R.string.video_menu_open_channel)
-    } else {
-        stringResource(R.string.video_open_channel_accessibility, item.channelName)
-    }
-
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick, role = Role.Button)
-            .padding(horizontal = 8.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.Top,
-    ) {
-        Box(
-            modifier = Modifier
-                .width(160.dp)
-                .aspectRatio(16f / 9f)
-                .clip(MaterialTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceVariant),
-        ) {
-            AsyncImage(
-                model = buildImageUrl(serverBaseUrl, branding.thumbnailUrl),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
-            )
-            VideoDurationBadge(
+    val channelUrl = item.channelUrl.ifBlank { meta?.channelUrl.orEmpty() }
+    // The history never asked the server to prepare a video before a press, and it still does not.
+    CompositionLocalProvider(LocalPlaybackPrewarm provides null) {
+        VideoCard(
+            video = Video(
+                id = item.id,
+                url = item.url,
+                title = item.title,
+                thumbnailUrl = item.thumbnailUrl,
+                uploaderName = item.channelName,
+                uploaderUrl = channelUrl,
+                uploaderAvatarUrl = item.channelAvatarUrl.ifBlank { meta?.channelAvatarUrl.orEmpty() },
+                uploaderVerified = false,
                 durationSeconds = item.durationSeconds,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
-            )
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = branding.title,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Spacer(Modifier.height(6.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (avatarUrl != null) {
-                    val avatarModifier = Modifier
-                        .size(22.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .let {
-                            if (channelUrl != null) {
-                                it.clickable(role = Role.Button) { onOpenChannel(channelUrl) }
-                            } else {
-                                it
-                            }
-                        }
-                    AsyncImage(
-                        model = buildImageUrl(serverBaseUrl, avatarUrl),
-                        contentDescription = channelActionDescription,
-                        contentScale = ContentScale.Crop,
-                        modifier = avatarModifier,
-                    )
-                    Spacer(Modifier.width(6.dp))
-                }
-                Text(
-                    text = item.channelName,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = if (channelUrl != null) {
-                        Modifier.clickable(role = Role.Button) { onOpenChannel(channelUrl) }
-                    } else {
-                        Modifier
-                    },
+                isLive = false,
+                viewCount = -1L,
+                uploadedAtMillis = 0L,
+                isShortFormContent = false,
+                shortDescription = null,
+            ),
+            format = VideoCardFormat.Row,
+            details = listOfNotNull(item.channelName.takeIf(String::isNotBlank), Formats.day(item.watchedAtMillis)),
+            onClick = onClick,
+            onChannelClick = if (channelUrl.isNotBlank()) ({ onOpenChannel(channelUrl) }) else null,
+            action = {
+                HistoryQueueMenu(
+                    onPlayNext = onPlayNext,
+                    onAddToQueue = onAddToQueue,
+                    onOpenChannel = if (channelUrl.isNotBlank()) ({ onOpenChannel(channelUrl) }) else null,
+                    onRemove = onRemove,
                 )
-            }
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = formatDate(item.watchedAtMillis),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        HistoryQueueMenu(
-            onPlayNext = onPlayNext,
-            onAddToQueue = onAddToQueue,
-            onRemove = onRemove,
+            },
+            modifier = Modifier.padding(horizontal = Space.sm, vertical = Space.md),
         )
     }
 }
@@ -274,6 +195,7 @@ private fun HistoryRow(
 private fun HistoryQueueMenu(
     onPlayNext: () -> Unit,
     onAddToQueue: () -> Unit,
+    onOpenChannel: (() -> Unit)?,
     onRemove: () -> Unit,
 ) {
     var expanded by remember { mutableStateOf(false) }
@@ -298,6 +220,16 @@ private fun HistoryQueueMenu(
                     onAddToQueue()
                 },
             )
+            if (onOpenChannel != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.video_menu_open_channel)) },
+                    leadingIcon = { Icon(Icons.Outlined.AccountCircle, contentDescription = null) },
+                    onClick = {
+                        expanded = false
+                        onOpenChannel()
+                    },
+                )
+            }
             DropdownMenuItem(
                 text = { Text(stringResource(R.string.video_menu_unmark_as_watched)) },
                 leadingIcon = {

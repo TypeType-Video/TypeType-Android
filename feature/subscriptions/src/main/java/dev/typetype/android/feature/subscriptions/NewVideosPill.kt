@@ -1,5 +1,7 @@
 package dev.typetype.android.feature.subscriptions
 
+import dev.typetype.android.core.ui.theme.Motion
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -60,8 +62,8 @@ private fun NewVideosPill(count: Int, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().zIndex(1f), contentAlignment = Alignment.TopCenter) {
         AnimatedVisibility(
             visible = count > 0,
-            enter = fadeIn() + slideInVertically { -it },
-            exit = fadeOut() + slideOutVertically { -it },
+            enter = fadeIn(Motion.fade()) + slideInVertically { -it },
+            exit = fadeOut(Motion.fade()) + slideOutVertically { -it },
         ) {
             Surface(
                 onClick = onClick,
@@ -70,13 +72,13 @@ private fun NewVideosPill(count: Int, onClick: () -> Unit) {
                 contentColor = MaterialTheme.colorScheme.onPrimary,
                 shadowElevation = 6.dp,
                 modifier = Modifier
-                    .padding(top = 8.dp)
+                    .padding(top = Space.sm)
                     .height(40.dp)
                     .semantics { liveRegion = LiveRegionMode.Polite },
             ) {
                 Row(
-                    modifier = Modifier.padding(start = 12.dp, end = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.padding(start = Space.md, end = Space.lg),
+                    horizontalArrangement = Arrangement.spacedBy(Space.sm),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Icon(Icons.Rounded.ArrowUpward, contentDescription = null, modifier = Modifier.size(18.dp))

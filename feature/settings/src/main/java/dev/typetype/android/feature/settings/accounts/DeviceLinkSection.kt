@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.accounts
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -34,7 +35,7 @@ internal fun DeviceLinkSection(viewModel: DeviceLinkViewModel = hiltViewModel())
     val state by viewModel.state.collectAsStateWithLifecycle()
     var code by rememberSaveable { mutableStateOf("") }
     Card(modifier = Modifier.fillMaxWidth()) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(modifier = Modifier.padding(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.md)) {
             Text(
                 text = stringResource(R.string.device_link_title),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
@@ -46,7 +47,7 @@ internal fun DeviceLinkSection(viewModel: DeviceLinkViewModel = hiltViewModel())
                         text = stringResource(R.string.device_link_question, request.deviceName.ifBlank { request.userCode }),
                         style = MaterialTheme.typography.bodyMedium,
                     )
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                         Button(onClick = viewModel::approve, enabled = !state.busy) {
                             Text(stringResource(R.string.device_link_approve))
                         }

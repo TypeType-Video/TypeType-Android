@@ -17,11 +17,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.layout.ContentScale
+import coil3.compose.AsyncImage
 import dev.typetype.android.core.ui.components.AnimatedLoader
+import dev.typetype.android.core.ui.share.LocalServerBaseUrl
+import dev.typetype.android.core.url.buildImageUrl
+import dev.typetype.android.feature.player.host.LocalPlayerOpening
+import dev.typetype.android.feature.player.host.POSTER_DIM
 import dev.typetype.android.feature.player.components.PlayerDetailsSkeleton
 
 @Composable
 fun LoadingState() {
+    val opening = LocalPlayerOpening.current
+    val poster = opening?.departure
+    val landed = opening?.travelling != true
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -35,8 +44,17 @@ fun LoadingState() {
                 .background(Color.Black),
             contentAlignment = Alignment.Center,
         ) {
-            AnimatedLoader(size = 88.dp)
+            poster?.imageUrl?.takeIf { landed }?.let { imageUrl ->
+                AsyncImage(
+                    model = buildImageUrl(LocalServerBaseUrl.current, imageUrl),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = POSTER_DIM)))
+            }
+            if (landed) AnimatedLoader(size = 88.dp)
         }
-        PlayerDetailsSkeleton()
+        PlayerDetailsSkeleton(title = poster?.title)
     }
 }

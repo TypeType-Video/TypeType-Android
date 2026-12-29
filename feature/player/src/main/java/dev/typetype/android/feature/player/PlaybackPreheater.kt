@@ -40,9 +40,11 @@ class PlaybackPreheater @Inject constructor(
         settings: UserSettings,
         codecSupport: PlaybackCodecSupport,
         beforeCreate: suspend () -> Unit = {},
+        onStream: (Stream) -> Unit = {},
         canPrepare: () -> Boolean,
     ) {
         val stream = streams.prefetchPlaybackStream(videoUrl).getOrNull() ?: return
+        onStream(stream)
         if (!stream.isPreheatable()) return
         if (!canPrepare()) return
         val selection = stream.sabrSelection(

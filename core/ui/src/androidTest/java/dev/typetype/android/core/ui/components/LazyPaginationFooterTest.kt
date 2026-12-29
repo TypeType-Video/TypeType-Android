@@ -65,7 +65,7 @@ class LazyPaginationFooterTest {
 
         val retryLabel = InstrumentationRegistry.getInstrumentation()
             .targetContext
-            .getString(dev.typetype.android.R.string.search_load_more_retry)
+            .getString(dev.typetype.android.R.string.state_retry)
         composeRule.onNodeWithText(retryLabel).performClick()
 
         assertEquals(1, loadCount.get())

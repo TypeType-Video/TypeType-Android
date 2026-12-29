@@ -1,5 +1,6 @@
 package dev.typetype.android.core.ui.components
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -29,7 +30,7 @@ internal fun VideoMembershipBadge(
             .background(Color.Black.copy(alpha = 0.86f))
             .padding(horizontal = if (compact) 5.dp else 7.dp, vertical = 3.dp),
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp),
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(Space.xs),
     ) {
         Icon(
             imageVector = Icons.Filled.Lock,

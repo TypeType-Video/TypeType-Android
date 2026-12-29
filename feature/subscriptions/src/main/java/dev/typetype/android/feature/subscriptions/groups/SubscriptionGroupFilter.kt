@@ -28,27 +28,30 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.subscriptions.SubscriptionFeedSelection
 
 @Composable
 internal fun SubscriptionGroupFilter(
     selection: SubscriptionFeedSelection,
     onSelect: (SubscriptionFeedSelection) -> Unit,
+    onManage: () -> Unit,
     viewModel: SubscriptionGroupsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    var managing by rememberSaveable { mutableStateOf(false) }
     val selectedGroup = (selection as? SubscriptionFeedSelection.Group)?.id
     LaunchedEffect(state.loaded, state.groups, selectedGroup) {
         if (state.loaded && selectedGroup != null && state.groups.none { it.id == selectedGroup }) {
             onSelect(SubscriptionFeedSelection.All)
         }
     }
+    // Without a group there is nothing to choose: the row stays away and groups are made from the list of channels.
+    if (state.groups.isEmpty()) return
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         LazyRow(
             modifier = Modifier.weight(1f),
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            contentPadding = PaddingValues(horizontal = Space.edge),
+            horizontalArrangement = Arrangement.spacedBy(Space.sm),
         ) {
             item(key = "all") {
                 FilterChip(
@@ -64,21 +67,18 @@ internal fun SubscriptionGroupFilter(
                     label = { Text(group.name) },
                 )
             }
-            if (state.groups.isNotEmpty()) {
-                item(key = "ungrouped") {
-                    FilterChip(
-                        selected = selection == SubscriptionFeedSelection.Ungrouped,
-                        onClick = { onSelect(SubscriptionFeedSelection.Ungrouped) },
-                        label = { Text(stringResource(R.string.subscription_groups_ungrouped)) },
-                    )
-                }
+            item(key = "ungrouped") {
+                FilterChip(
+                    selected = selection == SubscriptionFeedSelection.Ungrouped,
+                    onClick = { onSelect(SubscriptionFeedSelection.Ungrouped) },
+                    label = { Text(stringResource(R.string.subscription_groups_ungrouped)) },
+                )
             }
         }
-        IconButton(onClick = { managing = true }) {
+        IconButton(onClick = onManage) {
             Icon(Icons.Outlined.Tune, contentDescription = stringResource(R.string.subscription_groups_manage))
         }
     }
-    if (managing) ManageGroupsSheet(viewModel = viewModel, onDismiss = { managing = false })
 }
 
 @Composable

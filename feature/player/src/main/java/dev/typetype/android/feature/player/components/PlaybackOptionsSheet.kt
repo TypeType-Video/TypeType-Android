@@ -1,9 +1,5 @@
 package dev.typetype.android.feature.player.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -13,9 +9,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.media3.common.Player
 import dev.typetype.android.R
+import dev.typetype.android.feature.player.sleep.PlaybackSleepTimerPage
+import dev.typetype.android.feature.player.sleep.sleepTimerSummary
 import dev.typetype.android.core.ui.components.AppBottomSheet
 import dev.typetype.android.domain.preferences.RECOMMENDED_CODEC_KEY
 import dev.typetype.android.domain.stream.Stream
@@ -25,7 +22,6 @@ import dev.typetype.android.feature.player.PlayerDanmakuState
 import dev.typetype.android.feature.player.state.PLAYBACK_SPEEDS
 import dev.typetype.android.feature.player.state.ResizeMode
 import dev.typetype.android.playback.AUTO_QUALITY_KEY
-import dev.typetype.android.playback.DecoderSupport
 import dev.typetype.android.playback.PlaybackCodecSupport
 import dev.typetype.android.playback.RECOMMENDED_QUALITY_KEY
 import dev.typetype.android.playback.hasAdaptiveSource
@@ -54,6 +50,8 @@ internal fun PlaybackOptionsSheet(
     onSelectResizeMode: (ResizeMode) -> Unit,
     onAudioOnlyChange: (Boolean) -> Unit,
     onDanmakuAction: (PlayerDanmakuAction) -> Unit = {},
+    shortsAutoAdvance: Boolean? = null,
+    onShortsAutoAdvanceChange: (Boolean) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -133,6 +131,7 @@ internal fun PlaybackOptionsSheet(
                     ?: stringResource(R.string.playback_options_default),
                 speedLabel = "${formatSpeed(selectedSpeed)}x",
                 resizeLabel = resizeMode.label(),
+                sleepTimerLabel = sleepTimerSummary(),
                 audioOnlyEnabled = audioOnlyEnabled,
                 audioOnlyChanging = audioOnlyChanging,
                 showAudioOnly = showAudioOnly,
@@ -148,12 +147,15 @@ internal fun PlaybackOptionsSheet(
                 onOpenAudio = { page = PlaybackOptionsPage.Audio },
                 onOpenSpeed = { page = PlaybackOptionsPage.Speed },
                 onOpenResize = { page = PlaybackOptionsPage.Resize },
+                onOpenSleepTimer = { page = PlaybackOptionsPage.SleepTimer },
                 onAudioOnlyChange = onAudioOnlyChange,
                 onDanmakuChange = { onDanmakuAction(PlayerDanmakuAction.SetEnabled(it)) },
                 onOpenDanmakuSpeed = { page = PlaybackOptionsPage.DanmakuSpeed },
                 onOpenDanmakuSize = { page = PlaybackOptionsPage.DanmakuSize },
+                shortsAutoAdvance = shortsAutoAdvance,
+                onShortsAutoAdvanceChange = onShortsAutoAdvanceChange,
             )
-            PlaybackOptionsPage.Codec -> PickerPage(
+            PlaybackOptionsPage.Codec -> PlaybackPickerPage(
                 title = stringResource(R.string.playback_options_codec),
                 options = allCodecOptions,
                 selectedKey = selectedCodec,
@@ -164,7 +166,7 @@ internal fun PlaybackOptionsSheet(
                     onDismiss()
                 },
             )
-            PlaybackOptionsPage.Quality -> PickerPage(
+            PlaybackOptionsPage.Quality -> PlaybackPickerPage(
                 title = stringResource(R.string.playback_options_quality),
                 options = allQualityOptions,
                 selectedKey = selectedQuality,
@@ -175,7 +177,7 @@ internal fun PlaybackOptionsSheet(
                     onDismiss()
                 },
             )
-            PlaybackOptionsPage.Audio -> PickerPage(
+            PlaybackOptionsPage.Audio -> PlaybackPickerPage(
                 title = stringResource(R.string.playback_options_audio),
                 options = listOf(PlaybackPickerOption(null, stringResource(R.string.playback_options_default))) +
                     audioOptions,
@@ -187,7 +189,7 @@ internal fun PlaybackOptionsSheet(
                     onDismiss()
                 },
             )
-            PlaybackOptionsPage.Captions -> PickerPage(
+            PlaybackOptionsPage.Captions -> PlaybackPickerPage(
                 title = stringResource(R.string.playback_options_captions),
                 options = listOf(PlaybackPickerOption(null, stringResource(R.string.playback_options_off))) +
                     captionOptions,
@@ -199,7 +201,7 @@ internal fun PlaybackOptionsSheet(
                     onDismiss()
                 },
             )
-            PlaybackOptionsPage.Speed -> PickerPage(
+            PlaybackOptionsPage.Speed -> PlaybackPickerPage(
                 title = stringResource(R.string.playback_options_speed),
                 options = PLAYBACK_SPEEDS.map { PlaybackPickerOption(it.toString(), "${formatSpeed(it)}x") },
                 selectedKey = selectedSpeed.toString(),
@@ -210,7 +212,7 @@ internal fun PlaybackOptionsSheet(
                     onDismiss()
                 },
             )
-            PlaybackOptionsPage.Resize -> PickerPage(
+            PlaybackOptionsPage.Resize -> PlaybackPickerPage(
                 title = stringResource(R.string.playback_options_image),
                 options = resizeModeOptions(),
                 selectedKey = resizeMode.name,
@@ -221,7 +223,8 @@ internal fun PlaybackOptionsSheet(
                     onDismiss()
                 },
             )
-            PlaybackOptionsPage.DanmakuSpeed -> PickerPage(
+            PlaybackOptionsPage.SleepTimer -> PlaybackSleepTimerPage(onBack = { page = PlaybackOptionsPage.Main }, onDone = onDismiss)
+            PlaybackOptionsPage.DanmakuSpeed -> PlaybackPickerPage(
                 title = stringResource(R.string.settings_player_danmaku_speed),
                 options = DANMAKU_VALUES.map {
                     PlaybackPickerOption(it.toString(), "${formatSpeed(it)}x")
@@ -235,7 +238,7 @@ internal fun PlaybackOptionsSheet(
                     }
                 },
             )
-            PlaybackOptionsPage.DanmakuSize -> PickerPage(
+            PlaybackOptionsPage.DanmakuSize -> PlaybackPickerPage(
                 title = stringResource(R.string.settings_player_danmaku_size),
                 options = DANMAKU_VALUES.map {
                     PlaybackPickerOption(it.toString(), "${(it * 100).toInt()}%")
@@ -253,43 +256,6 @@ internal fun PlaybackOptionsSheet(
     }
 }
 
-@Composable
-private fun PickerPage(
-    title: String,
-    options: List<PlaybackPickerOption>,
-    selectedKey: String?,
-    emptyLabel: String,
-    onBack: () -> Unit,
-    onSelect: (String?) -> Unit,
-) {
-    LazyColumn(
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        item { PlaybackOptionsPageHeader(title = title, onBack = onBack) }
-        if (options.isEmpty()) {
-            item { PlaybackOptionsHint(text = emptyLabel) }
-        }
-        items(options, key = { it.key ?: "off" }) { option ->
-            val decoderLabel = when (option.decoderSupport) {
-                DecoderSupport.Hardware ->
-                    stringResource(R.string.playback_options_hardware_decoder)
-                DecoderSupport.Software ->
-                    stringResource(R.string.playback_options_software_decoder)
-                else -> null
-            }
-            PlaybackOptionsRadioRow(
-                label = option.label,
-                supportingLabel = listOfNotNull(option.supportingLabel, decoderLabel)
-                    .takeIf { it.isNotEmpty() }
-                    ?.joinToString(" · "),
-                selected = option.key == selectedKey,
-                onSelect = { onSelect(option.key) },
-            )
-        }
-    }
-}
-
 private enum class PlaybackOptionsPage {
     Main,
     Codec,
@@ -298,6 +264,7 @@ private enum class PlaybackOptionsPage {
     Audio,
     Speed,
     Resize,
+    SleepTimer,
     DanmakuSpeed,
     DanmakuSize,
 }
@@ -306,15 +273,3 @@ private val DANMAKU_VALUES = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 
 private fun formatSpeed(value: Float): String =
     if (value % 1f == 0f) value.toInt().toString() else value.toString()
-
-@Composable
-private fun ResizeMode.label(): String = when (this) {
-    ResizeMode.Fit -> stringResource(R.string.player_resize_fit)
-    ResizeMode.Crop -> stringResource(R.string.player_resize_crop)
-    ResizeMode.Stretch -> stringResource(R.string.player_resize_stretch)
-}
-
-@Composable
-private fun resizeModeOptions(): List<PlaybackPickerOption> =
-    listOf(ResizeMode.Fit, ResizeMode.Stretch, ResizeMode.Crop)
-        .map { PlaybackPickerOption(it.name, it.label()) }

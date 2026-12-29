@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.library
 
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.hasScrollAction
@@ -54,6 +55,7 @@ class HistoryDateFilterBarTest {
             onClearHistory = { cleared.set(true) },
         )
 
+        composeRule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText("Clear all"))
         composeRule.onNodeWithText("Clear all").assertIsEnabled().performClick()
         composeRule.onNodeWithText("Clear watch history?").assertExists()
         composeRule.onAllNodesWithText("Clear all")

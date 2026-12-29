@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.imports
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -70,7 +71,7 @@ private fun PipePipeRestoreSummaryCard(
         TypeTypeSecondaryButton(
             text = stringResource(R.string.settings_import_another),
             onClick = onReset,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier = Modifier.padding(top = Space.sm),
         )
     }
 }

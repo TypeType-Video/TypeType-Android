@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.imports
 
+import dev.typetype.android.core.ui.theme.Space
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -131,7 +132,7 @@ private fun YoutubeTakeoutImportCard(
             CompletionSummary(item)
         }
         if (item.warningCount > 0 || item.errorCount > 0) {
-            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            HorizontalDivider(modifier = Modifier.padding(vertical = Space.xs))
             SummaryValueRow(R.string.settings_import_youtube_warnings, item.warningCount)
             SummaryValueRow(R.string.settings_import_youtube_errors, item.errorCount)
         }
@@ -145,7 +146,7 @@ private fun YoutubeTakeoutImportCard(
 
 @Composable
 private fun PreviewSummary(counts: YoutubeTakeoutCategoryCounts) {
-    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+    HorizontalDivider(modifier = Modifier.padding(vertical = Space.xs))
     Text(
         text = stringResource(R.string.settings_import_youtube_preview),
         style = MaterialTheme.typography.labelLarge,
@@ -161,7 +162,7 @@ private fun PreviewSummary(counts: YoutubeTakeoutCategoryCounts) {
 
 @Composable
 private fun CompletionSummary(item: YoutubeTakeoutImportItem) {
-    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+    HorizontalDivider(modifier = Modifier.padding(vertical = Space.xs))
     SummaryValueRow(R.string.settings_import_youtube_imported, item.importedCount ?: 0)
     SummaryValueRow(R.string.settings_import_youtube_skipped, item.skippedCount ?: 0)
     SummaryValueRow(R.string.settings_import_youtube_failed_items, item.failedCount ?: 0)

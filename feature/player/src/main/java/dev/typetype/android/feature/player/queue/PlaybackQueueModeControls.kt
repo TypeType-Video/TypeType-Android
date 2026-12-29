@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.player.queue
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -35,7 +36,7 @@ internal fun PlaybackQueueSheetHeader(
     onShuffle: () -> Unit,
     onCycleRepeat: () -> Unit,
 ) {
-    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = Space.edge, vertical = Space.sm)) {
         Text(
             text = state.title.ifBlank { stringResource(R.string.playback_queue_title) },
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
@@ -51,7 +52,7 @@ internal fun PlaybackQueueSheetHeader(
         )
         Row(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(Space.sm),
         ) {
             FilterChip(
                 selected = upcomingHidden,

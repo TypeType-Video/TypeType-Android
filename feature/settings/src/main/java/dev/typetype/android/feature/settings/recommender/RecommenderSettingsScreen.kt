@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.recommender
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -75,7 +76,7 @@ internal fun RecommenderSettingsScreen(
                     stringResource(R.string.algo_save_failed),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                    modifier = Modifier.padding(horizontal = Space.lg, vertical = Space.xs),
                 )
             }
             Box(modifier = Modifier.weight(1f)) { RecommenderBody(state, onAction) }
@@ -121,8 +122,8 @@ private fun SectionList(state: RecommenderSettingsState, section: RecommenderSec
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 32.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(start = Space.lg, end = Space.lg, top = Space.md, bottom = Space.xxl),
+        verticalArrangement = Arrangement.spacedBy(Space.lg),
     ) {
         if (section != null) item(key = "description") { RecommenderNote(stringResource(section.descriptionRes)) }
         when (section) {

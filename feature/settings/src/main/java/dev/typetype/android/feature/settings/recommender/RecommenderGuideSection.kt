@@ -3,7 +3,6 @@ package dev.typetype.android.feature.settings.recommender
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -48,6 +47,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.typetype.android.R
+import dev.typetype.android.core.ui.theme.Motion
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.recommendations.AlgorithmInfo
 
 internal fun LazyListScope.guideSection(state: RecommenderSettingsState, onAction: (RecommenderSettingsAction) -> Unit) {
@@ -72,8 +73,8 @@ private fun GuideCard(algorithm: AlgorithmInfo, current: Boolean, onChoose: () -
         border = BorderStroke(if (current) 2.dp else 1.dp, border),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(modifier = Modifier.padding(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.md)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.md)) {
                 Icon(
                     algorithmIcon(algorithm),
                     contentDescription = null,
@@ -85,7 +86,7 @@ private fun GuideCard(algorithm: AlgorithmInfo, current: Boolean, onChoose: () -
                     modifier = Modifier.weight(1f),
                 )
                 if (current) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
                         Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
                         Text(stringResource(R.string.algo_guide_current), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     }
@@ -94,18 +95,18 @@ private fun GuideCard(algorithm: AlgorithmInfo, current: Boolean, onChoose: () -
                 }
             }
             if (algorithm.forYouIf.isNotBlank()) Text(algorithm.forYouIf, style = MaterialTheme.typography.bodyMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.md)) {
                 TraitMeter(R.string.algo_trait_personal, algorithm.traits.personal, Modifier.weight(1f))
                 TraitMeter(R.string.algo_trait_discovery, algorithm.traits.discovery, Modifier.weight(1f))
                 TraitMeter(R.string.algo_trait_variety, algorithm.traits.variety, Modifier.weight(1f))
             }
             val turn by animateFloatAsState(if (details) 180f else 0f, label = "guide-chevron")
-            TextButton(onClick = { details = !details }, contentPadding = PaddingValues(end = 8.dp)) {
+            TextButton(onClick = { details = !details }, contentPadding = PaddingValues(end = Space.sm)) {
                 Text(stringResource(if (details) R.string.algo_guide_less else R.string.algo_guide_details))
                 Icon(Icons.Outlined.ExpandMore, contentDescription = null, modifier = Modifier.rotate(turn))
             }
             AnimatedVisibility(visible = details) {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(Space.md)) {
                     GuideEntry(Icons.Outlined.Visibility, R.string.algo_guide_you_see, algorithm.youWillSee)
                     GuideEntry(Icons.Outlined.Lightbulb, R.string.algo_guide_good_to_know, algorithm.goodToKnow)
                     val reads = algorithm.uses.map { dataLabel(it) }.joinToString(", ")
@@ -119,7 +120,7 @@ private fun GuideCard(algorithm: AlgorithmInfo, current: Boolean, onChoose: () -
 @Composable
 private fun GuideEntry(icon: ImageVector, term: Int, text: String) {
     if (text.isBlank()) return
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Space.md)) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(stringResource(term), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -134,16 +135,16 @@ private fun TraitMeter(label: Int, level: Int, modifier: Modifier) {
     val levelText = stringResource(LEVEL_LABELS[clamped])
     var entered by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { entered = true }
-    Column(modifier = modifier.semantics { stateDescription = levelText }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier = modifier.semantics { stateDescription = levelText }, verticalArrangement = Arrangement.spacedBy(Space.sm)) {
         Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Space.xs)) {
             (1..LEVEL_LABELS.lastIndex).forEach { step ->
                 val color by animateColorAsState(
                     if (entered && step <= clamped) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHighest,
-                    animationSpec = tween(durationMillis = 400, delayMillis = step * 90),
+                    animationSpec = Motion.fade(),
                     label = "trait",
                 )
-                Box(Modifier.width(20.dp).height(6.dp).background(color, RoundedCornerShape(3.dp)))
+                Box(Modifier.width(20.dp).height(6.dp).background(color, CircleShape))
             }
         }
         Text(levelText, style = MaterialTheme.typography.bodyMedium)

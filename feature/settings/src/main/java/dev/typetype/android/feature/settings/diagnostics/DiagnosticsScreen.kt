@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.diagnostics
 
+import dev.typetype.android.core.ui.theme.Space
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -84,8 +85,8 @@ private fun DiagnosticsScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             DiagnosticsTopBar(onNavigateBack)
             LazyColumn(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = Space.lg, vertical = Space.sm),
+                verticalArrangement = Arrangement.spacedBy(Space.sm),
                 modifier = Modifier.weight(1f),
             ) {
                 item { DiagnosticsExplanation() }
@@ -141,7 +142,7 @@ private fun DiagnosticsExplanation() {
         text = stringResource(R.string.diagnostics_explanation),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+        modifier = Modifier.padding(horizontal = Space.sm, vertical = Space.xs),
     )
 }
 
@@ -154,7 +155,7 @@ private fun DiagnosticsActions(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(Space.sm),
     ) {
         OutlinedButton(onClick = onRefresh, modifier = Modifier.weight(1f)) {
             Text(stringResource(R.string.diagnostics_refresh))
@@ -171,7 +172,7 @@ private fun DiagnosticsActions(
 @Composable
 private fun DiagnosticsLoading() {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(32.dp),
+        modifier = Modifier.fillMaxWidth().padding(Space.xxl),
         horizontalArrangement = Arrangement.Center,
     ) {
         CircularProgressIndicator()
@@ -184,7 +185,7 @@ private fun DiagnosticsEmpty() {
         text = stringResource(R.string.diagnostics_empty),
         style = MaterialTheme.typography.bodyLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.fillMaxWidth().padding(32.dp),
+        modifier = Modifier.fillMaxWidth().padding(Space.xxl),
     )
 }
 
@@ -205,7 +206,7 @@ private fun DiagnosticRow(entry: DiagnosticEntry) {
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.large)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.lg, vertical = Space.md),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Text(
@@ -316,7 +317,7 @@ private fun ApplicationDiagnosticRow(entry: DiagnosticEntry, formatter: DateForm
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface, MaterialTheme.shapes.large)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
+            .padding(horizontal = Space.lg, vertical = Space.md),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         Text(text = label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)

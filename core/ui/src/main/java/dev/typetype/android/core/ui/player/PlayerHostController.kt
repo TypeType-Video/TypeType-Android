@@ -46,13 +46,13 @@ class PlayerHostController @Inject constructor(
     private val _playRequests = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val playRequests: SharedFlow<String> = _playRequests
 
-    fun openVideo(url: String) {
+    fun openVideo(url: String, startMillis: Long? = null) {
         _state.update {
             it.copy(
                 videoUrl = url,
                 target = PlayerHostTarget.Expanded,
                 expandedReturnTarget = PlayerHostTarget.Mini,
-                resumePositionMillis = null,
+                resumePositionMillis = startMillis,
                 initialPlayWhenReady = startPolicy.playWhenOpened(),
                 requestStamp = it.requestStamp + 1,
                 playbackClearRequestStamp = null,

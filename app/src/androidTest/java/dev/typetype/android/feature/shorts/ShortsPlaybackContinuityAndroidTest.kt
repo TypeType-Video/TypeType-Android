@@ -91,11 +91,9 @@ class ShortsPlaybackContinuityAndroidTest {
             CompositionLocalProvider(LocalAnimatedStatePlayback provides false) {
                 TypeTypeTheme {
                     ShortsScreen(
-                        onNavigateBack = {},
                         state = ShortsState(
                             videos = videos,
                             isLoading = false,
-                            autoplayEnabled = true,
                         ),
                         onPlayVideo = {},
                         onOpenChannel = {},
@@ -103,7 +101,7 @@ class ShortsPlaybackContinuityAndroidTest {
                         onLoadMore = {},
                         embeddedPlaybackEnabled = true,
                         onActiveVideoChanged = { activeId.set(it?.id) },
-                        embeddedPlayback = { current, _ ->
+                        embeddedPlayback = { current, _, _ ->
                             LaunchedEffect(current.id) {
                                 controller.setMediaItem(
                                     MediaItem.Builder()

@@ -48,11 +48,7 @@ internal class HomeFeedLoader(
             )
         }
         loadJob = scope.launch {
-            if (state.value.videos.isEmpty()) {
-                val cached = suspendRunCatching { feedRepository.loadCachedHomeFeed() }
-                    .getOrDefault(emptyList())
-                if (cached.isNotEmpty()) state.update { it.copy(videos = cached) }
-            }
+            if (state.value.videos.isEmpty()) showLastVisit()
             val recommendations = feedRepository.loadHomeRecommendations(
                 limit = HOME_PAGE_SIZE,
                 service = state.value.defaultService,
@@ -68,6 +64,18 @@ internal class HomeFeedLoader(
             }
             loadTrendingFallback(recommendations.exceptionOrNull())
         }
+    }
+
+    // The last visit comes back in the form it had: a ranking shown as recommendations would redraw itself a second
+    // later, when the answer says what it is.
+    private suspend fun showLastVisit() {
+        val ranking = suspendRunCatching { feedRepository.loadCachedHomeTrending() }.getOrDefault(emptyList())
+        if (ranking.isNotEmpty()) {
+            state.update { it.copy(videos = ranking, feedKind = HomeFeedKind.Trending) }
+            return
+        }
+        val cached = suspendRunCatching { feedRepository.loadCachedHomeFeed() }.getOrDefault(emptyList())
+        if (cached.isNotEmpty()) state.update { it.copy(videos = cached) }
     }
 
     private suspend fun show(page: HomeRecommendationsPage) {
@@ -115,7 +123,7 @@ internal class HomeFeedLoader(
                     )
                 }
                 videoMetaRepository.cacheVideos(videos)
-                suspendRunCatching { feedRepository.cacheHomeFeed(videos, append = false) }
+                suspendRunCatching { feedRepository.cacheHomeTrending(videos) }
             },
             onFailure = { trendingFailure ->
                 val failure = recommendationsFailure ?: trendingFailure

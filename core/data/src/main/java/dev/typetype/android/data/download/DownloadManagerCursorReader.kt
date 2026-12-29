@@ -29,6 +29,8 @@ internal object DownloadManagerCursorReader {
         return status to percent
     }
 
+    fun totalBytes(cursor: Cursor, totalIndex: Int): Long? = longOrNull(cursor, totalIndex)?.takeIf { it > 0L }
+
     private fun Cursor.intOrNull(index: Int): Int? =
         if (index >= 0 && !isNull(index)) getInt(index) else null
 

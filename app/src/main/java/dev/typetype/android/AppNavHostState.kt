@@ -8,7 +8,6 @@ import dev.typetype.android.core.ui.branding.DeArrowBrandingEnvironment
 import dev.typetype.android.core.ui.branding.DeArrowBrandingViewModel
 import dev.typetype.android.core.ui.components.resolveProfileAvatarUrl
 import dev.typetype.android.core.ui.navigation.LoginRoute
-import dev.typetype.android.core.ui.navigation.PublicPlaylistRoute
 import dev.typetype.android.core.ui.navigation.WelcomeRoute
 import dev.typetype.android.core.ui.player.PlayerHostController
 import dev.typetype.android.domain.branding.DeArrowPreferences
@@ -70,19 +69,7 @@ internal fun MainNavigationEffect(
                     playerHostController.hide()
                     navController.navigate(LoginRoute(serverId = event.serverId)) { popUpTo(0) { inclusive = true } }
                 }
-                is MainEvent.OpenChannel -> {
-                    playerHostController.minimizeIfOpen()
-                    navController.navigateToChannel(event.url)
-                }
-                is MainEvent.OpenPlaylist -> {
-                    playerHostController.minimizeIfOpen()
-                    navController.navigate(PublicPlaylistRoute(event.url)) { launchSingleTop = true }
-                }
             }
         }
     }
-}
-
-private fun PlayerHostController.minimizeIfOpen() {
-    if (state.value.videoUrl != null) minimize()
 }

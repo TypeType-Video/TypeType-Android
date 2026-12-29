@@ -51,6 +51,10 @@ interface HomeFeedRepository {
     suspend fun loadCachedHomeFeed(): List<Video>
     suspend fun loadCachedSubscriptionsFeed(): List<Video>
     suspend fun cacheHomeFeed(videos: List<Video>, append: Boolean)
+
+    /** The ranking the home last showed, empty when it last showed recommendations: the two are not drawn alike. */
+    suspend fun loadCachedHomeTrending(): List<Video> = emptyList()
+    suspend fun cacheHomeTrending(videos: List<Video>) = Unit
     suspend fun cacheSubscriptionsFeed(videos: List<Video>, append: Boolean)
     suspend fun loadHomeRecommendations(
         cursor: String? = null,
@@ -64,9 +68,6 @@ interface HomeFeedRepository {
         expectedGeneration: Long? = null,
         selection: SubscriptionFeedSelection = SubscriptionFeedSelection.All,
     ): Result<SubscriptionsPage>
-    suspend fun loadShorts(
-        continuation: ShortsContinuation? = null,
-        service: Int = 0,
-        limit: Int = 30,
-    ): Result<ShortsPage>
+    suspend fun nextShorts(request: ShortsRequest): Result<ShortsNext>
+    suspend fun forgetShortsTaste(): Result<Unit>
 }

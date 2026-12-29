@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="remote_choose_help">Une TV apparaît ici quand TypeType y est ouvert avec ce compte. Pour qu\'il s\'ouvre tout seul, activez « Ouvrir depuis un autre écran » dans les réglages de la TV.</string>
+    <string name="remote_screen_standby">TypeType est fermé, il s\'ouvrira</string>
+    <string name="remote_open_app">Ouvrir TypeType sur cette TV</string>
+    <string name="remote_cast_opening">Ouverture sur %1$s…</string>
+    <string name="remote_cast_stopped">La vidéo s\'est arrêtée sur %1$s</string>
+    <string name="remote_cast_gone">%1$s n\'est plus connectée</string>
+    <string name="remote_cast_unreachable">Impossible de joindre %1$s</string>
+    <string name="remote_cast_check">Vérifiez que la TV est allumée, puis réessayez.</string>
+    <string name="remote_cast_play_here">Lire ici</string>
+</resources>

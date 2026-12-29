@@ -43,6 +43,27 @@ class ReleaseNotesBlocksTest {
     }
 
     @Test
+    fun aBulletWrittenOnSeveralLinesStaysOneBullet() {
+        val notes = "- The video page keeps the video on the left\n  and the next videos on the right.\n- Second."
+
+        assertEquals(
+            listOf(
+                Bullet("The video page keeps the video on the left and the next videos on the right."),
+                Bullet("Second."),
+            ),
+            parseReleaseNotes(notes),
+        )
+    }
+
+    @Test
+    fun aBareLineRightAboveAListIsItsTitle() {
+        assertEquals(
+            listOf(Paragraph("A full redesign."), Heading("The video page"), Bullet("One.")),
+            parseReleaseNotes("A full redesign.\n\nThe video page\n- One."),
+        )
+    }
+
+    @Test
     fun underscoresInsideWordsAreKept() {
         assertEquals(listOf(Paragraph("retry_fresh_session")), parseReleaseNotes("retry_fresh_session"))
     }

@@ -1,5 +1,18 @@
 package dev.typetype.android.feature.home
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import dev.typetype.android.core.ui.components.AppBottomSheet
+import dev.typetype.android.core.ui.theme.Radius
+import dev.typetype.android.core.ui.theme.Space
+import dev.typetype.android.core.ui.theme.contentTitle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -14,6 +27,7 @@ import androidx.compose.material.icons.outlined.ThumbDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -36,13 +50,13 @@ internal fun HomeWelcomeCard(onEnable: () -> Unit, onLater: () -> Unit) {
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
     ) {
-        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.padding(Space.lg), verticalArrangement = Arrangement.spacedBy(Space.sm)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                 Icon(Icons.Outlined.AutoAwesome, contentDescription = null)
                 Text(stringResource(R.string.home_algo_welcome_title), style = MaterialTheme.typography.titleMedium)
             }
             Text(stringResource(R.string.home_algo_welcome_text), style = MaterialTheme.typography.bodyMedium)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                 Button(onClick = onEnable) { Text(stringResource(R.string.home_algo_welcome_enable)) }
                 TextButton(onClick = onLater) { Text(stringResource(R.string.home_algo_welcome_later)) }
             }
@@ -57,63 +71,96 @@ internal fun HomePreparingBanner() {
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier
-            .padding(horizontal = 4.dp)
+            .padding(horizontal = Space.xs)
             .semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
 
+/** What a shelf holds, and above it, in the accent, why it is there. */
 @Composable
-internal fun HomeRowHeader(title: String, reason: String) {
-    Column(modifier = Modifier.padding(horizontal = 4.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
+internal fun HomeShelfHeader(title: String, modifier: Modifier = Modifier, reason: String? = null) {
+    Column(modifier = modifier.padding(top = Space.sm).semantics(mergeDescendants = true) { heading() }) {
+        if (reason != null) {
+            Text(reason, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
+        }
+        // A shelf the server names carries channel names: it keeps the reading letter. The app's own word is wide.
         Text(
-            stringResource(reasonLabel(reason)),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            text = title,
+            style = if (reason != null) MaterialTheme.typography.contentTitle else MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onBackground,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
 
 @Composable
 internal fun NotForMeButton(onClick: () -> Unit) {
-    TextButton(onClick = onClick) {
-        Icon(Icons.Outlined.ThumbDown, contentDescription = null, modifier = Modifier.size(16.dp))
-        Text(
-            stringResource(R.string.home_algo_not_for_me),
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(start = 6.dp),
+    IconButton(onClick = onClick) {
+        Icon(
+            imageVector = Icons.Outlined.ThumbDown,
+            contentDescription = stringResource(R.string.home_algo_not_for_me),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(18.dp),
         )
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+/** Keeps the place of the refused video, so the shelf does not jump, and the way back. */
 @Composable
-internal fun RefusedVideoCard(
-    refusal: VideoRefusal,
-    onExplain: (VideoRefusalReason) -> Unit,
-    onUndo: () -> Unit,
-) {
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite },
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+internal fun RefusedVideo(large: Boolean, onUndo: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .clip(RoundedCornerShape(if (large) Radius.card else Radius.image))
+                .background(MaterialTheme.colorScheme.surfaceContainer),
+            contentAlignment = Alignment.Center,
         ) {
-            Text(stringResource(R.string.home_algo_removed), style = MaterialTheme.typography.titleSmall)
             Text(
-                stringResource(R.string.home_algo_why),
+                text = stringResource(R.string.home_algo_removed),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(horizontal = Space.sm),
             )
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        }
+        TextButton(onClick = onUndo) { Text(stringResource(R.string.home_algo_undo)) }
+    }
+}
+
+/** Asked once the video is already gone: the reason is a gift, never a toll. */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+internal fun RefusalReasonSheet(
+    chosen: VideoRefusalReason?,
+    onExplain: (VideoRefusalReason) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AppBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(start = Space.edge, end = Space.edge, bottom = Space.xl),
+            verticalArrangement = Arrangement.spacedBy(Space.sm),
+        ) {
+            Text(stringResource(R.string.home_algo_removed), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.home_algo_why),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
                 VideoRefusalReason.entries.forEach { reason ->
                     FilterChip(
-                        selected = refusal.reason == reason,
-                        onClick = { onExplain(reason) },
+                        selected = chosen == reason,
+                        onClick = {
+                            onExplain(reason)
+                            onDismiss()
+                        },
                         label = { Text(stringResource(reason.label())) },
                     )
                 }
             }
-            TextButton(onClick = onUndo) { Text(stringResource(R.string.home_algo_undo)) }
         }
     }
 }

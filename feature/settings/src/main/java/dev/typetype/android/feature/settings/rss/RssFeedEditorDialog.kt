@@ -1,5 +1,6 @@
 package dev.typetype.android.feature.settings.rss
 
+import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
@@ -63,7 +64,7 @@ internal fun RssFeedEditorDialog(
         text = {
             Column(
                 modifier = Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(Space.sm),
             ) {
                 OutlinedTextField(
                     value = state.name,
@@ -193,7 +194,7 @@ private fun EditorSectionTitle(textRes: Int) {
     Text(
         text = stringResource(textRes),
         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-        modifier = Modifier.padding(top = 4.dp),
+        modifier = Modifier.padding(top = Space.xs),
     )
 }
 

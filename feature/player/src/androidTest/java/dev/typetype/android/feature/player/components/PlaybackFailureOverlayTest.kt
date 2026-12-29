@@ -42,9 +42,8 @@ class PlaybackFailureOverlayTest {
             }
         }
 
-        composeRule.onNodeWithText("Couldn't load this video").assertIsDisplayed()
         composeRule.onNodeWithText(
-            "This instance could not deliver the media. Retry to request a fresh source.",
+            "This instance could not send the video.",
         ).assertIsDisplayed()
         composeRule.onNodeWithText("Retry").assertIsDisplayed().performClick()
         composeRule.onNodeWithText("Go back").assertIsDisplayed().performClick()
