@@ -35,11 +35,7 @@ class TvQueueViewModel @Inject constructor(private val repository: RemoteControl
                 _messages.send(TvQueueMessage(R.string.remote_failed))
                 return@launch
             }
-            when (tvs.size) {
-                0 -> _messages.send(TvQueueMessage(R.string.remote_none_title))
-                1 -> send(tvs.single(), video, next)
-                else -> _choice.value = TvQueueChoice(tvs, video, next)
-            }
+            if (tvs.isEmpty()) _messages.send(TvQueueMessage(R.string.remote_none_title)) else _choice.value = TvQueueChoice(tvs, video, next)
         }
     }
 

@@ -40,6 +40,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.PageTopBar
+import dev.typetype.android.core.ui.remote.label
+import dev.typetype.android.core.ui.remote.stateText
 import dev.typetype.android.domain.remote.RemoteCommand
 import dev.typetype.android.domain.remote.RemoteTv
 import dev.typetype.android.domain.remote.RemoteTvScreen
@@ -96,7 +98,7 @@ private fun TvList(state: RemoteUiState, onAction: (RemoteAction) -> Unit, onRen
             items(state.tvs, key = { it.deviceId }) { tv ->
                 ListItem(
                     headlineContent = { Text(tv.name) },
-                    supportingContent = { Text(tv.video?.title ?: stringResource(tv.screen.label())) },
+                    supportingContent = { Text(tv.stateText()) },
                     leadingContent = { Icon(Icons.Outlined.Tv, contentDescription = null) },
                     modifier = Modifier.combinedClickable(
                         onClick = { onAction(RemoteAction.Select(tv)) },
@@ -140,7 +142,7 @@ private fun Controller(state: RemoteUiState, tv: RemoteTv, onAction: (RemoteActi
             else -> {
                 if (state.sendFailed) Hint(stringResource(R.string.remote_send_failed))
                 RemotePanel(tv, onCommand = { onAction(RemoteAction.Send(it)) }, onSearch = { onAction(RemoteAction.Search(it)) })
-                if (tv.screen != RemoteTvScreen.Screensaver) VolumeRow(onKey = { onAction(RemoteAction.Send(RemoteCommand.Press(it))) })
+                if (tv.screen != RemoteTvScreen.Screensaver && tv.screen != RemoteTvScreen.Standby) VolumeRow(onKey = { onAction(RemoteAction.Send(RemoteCommand.Press(it))) })
             }
         }
     }
@@ -155,14 +157,4 @@ private fun Hint(text: String) {
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(horizontal = Space.xl, vertical = Space.sm),
     )
-}
-
-internal fun RemoteTvScreen.label(): Int = when (this) {
-    RemoteTvScreen.Home -> R.string.remote_screen_home
-    RemoteTvScreen.Browse -> R.string.remote_screen_browse
-    RemoteTvScreen.Search -> R.string.remote_screen_search
-    RemoteTvScreen.Detail -> R.string.remote_screen_detail
-    RemoteTvScreen.Player -> R.string.remote_screen_player
-    RemoteTvScreen.Settings -> R.string.remote_screen_settings
-    RemoteTvScreen.Screensaver -> R.string.remote_screen_screensaver
 }

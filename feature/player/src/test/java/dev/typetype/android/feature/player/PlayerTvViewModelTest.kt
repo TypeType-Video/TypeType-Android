@@ -1,6 +1,5 @@
 package dev.typetype.android.feature.player
 
-import dev.typetype.android.R
 import dev.typetype.android.data.account.AccountScope
 import dev.typetype.android.data.account.AccountScopeProvider
 import dev.typetype.android.domain.account.Account
@@ -11,11 +10,12 @@ import dev.typetype.android.domain.remote.RemoteSendResult
 import dev.typetype.android.domain.remote.RemoteTv
 import dev.typetype.android.domain.remote.RemoteTvEvent
 import dev.typetype.android.domain.remote.RemoteTvScreen
+import dev.typetype.android.domain.remote.RemoteTvVideo
+import dev.typetype.android.feature.player.tv.TvCastEnd
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -39,31 +39,67 @@ class PlayerTvViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun theVideoStartsOnTheTvWhereItWasAndStopsHere() = runTest {
+    fun theVideoGoesToTheTvAndIsFollowedThere() = runTest {
         val remote = FakeRemote(listOf(salon))
         val viewModel = viewModel(remote)
-        viewModel.refresh()
-        assertEquals(listOf(salon), viewModel.tvs.value)
-
-        var paused = false
-        viewModel.play(salon, url, 150_000) { paused = true }
+        viewModel.play(salon, url, 150_000)
         assertEquals(listOf(salon.deviceId to RemoteCommand.Open(url, 150_000)), remote.sent)
-        assertEquals(true, paused)
-        assertEquals(PlayerEvent.Tv(R.string.remote_playing_on, "Salon"), viewModel.events.first())
+        assertEquals(true, viewModel.cast.value?.opening)
+
+        remote.events.emit(RemoteTvEvent.State(playing(url)))
+        assertEquals(true, viewModel.cast.value?.playing)
+        viewModel.command(RemoteCommand.Pause)
+        assertEquals(false, viewModel.cast.value?.tv?.playing)
+        assertEquals(salon.deviceId to RemoteCommand.Pause, remote.sent.last())
+        viewModel.unfollow()
     }
 
     @Test
-    fun aTvThatLeftLetsTheVideoGoOnHere() = runTest {
-        val remote = FakeRemote(listOf(salon), RemoteSendResult.Offline)
-        val viewModel = viewModel(remote)
-        viewModel.refresh()
-        remote.connected = emptyList()
+    fun aTvThatLeftOrRefusedSaysSo() = runTest {
+        val gone = viewModel(FakeRemote(listOf(salon), RemoteSendResult.Offline))
+        gone.play(salon, url, null)
+        assertEquals(TvCastEnd.Gone, gone.cast.value?.ended)
+        val refused = viewModel(FakeRemote(listOf(salon), RemoteSendResult.Failed))
+        refused.play(salon, url, null)
+        assertEquals(TvCastEnd.Unreachable, refused.cast.value?.ended)
+        assertNull(refused.takeBack())
+    }
 
-        var paused = false
-        viewModel.play(salon, url, null) { paused = true }
-        assertEquals(false, paused)
-        assertEquals(PlayerEvent.Tv(R.string.remote_gone), viewModel.events.first())
-        assertEquals(emptyList<RemoteTv>(), viewModel.tvs.value)
+    @Test
+    fun theProgressBelongsToTheTvUntilTheVideoComesBack() = runTest {
+        val remote = FakeRemote(listOf(salon))
+        val viewModel = viewModel(remote)
+        assertEquals(false, viewModel.playsElsewhere(url))
+        viewModel.play(salon, url, 150_000)
+        remote.events.emit(RemoteTvEvent.State(playing(url).copy(playing = false)))
+        assertEquals(true, viewModel.playsElsewhere(url))
+        assertEquals(60_000L, viewModel.takeBack())
+        assertEquals(salon.deviceId to RemoteCommand.Pause, remote.sent.last())
+        assertEquals(false, viewModel.playsElsewhere(url))
+
+        viewModel.play(salon, url, 150_000)
+        viewModel.onVideo("https://www.youtube.com/watch?v=next")
+        assertNull(viewModel.cast.value)
+        assertEquals(true, viewModel.playsElsewhere(url))
+        viewModel.onVideo(url)
+        assertEquals(false, viewModel.playsElsewhere(url))
+    }
+
+    @Test
+    fun anotherTvTakesTheVideoFromTheFirst() = runTest {
+        val remote = FakeRemote(listOf(salon))
+        val viewModel = viewModel(remote)
+        viewModel.play(salon, url, null)
+        viewModel.play(salon.copy(deviceId = "tv-chambre-01"), url, null)
+        assertEquals(
+            listOf(
+                salon.deviceId to RemoteCommand.Open(url),
+                salon.deviceId to RemoteCommand.Pause,
+                "tv-chambre-01" to RemoteCommand.Open(url),
+            ),
+            remote.sent,
+        )
+        viewModel.unfollow()
     }
 
     @Test
@@ -83,6 +119,14 @@ class PlayerTvViewModelTest {
         assertNull(tvStartPosition(2_000, 600_000, isLive = false))
         assertNull(tvStartPosition(597_000, 600_000, isLive = false))
     }
+
+    private fun playing(url: String) = salon.copy(
+        screen = RemoteTvScreen.Player,
+        video = RemoteTvVideo(url, "A video", "Someone", null),
+        positionMs = 60_000,
+        durationMs = 600_000,
+        playing = true,
+    )
 
     private fun viewModel(remote: RemoteControlRepository, guest: Boolean = false) =
         PlayerTvViewModel(remote, FakeScope, FakeAccounts(guest))
@@ -106,7 +150,9 @@ class PlayerTvViewModelTest {
             return answer
         }
 
-        override fun follow(deviceId: String): Flow<RemoteTvEvent> = emptyFlow()
+        val events = MutableSharedFlow<RemoteTvEvent>()
+
+        override fun follow(deviceId: String): Flow<RemoteTvEvent> = events
     }
 
     private object FakeScope : AccountScopeProvider {

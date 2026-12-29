@@ -264,6 +264,9 @@ internal fun LoadedPlayer(
                     } else {
                         CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     }
+                    PlayerTvCastLayer(controller, stream.isLive, isFullscreen, isInPip, hostTransitionProgress) {
+                        if (isFullscreen) onFullscreenChange(false) else onNavigateBack()
+                    }
                     autoplayCountdown?.takeIf { autoplayVisible }?.let {
                         AutoplayCountdownOverlay(
                             state = it,
