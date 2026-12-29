@@ -1,6 +1,5 @@
 package dev.typetype.android.feature.menu
 
-import dev.typetype.android.core.ui.theme.Space
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,9 +19,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.style.TextOverflow
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AppBottomSheet
+import dev.typetype.android.core.ui.remote.stateText
+import dev.typetype.android.core.ui.theme.Space
 import dev.typetype.android.domain.remote.RemoteTv
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,19 +40,43 @@ fun TvPickerSheet(tvs: List<RemoteTv>, onChoose: (RemoteTv) -> Unit, onDismiss: 
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = Space.xl, vertical = Space.md),
             )
-            tvs.forEach { tv ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(role = Role.Button) { onChoose(tv) }
-                        .padding(horizontal = Space.xl, vertical = Space.lg),
-                ) {
-                    Icon(Icons.Outlined.Tv, contentDescription = null)
-                    Spacer(Modifier.width(Space.lg))
-                    Text(tv.name, style = MaterialTheme.typography.bodyLarge)
-                }
-            }
+            tvs.forEach { tv -> TvRow(tv, onChoose) }
+            if (tvs.isEmpty()) SoftText(stringResource(R.string.remote_none_title))
+            SoftText(stringResource(R.string.remote_choose_help))
         }
     }
+}
+
+@Composable
+private fun TvRow(tv: RemoteTv, onChoose: (RemoteTv) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button) { onChoose(tv) }
+            .padding(horizontal = Space.xl, vertical = Space.md),
+    ) {
+        Icon(Icons.Outlined.Tv, contentDescription = null)
+        Spacer(Modifier.width(Space.lg))
+        Column {
+            Text(tv.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                text = tv.stateText(),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SoftText(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(horizontal = Space.xl, vertical = Space.md),
+    )
 }

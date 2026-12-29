@@ -61,10 +61,12 @@ class TvQueueViewModelTest {
     }
 
     @Test
-    fun theOnlyTvGetsTheVideoAtOnce() = runTest {
+    fun evenTheOnlyTvIsChosenFirst() = runTest {
         val repository = FakeRepository(listOf(salon))
         val viewModel = TvQueueViewModel(repository)
         viewModel.queue(video, next = true)
+        assertEquals(emptyList<Pair<String, RemoteCommand>>(), repository.sent)
+        viewModel.choose(salon)
         val queued = RemoteQueuedVideo(video.url, "Long video", "Someone", "https://i.ytimg.com/vi/x/hq.jpg", 5400)
         assertEquals(listOf(salon.deviceId to RemoteCommand.Queue(queued, next = true)), repository.sent)
         assertEquals(TvQueueMessage(R.string.remote_queued_next, "Salon"), viewModel.messages.first())

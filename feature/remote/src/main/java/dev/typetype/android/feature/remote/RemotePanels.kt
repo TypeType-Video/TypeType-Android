@@ -75,6 +75,10 @@ internal fun RemotePanel(tv: RemoteTv, onCommand: (RemoteCommand) -> Unit, onSea
                 onClick = { onCommand(RemoteCommand.Wake) },
                 modifier = Modifier.widthIn(min = 240.dp).height(64.dp),
             ) { Text(stringResource(R.string.remote_wake)) }
+            RemoteTvScreen.Standby -> Button(
+                onClick = { onCommand(RemoteCommand.Wake) },
+                modifier = Modifier.widthIn(min = 240.dp).height(64.dp),
+            ) { Text(stringResource(R.string.remote_open_app)) }
             else -> RemotePad(press)
         }
     }

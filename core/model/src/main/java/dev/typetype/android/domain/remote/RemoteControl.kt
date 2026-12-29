@@ -22,6 +22,9 @@ enum class RemoteTvScreen(val wire: String) {
     Player("player"),
     Settings("settings"),
     Screensaver("screensaver"),
+
+    /** The app is closed and opens by itself on the first video it is sent. */
+    Standby("standby"),
     ;
 
     companion object {

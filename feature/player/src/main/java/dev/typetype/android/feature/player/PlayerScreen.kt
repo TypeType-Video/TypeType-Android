@@ -20,7 +20,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -62,8 +61,8 @@ fun PlayerRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val channelState by channelActionsViewModel.state.collectAsStateWithLifecycle()
     val danmakuState by danmakuViewModel.state.collectAsStateWithLifecycle()
-    val playerEvents = remember(viewModel, channelActionsViewModel, tvViewModel) {
-        merge(viewModel.events, channelActionsViewModel.events, tvViewModel.events)
+    val playerEvents = remember(viewModel, channelActionsViewModel) {
+        merge(viewModel.events, channelActionsViewModel.events)
     }
     val channelUrl = state.stream?.uploaderUrl.orEmpty()
     PlayRequestEffect(LocalMediaController.current, state.videoUrl, viewModel.playRequests)
@@ -72,8 +71,14 @@ fun PlayerRoute(
     val tallVideo = state.stream?.isTallVideo() == true
     LaunchedEffect(tallVideo) { onTallVideoChange(tallVideo) }
     val network by viewModel.networkMonitor.states.collectAsStateWithLifecycle()
-    val playOnTv = rememberPlayerTvAction(tvViewModel, state.videoUrl, state.stream, LocalMediaController.current)
-    CompositionLocalProvider(LocalPlayerOffline provides !network.isAvailable, LocalPlayerTvAction provides playOnTv) {
+    val controller = LocalMediaController.current
+    val playOnTv = rememberPlayerTvAction(tvViewModel, state.videoUrl, state.stream, controller)
+    val tvCast = rememberPlayerTvCast(tvViewModel, state.videoUrl, controller)
+    CompositionLocalProvider(
+        LocalPlayerOffline provides !network.isAvailable,
+        LocalPlayerTvAction provides playOnTv,
+        LocalPlayerTvCast provides tvCast,
+    ) {
     PlayerScreen(
         state = state,
         commentsFlow = viewModel.comments,
@@ -100,7 +105,10 @@ fun PlayerRoute(
         },
         danmakuState = danmakuState,
         onDanmakuAction = danmakuViewModel::onAction,
-        onAction = viewModel::onAction,
+        onAction = { action ->
+            val savedByTv = action is PlayerAction.OnSaveProgress && tvViewModel.playsElsewhere(action.videoUrl)
+            if (!savedByTv) viewModel.onAction(action)
+        },
     )
     }
 }
@@ -133,7 +141,6 @@ fun PlayerScreen(
     onAction: (PlayerAction) -> Unit = {},
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val resources = LocalResources.current
     val thumbs = remember(state.videoUrl, state.isLiked, state.isDisliked, onAction) { state.thumbs(onAction) }
     val liked = stringResource(R.string.snackbar_liked)
     val unliked = stringResource(R.string.snackbar_unliked)
@@ -179,7 +186,6 @@ fun PlayerScreen(
                 is PlayerEvent.DownloadEnqueued -> downloadEnqueued
                 PlayerEvent.DownloadFailed -> downloadFailed
                 PlayerEvent.ActionFailed -> actionFailed
-                is PlayerEvent.Tv -> event.name?.let { resources.getString(event.text, it) } ?: resources.getString(event.text)
             }
             snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short)
         }
