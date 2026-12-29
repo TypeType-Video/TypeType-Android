@@ -10,7 +10,7 @@ import dev.typetype.android.domain.remote.RemoteControlRepository
 import dev.typetype.android.domain.remote.RemoteSendResult
 import dev.typetype.android.domain.remote.RemoteTv
 import dev.typetype.android.domain.remote.RemoteTvEvent
-import java.io.IOException
+import dev.typetype.android.domain.remote.track
 import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -69,7 +69,9 @@ class RemoteViewModel @Inject constructor(
             repository.tvs().fold(
                 onSuccess = { tvs ->
                     _state.update { it.copy(loading = false, tvs = tvs) }
-                    if (tvs.size == 1 && _state.value.selected == null) select(tvs.single())
+                    val current = _state.value
+                    // A video waiting for its TV is never sent before the person chose one.
+                    if (tvs.size == 1 && current.selected == null && current.pendingVideoUrl == null) select(tvs.single())
                 },
                 onFailure = { _state.update { it.copy(loading = false, failed = true) } },
             )
@@ -84,17 +86,11 @@ class RemoteViewModel @Inject constructor(
             send(RemoteCommand.Open(url), tv.deviceId)
         }
         followJob = viewModelScope.launch {
-            try {
-                repository.follow(tv.deviceId).collect { event ->
-                    when (event) {
-                        is RemoteTvEvent.State -> _state.update { it.copy(selected = event.tv) }
-                        RemoteTvEvent.Gone -> _state.update { it.copy(gone = true) }
-                    }
+            repository.track(tv.deviceId).collect { event ->
+                when (event) {
+                    is RemoteTvEvent.State -> _state.update { it.copy(selected = event.tv) }
+                    RemoteTvEvent.Gone -> _state.update { it.copy(gone = true) }
                 }
-            } catch (_: IOException) {
-                _state.update { it.copy(gone = true) }
-            } catch (_: IllegalStateException) {
-                _state.update { it.copy(gone = true) }
             }
         }
     }
