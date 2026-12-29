@@ -109,6 +109,8 @@ private fun UserSettings.toContentSettingsState(feedback: ContentSettingsFeedbac
         defaultLandingPage = defaultLandingPage,
         hideHomeRecommendations = hideHomeRecommendations,
         hideContinueWatching = hideContinueWatching,
+        hideMusicOnHome = hideMusicOnHome,
+        supportsHideMusicOnHome = supportsHideMusicOnHome,
         hideRelatedVideos = hideRelatedVideos,
         hideEndScreens = hideEndScreens,
         hideComments = hideComments,

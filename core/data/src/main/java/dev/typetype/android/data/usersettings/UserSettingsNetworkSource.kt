@@ -79,6 +79,8 @@ internal fun UserSettingsDto.toDomain(serverBaseUrl: String? = null): UserSettin
     sponsorBlockMuteInsteadOfSkip = sponsorBlockMuteInsteadOfSkip,
     hideHomeRecommendations = hideHomeRecommendations,
     hideContinueWatching = hideContinueWatching,
+    hideMusicOnHome = hideMusicOnHome == true,
+    supportsHideMusicOnHome = hideMusicOnHome != null,
     hideRelatedVideos = hideRelatedVideos,
     hideEndScreens = hideEndScreens,
     hideComments = hideComments,

@@ -129,6 +129,18 @@ fun ContentSettingsScreen(
                         onAction = onAction,
                     )
                 }
+                if (state.supportsHideMusicOnHome) {
+                    item {
+                        ContentVisibilitySwitch(
+                            title = R.string.settings_content_hide_music,
+                            subtitle = R.string.settings_content_hide_music_subtitle,
+                            checked = state.hideMusicOnHome,
+                            enabled = controlsEnabled,
+                            action = ContentSettingsAction::SetHideMusicOnHome,
+                            onAction = onAction,
+                        )
+                    }
+                }
                 item {
                     ContentVisibilitySwitch(
                         title = R.string.settings_content_hide_related,

@@ -329,6 +329,8 @@
     <string name="settings_content_hide_continue_subtitle">Remove in-progress videos from the home page</string>
     <string name="settings_content_hide_recommendations">Hide home recommendations</string>
     <string name="settings_content_hide_recommendations_subtitle">Remove personalized recommendations from the home page</string>
+    <string name="settings_content_hide_music">Hide music on home</string>
+    <string name="settings_content_hide_music_subtitle">Stop suggesting music on the home page. It stays in search, your subscriptions, your history and your playlists</string>
     <string name="settings_content_hide_related">Hide related videos</string>
     <string name="settings_content_hide_related_subtitle">Remove suggestions from watch pages</string>
     <string name="settings_content_hide_end_screens">Hide end screens</string>

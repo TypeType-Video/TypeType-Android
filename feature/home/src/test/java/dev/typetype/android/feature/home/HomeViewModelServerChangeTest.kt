@@ -1,6 +1,7 @@
 package dev.typetype.android.feature.home
 
 import dev.typetype.android.domain.server.Server
+import dev.typetype.android.domain.usersettings.UserSettings
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -24,6 +25,17 @@ class HomeViewModelServerChangeTest {
         assertTrue(shouldRefreshHomeForService(0, 1000, instance))
         assertFalse(shouldRefreshHomeForService(1000, 1000, instance))
         assertFalse(shouldRefreshHomeForService(0, 1000, null))
+    }
+
+    @Test
+    fun refreshesWhenTheMusicChoiceChangesButNotWhenItIsFirstRead() {
+        val shown = UserSettings(supportsHideMusicOnHome = true)
+        val hidden = shown.copy(hideMusicOnHome = true)
+
+        assertTrue(musicChoiceChanged(shown, hidden))
+        assertTrue(musicChoiceChanged(hidden, shown))
+        assertFalse(musicChoiceChanged(hidden, hidden))
+        assertFalse(musicChoiceChanged(UserSettings(), hidden))
     }
 
     private fun server(id: String) = Server(
