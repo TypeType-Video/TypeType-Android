@@ -54,6 +54,7 @@ fun MiniPlayerBar(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     sleepTimerLabel: String? = null,
+    tvTransport: MiniPlayerTvTransport? = null,
 ) {
     val playPauseState = rememberPlayPauseButtonState(player)
     val backgroundActionLabel = stringResource(R.string.mini_player_send_to_background)
@@ -131,11 +132,13 @@ fun MiniPlayerBar(
                 modifier = Modifier.padding(horizontal = Space.sm),
             )
         }
-        IconButton(onClick = { if (playPauseState.isEnabled) playPauseState.onClick() }) {
+        val showPlay = tvTransport?.playing?.not() ?: playPauseState.showPlay
+        IconButton(
+            onClick = { tvTransport?.toggle?.invoke() ?: run { if (playPauseState.isEnabled) playPauseState.onClick() } },
+            enabled = tvTransport == null || tvTransport.toggle != null,
+        ) {
             Icon(
-                painter = painterResource(
-                    if (playPauseState.showPlay) R.drawable.ic_play else R.drawable.ic_pause,
-                ),
+                painter = painterResource(if (showPlay) R.drawable.ic_play else R.drawable.ic_pause),
                 contentDescription = stringResource(R.string.player_play_pause),
                 tint = MaterialTheme.colorScheme.onSurface,
             )
@@ -149,5 +152,8 @@ fun MiniPlayerBar(
         }
     }
 }
+
+/** The TV the button drives instead of this phone; [toggle] is null while the TV cannot be driven. */
+class MiniPlayerTvTransport(val playing: Boolean, val toggle: (() -> Unit)?)
 
 private val MINI_PLAYER_SWIPE_THRESHOLD = 36.dp
