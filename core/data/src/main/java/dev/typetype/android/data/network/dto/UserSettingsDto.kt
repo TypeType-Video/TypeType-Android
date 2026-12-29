@@ -32,6 +32,7 @@ data class UserSettingsDto(
     val sponsorBlockMuteInsteadOfSkip: Boolean = false,
     val hideHomeRecommendations: Boolean = false,
     val hideContinueWatching: Boolean = false,
+    val hideMusicOnHome: Boolean? = null,
     val hideRelatedVideos: Boolean = false,
     val hideEndScreens: Boolean = false,
     val hideComments: Boolean = false,

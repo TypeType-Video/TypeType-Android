@@ -52,6 +52,7 @@ internal val settingsInsidePages: Map<Int, List<Int>> = mapOf(
         R.string.settings_content_dearrow_thumbnails,
         R.string.settings_content_hide_continue,
         R.string.settings_content_hide_recommendations,
+        R.string.settings_content_hide_music,
         R.string.settings_content_hide_related,
         R.string.settings_content_hide_end_screens,
         R.string.settings_content_hide_comments,

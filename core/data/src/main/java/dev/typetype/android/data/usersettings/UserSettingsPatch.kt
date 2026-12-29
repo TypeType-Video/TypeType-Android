@@ -94,6 +94,9 @@ internal fun UserSettings.patchFrom(previous: UserSettings): JsonObject = buildJ
     if (hideContinueWatching != previous.hideContinueWatching) {
         put("hideContinueWatching", hideContinueWatching)
     }
+    if (supportsHideMusicOnHome && hideMusicOnHome != previous.hideMusicOnHome) {
+        put("hideMusicOnHome", hideMusicOnHome)
+    }
     if (supportsWatchedSettings && hideWatchedSubscriptionVideos != previous.hideWatchedSubscriptionVideos) {
         put("hideWatchedSubscriptionVideos", hideWatchedSubscriptionVideos)
     }

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.typetype.android.core.ui.player.PlayerHostController
 import dev.typetype.android.data.account.AccountScope
+import dev.typetype.android.data.account.AccountScopeStore
 import dev.typetype.android.data.account.ActiveAccountScope
 import dev.typetype.android.data.network.AccessTokenStore
 import dev.typetype.android.data.preferences.StartupLandingStore
@@ -67,6 +68,7 @@ class MainViewModel @Inject constructor(
     private val subscriptionsRepository: SubscriptionsRepository,
     private val libraryRepository: LibraryRepository,
     private val activeAccountScope: ActiveAccountScope,
+    private val accountScopeStore: AccountScopeStore,
     private val pushRegistrationManager: PushRegistrationManager,
     private val localNotificationScheduler: LocalNotificationScheduler,
     private val startupLandingStore: StartupLandingStore,
@@ -109,36 +111,22 @@ class MainViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            val initial = withTimeoutOrNull(STARTUP_TIMEOUT_MS) {
-                serverRepository.observeCurrentServer().first()
-            }
+            val account = readStartupAccount(
+                servers = serverRepository.observeCurrentServer(),
+                accountOf = accountScopeStore::getCurrentAccountId,
+                hasSession = { tokenStore.hasAccessToken(it.serverId, it.accountId) },
+            )
             val pendingCrashReport = crashReportRepository.pendingCurrent()
             if (pendingCrashReport != null) {
                 _state.update { it.copy(pendingCrashReport = pendingCrashReport) }
             }
-            val selectedAccountId = if (initial == null) {
-                null
-            } else {
-                withTimeoutOrNull(STARTUP_TIMEOUT_MS) {
-                    activeAccountScope.observe().first()?.accountId
-                }
-            }
-            val accountScope = initial?.let { server ->
-                selectedAccountId?.let { accountId -> AccountScope(server.id, accountId) }
-            }
-            val cachedLandingPage = accountScope
+            val cachedLandingPage = account.scope
                 ?.let { startupLandingStore.observeLandingPage(it).first() }
                 .orEmpty()
-            val hasPersistedSession = accountScope != null &&
-                tokenStore.hasAccessToken(initial.id, selectedAccountId.orEmpty())
-            val sessionStatus = when {
-                initial == null || !hasPersistedSession -> SessionStatus.Invalid
-                else -> SessionStatus.Unknown
-            }
             val startRoute = startupRoute(
-                serverId = initial?.id,
-                accountId = selectedAccountId,
-                sessionStatus = sessionStatus,
+                serverId = account.server?.id,
+                accountId = account.accountId,
+                sessionStatus = account.sessionStatus,
                 defaultLandingPage = cachedLandingPage,
             )
             _state.update {
@@ -148,12 +136,7 @@ class MainViewModel @Inject constructor(
                 )
             }
 
-            if (initial == null || !hasPersistedSession) {
-                if (initial != null) tokenStore.setAccessToken(initial.id, null)
-                return@launch
-            }
-
-            val scope = requireNotNull(accountScope)
+            val scope = account.scope?.takeIf { account.hasSession } ?: return@launch
             val refreshedSessionStatus = withTimeoutOrNull(SESSION_VALIDATION_TIMEOUT_MS) {
                 authRepository.validateSession()
             } ?: SessionStatus.Unknown
@@ -174,8 +157,8 @@ class MainViewModel @Inject constructor(
                 }
             } else null
             if (!isAuthenticated) {
-                tokenStore.setAccessToken(initial.id, null)
-                eventsChannel.send(MainEvent.NavigateToLogin(initial.id))
+                tokenStore.setAccessToken(scope.serverId, scope.accountId, null)
+                eventsChannel.send(MainEvent.NavigateToLogin(scope.serverId))
                 return@launch
             }
             val externalUrl = pendingVideoRequest.setReady(true)
@@ -201,7 +184,6 @@ class MainViewModel @Inject constructor(
     }
 
     private companion object {
-        const val STARTUP_TIMEOUT_MS = 4_000L
         const val SESSION_VALIDATION_TIMEOUT_MS = 6_000L
         const val USER_SETTINGS_TIMEOUT_MS = 4_000L
         const val PLAYBACK_RESTORE_TIMEOUT_MS = 4_000L

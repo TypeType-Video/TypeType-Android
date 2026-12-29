@@ -22,8 +22,8 @@ android {
 
     defaultConfig {
         applicationId = "dev.typetype.android"
-        versionCode = 11151
-        versionName = "1.17.0-beta.7"
+        versionCode = 11152
+        versionName = "1.17.0-beta.8"
     }
 
     signingConfigs {
@@ -186,6 +186,7 @@ dependencies {
     implementation(libs.androidx.media3.session)
 
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.okhttp.mockwebserver)
 }
 

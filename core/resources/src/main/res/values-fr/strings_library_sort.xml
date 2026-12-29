@@ -250,6 +250,8 @@
     <string name="settings_content_hide_continue_subtitle">Retirer les vidéos commencées de l\'accueil</string>
     <string name="settings_content_hide_recommendations">Masquer les recommandations de l\'accueil</string>
     <string name="settings_content_hide_recommendations_subtitle">Retirer les recommandations personnalisées de l\'accueil</string>
+    <string name="settings_content_hide_music">Masquer la musique de l\'accueil</string>
+    <string name="settings_content_hide_music_subtitle">Ne plus proposer de musique sur l\'accueil. Elle reste dans la recherche, vos abonnements, votre historique et vos playlists</string>
     <string name="settings_content_hide_related">Masquer les vidéos liées</string>
     <string name="settings_content_hide_related_subtitle">Retirer les suggestions des pages de lecture</string>
     <string name="settings_content_hide_end_screens">Masquer les écrans de fin</string>

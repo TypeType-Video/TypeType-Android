@@ -14,6 +14,7 @@ import dev.typetype.android.domain.recommendations.RecommenderSettingsRepository
 import dev.typetype.android.domain.server.Server
 import dev.typetype.android.domain.server.ServerRepository
 import dev.typetype.android.domain.services.PluginServicesRepository
+import dev.typetype.android.domain.usersettings.UserSettings
 import dev.typetype.android.domain.usersettings.UserSettingsRepository
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -86,6 +87,7 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch {
             var previousService = _state.value.defaultService
             var settingsKnown = false
+            var previous = UserSettings()
             userSettingsRepository.observe().collect { settings ->
                 val service = pluginServicesRepository.effectiveService(settings.defaultService)
                 _state.update {
@@ -97,9 +99,12 @@ class HomeViewModel @Inject constructor(
                 }
                 if (shouldRefreshHomeForService(previousService, service, _state.value.currentServer)) {
                     if (settingsKnown) feed.restart() else feed.refresh()
+                } else if (musicChoiceChanged(previous, settings)) {
+                    feed.refresh()
                 }
                 settingsKnown = true
                 previousService = service
+                previous = settings
             }
         }
     }
@@ -149,3 +154,8 @@ internal fun shouldRefreshHomeForServer(previousServerId: String?, server: Serve
 
 internal fun shouldRefreshHomeForService(previousService: Int, service: Int, server: Server?): Boolean =
     server != null && service != previousService
+
+/** The placeholder settings before the first answer do not know the choice, so the answer itself reloads nothing. */
+internal fun musicChoiceChanged(previous: UserSettings, current: UserSettings): Boolean =
+    previous.supportsHideMusicOnHome && current.supportsHideMusicOnHome &&
+        previous.hideMusicOnHome != current.hideMusicOnHome
