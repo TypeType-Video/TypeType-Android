@@ -1,6 +1,7 @@
 # For app repos (TypeType-Android, TypeType-IOS, TypeType-TV, TypeType-tvOS).
 # Pre-releases (-beta.N, -rc.N) go to #🧪・releases-rc, stable releases go to #🚀・releases-main,
-# with the release notes. Needs the secrets DISCORD_WEBHOOK_RC and DISCORD_WEBHOOK_MAIN.
+# with the release notes. Needs the secrets DISCORD_WEBHOOK_RC and DISCORD_WEBHOOK_MAIN. The same message goes to
+# Fluxer with FLUXER_WEBHOOK_RC and FLUXER_WEBHOOK_MAIN; without them, or when Fluxer is down, only Discord gets it.
 #
 # A release published by hand fires `release`. A release created by a build workflow with GITHUB_TOKEN never fires
 # `release` (GitHub does not start workflows from GITHUB_TOKEN events), so `workflow_run` catches those: when a build
@@ -57,12 +58,14 @@ jobs:
           esac
           cat tags.txt
 
-      - name: Post to Discord
+      - name: Post to Discord and Fluxer
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           WEBHOOK_RC: ${{ secrets.DISCORD_WEBHOOK_RC }}
           WEBHOOK_MAIN: ${{ secrets.DISCORD_WEBHOOK_MAIN }}
+          FLUXER_RC: ${{ secrets.FLUXER_WEBHOOK_RC }}
+          FLUXER_MAIN: ${{ secrets.FLUXER_WEBHOOK_MAIN }}
         run: |
           set -euo pipefail
           while read -r TAG; do
@@ -73,11 +76,10 @@ jobs:
             URL=$(jq -r .html_url release.json)
             BODY=$(jq -r '.body // ""' release.json)
             if [ "$PRERELEASE" = "true" ]; then
-              WEBHOOK="$WEBHOOK_RC"; BOT="The Lab TV"; EMOJI="🧪"; COLOR=15105570; INTRO="Beta build, might break, have fun (・ω・)"
+              WEBHOOK="$WEBHOOK_RC"; FLUXER="$FLUXER_RC"; BOT="The Lab TV"; EMOJI="🧪"; COLOR=15105570; INTRO="Beta build, might break, have fun (・ω・)"
             else
-              WEBHOOK="$WEBHOOK_MAIN"; BOT="Rocket TV"; EMOJI="🚀"; COLOR=5763719; INTRO="New release (｡•̀ᴗ-)✧"
+              WEBHOOK="$WEBHOOK_MAIN"; FLUXER="$FLUXER_MAIN"; BOT="Rocket TV"; EMOJI="🚀"; COLOR=5763719; INTRO="New release (｡•̀ᴗ-)✧"
             fi
-            [ -n "$WEBHOOK" ] || { echo "webhook secret not set"; exit 0; }
             TITLE="${EMOJI} ${RNAME:-${REPO#*/} ${TAG}}"
             jq -n \
               --arg title "$TITLE" \
@@ -87,6 +89,14 @@ jobs:
               --arg bot "$BOT" \
               '{username: $bot, embeds: [{title: $title, url: $url, description: $desc, color: $color}]}' \
               > payload.json
+            # Fluxer never holds Discord up: at most 30 seconds, and a failure is only a warning.
+            # The nonce makes a second try of the same message post nothing.
+            if [ -n "$FLUXER" ]; then
+              jq --arg nonce "$(printf '%s' "$REPO $TAG" | sha256sum | cut -c1-32)" '. + {nonce: $nonce}' payload.json |
+                curl -fsS --max-time 10 --retry 2 --retry-max-time 20 -H "Content-Type: application/json" -d @- "$FLUXER" \
+                || echo "::warning::Fluxer did not take $TAG"
+            fi
+            [ -n "$WEBHOOK" ] || { echo "webhook secret not set"; continue; }
             curl -fsS -H "Content-Type: application/json" -d @payload.json "$WEBHOOK"
             echo "posted $TAG"
           done < tags.txt
