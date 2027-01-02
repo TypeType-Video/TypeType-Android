@@ -22,6 +22,7 @@ data class TwitchLinkState(
     val available: Boolean = false,
     val linkedName: String? = null,
     val linked: Boolean = false,
+    val refused: Boolean = false,
     val code: TwitchLinkCode? = null,
     val busy: Boolean = false,
     val expired: Boolean = false,
@@ -42,7 +43,7 @@ class TwitchLinkViewModel @Inject constructor(
         viewModelScope.launch {
             if (servers.observeCurrentServer().first()?.twitchEnabled != true) return@launch
             accounts.status().onSuccess { status ->
-                _state.update { it.copy(available = true, linked = status.linked, linkedName = status.name) }
+                _state.update { it.copy(available = true, linked = status.linked, linkedName = status.name, refused = status.refused) }
             }
         }
     }
@@ -60,7 +61,7 @@ class TwitchLinkViewModel @Inject constructor(
                 delay(wait)
                 when (val poll = accounts.poll(code.deviceCode).getOrElse { return@launch fail(it) }) {
                     is TwitchLinkPoll.Linked -> {
-                        _state.update { it.copy(code = null, linked = true, linkedName = poll.name) }
+                        _state.update { it.copy(code = null, linked = true, linkedName = poll.name, refused = false) }
                         return@launch
                     }
                     TwitchLinkPoll.SlowDown -> wait += SLOW_DOWN_MS
@@ -80,7 +81,7 @@ class TwitchLinkViewModel @Inject constructor(
         _state.update { it.copy(busy = true, error = null) }
         viewModelScope.launch {
             accounts.unlink().fold(
-                onSuccess = { _state.update { it.copy(busy = false, linked = false, linkedName = null) } },
+                onSuccess = { _state.update { it.copy(busy = false, linked = false, linkedName = null, refused = false) } },
                 onFailure = { failure ->
                     _state.update { it.copy(busy = false) }
                     fail(failure)

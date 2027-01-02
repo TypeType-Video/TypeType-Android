@@ -3,7 +3,8 @@ package dev.typetype.android.domain.twitch
 import dev.typetype.android.domain.feed.Video
 import dev.typetype.android.domain.livechat.ChatEmote
 
-data class TwitchAccountStatus(val linked: Boolean, val name: String?)
+/** [refused]: Twitch took its access back, the account has to be linked again and nothing works with it until then. */
+data class TwitchAccountStatus(val linked: Boolean, val name: String?, val refused: Boolean = false)
 
 data class TwitchLinkCode(
     val deviceCode: String,

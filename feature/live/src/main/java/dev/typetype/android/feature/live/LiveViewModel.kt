@@ -42,6 +42,7 @@ data class LiveState(
     val replays: List<Video> = emptyList(),
     val followedChannels: List<TwitchChannel> = emptyList(),
     val languages: List<String> = emptyList(),
+    val linkRefused: Boolean = false,
 )
 
 @HiltViewModel
@@ -72,10 +73,21 @@ class LiveViewModel @Inject constructor(
                 if (settings.hideContinueWatching) emptyList() else unfinishedBroadcasts(begun)
             }.collect { unfinished -> _state.update { it.copy(unfinished = unfinished) } }
         }
-        // The linked account's own rows, as on the web: who is live now, the past broadcasts of the channels it
-        // follows (the way to reach a channel that is offline), and the channels themselves.
+        loadAccount()
+    }
+
+    /** The account may have been linked again since the screen was left. */
+    fun onShown() {
+        if (_state.value.linkRefused) loadAccount()
+    }
+
+    // The linked account's own rows, as on the web: who is live now, the past broadcasts of the channels it
+    // follows (the way to reach a channel that is offline), and the channels themselves.
+    private fun loadAccount() {
         viewModelScope.launch {
-            if (accounts.status().getOrNull()?.linked != true) return@launch
+            val account = accounts.status().getOrNull() ?: return@launch
+            _state.update { it.copy(linkRefused = account.refused) }
+            if (!account.linked) return@launch
             launch { accounts.followedLives().onSuccess { page -> _state.update { it.copy(followed = page.items) } } }
             launch { accounts.followedVideos().onSuccess { page -> _state.update { it.copy(replays = page.items) } } }
             launch {

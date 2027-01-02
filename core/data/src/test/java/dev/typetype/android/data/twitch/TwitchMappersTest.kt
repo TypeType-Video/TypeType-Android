@@ -1,5 +1,6 @@
 package dev.typetype.android.data.twitch
 
+import dev.typetype.android.data.network.dto.TwitchAccountStatusDto
 import dev.typetype.android.data.network.dto.TwitchChatHighlightsDto
 import dev.typetype.android.data.network.dto.TwitchClipQualityDto
 import dev.typetype.android.data.network.dto.TwitchPinnedMessageDto
@@ -11,6 +12,7 @@ import dev.typetype.android.data.network.dto.TwitchVideoDto
 import dev.typetype.android.domain.twitch.TwitchTarget
 import dev.typetype.android.domain.twitch.TwitchUrls
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -83,5 +85,17 @@ class TwitchMappersTest {
         val empty = TwitchChatHighlightsDto(poll = TwitchPollDto(id = "p2"), pinned = TwitchPinnedMessageDto(id = "m2")).toDomain()
         assertNull(empty.poll)
         assertNull(empty.pinned)
+    }
+
+    @Test
+    fun anAccountTwitchRefusesIsNotLinkedAndSaysSo() {
+        val refused = TwitchAccountStatusDto(linked = true, needsReconnect = true, login = "space").toStatus()
+        assertFalse(refused.linked)
+        assertTrue(refused.refused)
+        assertEquals("space", refused.name)
+
+        val linked = TwitchAccountStatusDto(linked = true, login = "space", displayName = "Space Agency").toStatus()
+        assertTrue(linked.linked)
+        assertFalse(linked.refused)
     }
 }

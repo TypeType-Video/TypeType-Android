@@ -43,6 +43,7 @@ internal fun TwitchLinkCardContent(state: TwitchLinkState, onStart: () -> Unit, 
         status = when {
             state.linked -> state.linkedName?.let { stringResource(R.string.linked_accounts_twitch_connected_as, it) }
                 ?: stringResource(R.string.linked_accounts_connected)
+            state.refused -> stringResource(R.string.linked_accounts_twitch_refused)
             else -> stringResource(R.string.linked_accounts_not_connected)
         },
         error = state.error ?: if (state.expired) stringResource(R.string.linked_accounts_twitch_expired) else null,
@@ -64,6 +65,12 @@ internal fun TwitchLinkCardContent(state: TwitchLinkState, onStart: () -> Unit, 
             }
             state.linked -> OutlinedButton(onClick = onDisconnect, enabled = !state.busy) {
                 Text(stringResource(R.string.linked_accounts_disconnect))
+            }
+            state.refused -> FlowRow(horizontalArrangement = Arrangement.spacedBy(Space.sm)) {
+                Button(onClick = onStart) { Text(stringResource(R.string.linked_accounts_twitch_again)) }
+                OutlinedButton(onClick = onDisconnect, enabled = !state.busy) {
+                    Text(stringResource(R.string.linked_accounts_disconnect))
+                }
             }
             else -> FilledTonalButton(onClick = onStart) { Text(stringResource(R.string.linked_accounts_twitch_start)) }
         }

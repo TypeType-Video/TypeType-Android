@@ -4,6 +4,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
+import dev.typetype.android.core.ui.navigation.LinkedAccountsRoute
 import dev.typetype.android.core.ui.navigation.LiveRoute
 import dev.typetype.android.core.ui.navigation.TwitchCategoryRoute
 import dev.typetype.android.core.ui.navigation.TwitchChannelRoute
@@ -20,7 +21,12 @@ internal fun NavGraphBuilder.twitchDestinations(
     onOpenChannel: (String) -> Unit,
 ) {
     composable<LiveRoute> {
-        LiveRouteScreen(viewModel = hiltViewModel<LiveViewModel>(), onPlayVideo = onPlayVideo, onOpenChannel = onOpenChannel)
+        LiveRouteScreen(
+            viewModel = hiltViewModel<LiveViewModel>(),
+            onPlayVideo = onPlayVideo,
+            onOpenChannel = onOpenChannel,
+            onLinkTwitch = { navController.navigate(LinkedAccountsRoute) },
+        )
     }
     composable<TwitchChannelRoute> {
         TwitchChannelRouteScreen(
