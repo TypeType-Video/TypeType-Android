@@ -1,11 +1,13 @@
 package dev.typetype.android.data.twitch
 
+import dev.typetype.android.data.network.dto.TwitchAccountStatusDto
 import dev.typetype.android.domain.livechat.ChatEmoteRange
 import dev.typetype.android.data.network.dto.TwitchChatAssetsDto
 import dev.typetype.android.domain.livechat.ChatEmote
 import dev.typetype.android.domain.livechat.ChatImage
 import dev.typetype.android.domain.livechat.EmoteProvider
 import dev.typetype.android.domain.livechat.TwitchChatParts
+import dev.typetype.android.domain.twitch.TwitchAccountStatus
 import dev.typetype.android.domain.twitch.TwitchChatAssets
 import dev.typetype.android.domain.twitch.TwitchLiveInfo
 import dev.typetype.android.data.network.dto.TwitchChannelDto
@@ -211,4 +213,10 @@ internal fun TwitchVideoCommentDto.toDomain() = TwitchVideoComment(
     color = color,
     emotes = emotes.map { ChatEmoteRange(it.id, it.start, it.end) },
     badges = badges,
+)
+
+internal fun TwitchAccountStatusDto.toStatus() = TwitchAccountStatus(
+    linked = linked && !needsReconnect,
+    name = displayName?.ifBlank { null } ?: login,
+    refused = linked && needsReconnect,
 )

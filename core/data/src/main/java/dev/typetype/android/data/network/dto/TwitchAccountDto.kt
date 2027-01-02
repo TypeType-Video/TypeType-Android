@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class TwitchAccountStatusDto(
     val linked: Boolean = false,
+    val needsReconnect: Boolean = false,
     val login: String? = null,
     val displayName: String? = null,
     val avatarUrl: String? = null,

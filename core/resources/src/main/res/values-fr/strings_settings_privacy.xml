@@ -215,6 +215,8 @@
     <string name="linked_accounts_youtube">YouTube</string>
     <string name="linked_accounts_bilibili">BiliBili</string>
     <string name="linked_accounts_twitch">Twitch</string>
+    <string name="linked_accounts_twitch_refused">Twitch a déconnecté ce compte. Reconnectez-le pour retrouver vos directs.</string>
+    <string name="linked_accounts_twitch_again">Reconnecter</string>
     <string name="linked_accounts_twitch_start">Connecter Twitch</string>
     <string name="linked_accounts_twitch_code_hint">Ouvrez twitch.tv/activate et saisissez ce code</string>
     <string name="linked_accounts_twitch_open">Ouvrir Twitch</string>

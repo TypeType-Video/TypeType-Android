@@ -653,6 +653,8 @@
     <string name="linked_accounts_youtube">YouTube</string>
     <string name="linked_accounts_bilibili">BiliBili</string>
     <string name="linked_accounts_twitch">Twitch</string>
+    <string name="linked_accounts_twitch_refused">Twitch disconnected this account. Connect it again to get your lives back.</string>
+    <string name="linked_accounts_twitch_again">Connect again</string>
     <string name="linked_accounts_twitch_start">Connect Twitch</string>
     <string name="linked_accounts_twitch_code_hint">Open twitch.tv/activate and enter this code</string>
     <string name="linked_accounts_twitch_open">Open Twitch</string>

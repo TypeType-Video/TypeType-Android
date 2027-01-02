@@ -17,6 +17,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.typetype.android.R
 import dev.typetype.android.core.ui.components.AnimatedError
@@ -33,8 +34,13 @@ fun LiveRouteScreen(
     viewModel: LiveViewModel,
     onPlayVideo: (String) -> Unit,
     onOpenChannel: (String) -> Unit = {},
+    onLinkTwitch: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onShown()
+        onPauseOrDispose {}
+    }
     LiveContent(
         state = state,
         onPlayVideo = onPlayVideo,
@@ -44,6 +50,7 @@ fun LiveRouteScreen(
         onSelectCategory = viewModel::selectCategory,
         onToggleLanguage = viewModel::toggleLanguage,
         onClearLanguages = viewModel::clearLanguages,
+        onLinkTwitch = onLinkTwitch,
     )
 }
 
@@ -61,6 +68,7 @@ internal fun LiveContent(
     onSelectCategory: (String?) -> Unit = {},
     onToggleLanguage: (String) -> Unit = {},
     onClearLanguages: () -> Unit = {},
+    onLinkTwitch: () -> Unit = {},
 ) {
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
     val grid = videoGridStyle()
@@ -84,7 +92,7 @@ internal fun LiveContent(
     }
     // The followed channels answer after the lives of Twitch: the page stays at its start when they come in above.
     val gridState = rememberLazyGridState()
-    gridState.StayAtTop(listOf(channels.isNotEmpty(), state.unfinished.isNotEmpty(), state.followed.firstOrNull()?.url, replays.isNotEmpty()))
+    gridState.StayAtTop(listOf(state.linkRefused, channels.isNotEmpty(), state.unfinished.isNotEmpty(), state.followed.firstOrNull()?.url, replays.isNotEmpty()))
     LazyVerticalGrid(
         columns = grid.cells,
         state = gridState,
@@ -93,6 +101,9 @@ internal fun LiveContent(
         horizontalArrangement = Arrangement.spacedBy(Space.lg),
         verticalArrangement = Arrangement.spacedBy(Space.md),
     ) {
+        if (state.linkRefused) {
+            item(key = "link-refused", span = { GridItemSpan(maxLineSpan) }) { LiveLinkRefused(onLinkTwitch) }
+        }
         if (channels.isNotEmpty()) {
             item(key = "followed-channels", span = { GridItemSpan(maxLineSpan) }) {
                 LiveChannelRail(channels, onOpenChannel, Modifier.bleed(Space.edge))

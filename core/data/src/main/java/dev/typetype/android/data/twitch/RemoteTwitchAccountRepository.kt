@@ -27,9 +27,7 @@ class RemoteTwitchAccountRepository @Inject constructor(
     private val apiHolder: TypeTypeApiHolder,
     private val activeAccountScope: ActiveAccountScope,
 ) : TwitchAccountRepository {
-    override suspend fun status(): Result<TwitchAccountStatus> = call { twitchAccount() }.map {
-        TwitchAccountStatus(linked = it.linked, name = it.displayName?.ifBlank { null } ?: it.login)
-    }
+    override suspend fun status(): Result<TwitchAccountStatus> = call { twitchAccount() }.map { it.toStatus() }
 
     override suspend fun start(): Result<TwitchLinkCode> = call { twitchStartDevice() }.map { dto ->
         check(dto.deviceCode.isNotBlank() && dto.userCode.isNotBlank()) { "Twitch gave no device code" }
